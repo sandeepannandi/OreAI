@@ -1,65 +1,217 @@
+"use client";
 import Image from "next/image";
+import Link from "next/link";
+import { useId, useState } from "react";
+import SignInModal from "./signinmodal";
+import PricingModal from "./pricingmodal";
+import FaqModal from "./faqmodal";
+import FeaturesModal from "./featuresmodal";
+import TermsModal from "./termsmodal";
+import PrivacyModal from "./privacymodal";
 
 export default function Home() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [isFaqOpen, setIsFaqOpen] = useState(false);
+  const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const modalId = useId();
+  const pricingModalId = useId();
+  const faqModalId = useId();
+  const featuresModalId = useId();
+  const termsModalId = useId();
+  const privacyModalId = useId();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <div className="relative min-h-screen overflow-hidden text-[#000]">
+      <div className="hero-illustration absolute inset-0" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
+
+      <div className="relative z-10 flex min-h-screen flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src="/icon.png"
+              alt="Ore logo"
+              width={20}
+              height={20}
+              className="h-5 w-5 rounded-md"
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <span className="font-archivo text-lg font-semibold text-[#fff]">
+              Ore
+            </span>
+          </div>
+          <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff]">
+            <button
+              type="button"
+              onClick={() => setIsFeaturesOpen(true)}
+              className="text-[#fff] cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={featuresModalId}
+            >
+              Features
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFaqOpen(true)}
+              className="text-[#fff] cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={faqModalId}
+            >
+              FAQ
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPricingOpen(true)}
+              className="text-[#fff] cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={pricingModalId}
+            >
+              Pricing
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
+              aria-haspopup="dialog"
+              aria-controls={modalId}
+            >
+              Sign In
+            </button>
+          </nav>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center text-center">
+          <div className="flex flex-col items-center gap-4">
+            <h1 className="font-playfair text-5xl font-medium tracking-tight leading-none text-[#fff] sm:text-5xl md:text-6xl">
+              Brand Assets
+            </h1>
+            <p className="font-playfair text-5xl font-medium tracking-tight italic leading-none text-[#C68E17] sm:text-5xl md:text-6xl">
+              made effortless
+            </p>
+          </div>
+
+          <p className="font-archivo mt-5 max-w-[400px] text-sm leading-relaxed text-[#fff] md:text-[16px]">
+          The AI agent that mines your website for style and constructs a living brand system and assets in seconds.
+          </p>
+
+          <div className="mt-8 w-full max-w-[500px]">
+            <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 px-2 py-2 shadow-[0_25px_55px_rgba(71,52,133,0.18)] backdrop-blur-sm">
+              <input
+                aria-label="Website URL"
+                placeholder="https://yourwebsite.com"
+                className="flex-1 font-archivo bg-transparent text-[16px] text-[#000] ml-2 placeholder:text-[#b0b0b0] focus-visible:outline-none"
+              />
+              <button
+                type="button"
+                className="grid h-10 w-10 place-items-center rounded-lg bg-[#C68E17] text-white hover:bg-[#C68E17]/90 transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C68E17]"
+                aria-label="Submit website"
+              >
+                <ArrowIcon />
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <footer className="font-archivo flex items-center justify-between text-sm font-medium text-[#fff]">
+          <div className="font-archivo flex items-center gap-4 text-[#fff]">
+            <button
+              type="button"
+              onClick={() => setIsTermsOpen(true)}
+              className="text-[#fff] cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={termsModalId}
+            >
+              Terms
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPrivacyOpen(true)}
+              className="text-[#fff] cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={privacyModalId}
+            >
+              Privacy
+            </button>
+          </div>
+          <div className="flex items-center gap-6 text-[#fff]">
+            <Link href="#" aria-label="X" className="text-[#fff]">
+              <XIcon />
+            </Link>
+            <Link href="#" aria-label="Discord" className="text-[#fff]">
+              <DiscordIcon />
+            </Link>
+          </div>
+        </footer>
+      </div>
+      <SignInModal
+        id={modalId}
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+      <PricingModal
+        id={pricingModalId}
+        open={isPricingOpen}
+        onClose={() => setIsPricingOpen(false)}
+      />
+      <FaqModal
+        id={faqModalId}
+        open={isFaqOpen}
+        onClose={() => setIsFaqOpen(false)}
+      />
+      <FeaturesModal
+        id={featuresModalId}
+        open={isFeaturesOpen}
+        onClose={() => setIsFeaturesOpen(false)}
+      />
+      <TermsModal
+        id={termsModalId}
+        open={isTermsOpen}
+        onClose={() => setIsTermsOpen(false)}
+      />
+      <PrivacyModal
+        id={privacyModalId}
+        open={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+      />
     </div>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none">
+      <path
+        d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
+      <path
+        fill="currentColor"
+        d="M17.53 3.47h3.02l-6.6 7.54 7.77 9.52H16.3l-4.85-6.09-5.56 6.09H2.87l7.06-7.73L2.5 3.47h5.66l4.38 5.54 5-5.54Zm-1.06 16.4h1.67L7.65 5.47H5.86l10.61 14.4Z"
+      />
+    </svg>
+  );
+}
+
+function DiscordIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 71 55" className="h-5 w-5">
+      <path
+        fill="currentColor"
+        d="M60.1 4.7A58.7 58.7 0 0 0 45.5.8c-.4.8-.8 1.8-1.2 2.7a56.5 56.5 0 0 0-17.6 0A25 25 0 0 0 25.5.8 58.5 58.5 0 0 0 11 4.8C1.6 18.4-.2 31.7.6 44.8c5.3 3.9 10.4 6.2 15.5 7.7 1.2-1.7 2.3-3.4 3.2-5.3-1.8-.7-3.6-1.6-5.3-2.7a43 43 0 0 0 3-1.4c10 4.6 20.8 4.6 30.7 0 1 .5 2 1 3 1.4a34 34 0 0 1-5.4 2.7c.9 1.9 2 3.6 3.2 5.3 5-1.5 10.2-3.8 15.5-7.7.9-14.7-2.5-27.8-8.9-40Zm-36.6 32c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Zm23 0c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Z"
+      />
+    </svg>
   );
 }
