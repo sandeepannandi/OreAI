@@ -27,7 +27,7 @@ export default function PrivacyModal({ id, open, onClose }: PrivacyModalProps) {
           open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
         }`}
       >
-        <div className="overflow-y-auto custom-scrollbar max-h-[90vh] p-6 md:p-8">
+        <div className="overflow-y-auto custom-scrollbar-light max-h-[90vh] p-6 md:p-8">
           <div className="flex items-start justify-center gap-4">
             <div>
               <h2

@@ -1,0 +1,205 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { Move } from "lucide-react";
+
+export default function BrandPage() {
+  const [messages, setMessages] = useState<
+    Array<{ type: "user" | "assistant"; content: string }>
+  >([]);
+  const [input, setInput] = useState("");
+  const [isThinking, setIsThinking] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    const userMessage = { type: "user" as const, content: input };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsThinking(true);
+
+    // Simulate AI response
+    setTimeout(() => {
+      setIsThinking(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: "assistant",
+          content: "I'm analyzing your brand requirements. This will help me generate the perfect brand assets for you.",
+        },
+      ]);
+    }, 2000);
+  };
+
+  return (
+    <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
+      {/* Left Chat Section */}
+      <div className="w-full md:w-[380px] flex flex-col border-r border-[#C68E17]/60 bg-[#000]">
+        {/* Header */}
+        <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3 border-b border-[#C68E17]/60">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/icon.png"
+              alt="Ore logo"
+              width={24}
+              height={24}
+              className="h-6 w-6 rounded-md"
+            />
+            <span className="font-archivo text-lg font-semibold text-[#fff]">Ore</span>
+          </div>
+        </div>
+
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center h-full text-center px-4">
+              <div className="font-playfair text-2xl font-medium text-[#C68E17] mb-2">
+                Welcome to Ore
+              </div>
+              <p className="font-archivo text-sm text-[#888] max-w-xs">
+                Start a conversation to refine your brand assets.
+              </p>
+            </div>
+          )}
+
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                  message.type === "user"
+                    ? "bg-[#C68E17] text-white"
+                    : "bg-[#1f1f1f] text-[#e0e0e0]"
+                }`}
+              >
+                <p className="font-archivo text-sm leading-relaxed">{message.content}</p>
+              </div>
+            </div>
+          ))}
+
+          {isThinking && (
+            <div className="flex justify-start">
+              <div className="bg-[#1f1f1f] border border-[#2a2a2a] rounded-2xl px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-[#C68E17] rounded-full animate-pulse" />
+                  <span className="font-archivo text-sm text-[#888]">Thinking...</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Input Area */}
+        <div className="border-t border-[#C68E17]/60 p-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Posters, merch, designs, anything..."
+                rows={3}
+                className="w-full font-archivo bg-[#fff]/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#777] focus:outline-none transition-colors resize-none"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2 mb-3">
+              <button
+                type="button"
+                className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
+              >
+                Dimensions
+                <Move className="w-3 h-3" />
+              </button>
+              <button
+                type="submit"
+                className="w-8 h-8 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors flex-shrink-0"
+                aria-label="Send message"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* Right Main Section */}
+      <div className="flex-1 flex flex-col bg-[#000]">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2 border-b border-[#C68E17]/60">
+          <div className="flex items-center gap-4">
+        
+          </div>
+          <div className="flex items-center gap-4">
+            
+            <button className="font-archivo text-sm px-4 py-2 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors">
+              Publish
+            </button>
+          </div>
+        </div>
+
+        {/* Main Preview Area */}
+        <div className="flex-1 flex items-center justify-center p-8">
+          <div className="text-center">
+            <div className="mb-6 opacity-20">
+              <Image
+                src="/icon.png"
+                alt="Ore logo"
+                width={120}
+                height={120}
+                className="h-30 w-30 mx-auto"
+              />
+            </div>
+            <p className="font-archivo text-lg text-[#666]">
+              Your preview will appear here
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-4 p-3 border-t border-[#C68E17]/60">
+          <Link
+            href="#"
+            className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+            </svg>
+            Help Center
+          </Link>
+          <Link
+            href="#"
+            className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
+          >
+            <svg viewBox="0 0 71 55" className="w-4 h-4" fill="currentColor">
+              <path d="M60.1 4.7A58.7 58.7 0 0 0 45.5.8c-.4.8-.8 1.8-1.2 2.7a56.5 56.5 0 0 0-17.6 0A25 25 0 0 0 25.5.8 58.5 58.5 0 0 0 11 4.8C1.6 18.4-.2 31.7.6 44.8c5.3 3.9 10.4 6.2 15.5 7.7 1.2-1.7 2.3-3.4 3.2-5.3-1.8-.7-3.6-1.6-5.3-2.7a43 43 0 0 0 3-1.4c10 4.6 20.8 4.6 30.7 0 1 .5 2 1 3 1.4a34 34 0 0 1-5.4 2.7c.9 1.9 2 3.6 3.2 5.3 5-1.5 10.2-3.8 15.5-7.7.9-14.7-2.5-27.8-8.9-40Zm-36.6 32c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Zm23 0c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Z" />
+            </svg>
+            Join our Community
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
