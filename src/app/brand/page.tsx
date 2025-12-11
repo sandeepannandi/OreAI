@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Move } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2 } from "lucide-react";
+import AccountSettingsModal from "../accountsettings";
 
 export default function BrandPage() {
   const [messages, setMessages] = useState<
@@ -11,35 +12,77 @@ export default function BrandPage() {
   >([]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
+  const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
+  const [dimensionOpen, setDimensionOpen] = useState(false);
+  const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const accountModalId = useId();
+  const profileRef = useRef<HTMLDivElement | null>(null);
+  const timersRef = useRef<NodeJS.Timeout[]>([]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const clearTimers = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  };
+
+  useEffect(
+    () => () => {
+      clearTimers();
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!isProfileOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [isProfileOpen]);
+
+  const sendMessage = () => {
     if (!input.trim()) return;
 
     const userMessage = { type: "user" as const, content: input };
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
-    setIsThinking(true);
+    clearTimers();
 
-    // Simulate AI response
-    setTimeout(() => {
+    setIsThinking(true);
+    setThinkingStage("thinking");
+
+    const extractingTimer = setTimeout(() => setThinkingStage("extracting"), 900);
+    const creatingTimer = setTimeout(() => setThinkingStage("creating"), 1800);
+    const doneTimer = setTimeout(() => {
       setIsThinking(false);
+      setThinkingStage(null);
       setMessages((prev) => [
         ...prev,
         {
           type: "assistant",
-          content: "I'm analyzing your brand requirements. This will help me generate the perfect brand assets for you.",
+          content: "Creating your preview now. I’ll surface your brand assets shortly.",
         },
       ]);
-    }, 2000);
+    }, 2800);
+
+    timersRef.current.push(extractingTimer, creatingTimer, doneTimer);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage();
   };
 
   return (
     <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
       {/* Left Chat Section */}
-      <div className="w-full md:w-[380px] flex flex-col border-r border-[#C68E17]/60 bg-[#000]">
+      <div className="w-full md:w-[380px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
         {/* Header */}
-        <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3 border-b border-[#C68E17]/60">
+        <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3">
           <div className="flex items-center gap-3">
             <Image
               src="/icon.png"
@@ -53,7 +96,7 @@ export default function BrandPage() {
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-4">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center px-4">
               <div className="font-playfair text-2xl font-medium text-[#C68E17] mb-2">
@@ -71,7 +114,7 @@ export default function BrandPage() {
               className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${
                   message.type === "user"
                     ? "bg-[#C68E17] text-white"
                     : "bg-[#1f1f1f] text-[#e0e0e0]"
@@ -83,37 +126,93 @@ export default function BrandPage() {
           ))}
 
           {isThinking && (
-            <div className="flex justify-start">
-              <div className="bg-[#1f1f1f] border border-[#2a2a2a] rounded-2xl px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-[#C68E17] rounded-full animate-pulse" />
-                  <span className="font-archivo text-sm text-[#888]">Thinking...</span>
-                </div>
-              </div>
+            <div className="flex justify-start px-1">
+              <span className="font-archivo text-sm thinking-glow">
+                {thinkingStage === "creating"
+                  ? "Creating..."
+                  : thinkingStage === "extracting"
+                  ? "Extracting..."
+                  : "Thinking..."}
+              </span>
             </div>
           )}
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-[#C68E17]/60 p-4">
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="p-4">
+          <form onSubmit={handleSubmit} className="space-y-2">
             <div>
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.ctrlKey) {
+                    e.preventDefault();
+                    sendMessage();
+                  }
+                }}
                 placeholder="Posters, merch, designs, anything..."
                 rows={3}
                 className="w-full font-archivo bg-[#fff]/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#777] focus:outline-none transition-colors resize-none"
               />
             </div>
-            <div className="flex items-center justify-end gap-2 mb-3">
-              <button
-                type="button"
-                className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
-              >
-                Dimensions
-                <Move className="w-3 h-3" />
-              </button>
+            <div className="flex items-center justify-end gap-2 mb-3 relative">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setDimensionOpen((prev) => !prev)}
+                  className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
+                  aria-haspopup="listbox"
+                  aria-expanded={dimensionOpen}
+                >
+                  <Move className="w-3 h-3" />
+                  <span>{selectedDimension}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                {dimensionOpen && (
+                  <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                    <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                      {[
+                        "Square (1:1)",
+                        "Portrait (2:3)",
+                        "Portrait (3:4)",
+                        "Social (4:5)",
+                        "Mobile (9:16)",
+                        "Landscape (3:2)",
+                        "Landscape (4:3)",
+                        "Classic (5:4)",
+                        "Widescreen (16:9)",
+                        "Cinematic (21:9)",
+                        "Auto (AI decides)",
+                      ].map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDimension(item);
+                            setDimensionOpen(false);
+                          }}
+                          className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${
+                            selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
+                          }`}
+                          role="option"
+                          aria-selected={selectedDimension === item}
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
               <button
                 type="submit"
                 className="w-8 h-8 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors flex-shrink-0"
@@ -140,15 +239,69 @@ export default function BrandPage() {
       {/* Right Main Section */}
       <div className="flex-1 flex flex-col bg-[#000]">
         {/* Top Bar */}
-        <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2 border-b border-[#C68E17]/60">
-          <div className="flex items-center gap-4">
-        
-          </div>
-          <div className="flex items-center gap-4">
-            
-            <button className="font-archivo text-sm px-4 py-2 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors">
-              Publish
+        <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
+          <div className="flex items-center gap-4"></div>
+          <div className="flex items-center gap-5" ref={profileRef}>
+            <button className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors">
+              <Plus className="w-4 h-4" />
+              Create New
             </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsProfileOpen((prev) => !prev)}
+                className="h-9 w-9 mt-2 rounded-full overflow-hidden border border-[#C68E17]/50 bg-[#111]"
+                aria-haspopup="menu"
+                aria-expanded={isProfileOpen}
+              >
+                <Image
+                  src="/uploads/pfp.webp"
+                  alt="Profile"
+                  width={38}
+                  height={38}
+                  className="h-full w-full mt-[3px] object-cover"
+                  priority
+                />
+              </button>
+              {isProfileOpen && (
+                <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100">
+                  <div className="px-4 py-3 border-b border-[#1f1f1f]">
+                    <div className="font-archivo text-sm font-semibold text-white">Name</div>
+                    <div className="font-archivo text-xs text-[#9a9a9a]">example@email.com</div>
+                  </div>
+                  <div className="py-1 px-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        setIsAccountOpen(true);
+                      }}
+                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
+                    </button>
+                    <button
+                      type="button"
+                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
+                    </button>
+                    <button
+                      type="button"
+                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <Mail className="w-4 h-4 text-[#cfcfcf]" /> Contact
+                    </button>
+                    <button
+                      type="button"
+                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <LogOut className="w-4 h-4" /> Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -171,7 +324,7 @@ export default function BrandPage() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-4 p-3 border-t border-[#C68E17]/60">
+        <div className="flex items-center justify-end gap-4 p-3 border-t border-[#aeaeae]/20">
           <Link
             href="#"
             className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
@@ -199,6 +352,11 @@ export default function BrandPage() {
           </Link>
         </div>
       </div>
+      <AccountSettingsModal
+        id={accountModalId}
+        open={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+      />
     </div>
   );
 }

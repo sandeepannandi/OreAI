@@ -70,6 +70,31 @@ a {
   background: #b07d14;
 }
 
+/* Hidden scrollbar but scrollable */
+.scroll-hidden {
+  scrollbar-width: none;
+}
+.scroll-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thinking / creating glow */
+.thinking-glow {
+  background: linear-gradient(90deg, #777 0%, #fff 50%, #777 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: thinking-glow 1.6s linear infinite;
+}
+
+@keyframes thinking-glow {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
 /* Light scrollbar for modals */
 .custom-scrollbar-light {
   scrollbar-width: thin;
