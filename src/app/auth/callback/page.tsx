@@ -9,7 +9,7 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      router.replace("/");
+      router.replace("/brand");
     }, 1500);
     return () => clearTimeout(timeout);
   }, [router]);

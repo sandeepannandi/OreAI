@@ -1,7 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import PricingModal from "./pricingmodal";
 import FaqModal from "./faqmodal";
@@ -10,18 +12,38 @@ import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
 
 export default function Home() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const initialSignInOpen = searchParams.get("signin") === "1";
+
+  const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [isAuthed, setIsAuthed] = useState(false);
   const modalId = useId();
   const pricingModalId = useId();
   const faqModalId = useId();
   const featuresModalId = useId();
   const termsModalId = useId();
   const privacyModalId = useId();
+
+  useEffect(() => {
+    let active = true;
+    const fetchSession = async () => {
+      const { data } = await supabaseClient.auth.getSession();
+      if (!active) return;
+      if (data.session) {
+        setIsAuthed(true);
+        setIsModalOpen(false);
+      }
+    };
+    void fetchSession();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="relative min-h-screen overflow-hidden text-[#000]">
@@ -71,15 +93,24 @@ export default function Home() {
             >
               Pricing
             </button>
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
-              aria-haspopup="dialog"
-              aria-controls={modalId}
-            >
-              Sign In
-            </button>
+            {isAuthed ? (
+              <Link
+                href="/brand"
+                className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
+              >
+                Go to Brands
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
+                aria-haspopup="dialog"
+                aria-controls={modalId}
+              >
+                Sign In
+              </button>
+            )}
           </nav>
         </header>
 

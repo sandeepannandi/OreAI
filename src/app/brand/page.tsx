@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2 } from "lucide-react";
+import { supabaseClient } from "../../lib/supabaseClient";
 import AccountSettingsModal from "../accountsettings";
 
 export default function BrandPage() {
@@ -11,15 +13,19 @@ export default function BrandPage() {
     Array<{ type: "user" | "assistant"; content: string }>
   >([]);
   const [input, setInput] = useState("");
+  const [authChecking, setAuthChecking] = useState(true);
   const [isThinking, setIsThinking] = useState(false);
   const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
   const [dimensionOpen, setDimensionOpen] = useState(false);
   const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [userName, setUserName] = useState<string>("Name");
+  const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const accountModalId = useId();
   const profileRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<NodeJS.Timeout[]>([]);
+  const router = useRouter();
 
   const clearTimers = () => {
     timersRef.current.forEach(clearTimeout);
@@ -32,6 +38,40 @@ export default function BrandPage() {
     },
     []
   );
+
+  // Protect brand page: require authenticated session
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkSession = async () => {
+      const { data, error } = await supabaseClient.auth.getSession();
+
+      if (error || !data.session) {
+        router.replace("/?signin=1");
+        return;
+      }
+
+      const profile = data.session.user;
+      const displayName =
+        (profile.user_metadata?.full_name as string | undefined) ||
+        (profile.user_metadata?.name as string | undefined) ||
+        profile.email ||
+        "Name";
+      const email = profile.email || "example@email.com";
+      setUserName(displayName);
+      setUserEmail(email);
+
+      if (isMounted) {
+        setAuthChecking(false);
+      }
+    };
+
+    void checkSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [router]);
 
   useEffect(() => {
     if (!isProfileOpen) return;
@@ -76,6 +116,10 @@ export default function BrandPage() {
     e.preventDefault();
     sendMessage();
   };
+
+  if (authChecking) {
+    return null;
+  }
 
   return (
     <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
@@ -266,8 +310,8 @@ export default function BrandPage() {
               {isProfileOpen && (
                 <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100">
                   <div className="px-4 py-3 border-b border-[#1f1f1f]">
-                    <div className="font-archivo text-sm font-semibold text-white">Name</div>
-                    <div className="font-archivo text-xs text-[#9a9a9a]">example@email.com</div>
+                    <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
+                    <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
                   </div>
                   <div className="py-1 px-1">
                     <button
@@ -356,6 +400,8 @@ export default function BrandPage() {
         id={accountModalId}
         open={isAccountOpen}
         onClose={() => setIsAccountOpen(false)}
+        name={userName}
+        email={userEmail}
       />
     </div>
   );

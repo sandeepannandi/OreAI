@@ -6,12 +6,16 @@ type AccountSettingsModalProps = {
   id: string;
   open: boolean;
   onClose: () => void;
+  name?: string;
+  email?: string;
 };
 
 export default function AccountSettingsModal({
   id,
   open,
   onClose,
+  name = "Name",
+  email = "example@email.com",
 }: AccountSettingsModalProps) {
   return (
     <div
@@ -56,11 +60,11 @@ export default function AccountSettingsModal({
           <div className="space-y-3 font-archivo text-sm text-[#111]">
             <div>
               <div className="text-[#444] mb-1 text-xs">Name</div>
-              <div className="font-medium text-[#000]">Name</div>
+              <div className="font-medium text-[#000]">{name}</div>
             </div>
             <div>
               <div className="text-[#444] mb-1 text-xs">Email</div>
-              <div className="font-medium text-[#000]">example@email.com</div>
+              <div className="font-medium text-[#000] break-all">{email}</div>
             </div>
           </div>
 
