@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { supabaseClient } from "../lib/supabaseClient";
 
 type SignInModalProps = {
   id: string;
@@ -9,6 +10,18 @@ type SignInModalProps = {
 };
 
 export default function SignInModal({ id, open, onClose }: SignInModalProps) {
+  const handleOAuthSignIn = async (provider: "google" | "discord") => {
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/auth/callback`
+        : "/auth/callback";
+
+    await supabaseClient.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo },
+    });
+  };
+
   return (
     <div
       id={id}
@@ -41,12 +54,12 @@ export default function SignInModal({ id, open, onClose }: SignInModalProps) {
               Create an account or sign in to start generating brand assets.
             </p>
           </div>
-          
         </div>
 
         <div className="mt-6 flex flex-col gap-3">
           <button
             type="button"
+            onClick={() => handleOAuthSignIn("google")}
             className="font-archivo flex items-center justify-center gap-3 rounded-xl border border-[#C68E17]/40 bg-[#C68E17]/40 px-4 py-3 text-sm font-medium text-[#000] shadow-sm transition hover:bg-[#C68E17]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7b39d6]"
           >
             <span className="inline-flex h-5 w-5 items-center justify-center">
@@ -62,6 +75,7 @@ export default function SignInModal({ id, open, onClose }: SignInModalProps) {
           </button>
           <button
             type="button"
+            onClick={() => handleOAuthSignIn("discord")}
             className="font-archivo flex items-center justify-center gap-3 rounded-xl border border-[#C68E17]/40 bg-[#C68E17]/40 px-4 py-3 text-sm font-medium text-[#000] shadow-sm transition hover:bg-[#C68E17]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7b39d6]"
           >
             <span className="inline-flex h-5 w-5 items-center justify-center">
