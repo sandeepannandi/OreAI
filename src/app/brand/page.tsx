@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2 } from "lucide-react";
 import { supabaseClient } from "../../lib/supabaseClient";
 import AccountSettingsModal from "../accountsettings";
+import CreateNewModal from "../createnewmodal";
 
 export default function BrandPage() {
   const [messages, setMessages] = useState<
@@ -20,9 +21,14 @@ export default function BrandPage() {
   const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const initialNewWorkspace = searchParams.get("new") === "1";
+  const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const accountModalId = useId();
+  const createNewModalId = useId();
   const profileRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<NodeJS.Timeout[]>([]);
   const router = useRouter();
@@ -60,6 +66,11 @@ export default function BrandPage() {
       const email = profile.email || "example@email.com";
       setUserName(displayName);
       setUserEmail(email);
+
+      // If user arrived with ?new=1 (e.g. first sign-in), start in new workspace mode
+      if (initialNewWorkspace) {
+        setIsNewWorkspace(true);
+      }
 
       if (isMounted) {
         setAuthChecking(false);
@@ -139,145 +150,183 @@ export default function BrandPage() {
           </div>
         </div>
 
-        {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-4">
-          {messages.length === 0 && (
-            <div className="flex flex-col items-center justify-center h-full text-center px-4">
-              <div className="font-playfair text-2xl font-medium text-[#C68E17] mb-2">
-                Welcome to Ore
-              </div>
-              <p className="font-archivo text-sm text-[#888] max-w-xs">
-                Start a conversation to refine your brand assets.
+        {!isNewWorkspace && (
+          <>
+            {/* Chat Messages */}
+            <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-4">
+              {messages.length === 0 && (
+                <div className="flex flex-col items-center justify-center h-full text-center px-4">
+                  <div className="font-playfair text-2xl font-medium text-[#C68E17] mb-2">
+                    Welcome to Ore
+                  </div>
+                  <p className="font-archivo text-sm text-[#888] max-w-xs">
+                    Start a conversation to refine your brand assets.
+                  </p>
+                </div>
+              )}
+
+              {messages.map((message, index) => (
+                <div
+                  key={index}
+                  className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${
+                      message.type === "user"
+                        ? "bg-[#C68E17] text-white"
+                        : "bg-[#1f1f1f] text-[#e0e0e0]"
+                    }`}
+                  >
+                    <p className="font-archivo text-sm leading-relaxed">{message.content}</p>
+                  </div>
+                </div>
+              ))}
+
+              {isThinking && (
+                <div className="flex justify-start px-1">
+                  <span className="font-archivo text-sm thinking-glow">
+                    {thinkingStage === "creating"
+                      ? "Creating..."
+                      : thinkingStage === "extracting"
+                      ? "Extracting..."
+                      : "Thinking..."}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Input Area */}
+            <div className="p-4">
+              <form onSubmit={handleSubmit} className="space-y-2">
+                <div>
+                  <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && e.ctrlKey) {
+                        e.preventDefault();
+                        sendMessage();
+                      }
+                    }}
+                    placeholder="Posters, merch, designs, anything..."
+                    rows={3}
+                    className="w-full font-archivo bg-[#fff]/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#777] focus:outline-none transition-colors resize-none"
+                  />
+                </div>
+                <div className="flex items-center justify-end gap-2 mb-3 relative">
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setDimensionOpen((prev) => !prev)}
+                      className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
+                      aria-haspopup="listbox"
+                      aria-expanded={dimensionOpen}
+                    >
+                      <Move className="w-3 h-3" />
+                      <span>{selectedDimension}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                    {dimensionOpen && (
+                      <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                        <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                          {[
+                            "Square (1:1)",
+                            "Portrait (2:3)",
+                            "Portrait (3:4)",
+                            "Social (4:5)",
+                            "Mobile (9:16)",
+                            "Landscape (3:2)",
+                            "Landscape (4:3)",
+                            "Classic (5:4)",
+                            "Widescreen (16:9)",
+                            "Cinematic (21:9)",
+                            "Auto (AI decides)",
+                          ].map((item) => (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDimension(item);
+                                setDimensionOpen(false);
+                              }}
+                              className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${
+                                selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
+                              }`}
+                              role="option"
+                              aria-selected={selectedDimension === item}
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-8 h-8 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors flex-shrink-0"
+                    aria-label="Send message"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </>
+        )}
+
+        {isNewWorkspace && (
+          <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col justify-center p-4 gap-4">
+              <p className="font-playfair text-xl font-medium text-[#C68E17] mb-1">
+                Paste a URL and leave it to Ore
               </p>
-            </div>
-          )}
-
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
-            >
-              <div
-                className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${
-                  message.type === "user"
-                    ? "bg-[#C68E17] text-white"
-                    : "bg-[#1f1f1f] text-[#e0e0e0]"
-                }`}
-              >
-                <p className="font-archivo text-sm leading-relaxed">{message.content}</p>
-              </div>
-            </div>
-          ))}
-
-          {isThinking && (
-            <div className="flex justify-start px-1">
-              <span className="font-archivo text-sm thinking-glow">
-                {thinkingStage === "creating"
-                  ? "Creating..."
-                  : thinkingStage === "extracting"
-                  ? "Extracting..."
-                  : "Thinking..."}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Input Area */}
-        <div className="p-4">
-          <form onSubmit={handleSubmit} className="space-y-2">
-            <div>
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && e.ctrlKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-                placeholder="Posters, merch, designs, anything..."
-                rows={3}
-                className="w-full font-archivo bg-[#fff]/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#777] focus:outline-none transition-colors resize-none"
-              />
-            </div>
-            <div className="flex items-center justify-end gap-2 mb-3 relative">
-              <div className="relative">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="https://yourwebsite.com"
+                  className="flex-1 font-archivo bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#777] focus:outline-none"
+                />
                 <button
                   type="button"
-                  onClick={() => setDimensionOpen((prev) => !prev)}
-                  className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
-                  aria-haspopup="listbox"
-                  aria-expanded={dimensionOpen}
+                  className="w-9 h-9 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors"
                 >
-                  <Move className="w-3 h-3" />
-                  <span>{selectedDimension}</span>
                   <svg
-                    viewBox="0 0 24 24"
-                    className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                    viewBox="0 0 25 25"
+                    className="h-5 w-5 text-white"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    <path d="M6 9l6 6 6-6" />
+                    <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
                   </svg>
                 </button>
-                {dimensionOpen && (
-                  <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
-                    <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
-                      {[
-                        "Square (1:1)",
-                        "Portrait (2:3)",
-                        "Portrait (3:4)",
-                        "Social (4:5)",
-                        "Mobile (9:16)",
-                        "Landscape (3:2)",
-                        "Landscape (4:3)",
-                        "Classic (5:4)",
-                        "Widescreen (16:9)",
-                        "Cinematic (21:9)",
-                        "Auto (AI decides)",
-                      ].map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => {
-                            setSelectedDimension(item);
-                            setDimensionOpen(false);
-                          }}
-                          className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${
-                            selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
-                          }`}
-                          role="option"
-                          aria-selected={selectedDimension === item}
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
-              <button
-                type="submit"
-                className="w-8 h-8 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors flex-shrink-0"
-                aria-label="Send message"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
-                </svg>
-              </button>
             </div>
-          </form>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Right Main Section */}
@@ -286,9 +335,13 @@ export default function BrandPage() {
         <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
           <div className="flex items-center gap-4"></div>
           <div className="flex items-center gap-5" ref={profileRef}>
-            <button className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors">
+            <button
+              type="button"
+              onClick={() => setIsCreateNewOpen(true)}
+              className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
+            >
               <Plus className="w-4 h-4" />
-              Create New
+              <span>Create New</span>
             </button>
             <div className="relative">
               <button
@@ -402,6 +455,18 @@ export default function BrandPage() {
         onClose={() => setIsAccountOpen(false)}
         name={userName}
         email={userEmail}
+      />
+      <CreateNewModal
+        id={createNewModalId}
+        open={isCreateNewOpen}
+        onClose={() => setIsCreateNewOpen(false)}
+        onConfirm={() => {
+          setIsNewWorkspace(true);
+          setMessages([]);
+          setInput("");
+          setIsThinking(false);
+          setThinkingStage(null);
+        }}
       />
     </div>
   );

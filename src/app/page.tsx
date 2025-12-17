@@ -21,6 +21,7 @@ export default function Home() {
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const [isAuthed, setIsAuthed] = useState(false);
   const modalId = useId();
   const pricingModalId = useId();
@@ -134,11 +135,33 @@ export default function Home() {
                 aria-label="Website URL"
                 placeholder="https://yourwebsite.com"
                 className="flex-1 font-archivo bg-transparent text-[16px] text-[#000] ml-2 placeholder:text-[#b0b0b0] focus-visible:outline-none"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
               />
               <button
                 type="button"
                 className="grid h-10 w-10 place-items-center rounded-lg bg-[#C68E17] text-white hover:bg-[#C68E17]/90 transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C68E17]"
                 aria-label="Submit website"
+                onClick={async () => {
+                  const value = websiteUrl.trim();
+                  const lower = value.toLowerCase();
+                  const httpsPrefix = "https://";
+
+                  // url parsing
+                  if (!lower.startsWith(httpsPrefix)) {
+                    return;
+                  }
+
+                  const rest = value.slice(httpsPrefix.length);
+                  const host = rest.split("/")[0]; // up to first slash
+                  if (!host || !host.includes(".")) {
+                    return;
+                  }
+                  const { data } = await supabaseClient.auth.getSession();
+                  if (!data.session) {
+                    setIsModalOpen(true);
+                  }
+                }}
               >
                 <ArrowIcon />
               </button>
