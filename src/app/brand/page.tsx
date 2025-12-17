@@ -25,6 +25,7 @@ export default function BrandPage() {
   const searchParams = useSearchParams();
   const initialNewWorkspace = searchParams.get("new") === "1";
   const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
+  const [newWorkspaceUrl, setNewWorkspaceUrl] = useState("");
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const accountModalId = useId();
@@ -305,10 +306,29 @@ export default function BrandPage() {
                   type="text"
                   placeholder="https://yourwebsite.com"
                   className="flex-1 font-archivo bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#777] focus:outline-none"
+                  value={newWorkspaceUrl}
+                  onChange={(e) => setNewWorkspaceUrl(e.target.value)}
                 />
                 <button
                   type="button"
                   className="w-9 h-9 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors"
+                  onClick={() => {
+                    const trimmed = newWorkspaceUrl.trim();
+                    if (!trimmed.startsWith("https://")) {
+                      return;
+                    }
+                    try {
+                      const url = new URL(trimmed);
+                      const host = url.hostname;
+                      if (!host || !host.includes(".")) {
+                        return;
+                      }
+                      setIsNewWorkspace(false);
+                    } catch {
+                      // invalid URL, do nothing
+                      return;
+                    }
+                  }}
                 >
                   <svg
                     aria-hidden="true"

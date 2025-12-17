@@ -3,15 +3,29 @@
 import Image from "next/image";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { supabaseClient } from "../../../lib/supabaseClient";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
+    let isMounted = true;
+
+    const handleCallback = async () => {
+      // Let Supabase process the OAuth callback hash and persist the session
+      await supabaseClient.auth.getSession();
+
+      if (!isMounted) return;
+
+      // After the session is stored, go to the brand page (new workspace)
       router.replace("/brand?new=1");
-    }, 1500);
-    return () => clearTimeout(timeout);
+    };
+
+    void handleCallback();
+
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   return (
