@@ -13,9 +13,30 @@ export default function AuthCallbackPage() {
 
     const handleCallback = async () => {
       // Let Supabase process the OAuth callback hash and persist the session
-      await supabaseClient.auth.getSession();
+      const { data: sessionData } = await supabaseClient.auth.getSession();
 
       if (!isMounted) return;
+
+      // Insert user email into the users table
+      if (sessionData.session?.access_token) {
+        try {
+          const response = await fetch("/api/auth/insert-user", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              accessToken: sessionData.session.access_token,
+            }),
+          });
+
+          if (!response.ok) {
+            console.error("Failed to insert user into database:", await response.text());
+          }
+        } catch (error) {
+          console.error("Error calling insert-user API:", error);
+        }
+      }
 
       // After the session is stored, go to the brand page (new workspace)
       router.replace("/brand?new=1");
