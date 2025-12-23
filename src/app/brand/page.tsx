@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2 } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen } from "lucide-react";
 import { supabaseClient } from "../../lib/supabaseClient";
 import AccountSettingsModal from "../accountsettings";
 import CreateNewModal from "../createnewmodal";
+import CuratedModal from "../curatedmodal";
 
 export default function BrandPage() {
   const [messages, setMessages] = useState<
@@ -22,6 +23,9 @@ export default function BrandPage() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
+  const [isIdeasOpen, setIsIdeasOpen] = useState(false);
+  const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
+  const [isCuratedOpen, setIsCuratedOpen] = useState(false);
   const searchParams = useSearchParams();
   const initialNewWorkspace = searchParams.get("new") === "1";
   const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
@@ -155,16 +159,6 @@ export default function BrandPage() {
           <>
             {/* Chat Messages */}
             <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-4">
-              {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-full text-center px-4">
-                  <div className="font-playfair text-2xl font-medium text-[#C68E17] mb-2">
-                    Welcome to Ore
-                  </div>
-                  <p className="font-archivo text-sm text-[#888] max-w-xs">
-                    Start a conversation to refine your brand assets.
-                  </p>
-                </div>
-              )}
 
               {messages.map((message, index) => (
                 <div
@@ -172,11 +166,10 @@ export default function BrandPage() {
                   className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${
-                      message.type === "user"
-                        ? "bg-[#C68E17] text-white"
-                        : "bg-[#1f1f1f] text-[#e0e0e0]"
-                    }`}
+                    className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${message.type === "user"
+                      ? "bg-[#C68E17] text-white"
+                      : "bg-[#1f1f1f] text-[#e0e0e0]"
+                      }`}
                   >
                     <p className="font-archivo text-sm leading-relaxed">{message.content}</p>
                   </div>
@@ -189,109 +182,14 @@ export default function BrandPage() {
                     {thinkingStage === "creating"
                       ? "Creating..."
                       : thinkingStage === "extracting"
-                      ? "Extracting..."
-                      : "Thinking..."}
+                        ? "Extracting..."
+                        : "Thinking..."}
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Input Area */}
-            <div className="p-4">
-              <form onSubmit={handleSubmit} className="space-y-2">
-                <div>
-                  <textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && e.ctrlKey) {
-                        e.preventDefault();
-                        sendMessage();
-                      }
-                    }}
-                    placeholder="Posters, merch, designs, anything..."
-                    rows={3}
-                    className="w-full font-archivo bg-[#fff]/20 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#777] focus:outline-none transition-colors resize-none"
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-2 mb-3 relative">
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setDimensionOpen((prev) => !prev)}
-                      className="font-archivo text-xs text-[#888] px-3 py-1.5 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1"
-                      aria-haspopup="listbox"
-                      aria-expanded={dimensionOpen}
-                    >
-                      <Move className="w-3 h-3" />
-                      <span>{selectedDimension}</span>
-                      <svg
-                        viewBox="0 0 24 24"
-                        className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </button>
-                    {dimensionOpen && (
-                      <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
-                        <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
-                          {[
-                            "Square (1:1)",
-                            "Portrait (2:3)",
-                            "Portrait (3:4)",
-                            "Social (4:5)",
-                            "Mobile (9:16)",
-                            "Landscape (3:2)",
-                            "Landscape (4:3)",
-                            "Classic (5:4)",
-                            "Widescreen (16:9)",
-                            "Cinematic (21:9)",
-                            "Auto (AI decides)",
-                          ].map((item) => (
-                            <button
-                              key={item}
-                              type="button"
-                              onClick={() => {
-                                setSelectedDimension(item);
-                                setDimensionOpen(false);
-                              }}
-                              className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${
-                                selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
-                              }`}
-                              role="option"
-                              aria-selected={selectedDimension === item}
-                            >
-                              {item}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-8 h-8 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors flex-shrink-0"
-                    aria-label="Send message"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
-                    </svg>
-                  </button>
-                </div>
-              </form>
-            </div>
+
           </>
         )}
 
@@ -350,7 +248,7 @@ export default function BrandPage() {
       </div>
 
       {/* Right Main Section */}
-      <div className="flex-1 flex flex-col bg-[#000]">
+      <div className="flex-1 flex flex-col bg-[#000] relative">
         {/* Top Bar */}
         <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
           <div className="flex items-center gap-4"></div>
@@ -423,7 +321,7 @@ export default function BrandPage() {
         </div>
 
         {/* Main Preview Area */}
-        <div className="flex-1 flex items-center justify-center p-8">
+        <div className="flex-1 flex items-center justify-center p-8 relative">
           <div className="text-center">
             <div className="mb-6 opacity-20">
               <Image
@@ -439,6 +337,185 @@ export default function BrandPage() {
             </p>
           </div>
         </div>
+
+        {/* Floating Input Area */}
+        {!isNewWorkspace && (
+          <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-0 z-50">
+            <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
+              {isIdeasOpen && (
+                <div className="mb-3 flex items-start gap-2 border-b border-[#333]/50 pb-2">
+                  <div className="flex-1 flex overflow-x-auto gap-2 scroll-hidden">
+                    <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                      <BarChart3 className="w-3.5 h-3.5" /> Infographic
+                    </button>
+                    <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                      <Hash className="w-3.5 h-3.5" /> Social Post
+                    </button>
+                    <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                      <FileText className="w-3.5 h-3.5" /> Blog Header
+                    </button>
+                    <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                      <Megaphone className="w-3.5 h-3.5" /> Ad
+                    </button>
+                    <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                      <Layout className="w-3.5 h-3.5" /> Profile Banner
+                    </button>
+                  </div>
+                  <div className="relative flex-shrink-0">
+                    <button
+                      onClick={() => setIsMoreIdeasOpen(!isMoreIdeasOpen)}
+                      className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] text-xs flex items-center gap-2 transition-colors ${isMoreIdeasOpen ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" /> More
+                    </button>
+                    {isMoreIdeasOpen && (
+                      <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1a1a1a] border border-[#333] rounded-xl flex flex-col p-1 z-50 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
+
+                        <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                          <Package className="w-3.5 h-3.5" /> Product Shot
+                        </button>
+                        <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                          <Shirt className="w-3.5 h-3.5" /> Merchandise
+                        </button>
+                        <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                          <Bell className="w-3.5 h-3.5" /> Announcement
+                        </button>
+                        <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                          <Quote className="w-3.5 h-3.5" /> Quote Card
+                        </button>
+                        <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                          <BookOpen className="w-3.5 h-3.5" /> Editorial
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              <form onSubmit={handleSubmit} className="space-y-2">
+                <div>
+                  <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && e.ctrlKey) {
+                        e.preventDefault();
+                        sendMessage();
+                      }
+                    }}
+                    placeholder="Posters, merch, designs, anything..."
+                    rows={3}
+                    className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <div className="relative group">
+                      <button
+                        type="button"
+                        onClick={() => setIsIdeasOpen(!isIdeasOpen)}
+                        className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${isIdeasOpen ? 'bg-[#1a1a1a] text-white' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                        aria-label="Ideas"
+                      >
+                        <Lightbulb className="w-4 h-4" strokeWidth={2} fill={isIdeasOpen ? "currentColor" : "none"} />
+                      </button>
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                        Ideas
+                      </div>
+                    </div>
+                    <div className="relative group">
+                      <button
+                        type="button"
+                        onClick={() => setIsCuratedOpen(true)}
+                        className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
+                        aria-label="Star"
+                      >
+                        <Star className="w-4 h-4" strokeWidth={2} />
+                      </button>
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                        Curated Aesthetics
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setDimensionOpen((prev) => !prev)}
+                        className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                        aria-haspopup="listbox"
+                        aria-expanded={dimensionOpen}
+                      >
+                        <Move className="w-3.5 h-3.5" />
+                        <span>{selectedDimension}</span>
+                        <svg
+                          viewBox="0 0 24 24"
+                          className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </button>
+                      {dimensionOpen && (
+                        <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                          <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                            {[
+                              "Square (1:1)",
+                              "Portrait (2:3)",
+                              "Portrait (3:4)",
+                              "Social (4:5)",
+                              "Mobile (9:16)",
+                              "Landscape (3:2)",
+                              "Landscape (4:3)",
+                              "Classic (5:4)",
+                              "Widescreen (16:9)",
+                              "Cinematic (21:9)",
+                              "Auto (AI decides)",
+                            ].map((item) => (
+                              <button
+                                key={item}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDimension(item);
+                                  setDimensionOpen(false);
+                                }}
+                                className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
+                                  }`}
+                                role="option"
+                                aria-selected={selectedDimension === item}
+                              >
+                                {item}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-9 h-9 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-all flex-shrink-0 shadow-lg hover:shadow-[#C68E17]/20"
+                      aria-label="Send message"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4 text-white"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-4 p-3 border-t border-[#aeaeae]/20">
@@ -487,6 +564,10 @@ export default function BrandPage() {
           setIsThinking(false);
           setThinkingStage(null);
         }}
+      />
+      <CuratedModal
+        open={isCuratedOpen}
+        onClose={() => setIsCuratedOpen(false)}
       />
     </div>
   );
