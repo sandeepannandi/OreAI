@@ -29,7 +29,7 @@ export default function BrandPage() {
   const searchParams = useSearchParams();
   const initialNewWorkspace = searchParams.get("new") === "1";
   const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
-  const [newWorkspaceUrl, setNewWorkspaceUrl] = useState("");
+
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const accountModalId = useId();
@@ -140,7 +140,7 @@ export default function BrandPage() {
   return (
     <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
       {/* Left Chat Section */}
-      <div className="w-full md:w-[380px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
+      <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
         {/* Header */}
         <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3">
           <div className="flex items-center gap-3">
@@ -158,93 +158,13 @@ export default function BrandPage() {
         {!isNewWorkspace && (
           <>
             {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-4">
 
-              {messages.map((message, index) => (
-                <div
-                  key={index}
-                  className={`flex ${message.type === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[80%] rounded-lg px-3 py-2 break-words ${message.type === "user"
-                      ? "bg-[#C68E17] text-white"
-                      : "bg-[#1f1f1f] text-[#e0e0e0]"
-                      }`}
-                  >
-                    <p className="font-archivo text-sm leading-relaxed">{message.content}</p>
-                  </div>
-                </div>
-              ))}
-
-              {isThinking && (
-                <div className="flex justify-start px-1">
-                  <span className="font-archivo text-sm thinking-glow">
-                    {thinkingStage === "creating"
-                      ? "Creating..."
-                      : thinkingStage === "extracting"
-                        ? "Extracting..."
-                        : "Thinking..."}
-                  </span>
-                </div>
-              )}
-            </div>
 
 
           </>
         )}
 
-        {isNewWorkspace && (
-          <div className="flex-1 flex flex-col">
-            <div className="flex-1 flex flex-col justify-center p-4 gap-4">
-              <p className="font-playfair text-xl font-medium text-[#C68E17] mb-1">
-                Paste a URL and leave it to Ore
-              </p>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="https://yourwebsite.com"
-                  className="flex-1 font-archivo bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#777] focus:outline-none"
-                  value={newWorkspaceUrl}
-                  onChange={(e) => setNewWorkspaceUrl(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="w-9 h-9 bg-[#C68E17] hover:bg-[#b07d14] rounded-lg flex items-center justify-center transition-colors"
-                  onClick={() => {
-                    const trimmed = newWorkspaceUrl.trim();
-                    if (!trimmed.startsWith("https://")) {
-                      return;
-                    }
-                    try {
-                      const url = new URL(trimmed);
-                      const host = url.hostname;
-                      if (!host || !host.includes(".")) {
-                        return;
-                      }
-                      setIsNewWorkspace(false);
-                    } catch {
-                      // invalid URL, do nothing
-                      return;
-                    }
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 25 25"
-                    className="h-5 w-5 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 4.75v14.5M12 4.75l5.25 5.25M12 4.75 6.75 10" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+
       </div>
 
       {/* Right Main Section */}
