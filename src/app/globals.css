@@ -132,3 +132,22 @@ a {
 .custom-scrollbar-light::-webkit-scrollbar-thumb:hover {
   background: #b07d14;
 }
+
+/* Animations for Extracting Assets */
+@keyframes appearFromFront {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateZ(0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+    filter: blur(0);
+  }
+}
+
+.animate-appear {
+  opacity: 0;
+  animation: appearFromFront 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
