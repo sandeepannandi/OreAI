@@ -7,7 +7,7 @@ type CreateNewModalProps = {
   id: string;
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: (url?: string) => void;
 };
 
 export default function CreateNewModal({
@@ -125,7 +125,7 @@ export default function CreateNewModal({
                       return;
                     }
                     // Valid URL
-                    onConfirm(); // In a real app we might pass the URL here
+                    onConfirm(trimmed); // Pass the URL here
                     onClose();
                   } catch {
                     // invalid URL, do nothing (or show error)

@@ -26,6 +26,8 @@ export default function BrandPage() {
   const [isIdeasOpen, setIsIdeasOpen] = useState(false);
   const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
   const [isCuratedOpen, setIsCuratedOpen] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractionUrl, setExtractionUrl] = useState("");
   const searchParams = useSearchParams();
   const initialNewWorkspace = searchParams.get("new") === "1";
   const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
@@ -140,126 +142,267 @@ export default function BrandPage() {
   return (
     <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
       {/* Left Chat Section */}
-      <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
-        {/* Header */}
-        <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/icon.png"
-              alt="Ore logo"
-              width={24}
-              height={24}
-              className="h-6 w-6 rounded-md"
-            />
-            <span className="font-archivo text-lg font-semibold text-[#fff]">Ore</span>
+      {!isExtracting && (
+        <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
+          {/* Header */}
+          <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/icon.png"
+                alt="Ore logo"
+                width={24}
+                height={24}
+                className="h-6 w-6 rounded-md"
+              />
+              <span className="font-archivo text-lg font-semibold text-[#fff]">Ore</span>
+            </div>
           </div>
+
+          {!isNewWorkspace && (
+            <>
+              {/* Chat Messages */}
+
+
+
+            </>
+          )}
         </div>
+      )}
 
-        {!isNewWorkspace && (
-          <>
-            {/* Chat Messages */}
-
-
-
-          </>
-        )}
-
-
-      </div>
 
       {/* Right Main Section */}
       <div className="flex-1 flex flex-col bg-[#000] relative">
         {/* Top Bar */}
-        <div className="flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
-          <div className="flex items-center gap-4"></div>
-          <div className="flex items-center gap-5" ref={profileRef}>
-            <button
-              type="button"
-              onClick={() => setIsCreateNewOpen(true)}
-              className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create New</span>
-            </button>
-            <div className="relative">
+        {!isExtracting && (
+          <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
+            <div className="flex items-center gap-4"></div>
+            <div className="flex items-center gap-5" ref={profileRef}>
               <button
                 type="button"
-                onClick={() => setIsProfileOpen((prev) => !prev)}
-                className="h-9 w-9 mt-2 rounded-full overflow-hidden border border-[#C68E17]/50 bg-[#111]"
-                aria-haspopup="menu"
-                aria-expanded={isProfileOpen}
+                onClick={() => setIsCreateNewOpen(true)}
+                className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
               >
-                <Image
-                  src="/uploads/pfp.webp"
-                  alt="Profile"
-                  width={38}
-                  height={38}
-                  className="h-full w-full mt-[3px] object-cover"
-                  priority
-                />
+                <Plus className="w-4 h-4" />
+                <span>Create New</span>
               </button>
-              {isProfileOpen && (
-                <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100">
-                  <div className="px-4 py-3 border-b border-[#1f1f1f]">
-                    <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
-                    <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsProfileOpen((prev) => !prev)}
+                  className="h-9 w-9 mt-2 rounded-full overflow-hidden border border-[#C68E17]/50 bg-[#111]"
+                  aria-haspopup="menu"
+                  aria-expanded={isProfileOpen}
+                >
+                  <Image
+                    src="/uploads/pfp.webp"
+                    alt="Profile"
+                    width={38}
+                    height={38}
+                    className="h-full w-full mt-[3px] object-cover"
+                    priority
+                  />
+                </button>
+                {isProfileOpen && (
+                  <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-50">
+                    <div className="px-4 py-3 border-b border-[#1f1f1f]">
+                      <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
+                      <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
+                    </div>
+                    <div className="py-1 px-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsProfileOpen(false);
+                          setIsAccountOpen(true);
+                        }}
+                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                      >
+                        <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
+                      </button>
+                      <button
+                        type="button"
+                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                      >
+                        <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
+                      </button>
+                      <button
+                        type="button"
+                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                      >
+                        <Mail className="w-4 h-4 text-[#cfcfcf]" /> Contact
+                      </button>
+                      <button
+                        type="button"
+                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
+                      >
+                        <LogOut className="w-4 h-4" /> Sign Out
+                      </button>
+                    </div>
                   </div>
-                  <div className="py-1 px-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsProfileOpen(false);
-                        setIsAccountOpen(true);
-                      }}
-                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                    >
-                      <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
-                    </button>
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                    >
-                      <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
-                    </button>
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                    >
-                      <Mail className="w-4 h-4 text-[#cfcfcf]" /> Contact
-                    </button>
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
-                    >
-                      <LogOut className="w-4 h-4" /> Sign Out
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Main Preview Area */}
-        <div className="flex-1 flex items-center justify-center p-8 relative">
-          <div className="text-center">
-            <div className="mb-6 opacity-20">
-              <Image
-                src="/icon.png"
-                alt="Ore logo"
-                width={120}
-                height={120}
-                className="h-30 w-30 mx-auto"
-              />
+        {!isExtracting ? (
+          <div className="flex-1 flex items-center justify-center p-8 relative">
+            <div className="text-center">
+              <div className="mb-6 opacity-20">
+                <Image
+                  src="/icon.png"
+                  alt="Ore logo"
+                  width={120}
+                  height={120}
+                  className="h-30 w-30 mx-auto"
+                />
+              </div>
+              <p className="font-archivo text-lg text-[#666]">
+                Your preview will appear here
+              </p>
             </div>
-            <p className="font-archivo text-lg text-[#666]">
-              Your preview will appear here
-            </p>
           </div>
-        </div>
+        ) : (
+          <div className="flex-1 bg-[#000] flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden">
+            <h1 className="text-4xl font-playfair text-white mb-16 text-center tracking-tight">Extracting your brand identity</h1>
+
+            <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* Card 1: Logo Placeholder */}
+              <div className="aspect-[3/2] bg-[#111] rounded-2xl flex items-center justify-center overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition-all">
+                <div className="w-4/5 h-4/5 bg-white rounded-xl flex items-center justify-center shadow-inner">
+                  <div className="text-8xl font-archivo font-bold text-black flex items-center justify-center">
+                    <span className="text-black">{`{`}</span>
+                    <span className="mx-2">B</span>
+                    <span className="text-black">{`}`}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Description */}
+              <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center transition-all">
+                <p className="font-archivo text-[#ccc] text-[16px] leading-relaxed">
+                  Bootstrap is a powerful, extensible, and feature-packed frontend toolkit. It enables developers to build and customize fast, responsive websites utilizing Sass, prebuilt grid systems, components, and robust JavaScript plugins.
+                </p>
+              </div>
+
+              {/* Card 3: Link Preview */}
+              <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-center transition-all">
+                <div className="flex items-center gap-3 mb-0 bg-[#1a1a1a] border border-[#222] rounded-tl-md rounded-tr-md px-3 py-[8px] w-fit">
+                  <div className="w-5 h-5 bg-[#6f42c1] rounded flex items-center justify-center text-[10px] font-bold text-white shadow-lg">B</div>
+                  <span className="text-[12px] font-archivo font-medium text-white">Bootstrap · The most popular HTM...</span>
+                </div>
+                <div className="flex items-center gap-2 text-[#888] bg-[#080808] border border-[#222] rounded-bl-md rounded-br-md rounded-tr-md px-4 py-3 w-full">
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span className="text-sm font-archivo text-[#aaa]">{extractionUrl.replace("https://", "")}</span>
+                </div>
+              </div>
+
+              {/* Tagline & Fonts Column */}
+              <div className="flex flex-col gap-3">
+                {/* Card 4: Tagline */}
+                <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-start transition-all">
+                  <span className="font-playfair text-[#888] text-[18px]  mb-6">Tagline</span>
+                  <p className="font-playfair text-2xl font-medium text-white italic leading-tight">
+                    "Build fast, responsive sites with Bootstrap."
+                  </p>
+                </div>
+
+                {/* Card: Fonts */}
+                <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-start transition-all">
+                  <span className="font-playfair text-[#888] text-[18px] mb-6">Fonts</span>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between border-b border-[#222] pb-3">
+                      <span className="font-archivo text-white text-md font-medium">Archivo</span>
+                      <span className="text-[#555] text-sm italic">Sans Serif</span>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-[#222] pb-3">
+                      <span className="font-playfair text-white text-md font-medium">Playfair Display</span>
+                      <span className="text-[#555] text-sm italic">Serif</span>
+                    </div>
+                    <div className="flex items-center justify-between pb-1">
+                      <span className="font-geist text-white text-md font-medium">Geist</span>
+                      <span className="text-[#555] text-sm italic">Sans Serif</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 5: Screenshot Placeholder */}
+              <div className="bg-[#000] rounded-2xl overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] relative transition-all h-full min-h-[300px]">
+                <Image
+                  src="/screenshot.png"
+                  alt="Website Screenshot"
+                  fill
+                  className="object-cover opacity-80"
+                />
+              </div>
+
+              {/* Checklist & Colors Column */}
+              <div className="flex flex-col gap-3">
+                {/* Card 6: Checklist */}
+                <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col transition-all">
+                  <h3 className="font-playfair text-[#888] text-[18px] mb-8">Understanding the brand</h3>
+                  <div className="space-y-4 flex-1">
+                    <div className="flex items-center gap-4">
+                      <div className="w-5 h-5 bg-[#1a1a1a] border border-[#333] rounded-full flex items-center justify-center">
+                        <svg viewBox="0 0 24 24" className="w-3 h-3 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="3">
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      </div>
+                      <span className="font-archivo text-[14px] text-[#ccc]">Mapping visual patterns</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-5 h-5 bg-[#1a1a1a] border border-[#333] rounded-full flex items-center justify-center">
+                        <svg viewBox="0 0 24 24" className="w-3 h-3 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="3">
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      </div>
+                      <span className="font-archivo text-[14px] text-[#ccc]">Capturing the color palette</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-5 h-5 border-[1.5px] border-[#333] rounded-full flex items-center justify-center animate-spin">
+                        <div className="w-full h-full border-t-2 border-[#C68E17] rounded-full"></div>
+                      </div>
+                      <span className="font-archivo text-[14px] text-[#ccc]">Learning the aesthetics</span>
+                    </div>
+                  </div>
+
+
+                </div>
+
+                {/* Card 7: Colors */}
+                <div className="bg-[#111] rounded-2xl p-8 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col transition-all">
+                  <span className="font-playfair text-[#888] text-[18px] mb-6">Colors</span>
+                  <div className="grid grid-cols-5 gap-3">
+                    <div className="flex flex-col gap-2">
+                      <div className="w-full aspect-square w-[40px] h-[40px] bg-[#6f42c1] rounded-md border border-[#333] shadow-lg"></div>
+                      <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-wider">#6F42C1</span>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="w-full aspect-square w-[40px] h-[40px] bg-[#111] rounded-md border border-[#333] shadow-lg"></div>
+                      <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-wider">#111111</span>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="w-full aspect-square w-[40px] h-[40px] bg-[#C68E17] rounded-md border border-[#333] shadow-lg"></div>
+                      <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-wider">#C68E17</span>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="w-full aspect-square w-[40px] h-[40px] bg-[#0a0a0a] rounded-md border border-[#333] shadow-lg"></div>
+                      <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-wider">#0A0A0A</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Floating Input Area */}
-        {!isNewWorkspace && (
+        {!isNewWorkspace && !isExtracting && (
           <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-0 z-50">
             <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
               {isIdeasOpen && (
@@ -438,33 +581,35 @@ export default function BrandPage() {
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-4 p-3 border-t border-[#aeaeae]/20">
-          <Link
-            href="#"
-            className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+        {!isExtracting && (
+          <div className="flex items-center justify-end gap-4 p-3 border-t border-[#aeaeae]/20">
+            <Link
+              href="#"
+              className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
-            </svg>
-            Help Center
-          </Link>
-          <Link
-            href="#"
-            className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
-          >
-            <svg viewBox="0 0 71 55" className="w-4 h-4" fill="currentColor">
-              <path d="M60.1 4.7A58.7 58.7 0 0 0 45.5.8c-.4.8-.8 1.8-1.2 2.7a56.5 56.5 0 0 0-17.6 0A25 25 0 0 0 25.5.8 58.5 58.5 0 0 0 11 4.8C1.6 18.4-.2 31.7.6 44.8c5.3 3.9 10.4 6.2 15.5 7.7 1.2-1.7 2.3-3.4 3.2-5.3-1.8-.7-3.6-1.6-5.3-2.7a43 43 0 0 0 3-1.4c10 4.6 20.8 4.6 30.7 0 1 .5 2 1 3 1.4a34 34 0 0 1-5.4 2.7c.9 1.9 2 3.6 3.2 5.3 5-1.5 10.2-3.8 15.5-7.7.9-14.7-2.5-27.8-8.9-40Zm-36.6 32c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Zm23 0c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Z" />
-            </svg>
-            Join our Community
-          </Link>
-        </div>
+              <svg
+                viewBox="0 0 24 24"
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+              </svg>
+              Help Center
+            </Link>
+            <Link
+              href="#"
+              className="font-archivo text-xs text-[#888] hover:text-[#C68E17] flex items-center gap-1 transition-colors"
+            >
+              <svg viewBox="0 0 71 55" className="w-4 h-4" fill="currentColor">
+                <path d="M60.1 4.7A58.7 58.7 0 0 0 45.5.8c-.4.8-.8 1.8-1.2 2.7a56.5 56.5 0 0 0-17.6 0A25 25 0 0 0 25.5.8 58.5 58.5 0 0 0 11 4.8C1.6 18.4-.2 31.7.6 44.8c5.3 3.9 10.4 6.2 15.5 7.7 1.2-1.7 2.3-3.4 3.2-5.3-1.8-.7-3.6-1.6-5.3-2.7a43 43 0 0 0 3-1.4c10 4.6 20.8 4.6 30.7 0 1 .5 2 1 3 1.4a34 34 0 0 1-5.4 2.7c.9 1.9 2 3.6 3.2 5.3 5-1.5 10.2-3.8 15.5-7.7.9-14.7-2.5-27.8-8.9-40Zm-36.6 32c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Zm23 0c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Z" />
+              </svg>
+              Join our Community
+            </Link>
+          </div>
+        )}
       </div>
       <AccountSettingsModal
         id={accountModalId}
@@ -477,12 +622,17 @@ export default function BrandPage() {
         id={createNewModalId}
         open={isCreateNewOpen}
         onClose={() => setIsCreateNewOpen(false)}
-        onConfirm={() => {
-          setIsNewWorkspace(true);
-          setMessages([]);
-          setInput("");
-          setIsThinking(false);
-          setThinkingStage(null);
+        onConfirm={(url) => {
+          if (url) {
+            setExtractionUrl(url);
+            setIsExtracting(true);
+          } else {
+            setIsNewWorkspace(true);
+            setMessages([]);
+            setInput("");
+            setIsThinking(false);
+            setThinkingStage(null);
+          }
         }}
       />
       <CuratedModal
