@@ -10,6 +10,7 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
   --font-archivo: var(--font-archivo);
+  --font-geist: var(--font-geist);
 }
 
 *,
@@ -74,6 +75,7 @@ a {
 .scroll-hidden {
   scrollbar-width: none;
 }
+
 .scroll-hidden::-webkit-scrollbar {
   display: none;
 }
@@ -91,6 +93,7 @@ a {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -104,10 +107,12 @@ a {
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(300%);
   }
 }
+
 /* Light scrollbar for modals */
 .custom-scrollbar-light {
   scrollbar-width: thin;
@@ -131,23 +136,4 @@ a {
 
 .custom-scrollbar-light::-webkit-scrollbar-thumb:hover {
   background: #b07d14;
-}
-
-/* Animations for Extracting Assets */
-@keyframes appearFromFront {
-  0% {
-    opacity: 0;
-    transform: scale(0.9) translateZ(0);
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateZ(0);
-    filter: blur(0);
-  }
-}
-
-.animate-appear {
-  opacity: 0;
-  animation: appearFromFront 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
