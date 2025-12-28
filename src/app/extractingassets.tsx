@@ -3,6 +3,17 @@
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Loader2 } from "lucide-react";
+
+type ScrapedData = {
+    title?: string;
+    logo?: string;
+    description?: string;
+    tagline?: string;
+    fonts?: string[];
+    colors?: string[];
+    screenshot?: string;
+};
 
 type ExtractingAssetsProps = {
     extractionUrl: string;
@@ -10,19 +21,82 @@ type ExtractingAssetsProps = {
 
 export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProps) {
     const [phase, setPhase] = useState<"initial" | "centered" | "top" | "revealed">("initial");
+    const [data, setData] = useState<ScrapedData | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [isDataReady, setIsDataReady] = useState(false);
 
     useEffect(() => {
-        // Timeline for the sequence
+        // Phase sequence
         const timer1 = setTimeout(() => setPhase("centered"), 100);
-        const timer2 = setTimeout(() => setPhase("top"), 2000); // Give it time to be seen centered
-        const timer3 = setTimeout(() => setPhase("revealed"), 3200); // Start cards after travel finishes
+        const timer2 = setTimeout(() => setPhase("top"), 2000);
+
+        // Fetch scraper data
+        const fetchData = async () => {
+            try {
+                let scraperUrl = process.env.NEXT_PUBLIC_SCRAPER_URL?.trim();
+
+                if (!scraperUrl) {
+                    throw new Error("Scraper URL not configured. Please check your .env file.");
+                }
+
+                if (!scraperUrl.startsWith('http')) {
+                    scraperUrl = `https://${scraperUrl}`;
+                }
+
+                // Remove trailing slash and ensure it ends with /api/scrape
+                const baseUrl = scraperUrl.replace(/\/$/, "");
+                const endpoint = baseUrl.endsWith("/api/scrape") ? baseUrl : `${baseUrl}/api/scrape`;
+
+                console.log("Final Fetching URL:", endpoint);
+
+                const body = JSON.stringify({ url: extractionUrl });
+                console.log("Payload:", body);
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body
+                });
+
+                console.log("Response status:", response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("Scraper error response:", errorText);
+                    throw new Error(`Extraction failed: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                console.log("Scraped data received:", result);
+
+                // Result structure is { success: true, data: brandData }
+                if (result.success && result.data) {
+                    setData(result.data);
+                    setIsDataReady(true);
+                } else {
+                    throw new Error("Failed to extract brand data from response");
+                }
+            } catch (err) {
+                console.error("Scraping error:", err);
+                setError(err instanceof Error ? err.message : "Something went wrong");
+            }
+        };
+
+        fetchData();
 
         return () => {
             clearTimeout(timer1);
             clearTimeout(timer2);
-            clearTimeout(timer3);
         };
-    }, []);
+    }, [extractionUrl]);
+
+    // Transition to revealed only when data is ready AND top phase is reached
+    useEffect(() => {
+        if (phase === "top" && isDataReady) {
+            const timer = setTimeout(() => setPhase("revealed"), 1200);
+            return () => clearTimeout(timer);
+        }
+    }, [phase, isDataReady]);
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -48,10 +122,27 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
         },
     };
 
+    if (error) {
+        return (
+            <div className="flex-1 flex items-center justify-center bg-[#000] text-center p-10">
+                <div className="max-w-md">
+                    <h2 className="text-2xl font-playfair text-white mb-4">Mined into a hard rock</h2>
+                    <p className="font-archivo text-[#888] mb-6">{error}</p>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="px-6 py-2 bg-[#C68E17] text-white rounded-lg hover:bg-[#b07d14] transition-colors"
+                    >
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="flex-1 bg-[#000] flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden relative min-h-screen">
 
-            {/* Title Container - Controlled exclusively by Framer Motion for smoothness */}
+            {/* Title Container */}
             <motion.div
                 animate={{
                     minHeight: (phase === "centered" || phase === "initial") ? "80vh" : "12vh",
@@ -59,46 +150,64 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                 }}
                 transition={{
                     duration: 1.2,
-                    ease: [0.65, 0, 0.35, 1] as const // Explicitly cast to const for TS
+                    ease: [0.65, 0, 0.35, 1] as const
                 }}
                 className="w-full flex items-center justify-center z-20"
             >
-                <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{
-                        opacity: phase === "initial" ? 0 : 1,
-                        y: phase === "initial" ? 20 : 0,
-                        scale: phase === "centered" ? 1.1 : 1,
-                    }}
-                    transition={{
-                        duration: 0.6,
-                        ease: "easeOut"
-                    }}
-                    className="text-3xl md:text-4xl lg:text-5xl font-playfair text-white text-center tracking-tight"
-                >
-                    Extracting your brand identity
-                </motion.h1>
+                <div className="flex flex-col items-center gap-4">
+                    <motion.h1
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{
+                            opacity: phase === "initial" ? 0 : 1,
+                            y: phase === "initial" ? 20 : 0,
+                            scale: phase === "centered" ? 1.1 : 1,
+                        }}
+                        transition={{
+                            duration: 0.6,
+                            ease: "easeOut"
+                        }}
+                        className="text-3xl md:text-4xl lg:text-5xl font-playfair text-white text-center tracking-tight"
+                    >
+                        Extracting your brand identity
+                    </motion.h1>
+                    {!isDataReady && phase === "top" && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex items-center gap-2 text-[#C68E17]"
+                        >
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span className="font-archivo text-sm">Deep mining website assets</span>
+                        </motion.div>
+                    )}
+                </div>
             </motion.div>
 
             <AnimatePresence>
-                {phase === "revealed" && (
+                {phase === "revealed" && data && (
                     <motion.div
                         variants={containerVariants}
                         initial="hidden"
                         animate="visible"
                         className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
                     >
-                        {/* Card 1: Logo Placeholder */}
+                        {/* Card 1: Logo */}
                         <motion.div
                             variants={cardVariants}
                             className="aspect-[3/2] bg-[#111] rounded-3xl flex items-center justify-center overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
                         >
-                            <div className="w-4/5 h-4/5 bg-white rounded-2xl flex items-center justify-center shadow-inner">
-                                <div className="text-8xl font-archivo font-bold text-black flex items-center justify-center">
-                                    <span className="text-black">{`{`}</span>
-                                    <span className="mx-2">B</span>
-                                    <span className="text-black">{`}`}</span>
-                                </div>
+                            <div className="w-4/5 h-4/5 bg-white rounded-2xl flex items-center justify-center shadow-inner p-8">
+                                {data.logo && !data.logo.startsWith('<svg') ? (
+                                    <img src={data.logo} alt="Brand Logo" className="max-w-full max-h-full object-contain" />
+                                ) : data.logo?.startsWith('<svg') ? (
+                                    <div className="max-w-full max-h-full" dangerouslySetInnerHTML={{ __html: data.logo }} />
+                                ) : (
+                                    <div className="text-8xl font-archivo font-bold text-black flex items-center justify-center">
+                                        <span className="text-black">{`{`}</span>
+                                        <span className="mx-2">{extractionUrl.split('.')[1]?.charAt(0).toUpperCase() || "B"}</span>
+                                        <span className="text-black">{`}`}</span>
+                                    </div>
+                                )}
                             </div>
                         </motion.div>
 
@@ -108,7 +217,7 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                             className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center"
                         >
                             <p className="font-archivo text-[#ccc] text-[17px] leading-relaxed">
-                                Bootstrap is a powerful, extensible, and feature-packed frontend toolkit. It enables developers to build and customize fast, responsive websites utilizing Sass, prebuilt grid systems, components, and robust JavaScript plugins.
+                                {data.description || "The brand identity focuses on clean lines and modern aesthetics."}
                             </p>
                         </motion.div>
 
@@ -117,16 +226,26 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                             variants={cardVariants}
                             className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-center"
                         >
-                            <div className="flex items-center gap-4 mb-0 bg-[#1a1a1a] border border-[#222] rounded-tl-xl rounded-tr-xl px-4 py-3 w-fit">
-                                <div className="w-6 h-6 bg-[#6f42c1] rounded-lg flex items-center justify-center text-[12px] font-bold text-white shadow-lg">B</div>
-                                <span className="text-sm font-archivo font-medium text-white">Bootstrap · The most popular HTM...</span>
+                            <div className="flex items-center gap-3 mb-0 bg-[#1a1a1a] border border-[#222] rounded-tl-xl rounded-tr-xl px-4 py-3 min-w-[200px] w-fit">
+                                {data.logo && !data.logo.startsWith('<svg') ? (
+                                    <img src={data.logo} alt="" className="w-6 h-6 rounded object-contain bg-white/10" />
+                                ) : data.logo?.startsWith('<svg') ? (
+                                    <div className="w-6 h-6 rounded flex items-center justify-center overflow-hidden" dangerouslySetInnerHTML={{ __html: data.logo.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"') }} />
+                                ) : (
+                                    <div className="w-6 h-6 bg-[#C68E17] rounded-lg flex items-center justify-center text-[12px] font-bold text-white shadow-lg">
+                                        {extractionUrl.split('.')[1]?.charAt(0).toUpperCase()}
+                                    </div>
+                                )}
+                                <span className="text-xs font-archivo font-medium text-white truncate max-w-[200px]">
+                                    {data.title}
+                                </span>
                             </div>
                             <div className="flex items-center gap-3 text-[#888] bg-[#080808] border border-[#222] rounded-bl-xl rounded-br-xl rounded-tr-xl px-5 py-4 w-full">
                                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="2">
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                 </svg>
-                                <span className="text-base font-archivo text-[#aaa]">{extractionUrl.replace("https://", "")}</span>
+                                <span className="text-[14px] font-archivo text-[#aaa] truncate">{extractionUrl.replace("https://", "")}</span>
                             </div>
                         </motion.div>
 
@@ -139,7 +258,7 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                             >
                                 <span className="font-playfair text-[#888] text-[18px] mb-6 block">Tagline</span>
                                 <p className="font-playfair text-2xl font-medium text-white italic leading-tight">
-                                    "Build fast, responsive sites with Bootstrap."
+                                    "{data.tagline || "Innovating through design."}"
                                 </p>
                             </motion.div>
 
@@ -150,33 +269,50 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                             >
                                 <span className="font-playfair text-[#888] text-[18px] mb-8 block">Fonts</span>
                                 <div className="space-y-4">
-                                    <div className="flex items-center justify-between border-b border-[#222] pb-4">
-                                        <span className="font-archivo text-white text-lg font-medium">Archivo</span>
-                                        <span className="text-[#555] text-sm italic">Sans Serif</span>
-                                    </div>
-                                    <div className="flex items-center justify-between border-b border-[#222] pb-4">
-                                        <span className="font-playfair text-white text-lg font-medium">Playfair Display</span>
-                                        <span className="text-[#555] text-sm italic">Serif</span>
-                                    </div>
-                                    <div className="flex items-center justify-between pb-1">
-                                        <span className="font-geist text-white text-lg font-medium">Geist</span>
-                                        <span className="text-[#555] text-sm italic">Sans Serif</span>
-                                    </div>
+                                    {data.fonts && data.fonts.length > 0 ? (
+                                        data.fonts.slice(0, 3).map((font, i) => (
+                                            <div key={i} className="flex items-center justify-between border-b border-[#222] pb-4 last:border-0 last:pb-1">
+                                                <span className="font-archivo text-white text-lg font-medium">{font}</span>
+                                                <span className="text-[#555] text-sm italic">Webfont</span>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <>
+                                            <div className="flex items-center justify-between border-b border-[#222] pb-4">
+                                                <span className="font-archivo text-white text-lg font-medium">Inter</span>
+                                                <span className="text-[#555] text-sm italic">Sans Serif</span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="font-playfair text-white text-lg font-medium">Georgia</span>
+                                                <span className="text-[#555] text-sm italic">Serif</span>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             </motion.div>
                         </div>
 
-                        {/* Card 5: Screenshot Placeholder */}
+                        {/* Card 5: Screenshot */}
                         <motion.div
                             variants={cardVariants}
                             className="bg-[#000] rounded-3xl overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] relative h-full min-h-[350px]"
                         >
-                            <Image
-                                src="/screenshot.png"
-                                alt="Website Screenshot"
-                                fill
-                                className="object-cover opacity-80"
-                            />
+                            {data.screenshot ? (
+                                <img
+                                    src={data.screenshot}
+                                    alt="Website Screenshot"
+                                    className="w-full h-full object-cover opacity-80"
+                                />
+                            ) : (
+                                <div className="w-full h-full flex flex-col items-center justify-center bg-[#111] gap-4 p-8">
+                                    <div className="w-16 h-16 rounded-full bg-[#1a1a1a] flex items-center justify-center">
+                                        <svg className="w-8 h-8 text-[#444]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <span className="font-archivo text-sm text-[#444] text-center">Visual snapshot not available</span>
+                                </div>
+                            )}
                         </motion.div>
 
                         {/* Checklist & Colors Column */}
@@ -205,10 +341,12 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                                         <span className="font-archivo text-[15px] text-[#ccc]">Capturing the color palette</span>
                                     </div>
                                     <div className="flex items-center gap-5">
-                                        <div className="w-6 h-6 border-[2px] border-[#333] rounded-full flex items-center justify-center animate-spin">
-                                            <div className="w-full h-full border-t-2 border-[#C68E17] rounded-full"></div>
+                                        <div className="w-6 h-6 bg-[#1a1a1a] border border-[#333] rounded-full flex items-center justify-center shadow-lg">
+                                            <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="3">
+                                                <path d="M20 6L9 17l-5-5" />
+                                            </svg>
                                         </div>
-                                        <span className="font-archivo text-[15px] text-[#ccc]">Learning the aesthetics</span>
+                                        <span className="font-archivo text-[15px] text-[#ccc]">Aesthetic mining complete</span>
                                     </div>
                                 </div>
                             </motion.div>
@@ -219,23 +357,24 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
                                 className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col"
                             >
                                 <span className="font-playfair text-[#888] text-[18px] mb-8 block">Colors</span>
-                                <div className="grid grid-cols-5 gap-4">
-                                    <div className="flex flex-col gap-3">
-                                        <div className="w-full aspect-square bg-[#6f42c1] rounded-xl border border-[#333] shadow-lg hover:scale-110 transition-transform"></div>
-                                        <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-widest font-bold">#6F42C1</span>
-                                    </div>
-                                    <div className="flex flex-col gap-3">
-                                        <div className="w-full aspect-square bg-[#111] rounded-xl border border-[#333] shadow-lg hover:scale-110 transition-transform"></div>
-                                        <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-widest font-bold">#111111</span>
-                                    </div>
-                                    <div className="flex flex-col gap-3">
-                                        <div className="w-full aspect-square bg-[#C68E17] rounded-xl border border-[#333] shadow-lg hover:scale-110 transition-transform"></div>
-                                        <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-widest font-bold">#C68E17</span>
-                                    </div>
-                                    <div className="flex flex-col gap-3">
-                                        <div className="w-full aspect-square bg-[#0a0a0a] rounded-xl border border-[#333] shadow-lg hover:scale-110 transition-transform"></div>
-                                        <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-widest font-bold">#0A0A0A</span>
-                                    </div>
+                                <div className="grid grid-cols-4 gap-4">
+                                    {data.colors && data.colors.length > 0 ? (
+                                        data.colors.slice(0, 4).map((color, i) => (
+                                            <div key={i} className="flex flex-col gap-3">
+                                                <div
+                                                    className="w-full aspect-square rounded-xl border border-[#333] shadow-lg transition-transform"
+                                                    style={{ backgroundColor: color }}
+                                                ></div>
+                                                <span className="text-[10px] font-archivo text-[#666] text-center uppercase tracking-widest font-bold">
+                                                    {color}
+                                                </span>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="col-span-4 text-[#444] text-[10px] font-archivo text-center py-4 italic">
+                                            No brand colors extracted
+                                        </div>
+                                    )}
                                 </div>
                             </motion.div>
                         </div>
@@ -245,3 +384,4 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
         </div>
     );
 }
+
