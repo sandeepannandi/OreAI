@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool } from "lucide-react";
 import { supabaseClient } from "../../lib/supabaseClient";
 import AccountSettingsModal from "../accountsettings";
 import CreateNewModal from "../createnewmodal";
@@ -33,11 +33,18 @@ export default function BrandPage() {
   const initialNewWorkspace = searchParams.get("new") === "1";
   const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
 
+  const [workspaces, setWorkspaces] = useState<Array<{ url: string; title: string; logo?: string }>>([]);
+  const [selectedWorkspace, setSelectedWorkspace] = useState<{ url: string; title: string; logo?: string } | null>(null);
+  const [isWorkspaceSelectorOpen, setIsWorkspaceSelectorOpen] = useState(false);
+  const [brandData, setBrandData] = useState<any | null>(null);
+  const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
+
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const accountModalId = useId();
   const createNewModalId = useId();
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<NodeJS.Timeout[]>([]);
   const router = useRouter();
 
@@ -103,6 +110,17 @@ export default function BrandPage() {
     return () => document.removeEventListener("mousedown", handler);
   }, [isProfileOpen]);
 
+  useEffect(() => {
+    if (!isWorkspaceSelectorOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (workspaceRef.current && !workspaceRef.current.contains(e.target as Node)) {
+        setIsWorkspaceSelectorOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [isWorkspaceSelectorOpen]);
+
   const sendMessage = () => {
     if (!input.trim()) return;
 
@@ -129,6 +147,25 @@ export default function BrandPage() {
     }, 2800);
 
     timersRef.current.push(extractingTimer, creatingTimer, doneTimer);
+  };
+
+  const handleExtractionComplete = (data: any) => {
+    const newWorkspace = {
+      url: extractionUrl,
+      title: data.title || extractionUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+      logo: data.logo
+    };
+
+    setWorkspaces(prev => {
+      // Avoid duplicates
+      if (prev.some(w => w.url === newWorkspace.url)) return prev;
+      return [...prev, newWorkspace];
+    });
+
+    setSelectedWorkspace(newWorkspace);
+    setBrandData(data); // Store the full brand data
+    setIsNewWorkspace(false);
+    setIsExtracting(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -160,12 +197,131 @@ export default function BrandPage() {
           </div>
 
           {!isNewWorkspace && (
-            <>
-              {/* Chat Messages */}
+            <div className="flex-1 flex flex-col overflow-y-auto scroll-hidden px-5 py-8">
+              {brandData ? (
+                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+                  {/* URL */}
+                  <div className="space-y-1">
+                    <a
+                      href={selectedWorkspace?.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-archivo text-lg font-medium text-white hover:text-[#C68E17] transition-colors truncate flex items-center gap-1 group/url"
+                    >
+                      <span>{selectedWorkspace?.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
+                    </a>
+                  </div>
 
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <p className="font-archivo text-sm text-[#ccc] leading-relaxed line-clamp-6">
+                      {brandData.description}
+                    </p>
+                    {brandData.description?.length > 300 && (
+                      <button className="text-[#C68E17] text-xs font-medim hover:underline">
+                        read more
+                      </button>
+                    )}
+                  </div>
 
+                  {/* Tagline */}
+                  <div className="space-y-3">
+                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Tagline</span>
+                    <p className="font-archivo text-sm text-white font-medium leading-relaxed">
+                      "{brandData.tagline || "No tagline available"}"
+                    </p>
+                  </div>
 
-            </>
+                  {/* Logo */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Logo</span>
+                    <div className="aspect-[3/2] bg-[#111] rounded-xl flex items-center justify-center p-4 border border-[#222] shadow-inner overflow-hidden relative group/logo">
+                      {brandData.logo ? (
+                        brandData.logo.startsWith('<svg') ? (
+                          <div
+                            className="w-full h-full flex items-center justify-center child-svg-contain transition-all duration-200 group-hover/logo:blur-sm"
+                            dangerouslySetInnerHTML={{ __html: brandData.logo }}
+                          />
+                        ) : (
+                          <img
+                            src={brandData.logo}
+                            alt="Brand Logo"
+                            className="max-w-full max-h-full object-contain transition-all duration-200 group-hover/logo:blur-sm"
+                          />
+                        )
+                      ) : (
+                        <Globe className="w-12 h-12 text-[#222]" />
+                      )}
+
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/logo:opacity-100 transition-all duration-300">
+                        <div className="flex bg-white rounded-lg shadow-xl overflow-hidden pointer-events-auto">
+                          <button
+                            onClick={() => setIsLogoModalOpen(true)}
+                            className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors border-r border-gray-200"
+                          >
+                            <Maximize className="w-3.5 h-3.5" />
+                            <span className="text-sm font-semibold">View</span>
+                          </button>
+                          <button className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors">
+                            <PenTool className="w-3.5 h-3.5" />
+                            <span className="text-sm font-semibold">Change</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Colors */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Colors</span>
+                    <div className="flex flex-wrap gap-2">
+                      {brandData.colors?.slice(0, 5).map((color: string, i: number) => (
+                        <div key={i} className="flex flex-col items-center gap-1">
+                          <div
+                            className="w-10 h-10 rounded-lg border border-[#333] shadow-sm"
+                            style={{ backgroundColor: color }}
+                            title={color}
+                          />
+                          {/* <span className="text-[8px] font-mono text-[#444] uppercase tracking-tighter">{color}</span> */}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Fonts */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Fonts</span>
+                    <div className="flex flex-wrap gap-2">
+                      {brandData.fonts?.slice(0, 2).map((font: string, i: number) => (
+                        <div
+                          key={i}
+                          className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
+                        >
+                          {font}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30">
+                  <div className="mb-6">
+                    <Image
+                      src="/icon.png"
+                      alt="Ore logo"
+                      width={48}
+                      height={48}
+                      className="mx-auto grayscale"
+                    />
+                  </div>
+                  <p className="font-archivo text-sm text-[#fff]">
+                    Select a workspace to view brand assets
+                  </p>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -176,7 +332,63 @@ export default function BrandPage() {
         {/* Top Bar */}
         {!isExtracting && (
           <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
-            <div className="flex items-center gap-4"></div>
+            <div className="flex items-center gap-4">
+              {/* Workspace Selector */}
+              {workspaces.length > 0 && (
+                <div className="relative" ref={workspaceRef}>
+                  <button
+                    onClick={() => setIsWorkspaceSelectorOpen(!isWorkspaceSelectorOpen)}
+                    className="flex items-center gap-3 px-4 py-2 bg-[#111] border border-[#222] rounded-lg hover:bg-[#1a1a1a] transition-all group"
+                  >
+                    {selectedWorkspace?.logo ? (
+                      <div className="w-5 h-5 rounded overflow-hidden flex items-center justify-center bg-white/10 p-0.5">
+                        <img src={selectedWorkspace.logo} alt="" className="w-full h-full object-contain" />
+                      </div>
+                    ) : (
+                      <Globe className="w-4 h-4 text-[#C68E17]" />
+                    )}
+                    <span className="text-sm font-archivo text-white max-w-[150px] truncate">
+                      {selectedWorkspace?.url.replace(/^https?:\/\//, "").replace(/\/$/, "") || "Select Workspace"}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-[#888] transition-transform duration-200 ${isWorkspaceSelectorOpen ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {isWorkspaceSelectorOpen && (
+                    <div className="absolute top-full left-0 mt-1 w-60 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg shadow-[0_12px_40px_rgba(0,0,0,0.6)] py-1 z-50 overflow-hidden">
+                      <div className="px-3 py-0 border-b border-[#1f1f1f] mb-1">
+                        <span className="text-[8px] font-bold text-[#666] uppercase tracking-wider">Your Workspaces</span>
+                      </div>
+                      <div className="max-h-60 overflow-y-auto custom-scrollbar p-1">
+                        {workspaces.map((ws) => (
+                          <button
+                            key={ws.url}
+                            onClick={() => {
+                              setSelectedWorkspace(ws);
+                              setIsWorkspaceSelectorOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-[#1a1a1a] rounded-sm transition-colors text-left ${selectedWorkspace?.url === ws.url ? "bg-[#1a1a1a]" : ""}`}
+                          >
+                            {ws.logo ? (
+                              <div className="w-6 h-6 rounded overflow-hidden flex items-center justify-center bg-white/10 p-0.5 flex-shrink-0">
+                                <img src={ws.logo} alt="" className="w-full h-full object-contain" />
+                              </div>
+                            ) : (
+                              <div className="w-6 h-6 bg-[#222] rounded flex items-center justify-center flex-shrink-0">
+                                <Globe className="w-3.5 h-3.5 text-[#888]" />
+                              </div>
+                            )}
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-[12px] font-archivo text-white truncate font-medium">{ws.title}</span>
+                              <span className="text-[10px] font-archivo text-[#666] truncate">{ws.url.replace(/^https?:\/\//, "")}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-5" ref={profileRef}>
               <button
                 type="button"
@@ -265,7 +477,10 @@ export default function BrandPage() {
             </div>
           </div>
         ) : (
-          <ExtractingAssets extractionUrl={extractionUrl} />
+          <ExtractingAssets
+            extractionUrl={extractionUrl}
+            onComplete={handleExtractionComplete}
+          />
         )}
 
         {/* Floating Input Area */}
@@ -334,7 +549,7 @@ export default function BrandPage() {
                     }}
                     placeholder="Posters, merch, designs, anything..."
                     rows={3}
-                    className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
+                    className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
                   />
                 </div>
                 <div className="flex items-center justify-between">
@@ -506,6 +721,33 @@ export default function BrandPage() {
         open={isCuratedOpen}
         onClose={() => setIsCuratedOpen(false)}
       />
+      {/* Logo Modal */}
+      <div
+        className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm transition-all duration-300 ${isLogoModalOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        onClick={() => setIsLogoModalOpen(false)}
+      >
+        <div
+          className={`w-full max-w-sm bg-[#111] p-8 rounded-2xl border border-[#222] shadow-2xl transition-all duration-300 transform ${isLogoModalOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {brandData?.logo && (
+            <div className="flex items-center justify-center min-h-[200px]">
+              {brandData.logo.startsWith('<svg') ? (
+                <div
+                  className="w-full h-full flex items-center justify-center child-svg-contain max-h-[300px]"
+                  dangerouslySetInnerHTML={{ __html: brandData.logo }}
+                />
+              ) : (
+                <img
+                  src={brandData.logo}
+                  alt="Brand Logo Large"
+                  className="max-w-full max-h-[300px] object-contain"
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

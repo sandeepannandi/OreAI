@@ -17,9 +17,10 @@ type ScrapedData = {
 
 type ExtractingAssetsProps = {
     extractionUrl: string;
+    onComplete?: (data: ScrapedData) => void;
 };
 
-export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProps) {
+export default function ExtractingAssets({ extractionUrl, onComplete }: ExtractingAssetsProps) {
     const [phase, setPhase] = useState<"initial" | "centered" | "top" | "revealed">("initial");
     const [data, setData] = useState<ScrapedData | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -143,6 +144,10 @@ export default function ExtractingAssets({ extractionUrl }: ExtractingAssetsProp
             // Step 6 (Final one takes 5s after the previous one, so 15s + 5s = 20s)
             timers.push(setTimeout(() => {
                 setCompletedSteps(6);
+                // Trigger onComplete 2 seconds after the final step is shown as done
+                if (onComplete && data) {
+                    timers.push(setTimeout(() => onComplete(data), 2000));
+                }
             }, 15000 + 5000));
 
             return () => timers.forEach(clearTimeout);
