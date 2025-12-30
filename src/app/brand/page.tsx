@@ -41,6 +41,7 @@ export default function BrandPage() {
 
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
+  const [userId, setUserId] = useState<string | null>(null);
   const accountModalId = useId();
   const createNewModalId = useId();
   const profileRef = useRef<HTMLDivElement | null>(null);
@@ -81,6 +82,7 @@ export default function BrandPage() {
       const email = profile.email || "example@email.com";
       setUserName(displayName);
       setUserEmail(email);
+      setUserId(profile.id);
 
       // If user arrived with ?new=1 (e.g. first sign-in), start in new workspace mode
       if (initialNewWorkspace) {
@@ -89,6 +91,7 @@ export default function BrandPage() {
 
       if (isMounted) {
         setAuthChecking(false);
+        fetchAllWorkspaces(profile.id);
       }
     };
 
@@ -149,7 +152,54 @@ export default function BrandPage() {
     timersRef.current.push(extractingTimer, creatingTimer, doneTimer);
   };
 
-  const handleExtractionComplete = (data: any) => {
+  const handleDataReady = async (data: any) => {
+    if (userId) {
+      try {
+        console.log("Inserting brand data into Supabase (Early Sync)...");
+        // Manual Upsert: check if exists first
+        const { data: existingBrand } = await supabaseClient
+          .from("brands")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("site_url", extractionUrl)
+          .maybeSingle();
+
+        const brandPayload = {
+          user_id: userId,
+          site_url: extractionUrl,
+          logo_url: data.logo,
+          site_title: data.title,
+          tagline: data.tagline,
+          summary: data.description,
+          colors: data.colors?.slice(0, 5),
+          fonts: data.fonts?.slice(0, 2)
+        };
+
+        if (existingBrand) {
+          console.log("Found existing brand, updating...");
+          await supabaseClient
+            .from("brands")
+            .update(brandPayload)
+            .eq("id", existingBrand.id);
+        } else {
+          console.log("No existing brand found, inserting...");
+          await supabaseClient
+            .from("brands")
+            .insert(brandPayload);
+        }
+
+        console.log("Brand data successfully saved into Supabase.");
+        // Refresh workspace list and current brand data from DB
+        if (userId) await fetchAllWorkspaces(userId);
+        await fetchBrandData(extractionUrl);
+
+      } catch (err) {
+        console.error("Unexpected error during Supabase early insertion:", err);
+      }
+    }
+  };
+
+  const handleExtractionComplete = async (data: any) => {
     const newWorkspace = {
       url: extractionUrl,
       title: data.title || extractionUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
@@ -163,10 +213,71 @@ export default function BrandPage() {
     });
 
     setSelectedWorkspace(newWorkspace);
-    setBrandData(data); // Store the full brand data
     setIsNewWorkspace(false);
     setIsExtracting(false);
   };
+
+  const fetchAllWorkspaces = async (uid: string) => {
+    if (!uid) return;
+
+    try {
+      console.log("Fetching all workspaces from Supabase...");
+      const { data, error } = await supabaseClient
+        .from("brands")
+        .select("site_url, logo_url, tagline, site_title")
+        .eq("user_id", uid);
+
+      if (error) {
+        console.error("Error fetching workspaces:", error);
+      } else if (data) {
+        const mappedWorkspaces = data.map(brand => ({
+          url: brand.site_url,
+          title: brand.site_title || brand.site_url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+          logo: brand.logo_url
+        }));
+        setWorkspaces(mappedWorkspaces);
+      }
+    } catch (err) {
+      console.error("Unexpected error fetching workspaces:", err);
+    }
+  };
+
+  const fetchBrandData = async (url: string) => {
+    if (!userId || !url) return;
+
+    try {
+      console.log(`Fetching brand data for ${url}...`);
+      const { data, error } = await supabaseClient
+        .from("brands")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("site_url", url)
+        .single();
+
+      if (error) {
+        console.error("Error fetching brand data:", error);
+      } else if (data) {
+        setBrandData({
+          ...data,
+          title: data.site_title,
+          logo: data.logo_url,
+          description: data.summary,
+          // Ensure colors and fonts are arrays even if they come back as strings (though jsonb should be fine)
+          colors: typeof data.colors === 'string' ? JSON.parse(data.colors) : data.colors,
+          fonts: typeof data.fonts === 'string' ? JSON.parse(data.fonts) : data.fonts,
+        });
+      }
+    } catch (err) {
+      console.error("Unexpected error fetching brand data:", err);
+    }
+  };
+
+  // Fetch brand data when workspace changes
+  useEffect(() => {
+    if (selectedWorkspace?.url && userId) {
+      fetchBrandData(selectedWorkspace.url);
+    }
+  }, [selectedWorkspace?.url, userId]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -365,6 +476,8 @@ export default function BrandPage() {
                             onClick={() => {
                               setSelectedWorkspace(ws);
                               setIsWorkspaceSelectorOpen(false);
+                              // Fetch settings for this specific workspace
+                              fetchBrandData(ws.url);
                             }}
                             className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-[#1a1a1a] rounded-sm transition-colors text-left ${selectedWorkspace?.url === ws.url ? "bg-[#1a1a1a]" : ""}`}
                           >
@@ -479,6 +592,7 @@ export default function BrandPage() {
         ) : (
           <ExtractingAssets
             extractionUrl={extractionUrl}
+            onDataReady={handleDataReady}
             onComplete={handleExtractionComplete}
           />
         )}

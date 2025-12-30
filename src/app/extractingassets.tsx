@@ -18,9 +18,10 @@ type ScrapedData = {
 type ExtractingAssetsProps = {
     extractionUrl: string;
     onComplete?: (data: ScrapedData) => void;
+    onDataReady?: (data: ScrapedData) => void;
 };
 
-export default function ExtractingAssets({ extractionUrl, onComplete }: ExtractingAssetsProps) {
+export default function ExtractingAssets({ extractionUrl, onComplete, onDataReady }: ExtractingAssetsProps) {
     const [phase, setPhase] = useState<"initial" | "centered" | "top" | "revealed">("initial");
     const [data, setData] = useState<ScrapedData | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -124,10 +125,15 @@ export default function ExtractingAssets({ extractionUrl, onComplete }: Extracti
     // Transition to revealed only when data is ready AND top phase is reached
     useEffect(() => {
         if (phase === "top" && isDataReady) {
-            const timer = setTimeout(() => setPhase("revealed"), 1200);
+            const timer = setTimeout(() => {
+                setPhase("revealed");
+                if (onDataReady && data) {
+                    onDataReady(data);
+                }
+            }, 1200);
             return () => clearTimeout(timer);
         }
-    }, [phase, isDataReady]);
+    }, [phase, isDataReady, onDataReady, data]);
 
     // Transition: revealed checklist steps
     useEffect(() => {
