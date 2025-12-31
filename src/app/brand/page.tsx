@@ -155,8 +155,9 @@ export default function BrandPage() {
   const handleDataReady = async (data: any) => {
     if (userId) {
       try {
-        console.log("Inserting brand data into Supabase (Early Sync)...");
-        // Manual Upsert: check if exists first
+        console.log("Consolidated data received. Syncing with Supabase...");
+
+        // Check if exists first
         const { data: existingBrand } = await supabaseClient
           .from("brands")
           .select("id")
@@ -172,49 +173,49 @@ export default function BrandPage() {
           tagline: data.tagline,
           summary: data.description,
           colors: data.colors?.slice(0, 5),
-          fonts: data.fonts?.slice(0, 2)
+          fonts: data.fonts?.slice(0, 2),
+          tone: data.tone,
+          aesthetic: data.aesthetic
         };
 
         if (existingBrand) {
-          console.log("Found existing brand, updating...");
+          console.log("Updating existing brand...");
           await supabaseClient
             .from("brands")
             .update(brandPayload)
             .eq("id", existingBrand.id);
         } else {
-          console.log("No existing brand found, inserting...");
+          console.log("Inserting new brand...");
           await supabaseClient
             .from("brands")
             .insert(brandPayload);
         }
 
-        console.log("Brand data successfully saved into Supabase.");
-        // Refresh workspace list and current brand data from DB
-        if (userId) await fetchAllWorkspaces(userId);
-        await fetchBrandData(extractionUrl);
-
+        console.log("Brand data successfully persisted.");
+        // We don't refresh the sidebar here yet, as per user request to wait for completion
       } catch (err) {
-        console.error("Unexpected error during Supabase early insertion:", err);
+        console.error("Supabase sync error:", err);
       }
     }
   };
 
   const handleExtractionComplete = async (data: any) => {
+    console.log("Extraction process complete. Transitioning view...");
+
+    // Refresh the workspace list from DB to ensure it includes the new entry
+    if (userId) await fetchAllWorkspaces(userId);
+
     const newWorkspace = {
       url: extractionUrl,
       title: data.title || extractionUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""),
       logo: data.logo
     };
 
-    setWorkspaces(prev => {
-      // Avoid duplicates
-      if (prev.some(w => w.url === newWorkspace.url)) return prev;
-      return [...prev, newWorkspace];
-    });
-
     setSelectedWorkspace(newWorkspace);
     setIsNewWorkspace(false);
     setIsExtracting(false);
+
+    // The fetchBrandData useEffect will trigger automatically since selectedWorkspace.url changed
   };
 
   const fetchAllWorkspaces = async (uid: string) => {
@@ -265,6 +266,8 @@ export default function BrandPage() {
           // Ensure colors and fonts are arrays even if they come back as strings (though jsonb should be fine)
           colors: typeof data.colors === 'string' ? JSON.parse(data.colors) : data.colors,
           fonts: typeof data.fonts === 'string' ? JSON.parse(data.fonts) : data.fonts,
+          tone: typeof data.tone === 'string' ? JSON.parse(data.tone) : data.tone,
+          aesthetic: typeof data.aesthetic === 'string' ? JSON.parse(data.aesthetic) : data.aesthetic,
         });
       }
     } catch (err) {
@@ -411,6 +414,36 @@ export default function BrandPage() {
                           className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
                         >
                           {font}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tone */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Tone</span>
+                    <div className="flex flex-wrap gap-2">
+                      {brandData.tone?.map((tag: string, i: number) => (
+                        <div
+                          key={i}
+                          className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
+                        >
+                          {tag}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Aesthetic */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Aesthetic</span>
+                    <div className="flex flex-wrap gap-2">
+                      {brandData.aesthetic?.map((tag: string, i: number) => (
+                        <div
+                          key={i}
+                          className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
+                        >
+                          {tag}
                         </div>
                       ))}
                     </div>

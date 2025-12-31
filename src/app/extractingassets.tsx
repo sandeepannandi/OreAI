@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 
@@ -13,6 +13,8 @@ type ScrapedData = {
     fonts?: string[];
     colors?: string[];
     screenshot?: string;
+    tone?: string[];
+    aesthetic?: string[];
 };
 
 type ExtractingAssetsProps = {
@@ -28,6 +30,8 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
     const [isDataReady, setIsDataReady] = useState(false);
     const [showLoader, setShowLoader] = useState(false);
     const [completedSteps, setCompletedSteps] = useState(0);
+    const analysisStartedRef = useRef(false);
+
 
     const steps = [
         "Mapping visual patterns",
@@ -97,8 +101,11 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
 
                 // Result structure is { success: true, data: brandData }
                 if (result.success && result.data) {
-                    setData(result.data);
+                    const scrapedData = result.data;
+                    setData(scrapedData);
                     setIsDataReady(true);
+
+                    // The phase will transition to "revealed" via the other useEffect
                 } else {
                     throw new Error("Failed to extract brand data from response");
                 }
@@ -127,38 +134,81 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
         if (phase === "top" && isDataReady) {
             const timer = setTimeout(() => {
                 setPhase("revealed");
-                if (onDataReady && data) {
-                    onDataReady(data);
-                }
             }, 1200);
             return () => clearTimeout(timer);
         }
-    }, [phase, isDataReady, onDataReady, data]);
+    }, [phase, isDataReady]);
+
+    // Start AI Analysis once revealed
+    useEffect(() => {
+        if (phase === "revealed" && data && !data.tone && !analysisStartedRef.current) {
+            analysisStartedRef.current = true;
+            const runAnalysis = async () => {
+
+                try {
+                    console.log("Revealed phase reached. Triggering Gemini analysis...");
+                    const response = await fetch("/api/analyze-brand", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            site_url: extractionUrl,
+                            colors: data.colors,
+                            fonts: data.fonts,
+                            description: data.description
+                        })
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success && result.data) {
+                            console.log("Gemini analysis consolidated.");
+                            const consolidated = {
+                                ...data,
+                                tone: result.data.tone,
+                                aesthetic: result.data.aesthetic
+                            };
+                            setData(consolidated);
+
+                            // Call onDataReady with the FULL consolidated data for DB insertion
+                            if (onDataReady) {
+                                onDataReady(consolidated);
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.error("AI Analysis failed:", err);
+                    // Still call onDataReady with partial data if AI fails
+                    if (onDataReady) onDataReady(data);
+                }
+            };
+            runAnalysis();
+        }
+    }, [phase, data?.tone]); // Trigger when phase is revealed and tone is not yet present
 
     // Transition: revealed checklist steps
     useEffect(() => {
         if (phase === "revealed") {
             const timers: NodeJS.Timeout[] = [];
 
-            // Steps 1 to 5 (3s each)
+            // Steps 1 to 5 (5s each)
             for (let i = 1; i <= 5; i++) {
                 timers.push(setTimeout(() => {
                     setCompletedSteps(i);
-                }, i * 3000));
+                }, i * 5000));
             }
 
-            // Step 6 (Final one takes 5s after the previous one, so 15s + 5s = 20s)
+            // Step 6 (Final one takes 10s after the 5th step)
             timers.push(setTimeout(() => {
                 setCompletedSteps(6);
-                // Trigger onComplete 2 seconds after the final step is shown as done
+                // Trigger onComplete ONLY when everything is finished
                 if (onComplete && data) {
                     timers.push(setTimeout(() => onComplete(data), 2000));
                 }
-            }, 15000 + 5000));
+            }, 35000));
 
             return () => timers.forEach(clearTimeout);
         }
-    }, [phase]);
+    }, [phase, onComplete, data]);
 
     const containerVariants = {
         hidden: { opacity: 0 },
