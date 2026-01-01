@@ -252,7 +252,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
     }
 
     return (
-        <div className="flex-1 bg-[#000] flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden relative min-h-screen">
+        <div className="flex-1 bg-[#000] flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden relative h-full">
 
             {/* Unified Header & Loader Container */}
             <motion.div

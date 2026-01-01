@@ -6,25 +6,24 @@ type AccountSettingsModalProps = {
   id: string;
   open: boolean;
   onClose: () => void;
-  name?: string;
-  email?: string;
+  userName?: string;
+  userEmail?: string;
 };
 
 export default function AccountSettingsModal({
   id,
   open,
   onClose,
-  name = "Name",
-  email = "example@email.com",
+  userName = "Name",
+  userEmail = "example@email.com",
 }: AccountSettingsModalProps) {
   return (
     <div
       id={id}
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${
-        open
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${open
           ? "pointer-events-auto opacity-100 backdrop-blur-sm"
           : "pointer-events-none opacity-0"
-      } bg-black/40`}
+        } bg-black/40`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
@@ -33,9 +32,8 @@ export default function AccountSettingsModal({
       }}
     >
       <div
-        className={`w-full max-w-xl max-h-[90vh] transform rounded-xl bg-white/98 shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-200 overflow-hidden ${
-          open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
-        }`}
+        className={`w-full max-w-xl max-h-[90vh] transform rounded-xl bg-white/98 shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-200 overflow-hidden ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
+          }`}
       >
         <div className="flex items-start justify-between px-6 pt-5 pb-3">
           <div>
@@ -49,7 +47,7 @@ export default function AccountSettingsModal({
               Manage your account information
             </p>
           </div>
-          
+
         </div>
 
         <div className="px-6 pb-6 overflow-y-auto custom-scrollbar-light max-h-[75vh]">
@@ -60,11 +58,11 @@ export default function AccountSettingsModal({
           <div className="space-y-3 font-archivo text-sm text-[#111]">
             <div>
               <div className="text-[#444] mb-1 text-xs">Name</div>
-              <div className="font-medium text-[#000]">{name}</div>
+              <div className="font-medium text-[#000]">{userName}</div>
             </div>
             <div>
               <div className="text-[#444] mb-1 text-xs">Email</div>
-              <div className="font-medium text-[#000] break-all">{email}</div>
+              <div className="font-medium text-[#000] break-all">{userEmail}</div>
             </div>
           </div>
 

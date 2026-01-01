@@ -7,7 +7,7 @@ type CreateNewModalProps = {
   id: string;
   open: boolean;
   onClose: () => void;
-  onConfirm: (url?: string) => void;
+  onConfirm: (url: string) => void;
 };
 
 export default function CreateNewModal({
