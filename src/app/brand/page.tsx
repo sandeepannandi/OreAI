@@ -3,13 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool } from "lucide-react";
 import { supabaseClient } from "../../lib/supabaseClient";
 import AccountSettingsModal from "../accountsettings";
 import CreateNewModal from "../createnewmodal";
 import CuratedModal from "../curatedmodal";
 import ExtractingAssets from "../extractingassets";
+import NewUserCreateNew from "../newusercreatenew";
 
 export default function BrandPage() {
   const [messages, setMessages] = useState<
@@ -29,9 +30,7 @@ export default function BrandPage() {
   const [isCuratedOpen, setIsCuratedOpen] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractionUrl, setExtractionUrl] = useState("");
-  const searchParams = useSearchParams();
-  const initialNewWorkspace = searchParams.get("new") === "1";
-  const [isNewWorkspace, setIsNewWorkspace] = useState(initialNewWorkspace);
+  const [isNewWorkspace, setIsNewWorkspace] = useState(false);
 
   const [workspaces, setWorkspaces] = useState<Array<{ url: string; title: string; logo?: string }>>([]);
   const [selectedWorkspace, setSelectedWorkspace] = useState<{ url: string; title: string; logo?: string } | null>(null);
@@ -42,6 +41,7 @@ export default function BrandPage() {
   const [userName, setUserName] = useState<string>("Name");
   const [userEmail, setUserEmail] = useState<string>("example@email.com");
   const [userId, setUserId] = useState<string | null>(null);
+  const [isNewUserModalOpen, setIsNewUserModalOpen] = useState(false);
   const accountModalId = useId();
   const createNewModalId = useId();
   const profileRef = useRef<HTMLDivElement | null>(null);
@@ -84,10 +84,6 @@ export default function BrandPage() {
       setUserEmail(email);
       setUserId(profile.id);
 
-      // If user arrived with ?new=1 (e.g. first sign-in), start in new workspace mode
-      if (initialNewWorkspace) {
-        setIsNewWorkspace(true);
-      }
 
       if (isMounted) {
         setAuthChecking(false);
@@ -211,11 +207,25 @@ export default function BrandPage() {
       logo: data.logo
     };
 
+    // Immediately populate brandData to show assets in left panel without waiting for fetching
+    setBrandData({
+      ...data,
+      site_title: data.title,
+      logo_url: data.logo,
+      summary: data.description,
+      // Ensure colors and fonts are the correct type
+      colors: Array.isArray(data.colors) ? data.colors : [],
+      fonts: Array.isArray(data.fonts) ? data.fonts : [],
+      tone: Array.isArray(data.tone) ? data.tone : [],
+      aesthetic: Array.isArray(data.aesthetic) ? data.aesthetic : []
+    });
+
     setSelectedWorkspace(newWorkspace);
     setIsNewWorkspace(false);
     setIsExtracting(false);
 
     // The fetchBrandData useEffect will trigger automatically since selectedWorkspace.url changed
+    // which is fine as it will sync with the absolute latest DB state.
   };
 
   const fetchAllWorkspaces = async (uid: string) => {
@@ -236,6 +246,9 @@ export default function BrandPage() {
           title: brand.site_title || brand.site_url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
           logo: brand.logo_url
         }));
+        if (mappedWorkspaces.length === 0) {
+          setIsNewUserModalOpen(true);
+        }
         setWorkspaces(mappedWorkspaces);
       }
     } catch (err) {
@@ -895,6 +908,18 @@ export default function BrandPage() {
           )}
         </div>
       </div>
+      <NewUserCreateNew
+        id="new-user-modal"
+        open={isNewUserModalOpen}
+        onConfirm={(url) => {
+          setExtractionUrl(url);
+          setIsExtracting(true);
+          setIsNewUserModalOpen(false);
+          setIsNewWorkspace(false);
+          // Optional: clear the URL param
+          router.replace("/brand");
+        }}
+      />
     </div>
   );
 }
