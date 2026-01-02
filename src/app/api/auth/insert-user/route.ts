@@ -46,17 +46,35 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Insert user email into the users table
+        // Check if user already exists in the public users table
+        const { data: existingUsers, error: fetchError } = await supabase
+            .from("users")
+            .select("id")
+            .eq("id", user.id);
+
+        if (fetchError) {
+            console.error("Error checking user existence:", fetchError);
+            return NextResponse.json(
+                { error: "Failed to check user existence", details: fetchError.message },
+                { status: 500 }
+            );
+        }
+
+        // If user exists, return success immediately without trying to write
+        if (existingUsers && existingUsers.length > 0) {
+            return NextResponse.json(
+                { success: true, message: "User already exists", data: existingUsers[0] },
+                { status: 200 }
+            );
+        }
+
+        // Insert user email into the users table only if they don't exist
         const { data, error } = await supabase
             .from("users")
-            .upsert(
+            .insert(
                 {
                     id: user.id,
                     email: email
-                },
-                {
-                    onConflict: "id",
-                    ignoreDuplicates: false
                 }
             )
             .select();
