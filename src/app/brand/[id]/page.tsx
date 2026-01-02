@@ -11,6 +11,7 @@ import CreateNewModal from "../../createnewmodal";
 import CuratedModal from "../../curatedmodal";
 import ExtractingAssets from "../../extractingassets";
 import NewUserCreateNew from "../../newusercreatenew";
+import DeleteWorkspaceModal from "../../deleteworkspacemodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -45,8 +46,8 @@ export default function BrandDashboardPage() {
     const [isNewUserModalOpen, setIsNewUserModalOpen] = useState(false);
     const accountModalId = useId();
     const createNewModalId = useId();
-    const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
-    const moreMenuRef = useRef<HTMLDivElement | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const deleteModalId = useId();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<NodeJS.Timeout[]>([]);
@@ -126,16 +127,6 @@ export default function BrandDashboardPage() {
         return () => document.removeEventListener("mousedown", handler);
     }, [isWorkspaceSelectorOpen]);
 
-    useEffect(() => {
-        if (!isMoreMenuOpen) return;
-        const handler = (e: MouseEvent) => {
-            if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-                setIsMoreMenuOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handler);
-        return () => document.removeEventListener("mousedown", handler);
-    }, [isMoreMenuOpen]);
 
     const sendMessage = () => {
         if (!input.trim()) return;
@@ -327,6 +318,43 @@ export default function BrandDashboardPage() {
             }
         } catch (err) {
             console.error("Unexpected error fetching brand data:", err);
+        }
+    };
+
+
+    const handleDeleteWorkspace = async () => {
+        const targetId = typeof id === 'string' ? id : id?.[0];
+
+        if (!userId || !targetId) {
+            return;
+        }
+
+        try {
+            const { error, count } = await supabaseClient
+                .from("brands")
+                .delete({ count: 'exact' })
+                .eq("id", targetId)
+                .eq("user_id", userId);
+
+            if (error) {
+                console.error("Error deleting workspace:", error);
+                alert("Failed to delete workspace. Please try again.");
+            } else {
+                setIsDeleteModalOpen(false);
+
+                // Refresh workspaces list
+                void fetchAllWorkspaces(userId);
+
+                // Determine redirect target
+                const remaining = workspaces.filter(ws => ws.id !== targetId);
+                if (remaining.length > 0) {
+                    router.push(`/brand/${remaining[0].id}`);
+                } else {
+                    router.push("/brand");
+                }
+            }
+        } catch (err) {
+            console.error("Unexpected error in handleDeleteWorkspace:", err);
         }
     };
 
@@ -576,28 +604,15 @@ export default function BrandDashboardPage() {
                                 </div>
                             )}
 
-                            {/* More Actions Button */}
+                            {/* Direct Delete Workspace Button */}
                             {!isExtracting && workspaces.length > 0 && (
-                                <div className="relative" ref={moreMenuRef}>
-                                    <button
-                                        onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                                        className="flex items-center justify-center w-9 h-9 text-[#999] hover:text-white hover:bg-white/5 rounded-lg transition-all active:scale-95"
-                                    >
-                                        <MoreVertical className="w-4 h-4" />
-                                    </button>
-
-                                    {isMoreMenuOpen && (
-                                        <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 flex items-center">
-                                            <button
-                                                onClick={() => { }}
-                                                className="whitespace-nowrap flex items-center gap-2 px-3 py-2 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg text-red-500 hover:bg-red-500/20 transition-all text-xs font-archivo shadow-lg animate-in fade-in slide-in-from-left-2"
-                                            >
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                                Delete Workspace
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
+                                <button
+                                    onClick={() => setIsDeleteModalOpen(true)}
+                                    className="flex items-center gap-2 px-3 py-2 text-red-500/60 hover:text-red-500 hover:bg-red-500/20 rounded-lg transition-all group"
+                                >
+                                    <Trash2 className="w-4 h-4 transition-colors group-hover:text-red-500" />
+                                    <span className="text-xs font-archivo font-medium">Delete Workspace</span>
+                                </button>
                             )}
                         </div>
                         <div className="flex items-center gap-5" ref={profileRef}>
@@ -927,6 +942,13 @@ export default function BrandDashboardPage() {
             <CuratedModal
                 open={isCuratedOpen}
                 onClose={() => setIsCuratedOpen(false)}
+            />
+
+            <DeleteWorkspaceModal
+                id={deleteModalId}
+                open={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteWorkspace}
             />
         </div >
     );
