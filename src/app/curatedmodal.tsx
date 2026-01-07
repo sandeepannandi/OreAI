@@ -50,6 +50,7 @@ const aesthetics = [
         color1: "bg-green-700",
         color2: "bg-emerald-600",
         color3: "bg-lime-600",
+        images: ["/uploads/61.webp", "/uploads/62.webp", "/uploads/63.webp"],
     },
 ];
 

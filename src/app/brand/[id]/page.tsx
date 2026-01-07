@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -24,6 +24,10 @@ export default function BrandDashboardPage() {
     const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
     const [dimensionOpen, setDimensionOpen] = useState(false);
     const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
+    const [resolutionOpen, setResolutionOpen] = useState(false);
+    const [selectedResolution, setSelectedResolution] = useState("2K");
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
@@ -50,6 +54,8 @@ export default function BrandDashboardPage() {
     const deleteModalId = useId();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
+    const dimensionRef = useRef<HTMLDivElement | null>(null);
+    const resolutionRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<NodeJS.Timeout[]>([]);
     const router = useRouter();
 
@@ -127,6 +133,41 @@ export default function BrandDashboardPage() {
         return () => document.removeEventListener("mousedown", handler);
     }, [isWorkspaceSelectorOpen]);
 
+    useEffect(() => {
+        if (!dimensionOpen) return;
+        const handler = (e: MouseEvent) => {
+            if (dimensionRef.current && !dimensionRef.current.contains(e.target as Node)) {
+                setDimensionOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, [dimensionOpen]);
+
+    useEffect(() => {
+        if (!resolutionOpen) return;
+        const handler = (e: MouseEvent) => {
+            if (resolutionRef.current && !resolutionRef.current.contains(e.target as Node)) {
+                setResolutionOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, [resolutionOpen]);
+
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setSelectedImage(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+        // Reset input so the same file can be uploaded again if cleared
+        e.target.value = "";
+    };
 
     const sendMessage = () => {
         if (!input.trim()) return;
@@ -776,6 +817,45 @@ export default function BrandDashboardPage() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1">
                                         <div className="relative group">
+                                            <input
+                                                type="file"
+                                                ref={fileInputRef}
+                                                onChange={handleImageUpload}
+                                                accept="image/*"
+                                                className="hidden"
+                                            />
+                                            {selectedImage ? (
+                                                <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-[#C68E17]/30 group/img">
+                                                    <img
+                                                        src={selectedImage}
+                                                        alt="Upload preview"
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setSelectedImage(null)}
+                                                        className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                                                    >
+                                                        <X className="w-4 h-4 text-white" />
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => fileInputRef.current?.click()}
+                                                        className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
+                                                        aria-label="Add Assets"
+                                                    >
+                                                        <Plus className="w-4 h-4" strokeWidth={2} />
+                                                    </button>
+                                                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                        Add Assets
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+                                        <div className="relative group">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsIdeasOpen(!isIdeasOpen)}
@@ -803,7 +883,63 @@ export default function BrandDashboardPage() {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <div className="relative">
+                                        {/* Resolution Selector */}
+                                        <div className="relative" ref={resolutionRef}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setResolutionOpen((prev) => !prev)}
+                                                className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                aria-haspopup="listbox"
+                                                aria-expanded={resolutionOpen}
+                                            >
+                                                <Monitor className="w-3.5 h-3.5" />
+                                                <span>{selectedResolution}</span>
+                                                <ChevronDown className={`w-3 h-3 transition-transform ${resolutionOpen ? "rotate-180" : ""}`} />
+                                            </button>
+                                            {resolutionOpen && (
+                                                <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+                                                    <div className="py-1 px-1">
+                                                        {[
+                                                            { label: "1K", credits: "1 credit" },
+                                                            { label: "2K", credits: "1 credit" },
+                                                            { label: "4K", credits: "2 credits", plus: true },
+                                                        ].map((item) => (
+                                                            <button
+                                                                key={item.label}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setSelectedResolution(item.label);
+                                                                    setResolutionOpen(false);
+                                                                }}
+                                                                className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedResolution === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    }`}
+                                                                role="option"
+                                                                aria-selected={selectedResolution === item.label}
+                                                            >
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-medium">
+                                                                        {item.label}
+                                                                    </span>
+                                                                    {item.plus && (
+                                                                        <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-wider">
+                                                                            Plus
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="text-[11px] text-[#666]">
+                                                                        {item.credits}
+                                                                    </span>
+                                                                </div>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Dimension Selector */}
+                                        <div className="relative" ref={dimensionRef}>
                                             <button
                                                 type="button"
                                                 onClick={() => setDimensionOpen((prev) => !prev)}
@@ -813,15 +949,7 @@ export default function BrandDashboardPage() {
                                             >
                                                 <Move className="w-3.5 h-3.5" />
                                                 <span>{selectedDimension}</span>
-                                                <svg
-                                                    viewBox="0 0 24 24"
-                                                    className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`}
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                >
-                                                    <path d="M6 9l6 6 6-6" />
-                                                </svg>
+                                                <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
                                             </button>
                                             {dimensionOpen && (
                                                 <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
