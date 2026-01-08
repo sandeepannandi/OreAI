@@ -25,15 +25,15 @@ const monthlyTiers: Tier[] = [
     price: "$0",
     cadenceSuffix: "",
     credits: "6 credits/month",
-    features: ["6 credits per month", "Credits reset monthly"],
+    features: ["6 credits per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support"],
   },
   {
     name: "Starter",
     description: "For occasional creators",
-    price: "$10",
+    price: "$12",
     cadenceSuffix: "/mo",
     credits: "25 credits/month",
-    features: ["25 credits per month", "Credits reset monthly"],
+    features: ["25 credits per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support", "Limited brand chat"],
   },
   {
     name: "Plus",
@@ -42,9 +42,9 @@ const monthlyTiers: Tier[] = [
     cadenceSuffix: "/mo",
     credits: "50 credits/month",
     badge: "Recommended",
-    features: ["50 credits per month", "Credits reset monthly"],
+    features: ["50 credits per month", "Credits reset monthly", "4K image generation", "Copy to Figma", "PNG + JPG + Vector support", "Unlimited brand chat"],
   },
- 
+
 ];
 
 const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
@@ -63,11 +63,10 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
   return (
     <div
       id={id}
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${
-        open
-          ? "pointer-events-auto opacity-100 backdrop-blur-sm"
-          : "pointer-events-none opacity-0"
-      } bg-black/40`}
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${open
+        ? "pointer-events-auto opacity-100 backdrop-blur-sm"
+        : "pointer-events-none opacity-0"
+        } bg-black/40`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
@@ -76,9 +75,8 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
       }}
     >
       <div
-        className={`w-full max-w-4xl transform rounded-2xl bg-white/98 p-6 md:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-200 ${
-          open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
-        }`}
+        className={`w-full max-w-4xl transform rounded-2xl bg-white/98 p-6 md:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-200 ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
+          }`}
       >
         <div className="flex flex-wrap items-start justify-center gap-3">
           <div>
@@ -99,28 +97,25 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
             <button
               type="button"
               onClick={() => setBilling("monthly")}
-              className={`relative px-5 py-2 font-semibold transition-all duration-200 ${
-                billing === "monthly"
-                  ? "rounded-xl bg-[#C68E17] text-[#fff] shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
-                  : "text-[#3a3a3a]"
-              }`}
+              className={`relative px-5 py-2 font-semibold transition-all duration-200 ${billing === "monthly"
+                ? "rounded-2xl bg-[#C68E17] text-[#fff] shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                : "text-[#3a3a3a]"
+                }`}
             >
               Monthly
             </button>
             <button
               type="button"
               onClick={() => setBilling("annual")}
-              className={`relative px-4 py-2 font-semibold transition-all duration-200 ${
-                billing === "annual"
-                  ? "rounded-xl bg-[#C68E17] text-white shadow-[0_8px_18px_rgba(0,0,0,0.12)]"
-                  : "text-[#3a3a3a]"
-              }`}
+              className={`relative px-4 py-2 font-semibold transition-all duration-200 ${billing === "annual"
+                ? "rounded-xl bg-[#C68E17] text-white shadow-[0_8px_18px_rgba(0,0,0,0.12)]"
+                : "text-[#3a3a3a]"
+                }`}
             >
               Annual{" "}
               <span
-                className={`font-archivo ml-2 text-[12px] font-medium ${
-                  billing === "annual" ? "text-white" : "text-[#1c9c4b]"
-                }`}
+                className={`font-archivo ml-2 text-[12px] font-medium ${billing === "annual" ? "text-white" : "text-[#1c9c4b]"
+                  }`}
               >
                 Save 20%
               </span>
@@ -132,11 +127,10 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
           {tiers.map((tier) => (
             <div
               key={`${billing}-${tier.name}`}
-              className={`relative flex h-full flex-col rounded-2xl border-2 bg-white px-5 pb-5 pt-5 shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition ${
-                tier.badge
-                  ? "border-[#C68E17] shadow-[0_18px_40px_rgba(124,58,237,0.2)]"
-                  : "border-[#d9d9d9]"
-              }`}
+              className={`relative flex h-full flex-col rounded-2xl border-1 bg-white px-5 pb-5 pt-5 shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition ${tier.badge
+                ? "border-[#C68E17] shadow-[0_18px_40px_rgba(124,58,237,0.2)]"
+                : "border-[#d9d9d9]"
+                }`}
             >
               {tier.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-lg bg-[#C68E17] px-4 py-1 text-xs font-medium text-white font-archivo">
@@ -155,7 +149,7 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
                   {tier.cadenceSuffix}
                 </span>
               </div>
-              <div className="mt-auto">
+              <div className="mt-0 mb-6">
                 <div className="font-archivo mt-4 inline-flex items-center gap-1 rounded-lg bg-[#fff6e9] px-4 py-2 text-sm font-semibold text-[#c68e17]">
                   <span role="img" aria-hidden="true">
                     🪙
@@ -173,6 +167,15 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
                   ))}
                 </ul>
               </div>
+              <button
+                type="button"
+                className={`mt-auto w-full py-2.5 rounded-xl text-sm font-medium transition-colors duration-300 ${tier.badge
+                  ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
+                  : "bg-[#f5f5f5] text-[#333] hover:bg-[#e5e5e5]"
+                  }`}
+              >
+                {tier.name === "Free" ? "Get Started" : "Upgrade Plan"}
+              </button>
             </div>
           ))}
         </div>

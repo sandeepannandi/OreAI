@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -12,6 +12,8 @@ import CuratedModal from "../../curatedmodal";
 import ExtractingAssets from "../../extractingassets";
 import NewUserCreateNew from "../../newusercreatenew";
 import DeleteWorkspaceModal from "../../deleteworkspacemodal";
+import PricingModal from "../../pricingmodal";
+import ConsultSidePanel from "../../consultsidepanel";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -37,6 +39,7 @@ export default function BrandDashboardPage() {
     const [isExtracting, setIsExtracting] = useState(false);
     const [extractionUrl, setExtractionUrl] = useState("");
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
+    const [credits, setCredits] = useState(5);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -52,6 +55,9 @@ export default function BrandDashboardPage() {
     const createNewModalId = useId();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const deleteModalId = useId();
+    const [isPricingOpen, setIsPricingOpen] = useState(false);
+    const pricingModalId = useId();
+    const [isConsultOpen, setIsConsultOpen] = useState(false);
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
     const dimensionRef = useRef<HTMLDivElement | null>(null);
@@ -649,14 +655,31 @@ export default function BrandDashboardPage() {
                             {!isExtracting && workspaces.length > 0 && (
                                 <button
                                     onClick={() => setIsDeleteModalOpen(true)}
-                                    className="flex items-center gap-2 px-3 py-2 text-red-500/60 hover:text-red-500 hover:bg-red-500/20 rounded-lg transition-all group"
+                                    className="flex items-center gap-2 px-2.5 py-2.5 text-red-500/60 hover:text-red-500 hover:bg-red-500/20 rounded-lg transition-all group"
                                 >
                                     <Trash2 className="w-4 h-4 transition-colors group-hover:text-red-500" />
-                                    <span className="text-xs font-archivo font-medium">Delete Workspace</span>
                                 </button>
                             )}
                         </div>
                         <div className="flex items-center gap-5" ref={profileRef}>
+                            <button
+                                onClick={() => setIsPricingOpen(true)}
+                                className="flex items-center gap-2 px-3 py-[6px] bg-[#1a1a1a] border border-[#333] rounded-lg shadow-sm hover:bg-[#222] transition-colors"
+                            >
+                                <Coins className="w-3.5 h-3.5 text-[#fff]" />
+                                <div className="flex items-center gap-1 font-archivo text-sm">
+                                    <span className="font-semibold text-white">{credits}</span>
+                                    <span className="text-[#888]">credits</span>
+                                </div>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsConsultOpen(true)}
+                                className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
+                            >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>Consult</span>
+                            </button>
                             <button
                                 type="button"
                                 onClick={() => setIsCreateNewOpen(true)}
@@ -747,7 +770,7 @@ export default function BrandDashboardPage() {
 
                 {/* Floating Input Area */}
                 {!isNewWorkspace && !isExtracting && (
-                    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-0 z-50">
+                    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-0 z-50">
                         <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
                             {isIdeasOpen && (
                                 <div className="mb-3 flex items-start gap-2 border-b border-[#333]/50 pb-2">
@@ -1077,6 +1100,19 @@ export default function BrandDashboardPage() {
                 open={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDeleteWorkspace}
+            />
+
+            <PricingModal
+                id={pricingModalId}
+                open={isPricingOpen}
+                onClose={() => setIsPricingOpen(false)}
+            />
+
+            <ConsultSidePanel
+                open={isConsultOpen}
+                onClose={() => setIsConsultOpen(false)}
+                brandData={brandData}
+                workspaceUrl={selectedWorkspace?.url}
             />
         </div >
     );
