@@ -790,11 +790,14 @@ export default function BrandDashboardPage() {
                                         <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
                                             <Layout className="w-3.5 h-3.5" /> Profile Banner
                                         </button>
+                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                            <BookOpen className="w-3.5 h-3.5" /> Editorial
+                                        </button>
                                     </div>
                                     <div className="relative flex-shrink-0">
                                         <button
                                             onClick={() => setIsMoreIdeasOpen(!isMoreIdeasOpen)}
-                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] text-xs flex items-center gap-2 transition-colors ${isMoreIdeasOpen ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'}`}
+                                            className={`whitespace-nowrap px-[9.5px] py-1.5 rounded-lg border border-[#333] text-xs flex items-center gap-2 transition-colors ${isMoreIdeasOpen ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'}`}
                                         >
                                             <Plus className="w-3.5 h-3.5" /> More
                                         </button>
@@ -812,9 +815,6 @@ export default function BrandDashboardPage() {
                                                 </button>
                                                 <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
                                                     <Quote className="w-3.5 h-3.5" /> Quote Card
-                                                </button>
-                                                <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
-                                                    <BookOpen className="w-3.5 h-3.5" /> Editorial
                                                 </button>
                                             </div>
                                         )}
