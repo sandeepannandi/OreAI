@@ -770,7 +770,7 @@ export default function BrandDashboardPage() {
 
                 {/* Floating Input Area */}
                 {!isNewWorkspace && !isExtracting && (
-                    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-0 z-50">
+                    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
                             {isIdeasOpen && (
                                 <div className="mb-3 flex items-start gap-2 border-b border-[#333]/50 pb-2">
