@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
         // 2. Vectorize the query using Nomic Embed via Hugging Face
         // Note: Nomic expects "search_query:" prefix for queries
         const embeddingResponse = await fetch(
-            "https://api-inference.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
+            "https://router.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
             {
                 method: "POST",
                 headers: {

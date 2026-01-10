@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         const textsToEmbed = chunks.map(c => `search_document: ${c.text}`);
 
         const embeddingResponse = await fetch(
-            "https://api-inference.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
+            "https://router.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
             {
                 method: "POST",
                 headers: {
