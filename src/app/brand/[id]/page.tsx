@@ -235,6 +235,10 @@ export default function BrandDashboardPage() {
                         .from("brands")
                         .update(brandPayload)
                         .eq("id", existingBrand.id);
+
+                    // Indexing Trigger (Update)
+                    void indexBrandData(existingBrand.id, brandPayload);
+
                 } else {
                     console.log("Inserting new brand...");
                     const { data: newBrand, error } = await supabaseClient
@@ -244,7 +248,8 @@ export default function BrandDashboardPage() {
                         .single();
 
                     if (newBrand) {
-                        // New brand created, we'll redirect in handleExtractionComplete
+                        // Indexing Trigger (New)
+                        void indexBrandData(newBrand.id, brandPayload);
                     }
                 }
 
@@ -368,6 +373,45 @@ export default function BrandDashboardPage() {
         }
     };
 
+    const indexBrandData = async (brandId: string, payload: any) => {
+        console.log("Triggering semantic indexing for brand:", brandId);
+        try {
+            // prepare chunks
+            const chunks = [];
+
+            if (payload.site_title) chunks.push({ text: `Brand Name: ${payload.site_title}`, metadata: { type: 'identity' } });
+            if (payload.tagline) chunks.push({ text: `Tagline: ${payload.tagline}`, metadata: { type: 'identity' } });
+            if (payload.summary) chunks.push({ text: `Description: ${payload.summary}`, metadata: { type: 'summary' } });
+
+            if (payload.colors && Array.isArray(payload.colors)) {
+                chunks.push({ text: `Primary Colors: ${payload.colors.join(", ")}`, metadata: { type: 'visuals' } });
+            }
+
+            if (payload.fonts && Array.isArray(payload.fonts)) {
+                chunks.push({ text: `Typography: ${payload.fonts.join(", ")}`, metadata: { type: 'visuals' } });
+            }
+
+            if (payload.tone && Array.isArray(payload.tone)) {
+                chunks.push({ text: `Brand Voice/Tone: ${payload.tone.join(", ")}`, metadata: { type: 'strategy' } });
+            }
+
+            if (payload.aesthetic && Array.isArray(payload.aesthetic)) {
+                chunks.push({ text: `Visual Aesthetic: ${payload.aesthetic.join(", ")}`, metadata: { type: 'strategy' } });
+            }
+
+            await fetch("/api/brand/index", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    brand_id: brandId,
+                    content: chunks
+                })
+            });
+            console.log("Indexing request sent.");
+        } catch (e) {
+            console.error("Indexing failed:", e);
+        }
+    };
 
     const handleDeleteWorkspace = async () => {
         const targetId = typeof id === 'string' ? id : id?.[0];

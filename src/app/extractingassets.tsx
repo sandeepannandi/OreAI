@@ -173,6 +173,14 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             if (onDataReady) {
                                 onDataReady(consolidated);
                             }
+
+                            // -----------------------------------------------------------------
+                            // Trigger Auto-Indexing for Semantic Memory
+                            // -----------------------------------------------------------------
+
+                            // Note: We are deferring the actual API call to the parent component
+                            // (handleDataReady in page.tsx) to ensure we have the brand_id and user_id context.
+                            console.log("Triggering semantic indexing in parent handler...");
                         }
                     }
                 } catch (err) {

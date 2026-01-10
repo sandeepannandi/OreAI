@@ -1,8 +1,7 @@
-"use client";
-
-import { X, ArrowUp, User, UserRound } from "lucide-react";
+import { X, ArrowUp, User, UserRound, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 
 type ConsultSidePanelProps = {
     open: boolean;
@@ -13,13 +12,14 @@ type ConsultSidePanelProps = {
 
 export default function ConsultSidePanel({ open, onClose, brandData, workspaceUrl }: ConsultSidePanelProps) {
     const [input, setInput] = useState("");
+    const [processingStep, setProcessingStep] = useState<"idle" | "thinking" | "attributing" | "analyzing">("idle");
 
     const formatUrl = (url?: string) => {
         if (!url) return "";
         return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
     };
 
-    const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([
+    const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string; isNew?: boolean }>>([
         {
             role: "assistant",
             content: `Hello! I'm your brand strategy assistant. I have all the context about ${formatUrl(workspaceUrl) || "your brand"}. How can I help you today?`
@@ -44,8 +44,8 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
     };
 
     useEffect(() => {
-        scrollToBottom();
-    }, [messages]);
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }, [messages, processingStep]);
 
     const handleSend = () => {
         if (!input.trim()) return;
@@ -55,17 +55,61 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
         const currentInput = input;
         setInput("");
 
-        // Simulate thinking/response
+        // Start processing sequence
+        setProcessingStep("thinking");
+
+        // Sequence: Thinking (1.5s) -> Attributing (1.5s) -> Analyzing (1.5s) -> Done
         setTimeout(() => {
-            setMessages(prev => [...prev, {
-                role: "assistant",
-                content: "I'm analyzing your brand data to answer that... (This is a demo response)"
-            }]);
-        }, 1000);
+            setProcessingStep("attributing");
+            setTimeout(() => {
+                setProcessingStep("analyzing");
+                setTimeout(() => {
+                    setProcessingStep("idle");
+                    const demoResponse = `This is what your brand is.`;
+
+                    setMessages(prev => [...prev, {
+                        role: "assistant",
+                        content: demoResponse,
+                        isNew: true
+                    }]);
+                }, 1500);
+            }, 1500);
+        }, 1500);
+    };
+
+    const getStatusText = () => {
+        switch (processingStep) {
+            case "thinking": return "Thinking";
+            case "attributing": return "Attributing";
+            case "analyzing": return "Analyzing";
+            default: return "";
+        }
     };
 
     return (
         <>
+            <style jsx global>{`
+                @keyframes shimmer {
+                    0% { background-position: 200% center; }
+                    100% { background-position: -200% center; }
+                }
+                .text-shimmer {
+                    background: linear-gradient(
+                        90deg,
+                        #666 0%,
+                        #666 40%,
+                        #fff 50%,
+                        #666 60%,
+                        #666 100%
+                    );
+                    background-size: 200% auto;
+                    color: transparent;
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    animation: shimmer 3s linear infinite;
+                }
+            `}</style>
+
             {/* Backdrop */}
             <div
                 className={`fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
@@ -91,7 +135,13 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                     {/* Messages Area */}
                     <div className="flex-1 overflow-y-auto p-5 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
                         {messages.map((msg, idx) => (
-                            <div key={idx} className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                            <motion.div
+                                key={idx}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.4 }}
+                                className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                            >
                                 {msg.role === "assistant" && (
                                     <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
                                         <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
@@ -99,7 +149,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                 )}
 
                                 <div
-                                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
+                                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.2px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
                                         ? "bg-[#C68E17] text-white"
                                         : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
                                         }`}
@@ -112,14 +162,40 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                         <Image src="/uploads/pfp.webp" alt="User" fill className="object-cover" />
                                     </div>
                                 )}
-                            </div>
+                            </motion.div>
                         ))}
+
+                        {/* Processing Status Indicator */}
+                        <AnimatePresence mode="wait">
+                            {processingStep !== "idle" && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -10 }}
+                                    className="flex items-center gap-3"
+                                >
+                                    <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 relative">
+                                        <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
+                                    </div>
+                                    <motion.span
+                                        key={processingStep} // Triggers animation on text change
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: 10 }}
+                                        className="text-xs font-archivo text-shimmer"
+                                    >
+                                        {getStatusText()}
+                                    </motion.span>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
                         <div ref={messagesEndRef} />
                     </div>
 
                     {/* Input Area */}
                     <div className="p-4 pb-6 bg-[#0a0a0a]">
-                        <div className="flex items-end gap-2">
+                        <div className="flex items-end gap-2 bg-[#161616] border border-[#2a2a2a] rounded-xl p-2 pl-4 shadow-inner focus-within:border-[#c68e17]/30 transition-colors">
                             <textarea
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
@@ -129,19 +205,18 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                         handleSend();
                                     }
                                 }}
-                                placeholder="Ask about strategy, content ideas..."
-                                className="flex-1 font-archivo bg-[#161616] border border-[#2a2a2a] rounded-xl pl-4 pr-4 py-3 text-sm text-white placeholder:text-[#666] focus:outline-none focus:border-[#C68E17]/30 transition-colors resize-none h-[80px] min-h-[80px] max-h-[160px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] shadow-inner"
-                                style={{ height: "80px" }}
+                                disabled={processingStep !== "idle"}
+                                placeholder={processingStep === "idle" ? "Ask about strategy, content ideas..." : "Consultant is working..."}
+                                className="flex-1 font-archivo bg-transparent border-none text-sm text-white placeholder:text-[#666] focus:outline-none focus:ring-0 resize-none h-[90px] min-h-[90px] max-h-[160px] [&::-webkit-scrollbar]:hidden py-2"
                             />
                             <button
                                 onClick={handleSend}
-                                disabled={!input.trim()}
-                                className="p-2 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed group mb-[1px]"
+                                disabled={!input.trim() || processingStep !== "idle"}
+                                className="p-2 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
                             >
                                 <ArrowUp className="w-5 h-5" />
                             </button>
                         </div>
-
                     </div>
                 </div>
             </div>
