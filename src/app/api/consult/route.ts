@@ -98,13 +98,13 @@ INSTRUCTIONS:
 - If the answer isn't in the context, use your general marketing knowledge but mention that it's a general recommendation.`;
 
         // 5. Generate Response with Groq (Streaming)
-        // Using "qwen-2.5-32b" as requested (or falling back to a known stable ID if needed)
+        // Using "qwen-3-32b" as requested (or falling back to a known stable ID if needed)
         const completion = await groq.chat.completions.create({
             messages: [
                 { role: "system", content: systemPrompt },
                 ...messages.map((m: any) => ({ role: m.role, content: m.content })),
             ],
-            // Using the confirmed ID for Qwen 2.5 32B on Groq
+            // Using the confirmed ID for Qwen 3 32B on Groq
             model: "qwen/qwen-3-32b",
             stream: true,
             temperature: 0.6,

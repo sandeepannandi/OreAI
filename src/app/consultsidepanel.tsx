@@ -47,34 +47,82 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }, [messages, processingStep]);
 
-    const handleSend = () => {
+    const handleSend = async () => {
         if (!input.trim()) return;
 
         // Add user message
-        setMessages(prev => [...prev, { role: "user", content: input }]);
-        const currentInput = input;
+        const userMsg = input;
+        setMessages(prev => [...prev, { role: "user", content: userMsg }]);
         setInput("");
 
         // Start processing sequence
         setProcessingStep("thinking");
 
-        // Sequence: Thinking (1.5s) -> Attributing (1.5s) -> Analyzing (1.5s) -> Done
-        setTimeout(() => {
-            setProcessingStep("attributing");
-            setTimeout(() => {
-                setProcessingStep("analyzing");
-                setTimeout(() => {
-                    setProcessingStep("idle");
-                    const demoResponse = `This is what your brand is.`;
+        try {
+            // 1. Kick off the API call immediately (in parallel with animations)
+            const apiCall = fetch("/api/consult", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    messages: [...messages, { role: "user", content: userMsg }],
+                    brand_id: brandData?.id
+                })
+            });
 
-                    setMessages(prev => [...prev, {
-                        role: "assistant",
-                        content: demoResponse,
-                        isNew: true
-                    }]);
-                }, 1500);
-            }, 1500);
-        }, 1500);
+            // 2. Play the mandatory animation sequence (3 steps, 4.5s total)
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            setProcessingStep("attributing");
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            setProcessingStep("analyzing");
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // 3. Wait for API response if it's not ready yet
+            const response = await apiCall;
+
+            if (!response.ok) {
+                throw new Error("Failed to consult");
+            }
+
+            if (!response.body) return;
+
+            // 4. Start Streaming
+            setProcessingStep("idle");
+            setMessages(prev => [...prev, { role: "assistant", content: "", isNew: true }]);
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let done = false;
+            let currentContent = "";
+
+            while (!done) {
+                const { value, done: doneReading } = await reader.read();
+                done = doneReading;
+                const chunkValue = decoder.decode(value, { stream: true });
+                currentContent += chunkValue;
+
+                if (chunkValue) {
+                    setMessages(prev => {
+                        const newMsgs = [...prev];
+                        const lastMsg = newMsgs[newMsgs.length - 1];
+                        if (lastMsg.role === "assistant") {
+                            lastMsg.content = currentContent;
+                        }
+                        return newMsgs;
+                    });
+                }
+            }
+
+        } catch (error) {
+            console.error("Consult Error:", error);
+            setProcessingStep("idle");
+            setMessages(prev => [...prev, {
+                role: "assistant",
+                content: "I'm having a little trouble accessing my memory right now. Please try again.",
+                isNew: true
+            }]);
+        }
     };
 
     const getStatusText = () => {
