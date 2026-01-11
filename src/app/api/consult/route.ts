@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { InferenceClient } from "@huggingface/inference";
 import Groq from "groq-sdk";
 
-// Initialize Environment Variables
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const groqApiKey = process.env.GROQ_API_KEY;
-const hfKey = process.env.HF_API_KEY;
 
 // Initialize Groq Client
 const groq = new Groq({
@@ -26,8 +23,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Missing brand_id" }, { status: 400 });
         }
 
-        if (!groqApiKey || !hfKey) {
-            return NextResponse.json({ error: "Server misconfiguration: Missing API keys" }, { status: 500 });
+        if (!groqApiKey) {
+            return NextResponse.json({ error: "Server misconfiguration: Missing Groq API key" }, { status: 500 });
         }
 
         // 1. Get the latest user query
@@ -37,18 +34,28 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "No user message found" }, { status: 400 });
         }
 
-        // 2. Vectorize the query using Nomic Embed via Hugging Face
-        // Note: Nomic expects "search_query:" prefix for queries
-        const hf = new InferenceClient(hfKey);
+        // 2. Generate query embedding via Edge Function
+        console.log(`[Consult API] Generating embedding for query...`);
 
-        const embeddingResult = await hf.featureExtraction({
-            model: "nomic-ai/nomic-embed-text-v1.5",
-            inputs: [`search_query: ${lastUserMessage}`],
+        const embeddingResponse = await fetch("https://eaiygehqstaiuhkixyvk.supabase.co/functions/v1/process-brand-data", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${supabaseAnonKey}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                mode: "query",
+                query: lastUserMessage
+            }),
         });
 
-        // HfInference returns (number | number[])[] | number[] | number[][]...
-        // For a list of inputs, it returns a list of embeddings.
-        const embedding = embeddingResult[0];
+        if (!embeddingResponse.ok) {
+            const errorText = await embeddingResponse.text();
+            console.error(`[Consult API] Edge Function failed: ${errorText}`);
+            throw new Error(`Embedding failed: ${errorText}`);
+        }
+
+        const { embedding } = await embeddingResponse.json();
 
         // 3. Search for relevant brand memory (RAG)
         const supabase = createClient(supabaseUrl, supabaseAnonKey, {

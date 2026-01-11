@@ -1,82 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { InferenceClient } from "@huggingface/inference";
 
-// Initialize Supabase Client (Preferably use Service Role Key for admin tasks, 
-// but for this user-centric app, provided anon key + RLS works if header is passed)
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export async function POST(req: NextRequest) {
     try {
         const { brand_id, content } = await req.json();
-        const hfKey = process.env.HF_API_KEY;
 
         if (!brand_id || !content) {
             return NextResponse.json({ error: "Missing brand_id or content" }, { status: 400 });
         }
 
-        if (!hfKey) {
-            return NextResponse.json({ error: "Missing Hugging Face API Key" }, { status: 500 });
-        }
-
-        // 1. Chunk the content (Basic chunking by Sections for now)
-        // We assume 'content' comes in as a structured object or we construct it.
-        // For simplicity, let's assume we receive an object of { section: text } and we array-ify it.
-        // Or if it's a big string, we split it. 
-        // Let's expect 'content' to be an array of objects: { text: "...", metadata: {...} }
-
-        let chunks: { text: string; metadata: any }[] = [];
-
-        if (Array.isArray(content)) {
-            chunks = content;
-        } else {
+        if (!Array.isArray(content)) {
             return NextResponse.json({ error: "Content must be an array of chunks" }, { status: 400 });
         }
 
-        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-            global: {
-                headers: {
-                    Authorization: req.headers.get('Authorization') || '',
-                },
+        console.log(`[Brand Index] Indexing ${content.length} chunks for brand ${brand_id}`);
+
+        // Call Edge Function for embedding generation and database insertion
+        const response = await fetch("https://eaiygehqstaiuhkixyvk.supabase.co/functions/v1/process-brand-data", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${supabaseAnonKey}`,
+                "Content-Type": "application/json",
             },
+            body: JSON.stringify({
+                mode: "ingest",
+                brand_id: brand_id,
+                content: content
+            }),
         });
 
-        // 2. Generate Embeddings using Nomic-Embed-Text via Hugging Face
-        // Nomic supports "search_document" prefix for indexing
-        const textsToEmbed = chunks.map(c => `search_document: ${c.text}`);
-
-        const hf = new InferenceClient(hfKey);
-
-        // featureExtraction returns Tensor | Tensor[] | ...
-        // We expect number[][] for list of inputs
-        const embeddings = await hf.featureExtraction({
-            model: "nomic-ai/nomic-embed-text-v1.5",
-            inputs: textsToEmbed,
-        });
-
-        // 3. Prepare rows for insertion
-        // embeddings is typically an array of arrays (vectors)
-        // Ensure dimensionality is 768
-
-        const rowsToInsert = chunks.map((chunk, idx) => ({
-            brand_id: brand_id,
-            content: chunk.text,
-            metadata: chunk.metadata || {},
-            embedding: embeddings[idx] // The vector
-        }));
-
-        // 4. Insert into Supabase
-        const { error } = await supabase
-            .from("brand_memory")
-            .insert(rowsToInsert);
-
-        if (error) {
-            console.error("Supabase Insert Error:", error);
-            return NextResponse.json({ error: "Failed to save memory", details: error }, { status: 500 });
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`[Brand Index] Edge Function failed: ${response.status} - ${errorText}`);
+            return NextResponse.json({ error: "Indexing failed", details: errorText }, { status: response.status });
         }
 
-        return NextResponse.json({ success: true, count: rowsToInsert.length });
+        const result = await response.json();
+        console.log(`[Brand Index] Success: Indexed ${result.count} chunks`);
+
+        return NextResponse.json({ success: true, count: result.count });
 
     } catch (error: any) {
         console.error("Index API Error:", error);
