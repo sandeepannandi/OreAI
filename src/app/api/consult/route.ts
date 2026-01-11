@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
         }
 
         const { embedding } = await embeddingResponse.json();
+        console.log(`[Consult API] Embedding generated:`, embedding ? `${embedding.length} dimensions` : 'MISSING');
 
         // 3. Search for relevant brand memory (RAG)
         const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -70,67 +71,105 @@ export async function POST(req: NextRequest) {
         const { data: matchedDocuments, error: searchError } = await supabase
             .rpc("match_brand_memory", {
                 query_embedding: embedding,
-                match_threshold: 0.3, // Adjust based on testing
+                match_threshold: 0.2, // Lowered for better recall
                 match_count: 5,
                 p_brand_id: brand_id,
             });
 
         if (searchError) {
-            console.error("Supabase Search Error:", searchError);
+            console.error("[Consult API] Supabase Search Error:", searchError);
             throw new Error("Failed to search brand memory");
+        }
+
+        console.log(`[Consult API] RAG Search Results:`, {
+            count: matchedDocuments?.length || 0,
+            documents: matchedDocuments?.map((d: any) => ({
+                content: d.content?.substring(0, 100) + '...',
+                similarity: d.similarity
+            }))
+        });
+
+        // Diagnostic for 0 results
+        if (!matchedDocuments || matchedDocuments.length === 0) {
+            console.log(`[Consult API] RAG count 0 - performing diagnostics for brand_id: ${brand_id}`);
+            const { count, error: countError } = await supabase
+                .from('brand_memory')
+                .select('*', { count: 'exact', head: true })
+                .eq('brand_id', brand_id);
+
+            if (countError) {
+                console.error(`[Consult API] Error checking brand_memory:`, countError);
+            } else {
+                console.log(`[Consult API] Total records for this brand: ${count}`);
+                if (count === 0) {
+                    console.error(`[Consult API] NO DATA FOUND: Have you indexed this brand's assets?`);
+                } else {
+                    console.log(`[Consult API] Data exists but didn't match. Try lowering match_threshold.`);
+                }
+            }
         }
 
         // 4. Construct the prompt with context
         const contextText = matchedDocuments
-            ?.map((doc: any) => `---\n${doc.content}\n---`)
-            .join("\n");
+            ?.map((doc: any) => doc.content)
+            .join("\n\n");
 
-        const systemPrompt = `You are an expert Brand Strategy Consultant.
-You have access to a specific brand's identity, assets, and strategy stored in your memory.
-        
-CONTEXT FROM BRAND MEMORY:
-${contextText || "No specific brand memory found for this query."}
+        const systemPrompt = `You are a Brand Strategy Consultant with access to this brand's assets.
 
-INSTRUCTIONS:
-- Answer the user's question based PRIMARILY on the provided context.
-- Maintain the brand's tone and voice if described in the context.
-- Be helpful, strategic, and concise.
-- If the answer isn't in the context, use your general marketing knowledge but mention that it's a general recommendation.`;
+CONTEXT:
+${contextText || "No brand context found."}
 
-        // 5. Generate Response with Groq (Streaming)
-        // Using "qwen-3-32b" as requested (or falling back to a known stable ID if needed)
-        const completion = await groq.chat.completions.create({
+Answer based on the context above. Match the brand's voice. Be concise and strategic.`;
+
+        console.log(`[Consult API] System Prompt Length:`, systemPrompt.length, 'chars');
+        console.log(`[Consult API] Context provided:`, contextText ? 'YES' : 'NO');
+
+        // 5. Save user message to chat_history
+        const { error: userInsertError } = await supabase.from('chat_history').insert({
+            brand_id: brand_id,
+            role: 'user',
+            content: lastUserMessage
+        });
+
+        if (userInsertError) {
+            console.error('[Consult API] Failed to save user message:', userInsertError);
+        } else {
+            console.log('[Consult API] User message saved to chat_history');
+        }
+
+        // 6. Generate Response with Groq (Non-Streaming)
+        const response = await groq.chat.completions.create({
             messages: [
                 { role: "system", content: systemPrompt },
                 ...messages.map((m: any) => ({ role: m.role, content: m.content })),
             ],
-            // Using the confirmed ID for Qwen 3 32B on Groq
             model: "qwen/qwen3-32b",
-            stream: true,
+            stream: false,
             temperature: 0.6,
             max_tokens: 1024,
         });
 
-        // 6. Return Streaming Response
-        const stream = new ReadableStream({
-            async start(controller) {
-                const encoder = new TextEncoder();
-                for await (const chunk of completion) {
-                    const content = chunk.choices[0]?.delta?.content || "";
-                    if (content) {
-                        controller.enqueue(encoder.encode(content));
-                    }
-                }
-                controller.close();
-            },
-        });
+        let assistantMessage = response.choices[0]?.message?.content || "";
 
-        return new NextResponse(stream, {
-            headers: {
-                "Content-Type": "text/event-stream",
-                "Cache-Control": "no-cache",
-                "Connection": "keep-alive",
-            },
+        // 7. Clean up the response
+        // Remove <think>...</think> and its content, then trim leading/trailing space
+        assistantMessage = assistantMessage.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+
+        // 8. Save assistant response to chat_history
+        if (assistantMessage) {
+            const { error: assistantInsertError } = await supabase.from('chat_history').insert({
+                brand_id: brand_id,
+                role: 'assistant',
+                content: assistantMessage
+            });
+
+            if (assistantInsertError) {
+                console.error('[Consult API] Failed to save assistant message:', assistantInsertError);
+            }
+        }
+
+        return NextResponse.json({
+            content: assistantMessage
         });
 
     } catch (error: any) {

@@ -2,6 +2,7 @@ import { X, ArrowUp, User, UserRound, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabaseClient } from "@/lib/supabaseClient";
 
 type ConsultSidePanelProps = {
     open: boolean;
@@ -19,25 +20,35 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
         return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
     };
 
-    const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string; isNew?: boolean }>>([
-        {
-            role: "assistant",
-            content: `Hello! I'm your brand strategy assistant. I have all the context about ${formatUrl(workspaceUrl) || "your brand"}. How can I help you today?`
-        }
-    ]);
+    const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string; isNew?: boolean }>>([]);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Update greeting when workspaceUrl becomes available
+    // Load chat history when brandData.id changes
     useEffect(() => {
-        if (workspaceUrl && messages.length === 1 && messages[0].role === "assistant") {
-            setMessages([
-                {
-                    role: "assistant",
-                    content: `Hello! I'm your brand strategy assistant. I have all the context about ${formatUrl(workspaceUrl)}. How can I help you today?`
-                }
-            ]);
-        }
-    }, [workspaceUrl]);
+        if (!brandData?.id || !open) return;
+
+        const loadHistory = async () => {
+            const { data, error } = await supabaseClient
+                .from('chat_history')
+                .select('role, content')
+                .eq('brand_id', brandData.id)
+                .order('created_at', { ascending: true })
+                .limit(50);
+
+            if (error) {
+                console.error("[Consult] Error loading history:", error);
+                return;
+            }
+
+            if (data && data.length > 0) {
+                setMessages(data as any);
+            } else {
+                setMessages([]);
+            }
+        };
+
+        loadHistory();
+    }, [brandData?.id, open]);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -59,17 +70,24 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
         setProcessingStep("thinking");
 
         try {
-            // 1. Kick off the API call immediately (in parallel with animations)
+            // 1. Get the session token
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            const token = session?.access_token;
+
+            // 2. Kick off the API call immediately
             const apiCall = fetch("/api/consult", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token ? `Bearer ${token}` : ""
+                },
                 body: JSON.stringify({
                     messages: [...messages, { role: "user", content: userMsg }],
                     brand_id: brandData?.id
                 })
             });
 
-            // 2. Play the mandatory animation sequence (3 steps, 4.5s total)
+            // 3. Play the mandatory animation sequence (3 steps, 4.5s total)
             await new Promise(resolve => setTimeout(resolve, 1500));
             setProcessingStep("attributing");
 
@@ -78,41 +96,23 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
 
             await new Promise(resolve => setTimeout(resolve, 1500));
 
-            // 3. Wait for API response if it's not ready yet
+            // 4. Wait for API response
             const response = await apiCall;
 
             if (!response.ok) {
                 throw new Error("Failed to consult");
             }
 
-            if (!response.body) return;
+            const data = await response.json();
+            const assistantMessage = data.content || "";
 
-            // 4. Start Streaming
+            // 5. Update UI
             setProcessingStep("idle");
-            setMessages(prev => [...prev, { role: "assistant", content: "", isNew: true }]);
-
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let done = false;
-            let currentContent = "";
-
-            while (!done) {
-                const { value, done: doneReading } = await reader.read();
-                done = doneReading;
-                const chunkValue = decoder.decode(value, { stream: true });
-                currentContent += chunkValue;
-
-                if (chunkValue) {
-                    setMessages(prev => {
-                        const newMsgs = [...prev];
-                        const lastMsg = newMsgs[newMsgs.length - 1];
-                        if (lastMsg.role === "assistant") {
-                            lastMsg.content = currentContent;
-                        }
-                        return newMsgs;
-                    });
-                }
-            }
+            setMessages(prev => [...prev, {
+                role: "assistant",
+                content: assistantMessage,
+                isNew: true
+            }]);
 
         } catch (error) {
             console.error("Consult Error:", error);
@@ -182,36 +182,75 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
 
                     {/* Messages Area */}
                     <div className="flex-1 overflow-y-auto p-5 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
-                        {messages.map((msg, idx) => (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4 }}
-                                className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                            >
-                                {msg.role === "assistant" && (
-                                    <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
-                                        <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
-                                    </div>
-                                )}
-
-                                <div
-                                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.2px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
-                                        ? "bg-[#C68E17] text-white"
-                                        : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
-                                        }`}
+                        {messages.length === 0 ? (
+                            <div className="h-full flex flex-col items-center justify-center text-center px-0 -mt-0">
+                                <motion.div
+                                    initial={{ scale: 0.8, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ duration: 0.5 }}
+                                    className="mb-3"
                                 >
-                                    {msg.content}
-                                </div>
-
-                                {msg.role === "user" && (
-                                    <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 mt-0 relative">
-                                        <Image src="/uploads/pfp.webp" alt="User" fill className="object-cover" />
+                                    <div className="w-16 h-16 flex items-center justify-center relative overflow-hidden group">
+                                        <div className="absolute inset-0 transition-opacity" />
+                                        <Image src="/icon.png" alt="Ore" width={50} height={50} style={{ opacity: 0.8 }} />
                                     </div>
-                                )}
-                            </motion.div>
-                        ))}
+                                </motion.div>
+                                <motion.div
+                                    initial={{ y: 10, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    transition={{ delay: 0.2, duration: 0.5 }}
+                                >
+                                    <h4 className="text-white font-archivo text-lg mb-1">Consult with Ore</h4>
+                                    <p className="text-[#666] font-archivo text-sm max-w-[300px] leading-relaxed">
+                                        I have context about <span className="text-[#c68e17]">{formatUrl(workspaceUrl) || "your brand"}</span>. Ask me anything to get started.
+                                    </p>
+                                </motion.div>
+                            </div>
+                        ) : (
+                            messages.map((msg, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.4 }}
+                                    className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                                >
+                                    {msg.role === "assistant" && (
+                                        <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
+                                            <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
+                                        </div>
+                                    )}
+
+                                    <div
+                                        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13.2px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
+                                            ? "bg-[#C68E17] text-white"
+                                            : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
+                                            }`}
+                                    >
+                                        {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*)/g).map((part, i) => {
+                                            if (!part) return null;
+                                            if (part.includes('---')) return <div key={i} className="h-4" />;
+
+                                            if (part.startsWith('###')) {
+                                                // Clean the header: remove ### and any inner ** tags
+                                                const cleanHeader = part.slice(3).replace(/\*\*/g, '').trim();
+                                                return <h2 key={i} className="text-base font-bold mt-2 mb-1">{cleanHeader}</h2>;
+                                            }
+                                            if (part.startsWith('**') && part.endsWith('**')) {
+                                                return <strong key={i}>{part.slice(2, -2)}</strong>;
+                                            }
+                                            return part;
+                                        })}
+                                    </div>
+
+                                    {msg.role === "user" && (
+                                        <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 mt-0 relative">
+                                            <Image src="/uploads/pfp.webp" alt="User" fill className="object-cover" />
+                                        </div>
+                                    )}
+                                </motion.div>
+                            ))
+                        )}
 
                         {/* Processing Status Indicator */}
                         <AnimatePresence mode="wait">
