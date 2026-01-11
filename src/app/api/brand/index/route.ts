@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { HfInference } from "@huggingface/inference";
+import { InferenceClient } from "@huggingface/inference";
 
 // Initialize Supabase Client (Preferably use Service Role Key for admin tasks, 
 // but for this user-centric app, provided anon key + RLS works if header is passed)
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         // Nomic supports "search_document" prefix for indexing
         const textsToEmbed = chunks.map(c => `search_document: ${c.text}`);
 
-        const hf = new HfInference(hfKey);
+        const hf = new InferenceClient(hfKey);
 
         // featureExtraction returns Tensor | Tensor[] | ...
         // We expect number[][] for list of inputs

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { HfInference } from "@huggingface/inference";
+import { InferenceClient } from "@huggingface/inference";
 import Groq from "groq-sdk";
 
 // Initialize Environment Variables
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
 
         // 2. Vectorize the query using Nomic Embed via Hugging Face
         // Note: Nomic expects "search_query:" prefix for queries
-        const hf = new HfInference(hfKey);
+        const hf = new InferenceClient(hfKey);
 
         const embeddingResult = await hf.featureExtraction({
             model: "nomic-ai/nomic-embed-text-v1.5",
