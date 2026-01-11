@@ -105,7 +105,7 @@ INSTRUCTIONS:
                 ...messages.map((m: any) => ({ role: m.role, content: m.content })),
             ],
             // Using the confirmed ID for Qwen 3 32B on Groq
-            model: "qwen/qwen-3-32b",
+            model: "qwen/qwen3-32b",
             stream: true,
             temperature: 0.6,
             max_tokens: 1024,
