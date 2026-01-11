@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { HfInference } from "@huggingface/inference";
 import Groq from "groq-sdk";
 
 // Initialize Environment Variables
@@ -38,24 +39,16 @@ export async function POST(req: NextRequest) {
 
         // 2. Vectorize the query using Nomic Embed via Hugging Face
         // Note: Nomic expects "search_query:" prefix for queries
-        const embeddingResponse = await fetch(
-            "https://router.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${hfKey}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ inputs: [`search_query: ${lastUserMessage}`] }),
-            }
-        );
+        const hf = new HfInference(hfKey);
 
-        if (!embeddingResponse.ok) {
-            console.error("Embedding Error:", await embeddingResponse.text());
-            throw new Error("Failed to generate embedding");
-        }
+        const embeddingResult = await hf.featureExtraction({
+            model: "nomic-ai/nomic-embed-text-v1.5",
+            inputs: [`search_query: ${lastUserMessage}`],
+        });
 
-        const embedding = (await embeddingResponse.json())[0]; // Expecting array of vectors, take first
+        // HfInference returns (number | number[])[] | number[] | number[][]...
+        // For a list of inputs, it returns a list of embeddings.
+        const embedding = embeddingResult[0];
 
         // 3. Search for relevant brand memory (RAG)
         const supabase = createClient(supabaseUrl, supabaseAnonKey, {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { HfInference } from "@huggingface/inference";
 
 // Initialize Supabase Client (Preferably use Service Role Key for admin tasks, 
 // but for this user-centric app, provided anon key + RLS works if header is passed)
@@ -45,25 +46,14 @@ export async function POST(req: NextRequest) {
         // Nomic supports "search_document" prefix for indexing
         const textsToEmbed = chunks.map(c => `search_document: ${c.text}`);
 
-        const embeddingResponse = await fetch(
-            "https://router.huggingface.co/models/nomic-ai/nomic-embed-text-v1.5",
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${hfKey}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ inputs: textsToEmbed }),
-            }
-        );
+        const hf = new HfInference(hfKey);
 
-        if (!embeddingResponse.ok) {
-            const err = await embeddingResponse.text();
-            console.error("HF Error:", err);
-            return NextResponse.json({ error: "Failed to generate embeddings", details: err }, { status: 500 });
-        }
-
-        const embeddings = await embeddingResponse.json();
+        // featureExtraction returns Tensor | Tensor[] | ...
+        // We expect number[][] for list of inputs
+        const embeddings = await hf.featureExtraction({
+            model: "nomic-ai/nomic-embed-text-v1.5",
+            inputs: textsToEmbed,
+        });
 
         // 3. Prepare rows for insertion
         // embeddings is typically an array of arrays (vectors)
