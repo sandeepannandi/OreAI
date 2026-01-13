@@ -506,8 +506,11 @@ export default function BrandDashboardPage() {
                                 </div>
 
                                 {/* Tagline */}
-                                <div className="space-y-3">
-                                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Tagline</span>
+                                <div className="space-y-3 group/edit">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Tagline</span>
+                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
+                                    </div>
                                     <p className="font-archivo text-sm text-white font-medium leading-relaxed">
                                         "{brandData.tagline || "No tagline available"}"
                                     </p>
@@ -553,8 +556,11 @@ export default function BrandDashboardPage() {
                                 </div>
 
                                 {/* Colors */}
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Colors</span>
+                                <div className="space-y-4 group/edit">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Colors</span>
+                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
+                                    </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.colors?.slice(0, 5).map((color: string, i: number) => (
                                             <div key={i} className="flex flex-col items-center gap-1">
@@ -569,8 +575,11 @@ export default function BrandDashboardPage() {
                                 </div>
 
                                 {/* Fonts */}
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Fonts</span>
+                                <div className="space-y-4 group/edit">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Fonts</span>
+                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
+                                    </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.fonts?.slice(0, 2).map((font: string, i: number) => (
                                             <div
@@ -584,8 +593,11 @@ export default function BrandDashboardPage() {
                                 </div>
 
                                 {/* Tone */}
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Tone</span>
+                                <div className="space-y-4 group/edit">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Tone</span>
+                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
+                                    </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.tone?.map((tag: string, i: number) => (
                                             <div
@@ -599,8 +611,11 @@ export default function BrandDashboardPage() {
                                 </div>
 
                                 {/* Aesthetic */}
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Aesthetic</span>
+                                <div className="space-y-4 group/edit">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Aesthetic</span>
+                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
+                                    </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.aesthetic?.map((tag: string, i: number) => (
                                             <div
