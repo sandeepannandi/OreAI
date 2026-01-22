@@ -23,6 +23,7 @@ export default function BrandDashboardPage() {
     const [input, setInput] = useState("");
     const [authChecking, setAuthChecking] = useState(true);
     const [isThinking, setIsThinking] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
     const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
     const [dimensionOpen, setDimensionOpen] = useState(false);
     const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
@@ -449,6 +450,50 @@ export default function BrandDashboardPage() {
         }
     };
 
+    const handleChoiceClick = async (topic: string, type: 'idea' | 'aesthetic' = 'idea') => {
+        if (!brandData) return;
+
+        if (type === 'aesthetic') {
+            setIsCuratedOpen(false);
+        }
+
+        setIsGenerating(true);
+        setIsThinking(true);
+        setThinkingStage("thinking");
+
+        try {
+            const response = await fetch("/api/brand/generate-prompt", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    brandData,
+                    type,
+                    topic
+                })
+            });
+
+            if (!response.ok) throw new Error("Failed to generate prompt");
+
+            const data = await response.json();
+            if (data.prompt) {
+                setInput(data.prompt);
+            }
+        } catch (err) {
+            console.error("Choice click error:", err);
+            setMessages(prev => [
+                ...prev,
+                {
+                    type: "assistant",
+                    content: "Sorry, I ran into an issue generating that prompt. Please try again."
+                }
+            ]);
+        } finally {
+            setIsGenerating(false);
+            setIsThinking(false);
+            setThinkingStage(null);
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         sendMessage();
@@ -834,22 +879,40 @@ export default function BrandDashboardPage() {
                             {isIdeasOpen && (
                                 <div className="mb-3 flex items-start gap-2 border-b border-[#333]/50 pb-2">
                                     <div className="flex-1 flex overflow-x-auto gap-2 scroll-hidden">
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Infographic")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <BarChart3 className="w-3.5 h-3.5" /> Infographic
                                         </button>
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Social Post")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <Hash className="w-3.5 h-3.5" /> Social Post
                                         </button>
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Blog Header")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <FileText className="w-3.5 h-3.5" /> Blog Header
                                         </button>
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Ad")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <Megaphone className="w-3.5 h-3.5" /> Ad
                                         </button>
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Profile Banner")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <Layout className="w-3.5 h-3.5" /> Profile Banner
                                         </button>
-                                        <button className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0">
+                                        <button
+                                            onClick={() => handleChoiceClick("Editorial")}
+                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                        >
                                             <BookOpen className="w-3.5 h-3.5" /> Editorial
                                         </button>
                                     </div>
@@ -863,16 +926,40 @@ export default function BrandDashboardPage() {
                                         {isMoreIdeasOpen && (
                                             <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1a1a1a] border border-[#333] rounded-xl flex flex-col p-1 z-50 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
 
-                                                <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                                                <button
+                                                    onClick={() => {
+                                                        handleChoiceClick("Product Shot");
+                                                        setIsMoreIdeasOpen(false);
+                                                    }}
+                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                >
                                                     <Package className="w-3.5 h-3.5" /> Product Shot
                                                 </button>
-                                                <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                                                <button
+                                                    onClick={() => {
+                                                        handleChoiceClick("Merchandise");
+                                                        setIsMoreIdeasOpen(false);
+                                                    }}
+                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                >
                                                     <Shirt className="w-3.5 h-3.5" /> Merchandise
                                                 </button>
-                                                <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                                                <button
+                                                    onClick={() => {
+                                                        handleChoiceClick("Announcement");
+                                                        setIsMoreIdeasOpen(false);
+                                                    }}
+                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                >
                                                     <Bell className="w-3.5 h-3.5" /> Announcement
                                                 </button>
-                                                <button className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors">
+                                                <button
+                                                    onClick={() => {
+                                                        handleChoiceClick("Quote Card");
+                                                        setIsMoreIdeasOpen(false);
+                                                    }}
+                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                >
                                                     <Quote className="w-3.5 h-3.5" /> Quote Card
                                                 </button>
                                             </div>
@@ -882,19 +969,25 @@ export default function BrandDashboardPage() {
                             )}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 <div>
-                                    <textarea
-                                        value={input}
-                                        onChange={(e) => setInput(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter" && e.ctrlKey) {
-                                                e.preventDefault();
-                                                sendMessage();
-                                            }
-                                        }}
-                                        placeholder="Posters, merch, designs, anything..."
-                                        rows={3}
-                                        className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
-                                    />
+                                    {isGenerating ? (
+                                        <div className="w-full h-[84px] font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm flex items-start shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+                                            <span className="thinking-glow text-sm font-medium">Thinking...</span>
+                                        </div>
+                                    ) : (
+                                        <textarea
+                                            value={input}
+                                            onChange={(e) => setInput(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === "Enter" && e.ctrlKey) {
+                                                    e.preventDefault();
+                                                    sendMessage();
+                                                }
+                                            }}
+                                            placeholder="Posters, merch, designs, anything..."
+                                            rows={3}
+                                            className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
+                                        />
+                                    )}
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1">
@@ -1152,6 +1245,7 @@ export default function BrandDashboardPage() {
             <CuratedModal
                 open={isCuratedOpen}
                 onClose={() => setIsCuratedOpen(false)}
+                onSelectAesthetic={(aesthetic) => handleChoiceClick(aesthetic, 'aesthetic')}
             />
 
             <DeleteWorkspaceModal

@@ -6,6 +6,7 @@ import Image from "next/image";
 type CuratedModalProps = {
     open: boolean;
     onClose: () => void;
+    onSelectAesthetic?: (aesthetic: string) => void;
 };
 
 const aesthetics = [
@@ -54,7 +55,7 @@ const aesthetics = [
     },
 ];
 
-export default function CuratedModal({ open, onClose }: CuratedModalProps) {
+export default function CuratedModal({ open, onClose, onSelectAesthetic }: CuratedModalProps) {
     return (
         <div
             className={`fixed inset-0 z-[60] flex items-center justify-center px-4 transition-all duration-300 ${open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
@@ -93,6 +94,7 @@ export default function CuratedModal({ open, onClose }: CuratedModalProps) {
                     {aesthetics.map((item, index) => (
                         <button
                             key={index}
+                            onClick={() => onSelectAesthetic?.(item.title)}
                             className="group flex flex-col items-start text-left bg-[#f4f4f5] border border-[#e5e5e5] rounded-xl overflow-hidden hover:border-[#d4d4d4] transition-all"
                         >
                             <div className="w-full aspect-[4/3] p-1.5 bg-white grid grid-cols-3 gap-1.5 border-b border-[#e5e5e5]">
