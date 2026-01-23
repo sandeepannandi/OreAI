@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -41,6 +41,7 @@ export default function BrandDashboardPage() {
     const [extractionUrl, setExtractionUrl] = useState("");
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
     const [credits, setCredits] = useState(5);
+    const [activeIdea, setActiveIdea] = useState<string | null>(null);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -455,9 +456,21 @@ export default function BrandDashboardPage() {
 
         if (type === 'aesthetic') {
             setIsCuratedOpen(false);
+            const aestheticPrompts: Record<string, string> = {
+                "Streetwear Merch": "Modern streetwear collection featuring oversized silhouettes—hoodies, graphic tees, and utility jackets. Stylized in muted tones with bold, high-contrast brand accents. Authentic lifestyle photography with natural lighting, candid angles, and soft focus on premium fabric textures. Composition involves multiple subjects for a dynamic, commercial look.",
+                "Premium Editorial": "A cinematic fashion editorial with the weight of a high-end magazine cover. Highly symbolic and atmospheric, using architectural shadows and raw natural light to create a powerful visual metaphor. Infused with subtle film grain, emotional depth, and a gallery-worthy presence that captures attention through sophisticated restraint.",
+                "Elevated Brand Identity": "Sophisticated minimalist studio capture of brand collateral. Focus on tangible textures like embossed paper and foil-stamped cards. Clean architectural lines, soft diffused daylight, and a precise, balanced layout. Demonstrates professional identity systems with an emphasis on material luxury and design clarity.",
+                "Epic Landscape": "An aspirational 3D visualization featuring the brand's iconic symbol suspended in mid-air above a majestic natural vista. The logo is rendered with dimensional depth and a polished finish that catches the ambient sunlight. Below lies a grand landscape—perhaps jagged mountain peaks or rolling desert dunes—that echoes the brand's character. The atmosphere is awe-inspiring and otherworldly.",
+                "Wax Stamp": "A tactile, photorealistic wax seal captured in a macro studio shot. The brand's icon is deeply embossed into the solid-colored wax. The seal features an authentic hand-pressed look with characterful, irregular edges and a slight organic drip. Caught in soft, directional light, the semi-glossy surface feels physical and handcrafted. Simple, elegant, and timeless.",
+                "Organic Essentials": "A serene composition of sustainable products nestled in a raw, organic environment. Textures of reclaimed wood, natural linen, and matte ceramics. Sunlight filters through soft foliage, creating a grounded and eco-conscious atmosphere. Focus on purity, wellness, and a connection to the earth."
+            };
+            setInput(aestheticPrompts[topic] || topic);
+            return;
         }
 
         setIsGenerating(true);
+        setActiveIdea(topic);
+        // We still keep isThinking for some UI logic if needed, but the main feedback is activeIdea
         setIsThinking(true);
         setThinkingStage("thinking");
 
@@ -489,6 +502,7 @@ export default function BrandDashboardPage() {
             ]);
         } finally {
             setIsGenerating(false);
+            setActiveIdea(null);
             setIsThinking(false);
             setThinkingStage(null);
         }
@@ -880,40 +894,46 @@ export default function BrandDashboardPage() {
                                 <div className="mb-3 flex items-start gap-2 border-b border-[#333]/50 pb-2">
                                     <div className="flex-1 flex overflow-x-auto gap-2 scroll-hidden">
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Infographic")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Infographic" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Infographic" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <BarChart3 className="w-3.5 h-3.5" /> Infographic
+                                            {activeIdea === "Infographic" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BarChart3 className="w-3.5 h-3.5" />} Infographic
                                         </button>
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Social Post")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Social Post" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Social Post" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <Hash className="w-3.5 h-3.5" /> Social Post
+                                            {activeIdea === "Social Post" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Hash className="w-3.5 h-3.5" />} Social Post
                                         </button>
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Blog Header")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Blog Header" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Blog Header" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <FileText className="w-3.5 h-3.5" /> Blog Header
+                                            {activeIdea === "Blog Header" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />} Blog Header
                                         </button>
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Ad")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Ad" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Ad" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <Megaphone className="w-3.5 h-3.5" /> Ad
+                                            {activeIdea === "Ad" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Megaphone className="w-3.5 h-3.5" />} Ad
                                         </button>
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Profile Banner")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Profile Banner" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Profile Banner" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <Layout className="w-3.5 h-3.5" /> Profile Banner
+                                            {activeIdea === "Profile Banner" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Layout className="w-3.5 h-3.5" />} Profile Banner
                                         </button>
                                         <button
+                                            disabled={isGenerating}
                                             onClick={() => handleChoiceClick("Editorial")}
-                                            className="whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] bg-[#1a1a1a] text-xs text-[#ccc] flex items-center gap-2 hover:bg-[#222] transition-colors flex-shrink-0"
+                                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg border border-[#333] transition-colors flex-shrink-0 text-xs flex items-center gap-2 ${activeIdea === "Editorial" ? 'bg-[#222] text-white' : 'bg-[#1a1a1a] text-[#ccc] hover:bg-[#222]'} ${isGenerating && activeIdea !== "Editorial" ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         >
-                                            <BookOpen className="w-3.5 h-3.5" /> Editorial
+                                            {activeIdea === "Editorial" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookOpen className="w-3.5 h-3.5" />} Editorial
                                         </button>
                                     </div>
                                     <div className="relative flex-shrink-0">
@@ -927,40 +947,44 @@ export default function BrandDashboardPage() {
                                             <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1a1a1a] border border-[#333] rounded-xl flex flex-col p-1 z-50 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
 
                                                 <button
+                                                    disabled={isGenerating}
                                                     onClick={() => {
                                                         handleChoiceClick("Product Shot");
                                                         setIsMoreIdeasOpen(false);
                                                     }}
-                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                    className={`text-left w-full px-3 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${activeIdea === "Product Shot" ? 'bg-[#2a2a2a] text-white' : 'text-[#ccc] hover:bg-[#2a2a2a] hover:text-white'} ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 >
-                                                    <Package className="w-3.5 h-3.5" /> Product Shot
+                                                    {activeIdea === "Product Shot" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Package className="w-3.5 h-3.5" />} Product Shot
                                                 </button>
                                                 <button
+                                                    disabled={isGenerating}
                                                     onClick={() => {
                                                         handleChoiceClick("Merchandise");
                                                         setIsMoreIdeasOpen(false);
                                                     }}
-                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                    className={`text-left w-full px-3 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${activeIdea === "Merchandise" ? 'bg-[#2a2a2a] text-white' : 'text-[#ccc] hover:bg-[#2a2a2a] hover:text-white'} ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 >
-                                                    <Shirt className="w-3.5 h-3.5" /> Merchandise
+                                                    {activeIdea === "Merchandise" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Shirt className="w-3.5 h-3.5" />} Merchandise
                                                 </button>
                                                 <button
+                                                    disabled={isGenerating}
                                                     onClick={() => {
                                                         handleChoiceClick("Announcement");
                                                         setIsMoreIdeasOpen(false);
                                                     }}
-                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                    className={`text-left w-full px-3 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${activeIdea === "Announcement" ? 'bg-[#2a2a2a] text-white' : 'text-[#ccc] hover:bg-[#2a2a2a] hover:text-white'} ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 >
-                                                    <Bell className="w-3.5 h-3.5" /> Announcement
+                                                    {activeIdea === "Announcement" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bell className="w-3.5 h-3.5" />} Announcement
                                                 </button>
                                                 <button
+                                                    disabled={isGenerating}
                                                     onClick={() => {
                                                         handleChoiceClick("Quote Card");
                                                         setIsMoreIdeasOpen(false);
                                                     }}
-                                                    className="text-left w-full px-3 py-2 text-xs text-[#ccc] hover:bg-[#2a2a2a] hover:text-white rounded-lg flex items-center gap-2 transition-colors"
+                                                    className={`text-left w-full px-3 py-2 text-xs rounded-lg flex items-center gap-2 transition-colors ${activeIdea === "Quote Card" ? 'bg-[#2a2a2a] text-white' : 'text-[#ccc] hover:bg-[#2a2a2a] hover:text-white'} ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 >
-                                                    <Quote className="w-3.5 h-3.5" /> Quote Card
+                                                    {activeIdea === "Quote Card" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Quote className="w-3.5 h-3.5" />} Quote Card
                                                 </button>
                                             </div>
                                         )}
@@ -969,25 +993,19 @@ export default function BrandDashboardPage() {
                             )}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 <div>
-                                    {isGenerating ? (
-                                        <div className="w-full h-[84px] font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm flex items-start shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
-                                            <span className="thinking-glow text-sm font-medium">Thinking...</span>
-                                        </div>
-                                    ) : (
-                                        <textarea
-                                            value={input}
-                                            onChange={(e) => setInput(e.target.value)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === "Enter" && e.ctrlKey) {
-                                                    e.preventDefault();
-                                                    sendMessage();
-                                                }
-                                            }}
-                                            placeholder="Posters, merch, designs, anything..."
-                                            rows={3}
-                                            className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
-                                        />
-                                    )}
+                                    <textarea
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" && e.ctrlKey) {
+                                                e.preventDefault();
+                                                sendMessage();
+                                            }
+                                        }}
+                                        placeholder="Posters, merch, designs, anything..."
+                                        rows={3}
+                                        className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
+                                    />
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1">
