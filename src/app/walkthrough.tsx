@@ -27,12 +27,12 @@ export default function Walkthrough({ onClose }: WalkthroughProps) {
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
             <div
-                className="w-full max-w-3xl transform rounded-xl bg-white border border-[#222] shadow-[0_24px_80px_rgba(0,0,0,0.8)] transition-all duration-300 scale-100 flex flex-col overflow-hidden min-h-[500px]"
+                className="w-full max-w-3xl transform rounded-xl bg-white border border-[#222] shadow-[0_24px_80px_rgba(0,0,0,0.8)] transition-all duration-300 scale-100 flex flex-col overflow-hidden min-h-[500px] relative"
             >
                 {/* Content Area */}
-                <div className="flex flex-col md:flex-row flex-1">
+                <div className="flex flex-1">
                     {/* Left/Main Side */}
-                    <div className="flex-1 p-8 md:p-8 flex flex-col">
+                    <div className={`${step === 1 ? 'flex-[3]' : 'flex-1'} p-8 md:p-8 flex flex-col`}>
                         <div className="space-y-6 flex-1">
                             {/* Progress Dots */}
                             <div className="flex gap-2">
@@ -158,43 +158,41 @@ export default function Walkthrough({ onClose }: WalkthroughProps) {
                             )}
                         </div>
 
-                        {/* Footer Controls */}
-                        <div className="flex items-center justify-between pt-10 mt-auto">
-                            {step > 1 ? (
+                        {/* Footer Controls - Only for Steps 2 and 3 */}
+                        {step !== 1 && (
+                            <div className="flex items-center justify-end pt-10 mt-auto gap-6">
                                 <button
                                     onClick={prevStep}
-                                    className="font-archivo font-semibold text-sm text-gray-400 hover:text-black transition-colors"
+                                    className="font-archivo font-semibold text-sm text-gray-400 hover:text-black transition-colors mr-auto"
                                 >
                                     Back
                                 </button>
-                            ) : (
-                                <div /> /* Spacer */
-                            )}
 
-                            <div className="flex items-center gap-6">
-                                <button
-                                    onClick={onClose}
-                                    className="font-archivo font-semibold text-sm text-gray-400 hover:text-black transition-colors"
-                                >
-                                    Skip
-                                </button>
-                                <button
-                                    onClick={step === 3 ? onClose : nextStep}
-                                    disabled={step === 2 && !selectedRole}
-                                    className={`px-12 py-2.5 rounded-xl font-archivo font-semibold text-sm shadow-md transition-all flex items-center gap-1.5 ${step === 2 && !selectedRole
-                                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                                        : "bg-black text-white hover:bg-black/85"
-                                        }`}
-                                >
-                                    <span>{step === 3 ? "Start Creating" : "Next"}</span>
-                                </button>
+                                <div className="flex items-center gap-6">
+                                    <button
+                                        onClick={onClose}
+                                        className="font-archivo font-semibold text-sm text-gray-400 hover:text-black transition-colors"
+                                    >
+                                        Skip
+                                    </button>
+                                    <button
+                                        onClick={step === 3 ? onClose : nextStep}
+                                        disabled={step === 2 && !selectedRole}
+                                        className={`px-12 py-2.5 rounded-xl font-archivo font-semibold text-sm shadow-md transition-all flex items-center gap-1.5 ${step === 2 && !selectedRole
+                                            ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                                            : "bg-black text-white hover:bg-black/85"
+                                            }`}
+                                    >
+                                        <span>{step === 3 ? "Start Creating" : "Next"}</span>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
-                    {/* Right Side: Video Placeholder (Step 1 only) */}
+                    {/* Right Side - Only for Step 1 */}
                     {step === 1 && (
-                        <div className="hidden md:flex w-[40%] items-center justify-center p-8">
+                        <div className="hidden md:flex flex-[2] items-center justify-center p-8">
                             <div className="w-full aspect-[4/5] bg-white rounded-2xl border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden relative">
                                 <div className="absolute inset-0 bg-gradient-to-br from-gray-50/50 to-transparent pointer-events-none" />
                                 <div className="flex flex-col items-center gap-3 text-gray-300">
@@ -207,6 +205,24 @@ export default function Walkthrough({ onClose }: WalkthroughProps) {
                         </div>
                     )}
                 </div>
+
+                {/* Floating Buttons for Step 1 - Positioned absolutely to match Steps 2 & 3 */}
+                {step === 1 && (
+                    <div className="absolute bottom-8 right-8 flex items-center gap-6 z-10">
+                        <button
+                            onClick={onClose}
+                            className="font-archivo font-semibold text-sm text-gray-400 hover:text-black transition-colors"
+                        >
+                            Skip
+                        </button>
+                        <button
+                            onClick={nextStep}
+                            className="px-12 py-2.5 rounded-xl font-archivo font-semibold text-sm shadow-md transition-all flex items-center gap-1.5 bg-black text-white hover:bg-black/85"
+                        >
+                            <span>Next</span>
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );
