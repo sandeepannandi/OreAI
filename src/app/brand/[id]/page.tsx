@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -14,6 +14,7 @@ import NewUserCreateNew from "../../newusercreatenew";
 import DeleteWorkspaceModal from "../../deleteworkspacemodal";
 import PricingModal from "../../pricingmodal";
 import ConsultSidePanel from "../../consultsidepanel";
+import Walkthrough from "../../walkthrough";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -60,6 +61,8 @@ export default function BrandDashboardPage() {
     const [isPricingOpen, setIsPricingOpen] = useState(false);
     const pricingModalId = useId();
     const [isConsultOpen, setIsConsultOpen] = useState(false);
+    const [showWalkthrough, setShowWalkthrough] = useState(false);
+    const searchParams = useSearchParams();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
     const dimensionRef = useRef<HTMLDivElement | null>(null);
@@ -118,6 +121,18 @@ export default function BrandDashboardPage() {
             isMounted = false;
         };
     }, [router, id]);
+
+    // Walkthrough Trigger
+    useEffect(() => {
+        if (!brandData) return;
+
+        const isNew = searchParams.get("new") === "true";
+        const hasSeenWalkthrough = localStorage.getItem("ore_walkthrough_seen");
+
+        if (isNew && !hasSeenWalkthrough) {
+            setShowWalkthrough(true);
+        }
+    }, [brandData, searchParams]);
 
     useEffect(() => {
         if (!isProfileOpen) return;
@@ -1285,6 +1300,17 @@ export default function BrandDashboardPage() {
                 brandData={brandData}
                 workspaceUrl={selectedWorkspace?.url}
             />
+
+            {showWalkthrough && (
+                <Walkthrough
+                    onClose={() => {
+                        setShowWalkthrough(false);
+                        localStorage.setItem("ore_walkthrough_seen", "true");
+                        // Optionally clear the query param without refreshing
+                        router.replace(`/brand/${id}`);
+                    }}
+                />
+            )}
         </div >
     );
 }

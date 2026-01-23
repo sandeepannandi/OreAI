@@ -102,7 +102,7 @@ export default function BrandOnboardingRedirector() {
         .maybeSingle();
 
       if (brand) {
-        router.push(`/brand/${brand.id}`);
+        router.push(`/brand/${brand.id}?new=true`);
       }
     }
 
