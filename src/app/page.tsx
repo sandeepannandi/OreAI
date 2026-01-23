@@ -29,6 +29,46 @@ export default function Home() {
   const featuresModalId = useId();
   const termsModalId = useId();
   const privacyModalId = useId();
+  const [placeholder, setPlaceholder] = useState("");
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const websites = [
+    "https://yourwebsite.com",
+    "https://cursor.com",
+    "https://linear.app",
+    "https://stripe.com",
+    "https://vercel.com",
+    "https://apple.com"
+  ];
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    const currentSite = websites[placeholderIndex];
+
+    const type = () => {
+      if (!isDeleting) {
+        setPlaceholder(currentSite.substring(0, placeholder.length + 1));
+        if (placeholder.length === currentSite.length) {
+          timer = setTimeout(() => setIsDeleting(true), 1500);
+        } else {
+          timer = setTimeout(type, 100);
+        }
+      } else {
+        setPlaceholder(currentSite.substring(0, placeholder.length - 1));
+        if (placeholder.length === 0) {
+          setIsDeleting(false);
+          setPlaceholderIndex((prev) => (prev + 1) % websites.length);
+          timer = setTimeout(type, 500);
+        } else {
+          timer = setTimeout(type, 50);
+        }
+      }
+    };
+
+    timer = setTimeout(type, 100);
+    return () => clearTimeout(timer);
+  }, [placeholder, isDeleting, placeholderIndex]);
 
   useEffect(() => {
     let active = true;
@@ -133,7 +173,7 @@ export default function Home() {
             <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 px-2 py-2 shadow-[0_25px_55px_rgba(71,52,133,0.18)] backdrop-blur-sm">
               <input
                 aria-label="Website URL"
-                placeholder="https://yourwebsite.com"
+                placeholder={placeholder}
                 className="flex-1 font-archivo bg-transparent text-[16px] text-[#000] ml-2 placeholder:text-[#b0b0b0] focus-visible:outline-none"
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
