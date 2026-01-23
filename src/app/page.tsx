@@ -61,7 +61,7 @@ export default function Home() {
           setPlaceholderIndex((prev) => (prev + 1) % websites.length);
           timer = setTimeout(type, 500);
         } else {
-          timer = setTimeout(type, 50);
+          timer = setTimeout(type, 10);
         }
       }
     };
