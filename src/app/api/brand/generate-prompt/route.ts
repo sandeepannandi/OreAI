@@ -19,25 +19,32 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Server misconfiguration: Missing Groq API key" }, { status: 500 });
         }
 
-        const { site_title, summary, colors, fonts, tone, aesthetic } = brandData;
+        const { tone, aesthetic, summary } = brandData;
 
-        const systemPrompt = `You are a Visual Art Director. Your goal is to translate a brand's identity into a short, high-impact prompt for image generation.
+        const systemPrompt = `You are a concise Prompt Engineer. 
+Produce a 1-2 sentence image prompt that is plain, literal, and direct.
 
-BRAND DNA:
-- Brand Name: ${site_title}
-- Description: ${summary}
-- Colors: ${Array.isArray(colors) ? colors.join(", ") : colors} (Use as lighting/accents)
+BRAND CONTEXT (Use for inspiration/vibe ONLY. Do NOT leak brand terms):
+- Industry & Subject: ${summary}
+- Tone: ${Array.isArray(tone) ? tone.join(", ") : tone}
 - Aesthetic: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
 
-TASK:
-Generate a concise art direction brief (max 50 words) for: ${topic}.
+VARIETY & SCENARIO RULES:
+1. Don't repeat the same subject. If the industry is tech, vary between showing:
+   - HUMANS: Focused, working, collaborating (Lifestyle).
+   - OBJECTS: Macro shots of hardware, clean terminal screens, diagrams (Detail).
+   - SPACES: Minimal workspaces, dramatic architecture, night-time studio glow (Environment).
+2. Avoid using the literal words "Industry" or "Subject" in the prompt.
+
+EXAMPLES OF SUCCESS:
+- "A social post showing a person's hands typing on a sleek mechanical keyboard with a subtle code-covered screen in the background."
+- "An advertisement showing a developer gesturing at a chalkboard next to a high-fidelity terminal interface."
+- "An editorial image showing a macro shot of a server rack with soft atmospheric lighting."
 
 RULES:
-- Focus ONLY on: Subject, Lighting, Composition, and Atmosphere.
-- Brand colors should be used for rim lighting, ambient glow, or subtle highlights.
-- No slogans, no logos, no UI elements.
-- Style: Premium, lifestyle photography, or minimal 3D render.
-- Output ONLY the brief. No commentary.`;
+1. Pattern: [Format] showing [Subject] [Action].
+2. Nouns and verbs only. No wordy "yapping" or design theory.
+3. Return ONLY the final prompt.`;
 
         const response = await groq.chat.completions.create({
             messages: [
