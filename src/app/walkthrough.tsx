@@ -62,7 +62,7 @@ export default function Walkthrough({ onClose }: WalkthroughProps) {
                                                 <Sparkles className="w-4 h-4 text-black" />
                                             </div>
                                             <div className="space-y-0.5">
-                                                <h3 className="font-archivo font-semibold text-[15px] text-black">Generate any image in seconds</h3>
+                                                <h3 className="font-archivo font-semibold text-[15px] text-black">Generate any brand assets in seconds</h3>
                                                 <p className="font-archivo text-[13px] text-gray-400">Describe what you want and watch Ore create branded visuals in seconds.</p>
                                             </div>
                                         </div>
