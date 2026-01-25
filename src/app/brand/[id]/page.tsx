@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2 } from "lucide-react";
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2, Folders } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -556,15 +556,25 @@ export default function BrandDashboardPage() {
                             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
                                 {/* URL */}
                                 <div className="space-y-1">
-                                    <a
-                                        href={brandData.site_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="font-archivo text-lg font-medium text-white hover:text-[#C68E17] transition-colors truncate flex items-center gap-1 group/url"
-                                    >
-                                        <span>{brandData.site_url?.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-                                        <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
-                                    </a>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <a
+                                            href={brandData.site_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-archivo text-lg font-medium text-white hover:text-[#C68E17] transition-colors truncate flex items-center gap-1 group/url flex-1"
+                                        >
+                                            <span>{brandData.site_url?.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+                                            <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
+                                        </a>
+                                        <div className="relative group/library">
+                                            <button className="p-1.5 rounded-md hover:bg-[#1a1a1a] hover:text-white transition-colors">
+                                                <Folders className="w-4 h-4 text-[#888] hover:text-white transition-colors" />
+                                            </button>
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-[4px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover/library:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                Library
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 {/* Description */}
