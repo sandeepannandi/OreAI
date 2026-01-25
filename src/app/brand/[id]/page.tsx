@@ -69,6 +69,7 @@ export default function BrandDashboardPage() {
     const workspaceRef = useRef<HTMLDivElement | null>(null);
     const dimensionRef = useRef<HTMLDivElement | null>(null);
     const resolutionRef = useRef<HTMLDivElement | null>(null);
+    const libraryRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<NodeJS.Timeout[]>([]);
     const router = useRouter();
 
@@ -148,6 +149,31 @@ export default function BrandDashboardPage() {
     }, [isProfileOpen]);
 
     useEffect(() => {
+        if (!isLibraryOpen) return;
+        const handler = (e: MouseEvent) => {
+            if (libraryRef.current && !libraryRef.current.contains(e.target as Node)) {
+                // If we're not clicking the button itself (handled by the toggle logic), close it
+                // Actually, the toggle logic in the button will handle its own case, but we need to prevent 
+                // the handler from closing it immediately when we click the button to open it.
+                // However, since it's a mousedown handler and the button is a click handler, 
+                // we should check if the click target is the button.
+
+                // For simplicity, let's just check if it's outside libraryRef.
+                // The button click will toggle the state.
+                setIsLibraryOpen(false);
+            }
+        };
+        // Use a small timeout to avoid immediate closure if the click that opened it bubbles up
+        const timeout = setTimeout(() => {
+            document.addEventListener("mousedown", handler);
+        }, 10);
+        return () => {
+            clearTimeout(timeout);
+            document.removeEventListener("mousedown", handler);
+        };
+    }, [isLibraryOpen]);
+
+    useEffect(() => {
         if (!isWorkspaceSelectorOpen) return;
         const handler = (e: MouseEvent) => {
             if (workspaceRef.current && !workspaceRef.current.contains(e.target as Node)) {
@@ -179,7 +205,6 @@ export default function BrandDashboardPage() {
         document.addEventListener("mousedown", handler);
         return () => document.removeEventListener("mousedown", handler);
     }, [resolutionOpen]);
-
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -568,12 +593,13 @@ export default function BrandDashboardPage() {
                                             <span>{brandData.site_url?.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
                                             <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
                                         </a>
-                                        <div className="relative group/library">
+                                        <div className="relative group/library" ref={libraryRef}>
                                             <button
-                                                onClick={() => setIsLibraryOpen(true)}
-                                                className="p-1.5 rounded-md hover:bg-[#1a1a1a] hover:text-white transition-colors"
+                                                onClick={() => setIsLibraryOpen(!isLibraryOpen)}
+                                                className={`p-1.5 rounded-md transition-colors ${isLibraryOpen ? 'bg-[#1a1a1a] text-white' : 'hover:bg-[#1a1a1a] hover:text-white'
+                                                    }`}
                                             >
-                                                <Folders className="w-4 h-4 text-[#888] hover:text-white transition-colors" />
+                                                <Folders className={`w-4 h-4 transition-colors ${isLibraryOpen ? 'text-white' : 'text-[#888]'}`} />
                                             </button>
                                             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-[4px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover/library:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
                                                 Library
@@ -1329,7 +1355,6 @@ export default function BrandDashboardPage() {
                     }}
                 />
             )}
-
-        </div >
+        </div>
     );
 }
