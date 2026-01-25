@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
         const { tone, aesthetic, summary } = brandData;
 
         const systemPrompt = `You are a concise Prompt Engineer. 
-Produce a 1-2 sentence image prompt that is plain, literal, and direct.
+Produce a 1 sentence image prompt that is plain, literal, and direct.
 
 BRAND CONTEXT (Use for inspiration/vibe ONLY. Do NOT leak brand terms):
 - Industry & Subject: ${summary}
