@@ -15,6 +15,7 @@ import DeleteWorkspaceModal from "../../deleteworkspacemodal";
 import PricingModal from "../../pricingmodal";
 import ConsultSidePanel from "../../consultsidepanel";
 import Walkthrough from "../../walkthrough";
+import Library from "../../library";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -62,6 +63,7 @@ export default function BrandDashboardPage() {
     const pricingModalId = useId();
     const [isConsultOpen, setIsConsultOpen] = useState(false);
     const [showWalkthrough, setShowWalkthrough] = useState(false);
+    const [isLibraryOpen, setIsLibraryOpen] = useState(false);
     const searchParams = useSearchParams();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
@@ -567,12 +569,18 @@ export default function BrandDashboardPage() {
                                             <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
                                         </a>
                                         <div className="relative group/library">
-                                            <button className="p-1.5 rounded-md hover:bg-[#1a1a1a] hover:text-white transition-colors">
+                                            <button
+                                                onClick={() => setIsLibraryOpen(true)}
+                                                className="p-1.5 rounded-md hover:bg-[#1a1a1a] hover:text-white transition-colors"
+                                            >
                                                 <Folders className="w-4 h-4 text-[#888] hover:text-white transition-colors" />
                                             </button>
                                             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-[4px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover/library:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
                                                 Library
                                             </div>
+
+                                            {/* Library Floating Box */}
+                                            <Library isOpen={isLibraryOpen} onClose={() => setIsLibraryOpen(false)} />
                                         </div>
                                     </div>
                                 </div>
@@ -1321,6 +1329,7 @@ export default function BrandDashboardPage() {
                     }}
                 />
             )}
+
         </div >
     );
 }
