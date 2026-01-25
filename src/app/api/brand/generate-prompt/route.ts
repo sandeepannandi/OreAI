@@ -19,32 +19,25 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Server misconfiguration: Missing Groq API key" }, { status: 500 });
         }
 
-        const { tone, aesthetic, summary } = brandData;
+        const { summary, title, aesthetic } = brandData;
 
-        const systemPrompt = `You are a concise Prompt Engineer. 
-Produce a 1 sentence image prompt that is plain, literal, and direct.
+        const systemPrompt = `You are an expert prompt engineer. 
+Generate a high-impact image prompt (MAX 20 WORDS) for the user's request.
 
-BRAND CONTEXT (Use for inspiration/vibe ONLY. Do NOT leak brand terms):
-- Industry & Subject: ${summary}
-- Tone: ${Array.isArray(tone) ? tone.join(", ") : tone}
-- Aesthetic: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
+CONTEXT:
+- Brand: ${title}
+- Industry: ${summary}
+- Vibe: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
 
-VARIETY & SCENARIO RULES:
-1. Don't repeat the same subject. If the industry is tech, vary between showing:
-   - HUMANS: Focused, working, collaborating (Lifestyle).
-   - OBJECTS: Macro shots of hardware, clean terminal screens, diagrams (Detail).
-   - SPACES: Minimal workspaces, dramatic architecture, night-time studio glow (Environment).
-2. Avoid using the literal words "Industry" or "Subject" in the prompt.
+INSTRUCTIONS:
+1. You are a creative director so adapt the composition to the requested media type that should convert well (e.g., Ad, Social, Editorial, Banner etc).
+2. OUTPUT: A single, punchy sentence. NO QUOTES. SIMPLE LANGUAGEDON'T REPEAT THE VIBE WORDS IN THE PROMPT.
+3. STRICT CONSTRAINT: Maximum 20 words.
+4. SUGGEST lights based on the vibe and NEVER use neon lights.
+5. NO HOLOGRAM SUGGESTIONS FOR TECH BRANDS.
+6. YOU SHOULD ONLY DESCRIBE THE SUBJECT OF THE IMAGE, NOT THE BACKGROUND OR OTHERS.
+7. ALWAYS START PROMPT WITH THE MEDIA TYPE THE IMAGE IS FOR`;
 
-EXAMPLES OF SUCCESS:
-- "A social post showing a person's hands typing on a sleek mechanical keyboard with a subtle code-covered screen in the background."
-- "An advertisement showing a developer gesturing at a chalkboard next to a high-fidelity terminal interface."
-- "An editorial image showing a macro shot of a server rack with soft atmospheric lighting."
-
-RULES:
-1. Pattern: [Format] showing [Subject] [Action].
-2. Nouns and verbs only. No wordy "yapping" or design theory.
-3. Return ONLY the final prompt.`;
 
         const response = await groq.chat.completions.create({
             messages: [
