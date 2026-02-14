@@ -1152,7 +1152,6 @@ export default function BrandDashboardPage() {
                                                 <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
                                                     <div className="py-1 px-1">
                                                         {[
-                                                            { label: "1K", credits: "1 credit" },
                                                             { label: "2K", credits: "1 credit" },
                                                             { label: "4K", credits: "2 credits", plus: true },
                                                         ].map((item) => (
