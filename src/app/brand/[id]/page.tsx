@@ -907,9 +907,10 @@ export default function BrandDashboardPage() {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
-                                                <Mail className="w-4 h-4 text-[#cfcfcf]" /> Contact
+                                                <DiscordIcon className="w-4 h-4 text-[#cfcfcf]" /> Contact on Discord
                                             </button>
                                             <button
                                                 type="button"
@@ -1355,5 +1356,16 @@ export default function BrandDashboardPage() {
                 />
             )}
         </div>
+    );
+}
+
+function DiscordIcon({ className }: { className?: string }) {
+    return (
+        <svg aria-hidden="true" viewBox="0 0 71 55" className={className}>
+            <path
+                fill="currentColor"
+                d="M60.1 4.7A58.7 58.7 0 0 0 45.5.8c-.4.8-.8 1.8-1.2 2.7a56.5 56.5 0 0 0-17.6 0A25 25 0 0 0 25.5.8 58.5 58.5 0 0 0 11 4.8C1.6 18.4-.2 31.7.6 44.8c5.3 3.9 10.4 6.2 15.5 7.7 1.2-1.7 2.3-3.4 3.2-5.3-1.8-.7-3.6-1.6-5.3-2.7a43 43 0 0 0 3-1.4c10 4.6 20.8 4.6 30.7 0 1 .5 2 1 3 1.4a34 34 0 0 1-5.4 2.7c.9 1.9 2 3.6 3.2 5.3 5-1.5 10.2-3.8 15.5-7.7.9-14.7-2.5-27.8-8.9-40Zm-36.6 32c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Zm23 0c-3 0-5.5-2.8-5.5-6.1 0-3.4 2.4-6.1 5.5-6.1 3 0 5.5 2.8 5.5 6.1s-2.4 6.1-5.5 6.1Z"
+            />
+        </svg>
     );
 }
