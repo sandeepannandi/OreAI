@@ -11,6 +11,7 @@ import Pricing from "./pricing";
 import FAQ from "./faq";
 import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
+import PricingModal from "./pricingmodal";
 
 export default function Home() {
   const searchParams = useSearchParams();
@@ -250,6 +251,7 @@ export default function Home() {
       </footer>
       {/* Modals */}
       <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <PricingModal id={"pricing-modal"} open={false} onClose={() => { }} />
       <TermsModal id={termsModalId} open={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
       <PrivacyModal id={privacyModalId} open={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
     </div>
