@@ -110,14 +110,7 @@ export default function Features() {
                                 <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden md:block select-none pointer-events-none">
                                     <div className="relative w-full h-full flex items-center justify-center">
                                         <div className="absolute top-[10%] left-0 w-[45%] aspect-[3/4] bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-5deg] overflow-hidden">
-                                            <div className="p-4 border-b border-white/5 flex items-center gap-2">
-                                                <div className="w-2 h-2 rounded-full bg-white/20" />
-                                                <div className="w-8 h-1 bg-white/10 rounded" />
-                                            </div>
-                                            <div className="p-4 flex flex-col items-center justify-center h-full gap-4">
-                                                <div className="w-8 h-8 rounded-full border-2 border-dashed border-white/20 animate-spin-slow" />
-                                                <div className="text-[10px] text-white/40 font-archivo">Analyzing...</div>
-                                            </div>
+                                            <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800" alt="Brand Asset" className="w-full h-full object-cover opacity-60" />
                                         </div>
                                         <div className="absolute top-[22%] right-[10%] w-[50%] aspect-square bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[5deg] overflow-hidden">
                                             <img src={feature.images[1]} className="w-full h-full object-cover opacity-60" />

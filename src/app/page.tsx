@@ -5,9 +5,10 @@ import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
-import PricingModal from "./pricingmodal";
-import FaqModal from "./faqmodal";
 import Features from "./features";
+import Showcase from "./showcase";
+import Pricing from "./pricing";
+import FAQ from "./faq";
 import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
 
@@ -16,15 +17,11 @@ export default function Home() {
   const initialSignInOpen = searchParams.get("signin") === "1";
 
   const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
-  const [isPricingOpen, setIsPricingOpen] = useState(false);
-  const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [isAuthed, setIsAuthed] = useState(false);
   const modalId = useId();
-  const pricingModalId = useId();
-  const faqModalId = useId();
   const termsModalId = useId();
   const privacyModalId = useId();
   const [placeholder, setPlaceholder] = useState("");
@@ -117,19 +114,19 @@ export default function Home() {
               </button>
               <button
                 type="button"
-                onClick={() => setIsFaqOpen(true)}
+                onClick={() => {
+                  document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" });
+                }}
                 className="text-[#fff] cursor-pointer"
-                aria-haspopup="dialog"
-                aria-controls={faqModalId}
               >
                 FAQ
               </button>
               <button
                 type="button"
-                onClick={() => setIsPricingOpen(true)}
+                onClick={() => {
+                  document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+                }}
                 className="text-[#fff] cursor-pointer"
-                aria-haspopup="dialog"
-                aria-controls={pricingModalId}
               >
                 Pricing
               </button>
@@ -214,6 +211,9 @@ export default function Home() {
       </div>
 
       <Features />
+      <Showcase />
+      <Pricing />
+      <FAQ />
 
       <footer className="font-archivo flex items-center justify-between text-sm font-medium text-white/40 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
         <div className="font-archivo flex items-center gap-4 text-white/50">
@@ -248,31 +248,10 @@ export default function Home() {
           </Link>
         </div>
       </footer>
-      <SignInModal
-        id={modalId}
-        open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
-      <PricingModal
-        id={pricingModalId}
-        open={isPricingOpen}
-        onClose={() => setIsPricingOpen(false)}
-      />
-      <FaqModal
-        id={faqModalId}
-        open={isFaqOpen}
-        onClose={() => setIsFaqOpen(false)}
-      />
-      <TermsModal
-        id={termsModalId}
-        open={isTermsOpen}
-        onClose={() => setIsTermsOpen(false)}
-      />
-      <PrivacyModal
-        id={privacyModalId}
-        open={isPrivacyOpen}
-        onClose={() => setIsPrivacyOpen(false)}
-      />
+      {/* Modals */}
+      <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <TermsModal id={termsModalId} open={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
+      <PrivacyModal id={privacyModalId} open={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
     </div>
   );
 }
