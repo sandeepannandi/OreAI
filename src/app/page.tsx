@@ -7,7 +7,7 @@ import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import PricingModal from "./pricingmodal";
 import FaqModal from "./faqmodal";
-import FeaturesModal from "./featuresmodal";
+import Features from "./features";
 import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
 
@@ -18,7 +18,6 @@ export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [isFaqOpen, setIsFaqOpen] = useState(false);
-  const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState("");
@@ -26,7 +25,6 @@ export default function Home() {
   const modalId = useId();
   const pricingModalId = useId();
   const faqModalId = useId();
-  const featuresModalId = useId();
   const termsModalId = useId();
   const privacyModalId = useId();
   const [placeholder, setPlaceholder] = useState("");
@@ -87,162 +85,169 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden text-[#000]">
-      <div className="hero-illustration absolute inset-0" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
+    <div className="flex flex-col bg-white">
+      <div className="relative min-h-screen overflow-hidden text-[#000]">
+        <div className="hero-illustration absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
 
-      <div className="relative z-10 flex min-h-screen flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/icon.png"
-              alt="Ore logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 rounded-md"
-              priority
-            />
-            <span className="font-archivo text-lg font-semibold text-[#fff]">
-              Ore
-            </span>
-          </div>
-          <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff]">
-            <button
-              type="button"
-              onClick={() => setIsFeaturesOpen(true)}
-              className="text-[#fff] cursor-pointer"
-              aria-haspopup="dialog"
-              aria-controls={featuresModalId}
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsFaqOpen(true)}
-              className="text-[#fff] cursor-pointer"
-              aria-haspopup="dialog"
-              aria-controls={faqModalId}
-            >
-              FAQ
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsPricingOpen(true)}
-              className="text-[#fff] cursor-pointer"
-              aria-haspopup="dialog"
-              aria-controls={pricingModalId}
-            >
-              Pricing
-            </button>
-            {isAuthed ? (
-              <Link
-                href="/brand"
-                className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
-              >
-                Go to Brands
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(true)}
-                className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
-                aria-haspopup="dialog"
-                aria-controls={modalId}
-              >
-                Sign In
-              </button>
-            )}
-          </nav>
-        </header>
-
-        <main className="flex flex-1 flex-col items-center justify-center text-center">
-          <div className="flex flex-col items-center gap-4">
-            <h1 className="font-playfair text-5xl font-medium tracking-tight leading-none text-[#fff] sm:text-5xl md:text-6xl">
-              Brand Assets
-            </h1>
-            <p className="font-playfair text-5xl font-medium tracking-tight italic leading-none text-[#C68E17] sm:text-5xl md:text-6xl">
-              made effortless
-            </p>
-          </div>
-
-          <p className="font-archivo mt-5 max-w-[400px] text-sm leading-relaxed text-[#fff] md:text-[16px]">
-            The AI agent that mines your website for style and constructs a living brand system and assets in seconds.
-          </p>
-
-          <div className="mt-8 w-full max-w-[500px]">
-            <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 px-2 py-2 shadow-[0_25px_55px_rgba(71,52,133,0.18)] backdrop-blur-sm">
-              <input
-                aria-label="Website URL"
-                placeholder={placeholder}
-                className="flex-1 font-archivo bg-transparent text-[16px] text-[#000] ml-2 placeholder:text-[#b0b0b0] focus-visible:outline-none"
-                value={websiteUrl}
-                onChange={(e) => setWebsiteUrl(e.target.value)}
+        <div className="relative z-10 flex min-h-screen flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/icon.png"
+                alt="Ore logo"
+                width={20}
+                height={20}
+                className="h-5 w-5 rounded-md"
+                priority
               />
+              <span className="font-archivo text-lg font-semibold text-[#fff]">
+                Ore
+              </span>
+            </div>
+            <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff]">
               <button
                 type="button"
-                className="grid h-10 w-10 place-items-center rounded-lg bg-[#C68E17] text-white hover:bg-[#C68E17]/90 transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C68E17]"
-                aria-label="Submit website"
-                onClick={async () => {
-                  const value = websiteUrl.trim();
-                  const lower = value.toLowerCase();
-                  const httpsPrefix = "https://";
-
-                  // url parsing
-                  if (!lower.startsWith(httpsPrefix)) {
-                    return;
-                  }
-
-                  const rest = value.slice(httpsPrefix.length);
-                  const host = rest.split("/")[0]; // up to first slash
-                  if (!host || !host.includes(".")) {
-                    return;
-                  }
-                  const { data } = await supabaseClient.auth.getSession();
-                  if (!data.session) {
-                    setIsModalOpen(true);
-                  }
+                onClick={() => {
+                  document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
                 }}
+                className="text-[#fff] cursor-pointer"
               >
-                <ArrowIcon />
+                Features
               </button>
-            </div>
-          </div>
-        </main>
+              <button
+                type="button"
+                onClick={() => setIsFaqOpen(true)}
+                className="text-[#fff] cursor-pointer"
+                aria-haspopup="dialog"
+                aria-controls={faqModalId}
+              >
+                FAQ
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPricingOpen(true)}
+                className="text-[#fff] cursor-pointer"
+                aria-haspopup="dialog"
+                aria-controls={pricingModalId}
+              >
+                Pricing
+              </button>
+              {isAuthed ? (
+                <Link
+                  href="/brand"
+                  className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
+                >
+                  Go to Brands
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
+                  aria-haspopup="dialog"
+                  aria-controls={modalId}
+                >
+                  Sign In
+                </button>
+              )}
+            </nav>
+          </header>
 
-        <footer className="font-archivo flex items-center justify-between text-sm font-medium text-[#fff]">
-          <div className="font-archivo flex items-center gap-4 text-[#fff]">
-            <button
-              type="button"
-              onClick={() => setIsTermsOpen(true)}
-              className="text-[#fff] cursor-pointer"
-              aria-haspopup="dialog"
-              aria-controls={termsModalId}
-            >
-              Terms
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsPrivacyOpen(true)}
-              className="text-[#fff] cursor-pointer"
-              aria-haspopup="dialog"
-              aria-controls={privacyModalId}
-            >
-              Privacy
-            </button>
-          </div>
-          <div className="flex items-center gap-6 text-[#fff]">
-            <Link href="https://x.com/SandeepanNandi" aria-label="X" className="text-[#fff]">
-              <XIcon />
-            </Link>
-            <Link href="https://www.instagram.com/ore.brand" aria-label="Instagram" className="text-[#fff]">
-              <InstagramIcon />
-            </Link>
-            <Link href="https://discord.gg/MdKNgxwMHg" aria-label="Discord" className="text-[#fff]">
-              <DiscordIcon />
-            </Link>
-          </div>
-        </footer>
+          <main className="flex flex-1 flex-col items-center justify-center text-center">
+            <div className="flex flex-col items-center gap-4">
+              <h1 className="font-playfair text-5xl font-medium tracking-tight leading-none text-[#fff] sm:text-5xl md:text-6xl">
+                Brand Assets
+              </h1>
+              <p className="font-playfair text-5xl font-medium tracking-tight italic leading-none text-[#C68E17] sm:text-5xl md:text-6xl">
+                made effortless
+              </p>
+            </div>
+
+            <p className="font-archivo mt-5 max-w-[400px] text-sm leading-relaxed text-[#fff] md:text-[16px]">
+              The AI agent that mines your website for style and constructs a living brand system and assets in seconds.
+            </p>
+
+            <div className="mt-8 w-full max-w-[500px]">
+              <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 px-2 py-2 shadow-[0_25px_55px_rgba(71,52,133,0.18)] backdrop-blur-sm">
+                <input
+                  aria-label="Website URL"
+                  placeholder={placeholder}
+                  className="flex-1 font-archivo bg-transparent text-[16px] text-[#000] ml-2 placeholder:text-[#b0b0b0] focus-visible:outline-none"
+                  value={websiteUrl}
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="grid h-10 w-10 place-items-center rounded-lg bg-[#C68E17] text-white hover:bg-[#C68E17]/90 transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C68E17]"
+                  aria-label="Submit website"
+                  onClick={async () => {
+                    const value = websiteUrl.trim();
+                    const lower = value.toLowerCase();
+                    const httpsPrefix = "https://";
+
+                    // url parsing
+                    if (!lower.startsWith(httpsPrefix)) {
+                      return;
+                    }
+
+                    const rest = value.slice(httpsPrefix.length);
+                    const host = rest.split("/")[0]; // up to first slash
+                    if (!host || !host.includes(".")) {
+                      return;
+                    }
+                    const { data } = await supabaseClient.auth.getSession();
+                    if (!data.session) {
+                      setIsModalOpen(true);
+                    }
+                  }}
+                >
+                  <ArrowIcon />
+                </button>
+              </div>
+              <p className="font-archivo mt-6 text-xs font-medium text-[#fff]/70">
+                Trusted by 100+ brands
+              </p>
+            </div>
+          </main>
+        </div>
       </div>
+
+      <Features />
+
+      <footer className="font-archivo flex items-center justify-between text-sm font-medium text-white/40 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+        <div className="font-archivo flex items-center gap-4 text-white/50">
+          <button
+            type="button"
+            onClick={() => setIsTermsOpen(true)}
+            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+            aria-haspopup="dialog"
+            aria-controls={termsModalId}
+          >
+            Terms
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPrivacyOpen(true)}
+            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+            aria-haspopup="dialog"
+            aria-controls={privacyModalId}
+          >
+            Privacy
+          </button>
+        </div>
+        <div className="flex items-center gap-6 text-white/40">
+          <Link href="https://x.com/SandeepanNandi" aria-label="X" className="text-white/40 hover:text-[#C68E17] transition-colors">
+            <XIcon />
+          </Link>
+          <Link href="https://www.instagram.com/ore.brand" aria-label="Instagram" className="text-white/40 hover:text-[#C68E17] transition-colors">
+            <InstagramIcon />
+          </Link>
+          <Link href="https://discord.gg/MdKNgxwMHg" aria-label="Discord" className="text-white/40 hover:text-[#C68E17] transition-colors">
+            <DiscordIcon />
+          </Link>
+        </div>
+      </footer>
       <SignInModal
         id={modalId}
         open={isModalOpen}
@@ -257,11 +262,6 @@ export default function Home() {
         id={faqModalId}
         open={isFaqOpen}
         onClose={() => setIsFaqOpen(false)}
-      />
-      <FeaturesModal
-        id={featuresModalId}
-        open={isFeaturesOpen}
-        onClose={() => setIsFeaturesOpen(false)}
       />
       <TermsModal
         id={termsModalId}
