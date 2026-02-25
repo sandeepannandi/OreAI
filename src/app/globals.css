@@ -138,14 +138,3 @@ a {
 .custom-scrollbar-light::-webkit-scrollbar-thumb:hover {
   background: #b07d14;
 }
-
-.brand-pixel-shine {
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.05) 0%,
-      rgba(255, 255, 255, 0.8) 50%,
-      rgba(255, 255, 255, 0.05) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
