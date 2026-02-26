@@ -129,7 +129,7 @@ export default function Pricing() {
                                 <ul className="font-archivo space-y-3.5 text-sm text-white/50">
                                     {tier.features.map((feature) => (
                                         <li key={feature} className="flex items-start gap-3">
-                                            <span className="text-[#1c9c4b] mt-0.5">✓</span>
+                                            <span className="text-[#1c9c4b] mt-0.5" aria-hidden="true">✓</span>
                                             <span className="leading-tight">{feature}</span>
                                         </li>
                                     ))}

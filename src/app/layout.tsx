@@ -53,6 +53,9 @@ export const metadata: Metadata = {
     creator: "@SandeepanNandi",
     images: ["/og-image.png"],
   },
+  alternates: {
+    canonical: "https://tryore.ai",
+  },
   icons: {
     icon: "/icon.png",
     shortcut: "/icon.png",
@@ -70,6 +73,45 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} ${archivo.variable} ${doto.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              "name": "Ore",
+              "applicationCategory": "DesignApplication",
+              "operatingSystem": "Web",
+              "description": "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+              },
+              "author": {
+                "@type": "Person",
+                "name": "Sandeepan Nandi"
+              }
+            })
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "name": "Ore",
+              "url": "https://tryore.ai",
+              "logo": "https://tryore.ai/icon.png",
+              "sameAs": [
+                "https://x.com/SandeepanNandi",
+                "https://www.instagram.com/ore.brand",
+                "https://discord.gg/MdKNgxwMHg"
+              ]
+            })
+          }}
+        />
         {children}
       </body>
     </html>

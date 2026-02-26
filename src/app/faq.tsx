@@ -31,6 +31,23 @@ export default function FAQ() {
 
     return (
         <section id="faq" className="py-22 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@type": "FAQPage",
+                        "mainEntity": faqs.map((faq) => ({
+                            "@type": "Question",
+                            "name": faq.q,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": faq.a
+                            }
+                        }))
+                    })
+                }}
+            />
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-16">
                     <motion.h2

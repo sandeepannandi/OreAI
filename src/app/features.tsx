@@ -1,7 +1,6 @@
-"use client";
-
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 export default function Features() {
     const features = [
@@ -110,21 +109,23 @@ export default function Features() {
                                 <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden md:block select-none pointer-events-none">
                                     <div className="relative w-full h-full flex items-center justify-center">
                                         <div className="absolute top-[10%] left-0 w-[45%] aspect-[3/4] bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-5deg] overflow-hidden">
-                                            <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800" alt="Brand Asset" className="w-full h-full object-cover opacity-60" />
+                                            <Image src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800" alt="Ore AI generated brand color palette and typography example" fill className="object-cover opacity-60" />
                                         </div>
                                         <div className="absolute top-[22%] right-[10%] w-[50%] aspect-square bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[5deg] overflow-hidden">
-                                            <img src={feature.images[1]} className="w-full h-full object-cover opacity-60" />
+                                            <Image src={feature.images[1]} alt="Ore AI generated logo variants for a modern brand" fill className="object-cover opacity-60" />
                                         </div>
                                         <div className="absolute bottom-[10%] left-[10%] w-[55%] aspect-video bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-2deg] overflow-hidden">
-                                            <img src={feature.images[2]} className="w-full h-full object-cover opacity-60" />
+                                            <Image src={feature.images[2]} alt="Ore AI brand identity system application on desktop" fill className="object-cover opacity-60" />
                                         </div>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="mt-8 relative h-32 md:h-50 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
-                                    <img
+                                    <Image
                                         src={feature.images[0]}
-                                        className="w-full h-full object-cover opacity-60 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-600"
+                                        alt={`${feature.title} - AI Branding Feature Preview`}
+                                        fill
+                                        className="object-cover opacity-60 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-600"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                                 </div>
