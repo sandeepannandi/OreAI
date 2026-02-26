@@ -243,7 +243,7 @@ export default function Home() {
             <Link href="https://x.com/SandeepanNandi" aria-label="X" className="text-white/40 hover:text-[#C68E17] transition-colors">
               <XIcon />
             </Link>
-            <Link href="https://www.instagram.com/ore.brand" aria-label="Instagram" className="text-white/40 hover:text-[#C68E17] transition-colors">
+            <Link href="https://www.instagram.com/tryore.ai" aria-label="Instagram" className="text-white/40 hover:text-[#C68E17] transition-colors">
               <InstagramIcon />
             </Link>
             <Link href="https://discord.gg/MdKNgxwMHg" aria-label="Discord" className="text-white/40 hover:text-[#C68E17] transition-colors">

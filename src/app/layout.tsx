@@ -106,7 +106,7 @@ export default function RootLayout({
               "logo": "https://tryore.ai/icon.png",
               "sameAs": [
                 "https://x.com/SandeepanNandi",
-                "https://www.instagram.com/ore.brand",
+                "https://www.instagram.com/tryore.ai",
                 "https://discord.gg/MdKNgxwMHg"
               ]
             })
