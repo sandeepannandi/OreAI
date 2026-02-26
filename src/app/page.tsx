@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { DotPattern } from "./dotpattern";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import Features from "./features";
@@ -83,7 +84,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col bg-white">
+    <div className="flex flex-col bg-black">
       <div className="relative min-h-screen overflow-hidden text-[#000]">
         <div className="hero-illustration absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
@@ -216,37 +217,87 @@ export default function Home() {
       <Pricing />
       <FAQ />
 
-      <footer className="font-archivo flex items-center justify-between text-sm font-medium text-white/40 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
-        <div className="font-archivo flex items-center gap-4 text-white/50">
-          <button
-            type="button"
-            onClick={() => setIsTermsOpen(true)}
-            className="text-white/40 hover:text-white transition-colors cursor-pointer"
-            aria-haspopup="dialog"
-            aria-controls={termsModalId}
-          >
-            Terms
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsPrivacyOpen(true)}
-            className="text-white/40 hover:text-white transition-colors cursor-pointer"
-            aria-haspopup="dialog"
-            aria-controls={privacyModalId}
-          >
-            Privacy
-          </button>
+      <footer className="font-archivo flex flex-col gap-10 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+        <div className="flex items-center justify-between">
+          <div className="font-archivo flex items-center gap-4 text-white/50">
+            <button
+              type="button"
+              onClick={() => setIsTermsOpen(true)}
+              className="text-white/40 hover:text-white transition-colors cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={termsModalId}
+            >
+              Terms
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPrivacyOpen(true)}
+              className="text-white/40 hover:text-white transition-colors cursor-pointer"
+              aria-haspopup="dialog"
+              aria-controls={privacyModalId}
+            >
+              Privacy
+            </button>
+          </div>
+          <div className="flex items-center gap-6 text-white/40">
+            <Link href="https://x.com/SandeepanNandi" aria-label="X" className="text-white/40 hover:text-[#C68E17] transition-colors">
+              <XIcon />
+            </Link>
+            <Link href="https://www.instagram.com/ore.brand" aria-label="Instagram" className="text-white/40 hover:text-[#C68E17] transition-colors">
+              <InstagramIcon />
+            </Link>
+            <Link href="https://discord.gg/MdKNgxwMHg" aria-label="Discord" className="text-white/40 hover:text-[#C68E17] transition-colors">
+              <DiscordIcon />
+            </Link>
+          </div>
         </div>
-        <div className="flex items-center gap-6 text-white/40">
-          <Link href="https://x.com/SandeepanNandi" aria-label="X" className="text-white/40 hover:text-[#C68E17] transition-colors">
-            <XIcon />
-          </Link>
-          <Link href="https://www.instagram.com/ore.brand" aria-label="Instagram" className="text-white/40 hover:text-[#C68E17] transition-colors">
-            <InstagramIcon />
-          </Link>
-          <Link href="https://discord.gg/MdKNgxwMHg" aria-label="Discord" className="text-white/40 hover:text-[#C68E17] transition-colors">
-            <DiscordIcon />
-          </Link>
+
+        <div className="flex items-start justify-center gap-10 mt-2">
+          {/* Brand Logo (Left) */}
+          <div className="relative h-34 w-34 shrink-0 mb-0">
+            <DotPattern
+              width={6}
+              height={6}
+              cx={2}
+              cy={2}
+              cr={1.8}
+              className="fill-white/90"
+              style={{
+                maskImage: "url(/icon.png)",
+                WebkitMaskImage: "url(/icon.png)",
+                maskSize: "contain",
+                WebkitMaskSize: "contain",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat"
+              }}
+            />
+          </div>
+
+          {/* Dotted "Ore" Text (Right) - Using Doto font mask */}
+          <div className="relative h-44 w-[380px] shrink-0">
+            <DotPattern
+              width={6}
+              height={6}
+              cx={2}
+              cy={2}
+              cr={1.8}
+              className="fill-white"
+              maskContent={
+                <text
+                  x="50%"
+                  y="50%"
+                  dominantBaseline="middle"
+                  textAnchor="middle"
+                  fontSize="200"
+                  fontWeight="900"
+                  className="font-doto"
+                  style={{ fontVariationSettings: '"ROND" 100, "RNDS" 100' }}
+                >
+                  Ore
+                </text>
+              }
+            />
+          </div>
         </div>
       </footer>
       {/* Modals */}

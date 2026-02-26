@@ -11,6 +11,7 @@
   --font-mono: var(--font-inter);
   --font-archivo: var(--font-archivo);
   --font-geist: var(--font-geist);
+  --font-doto: var(--font-doto);
 }
 
 *,
@@ -25,6 +26,10 @@
 
 .font-archivo {
   font-family: var(--font-archivo), "Archivo", sans-serif;
+}
+
+.font-doto {
+  font-family: var(--font-doto), "Doto", system-ui, sans-serif;
 }
 
 body {
@@ -98,6 +103,84 @@ a {
   100% {
     background-position: 200% 0;
   }
+}
+
+@keyframes pulse-dots {
+
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-dots-0 {
+  animation: pulse-dots 2s ease-in-out infinite 0s;
+}
+
+.animate-pulse-dots-1 {
+  animation: pulse-dots 2s ease-in-out infinite -0.125s;
+}
+
+.animate-pulse-dots-2 {
+  animation: pulse-dots 2s ease-in-out infinite -0.25s;
+}
+
+.animate-pulse-dots-3 {
+  animation: pulse-dots 2s ease-in-out infinite -0.375s;
+}
+
+.animate-pulse-dots-4 {
+  animation: pulse-dots 2s ease-in-out infinite -0.5s;
+}
+
+.animate-pulse-dots-5 {
+  animation: pulse-dots 2s ease-in-out infinite -0.625s;
+}
+
+.animate-pulse-dots-6 {
+  animation: pulse-dots 2s ease-in-out infinite -0.75s;
+}
+
+.animate-pulse-dots-7 {
+  animation: pulse-dots 2s ease-in-out infinite -0.875s;
+}
+
+.animate-pulse-dots-8 {
+  animation: pulse-dots 2s ease-in-out infinite -1s;
+}
+
+.animate-pulse-dots-9 {
+  animation: pulse-dots 2s ease-in-out infinite -1.125s;
+}
+
+.animate-pulse-dots-10 {
+  animation: pulse-dots 2s ease-in-out infinite -1.25s;
+}
+
+.animate-pulse-dots-11 {
+  animation: pulse-dots 2s ease-in-out infinite -1.375s;
+}
+
+.animate-pulse-dots-12 {
+  animation: pulse-dots 2s ease-in-out infinite -1.5s;
+}
+
+.animate-pulse-dots-13 {
+  animation: pulse-dots 2s ease-in-out infinite -1.625s;
+}
+
+.animate-pulse-dots-14 {
+  animation: pulse-dots 2s ease-in-out infinite -1.75s;
+}
+
+.animate-pulse-dots-15 {
+  animation: pulse-dots 2s ease-in-out infinite -1.875s;
 }
 
 .animate-loading-bar {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Inter, Playfair_Display } from "next/font/google";
+import { Archivo, Doto, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,6 +10,12 @@ const inter = Inter({
 const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-archivo",
+});
+
+const doto = Doto({
+  subsets: ["latin"],
+  variable: "--font-doto",
+  axes: ["ROND"],
 });
 
 const playfair = Playfair_Display({
@@ -62,7 +68,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${playfair.variable} ${archivo.variable} antialiased`}
+        className={`${inter.variable} ${playfair.variable} ${archivo.variable} ${doto.variable} antialiased`}
       >
         {children}
       </body>
