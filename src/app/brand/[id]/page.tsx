@@ -31,7 +31,9 @@ export default function BrandDashboardPage() {
     const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
     const [resolutionOpen, setResolutionOpen] = useState(false);
     const [selectedResolution, setSelectedResolution] = useState("2K");
-    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [selectedImages, setSelectedImages] = useState<string[]>([]);
+    const [longHoveredImage, setLongHoveredImage] = useState<string | null>(null);
+    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -207,14 +209,31 @@ export default function BrandDashboardPage() {
     }, [resolutionOpen]);
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
+        const files = e.target.files;
+        if (!files) return;
+
+        const newImages: string[] = [];
+        const remainingSlots = 3 - selectedImages.length;
+        const filesToProcess = Array.from(files).slice(0, remainingSlots);
+
+        if (filesToProcess.length === 0) {
+            e.target.value = "";
+            return;
+        }
+
+        let processedCount = 0;
+        filesToProcess.forEach((file) => {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setSelectedImage(reader.result as string);
+                newImages.push(reader.result as string);
+                processedCount++;
+                if (processedCount === filesToProcess.length) {
+                    setSelectedImages((prev) => [...prev, ...newImages]);
+                }
             };
             reader.readAsDataURL(file);
-        }
+        });
+
         // Reset input so the same file can be uploaded again if cleared
         e.target.value = "";
     };
@@ -1181,38 +1200,79 @@ export default function BrandDashboardPage() {
                                                 ref={fileInputRef}
                                                 onChange={handleImageUpload}
                                                 accept="image/*"
+                                                multiple
                                                 className="hidden"
                                             />
-                                            {selectedImage ? (
-                                                <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-[#C68E17]/30 group/img">
-                                                    <img
-                                                        src={selectedImage}
-                                                        alt="Upload preview"
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedImage(null)}
-                                                        className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                                            <div className="flex items-center gap-1">
+                                                {selectedImages.map((img, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        className="relative w-9 h-9 rounded-lg border border-[#C68E17]/20 group/img flex-shrink-0"
+                                                        onMouseEnter={() => {
+                                                            hoverTimeoutRef.current = setTimeout(() => {
+                                                                setLongHoveredImage(img);
+                                                            }, 600);
+                                                        }}
+                                                        onMouseLeave={() => {
+                                                            if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+                                                            setLongHoveredImage(null);
+                                                        }}
                                                     >
-                                                        <X className="w-4 h-4 text-white" />
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => fileInputRef.current?.click()}
-                                                        className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
-                                                        aria-label="Add Assets"
-                                                    >
-                                                        <Plus className="w-4 h-4" strokeWidth={2} />
-                                                    </button>
-                                                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
-                                                        Add Assets
+                                                        <div className="w-full h-full rounded-lg overflow-hidden">
+                                                            <img
+                                                                src={img}
+                                                                alt={`Upload preview ${idx}`}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        </div>
+
+                                                        {/* Individual Preview Popover */}
+                                                        {longHoveredImage === img && (
+                                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[100] pointer-events-none animate-in fade-in zoom-in slide-in-from-bottom-2 duration-200">
+                                                                <div className="w-fit min-w-[100px] max-w-fit bg-[#0a0a0a] border border-[#333] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
+                                                                    <img
+                                                                        src={img}
+                                                                        alt="Preview"
+                                                                        className="w-auto h-auto object-contain max-h-48"
+                                                                    />
+                                                                    <div className="bg-[#111] px-2 py-1 border-t border-[#222] flex items-center justify-center">
+                                                                        <span className="text-[9px] text-[#666] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                    </div>
+                                                                </div>
+                                                                {/* Triangle Arrow */}
+                                                                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#0a0a0a] border-r border-b border-[#333] rotate-45"></div>
+                                                            </div>
+                                                        )}
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setSelectedImages((prev) => prev.filter((_, i) => i !== idx));
+                                                                setLongHoveredImage(null);
+                                                            }}
+                                                            className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity z-10 rounded-lg"
+                                                        >
+                                                            <Trash2 className="w-4 h-4 text-white" />
+                                                        </button>
                                                     </div>
-                                                </>
-                                            )}
+                                                ))}
+
+                                                {selectedImages.length < 3 && (
+                                                    <div className="relative group">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => fileInputRef.current?.click()}
+                                                            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] border border-dashed border-[#333] transition-colors text-[#888] hover:text-white"
+                                                            aria-label="Add Assets"
+                                                        >
+                                                            <Plus className="w-4 h-4" strokeWidth={2} />
+                                                        </button>
+                                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                            Add Assets
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                         <div className="relative group">
                                             <button
