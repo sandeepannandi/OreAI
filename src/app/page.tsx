@@ -84,8 +84,12 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col bg-black">
-      <header className="sticky top-0 z-10 w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-10 bg-transparent transition-all duration-300 pointer-events-none">
+    <div className="flex flex-col bg-black relative">
+      {/* Background Elements relocated to sit behind sticky header */}
+      <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none" />
+      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent via-black/65 to-black/90 pointer-events-none" />
+
+      <header className="sticky top-0 z-20 w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
         {/* Left: Brand Logo Block */}
         <div className="flex items-center gap-3 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
           <Image
@@ -152,9 +156,6 @@ export default function Home() {
       </header>
 
       <div className="relative min-h-screen overflow-hidden text-[#000]">
-        <div className="hero-illustration absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
-
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center gap-4">
