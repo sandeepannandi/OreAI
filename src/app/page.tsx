@@ -85,74 +85,77 @@ export default function Home() {
 
   return (
     <div className="flex flex-col bg-black">
+      <header className="sticky top-0 z-10 w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-10 bg-transparent transition-all duration-300 pointer-events-none">
+        {/* Left: Brand Logo Block */}
+        <div className="flex items-center gap-3 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+          <Image
+            src="/icon.png"
+            alt="Ore logo"
+            width={20}
+            height={20}
+            className="h-5 w-5 rounded-md"
+            priority
+          />
+          <span className="font-archivo text-lg font-semibold text-[#fff]">
+            Ore
+          </span>
+        </div>
+
+        {/* Right: Navigation Block */}
+        <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff] backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-3 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="text-[#fff] cursor-pointer ml-4"
+          >
+            Features
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="text-[#fff] cursor-pointer"
+          >
+            FAQ
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="text-[#fff] cursor-pointer"
+          >
+            Pricing
+          </button>
+          {isAuthed ? (
+            <Link
+              href="/brand"
+              className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff]"
+            >
+              Go to Brands
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-1 text-sm font-semibold text-[#fff]"
+              aria-haspopup="dialog"
+              aria-controls={modalId}
+            >
+              Sign In
+            </button>
+          )}
+        </nav>
+      </header>
+
       <div className="relative min-h-screen overflow-hidden text-[#000]">
         <div className="hero-illustration absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/65 to-black/70" />
 
-        <div className="relative z-10 flex min-h-screen flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
-          <header className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/icon.png"
-                alt="Ore logo"
-                width={20}
-                height={20}
-                className="h-5 w-5 rounded-md"
-                priority
-              />
-              <span className="font-archivo text-lg font-semibold text-[#fff]">
-                Ore
-              </span>
-            </div>
-            <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff]">
-              <button
-                type="button"
-                onClick={() => {
-                  document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="text-[#fff] cursor-pointer"
-              >
-                Features
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  document.getElementById("faq")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="text-[#fff] cursor-pointer"
-              >
-                FAQ
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="text-[#fff] cursor-pointer"
-              >
-                Pricing
-              </button>
-              {isAuthed ? (
-                <Link
-                  href="/brand"
-                  className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
-                >
-                  Go to Brands
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}
-                  className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff] shadow-[0_12px_35px_rgba(0,0,0,0.08)]"
-                  aria-haspopup="dialog"
-                  aria-controls={modalId}
-                >
-                  Sign In
-                </button>
-              )}
-            </nav>
-          </header>
-
+        <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center gap-4">
               <h1 className="font-playfair text-5xl font-medium tracking-tight leading-none text-[#fff] sm:text-5xl md:text-6xl">
