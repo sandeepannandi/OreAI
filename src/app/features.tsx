@@ -17,6 +17,18 @@ export default function Features() {
             isLarge: true
         },
         {
+            category: "VIDEO ENGINE",
+            title: "Bring your brand to life with motion.",
+            description: "Construct full-scale brand videos in seconds. Just type your vision and watch Ore animate your brand identity with precision.",
+            className: "md:col-span-6 bg-white/5",
+            images: [
+                "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80&w=1200",
+                "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200",
+                "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1200"
+            ],
+            isLarge: true
+        },
+        {
             category: "EDIT IMAGES",
             title: "Refine every detail with AI precision.",
             description: "Tweak headlines, swap products, or change backgrounds effortlessly. Perfect visuals, every time.",
