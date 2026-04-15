@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DotPattern } from "./dotpattern";
@@ -29,6 +30,16 @@ export default function Home() {
   const [placeholder, setPlaceholder] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const words = ["Brand Assets", "Product Shots", "Meta Ads", "Ads", "Instagram Stories", "Posts", "Brand Videos", "Merch"];
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % words.length);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
 
   const websites = [
     "https://yourwebsite.com",
@@ -158,11 +169,25 @@ export default function Home() {
       <div className="relative min-h-screen overflow-hidden text-[#000]">
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
-            <div className="flex flex-col items-center gap-4">
-              <h1 className="font-playfair text-5xl font-medium tracking-tight leading-none text-[#fff] sm:text-5xl md:text-6xl">
-                Brand Assets
+            <div className="flex flex-col items-center">
+              <h1 className="font-playfair text-5xl md:text-6xl font-medium tracking-tight leading-none text-[#fff] flex items-center justify-center gap-x-3 md:gap-x-4">
+                <span className="opacity-95">Creating</span>
+                <div className="relative h-[1.1em] flex items-center overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={words[wordIndex]}
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{ y: "-100%", opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="text-[#C68E17] italic whitespace-nowrap"
+                    >
+                      {words[wordIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
               </h1>
-              <p className="font-playfair text-5xl font-medium tracking-tight italic leading-none text-[#C68E17] sm:text-5xl md:text-6xl">
+              <p className="font-playfair text-5xl md:text-6xl font-medium tracking-tight italic leading-none text-[#fff] mt-1 md:mt-2">
                 made effortless
               </p>
             </div>
