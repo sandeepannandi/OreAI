@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2, Folders } from "lucide-react";
+import { VideoPreview } from '@/components/video-preview';
+import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2, Folders, Video, Clock } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -31,6 +32,8 @@ export default function BrandDashboardPage() {
     const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
     const [resolutionOpen, setResolutionOpen] = useState(false);
     const [selectedResolution, setSelectedResolution] = useState("2K");
+    const [durationOpen, setDurationOpen] = useState(false);
+    const [selectedDuration, setSelectedDuration] = useState(300);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [longHoveredImage, setLongHoveredImage] = useState<string | null>(null);
     const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -46,6 +49,10 @@ export default function BrandDashboardPage() {
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
     const [credits, setCredits] = useState(5);
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
+    const [isVideoMode, setIsVideoMode] = useState(false);
+    const [videoCode, setVideoCode] = useState<string | null>(null);
+    const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string } | null>(null);
+    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -71,6 +78,7 @@ export default function BrandDashboardPage() {
     const workspaceRef = useRef<HTMLDivElement | null>(null);
     const dimensionRef = useRef<HTMLDivElement | null>(null);
     const resolutionRef = useRef<HTMLDivElement | null>(null);
+    const durationRef = useRef<HTMLDivElement | null>(null);
     const libraryRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<NodeJS.Timeout[]>([]);
     const router = useRouter();
@@ -208,6 +216,17 @@ export default function BrandDashboardPage() {
         return () => document.removeEventListener("mousedown", handler);
     }, [resolutionOpen]);
 
+    useEffect(() => {
+        if (!durationOpen) return;
+        const handler = (e: MouseEvent) => {
+            if (durationRef.current && !durationRef.current.contains(e.target as Node)) {
+                setDurationOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, [durationOpen]);
+
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files) return;
@@ -238,16 +257,115 @@ export default function BrandDashboardPage() {
         e.target.value = "";
     };
 
-    const sendMessage = () => {
+    const sendMessage = async () => {
         if (!input.trim()) return;
 
         const userMessage = { type: "user" as const, content: input };
         setMessages((prev) => [...prev, userMessage]);
+        const userPrompt = input;
         setInput("");
         clearTimers();
 
         setIsThinking(true);
         setThinkingStage("thinking");
+
+        if (isVideoMode) {
+            setVideoCode(""); // Reset previous code
+            try {
+                const response = await fetch("/api/video/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        prompt: userPrompt, 
+                        brandData,
+                        referenceCode: editingVideo?.code,
+                        referencePrompt: editingVideo?.prompt,
+                        duration: selectedDuration
+                    }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || "Failed to generate video");
+                }
+
+                const reader = response.body?.getReader();
+                const decoder = new TextDecoder();
+                let accumulatedCode = "";
+
+                if (reader) {
+                    setThinkingStage("creating");
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+
+                        const chunk = decoder.decode(value);
+                        const lines = chunk.split("\n");
+
+                        for (const line of lines) {
+                            if (line.startsWith("data: ")) {
+                                const dataStr = line.slice(6);
+                                if (dataStr === "[DONE]") {
+                                    setIsThinking(false);
+                                    setThinkingStage(null);
+                                    
+                                    const finalCode = accumulatedCode;
+                                    const currentEditingId = editingVideo?.id;
+                                    const finalDuration = selectedDuration;
+
+                                    // Update history
+                                    setVideos(prev => {
+                                        if (currentEditingId) {
+                                            // Refinement: Update in-place
+                                            return prev.map(vid => 
+                                                vid.id === currentEditingId 
+                                                    ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration }
+                                                    : vid
+                                            );
+                                        } else {
+                                            // New Generation: Add to top
+                                            return [{
+                                                id: Math.random().toString(36).substr(2, 9),
+                                                code: finalCode,
+                                                prompt: userPrompt,
+                                                duration: finalDuration
+                                            }, ...prev];
+                                        }
+                                    });
+
+                                    setVideoCode(null); // Clear streaming state
+                                    setEditingVideo(null); // Clear editing state
+
+                                    setMessages((prev) => [
+                                        ...prev,
+                                        {
+                                            type: "assistant",
+                                            content: currentEditingId 
+                                                ? "I've updated your video with the requested changes!" 
+                                                : "Your video preview is ready! You can check it out in the grid.",
+                                        },
+                                    ]);
+                                    break;
+                                }
+                                try {
+                                    const { content } = JSON.parse(dataStr);
+                                    accumulatedCode += content;
+                                    setVideoCode(accumulatedCode);
+                                } catch (e) {
+                                    // Ignore parse errors for partial chunks
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Video generation error:", err);
+                setIsThinking(false);
+                setThinkingStage(null);
+                setMessages(prev => [...prev, { type: "assistant", content: "Failed to generate video code. Please try again." }]);
+            }
+            return;
+        }
 
         const extractingTimer = setTimeout(() => setThinkingStage("extracting"), 900);
         const creatingTimer = setTimeout(() => setThinkingStage("creating"), 1800);
@@ -947,20 +1065,76 @@ export default function BrandDashboardPage() {
 
                 {/* Main Preview Area */}
                 {!isExtracting ? (
-                    <div className="flex-1 flex items-center justify-center p-8 relative">
-                        <div className="text-center">
-                            <div className="mb-6 opacity-20">
-                                <Image
-                                    src="/icon.png"
-                                    alt="Ore logo"
-                                    width={120}
-                                    height={120}
-                                    className="h-30 w-30 mx-auto"
-                                />
-                            </div>
-                            <p className="font-archivo text-lg text-[#666]">
-                                Your preview will appear here
-                            </p>
+                    <div className="flex-1 relative overflow-hidden h-0">
+                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
+                            {(isVideoMode && (videos.length > 0 || isThinking)) ? (
+                                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full max-w-7xl mx-auto">
+                                    {/* Currently streaming video (only for NEW generations) */}
+                                    {isThinking && !editingVideo && (
+                                        <div className="aspect-video w-full">
+                                            <VideoPreview 
+                                                code={videoCode || ""} 
+                                                isGenerating={true}
+                                                width={selectedResolution === "4K" ? 3840 : 1920}
+                                                height={selectedResolution === "4K" ? 2160 : 1080}
+                                                duration={selectedDuration}
+                                            />
+                                        </div>
+                                    )}
+                                    
+                                    {/* Video History Grid */}
+                                    {videos.map((vid) => (
+                                        <div key={vid.id} className="aspect-video w-full group relative">
+                                            <VideoPreview 
+                                                code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
+                                                isGenerating={isThinking && editingVideo?.id === vid.id}
+                                                width={selectedResolution === "4K" ? 3840 : 1920}
+                                                height={selectedResolution === "4K" ? 2160 : 1080}
+                                                duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
+                                            />
+                                            <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 max-w-[80%] truncate">
+                                                {vid.prompt}
+                                            </div>
+                                            
+                                            {/* Refine Button */}
+                                            <button
+                                                onClick={() => {
+                                                    if (isThinking) return;
+                                                    setEditingVideo(vid);
+                                                    setInput(vid.prompt);
+                                                    // Scroll to input box
+                                                    const textarea = document.querySelector('textarea');
+                                                    if (textarea) textarea.focus();
+                                                }}
+                                                disabled={isThinking}
+                                                className={`absolute top-2 right-2 bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                title={isThinking ? "Generation in progress..." : "Refine this video"}
+                                            >
+                                                <Sparkles className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                    {/* Spacer to ensure the last video row is not hidden by the input bar */}
+                                    <div className="col-span-1 xl:col-span-2 h-[150px]" aria-hidden="true" />
+                                </div>
+                            ) : (
+                                <div className="h-full w-full flex items-center justify-center">
+                                    <div className="text-center">
+                                        <div className="mb-6 opacity-20">
+                                            <Image
+                                                src="/icon.png"
+                                                alt="Ore logo"
+                                                width={120}
+                                                height={120}
+                                                className="h-30 w-30 mx-auto"
+                                            />
+                                        </div>
+                                        <p className="font-archivo text-lg text-[#666]">
+                                            Your preview will appear here
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 ) : null}
@@ -1177,6 +1351,25 @@ export default function BrandDashboardPage() {
                                 </div>
                             )}
                             <form onSubmit={handleSubmit} className="space-y-2">
+                                {editingVideo && (
+                                    <div className="flex items-center justify-between px-1 pb-1">
+                                        <div className="flex items-center gap-2 text-[#C68E17]">
+                                            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                                            <span className="text-[11px] font-archivo font-medium">Refining Video</span>
+                                        </div>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setEditingVideo(null);
+                                                setInput("");
+                                            }}
+                                            className="text-[10px] text-[#888] hover:text-white transition-colors flex items-center gap-1"
+                                        >
+                                            <X className="w-3 h-3" />
+                                            <span>Cancel</span>
+                                        </button>
+                                    </div>
+                                )}
                                 <div>
                                     <textarea
                                         value={input}
@@ -1187,7 +1380,7 @@ export default function BrandDashboardPage() {
                                                 sendMessage();
                                             }
                                         }}
-                                        placeholder="Posters, merch, designs, anything..."
+                                        placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
                                         className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
                                     />
@@ -1305,6 +1498,61 @@ export default function BrandDashboardPage() {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
+                                        {isVideoMode && (
+                                            <div className="relative" ref={durationRef}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDurationOpen((prev) => !prev)}
+                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                    aria-haspopup="listbox"
+                                                    aria-expanded={durationOpen}
+                                                >
+                                                    <Clock className="w-3.5 h-3.5" />
+                                                    <span>{selectedDuration >= 1800 ? `${selectedDuration / 1800}m` : `${selectedDuration / 30}s`}</span>
+                                                    <ChevronDown className={`w-3 h-3 transition-transform ${durationOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {durationOpen && (
+                                                    <div className="absolute bottom-full left-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
+                                                        <div className="py-1 px-1">
+                                                            {[
+                                                                { label: "5s", value: 150 },
+                                                                { label: "10s", value: 300 },
+                                                                { label: "30s", value: 900 },
+                                                                { label: "1m", value: 1800 },
+                                                                { label: "2m", value: 3600 },
+                                                                { label: "3m", value: 5400 },
+                                                                { label: "4m", value: 7200 },
+                                                            ].map((item) => (
+                                                                <button
+                                                                    key={item.value}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setSelectedDuration(item.value);
+                                                                        setDurationOpen(false);
+                                                                    }}
+                                                                    className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDuration === item.value ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                        }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedDuration === item.value}
+                                                                >
+                                                                    {item.label}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                        {/* Video Mode Toggle */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsVideoMode(!isVideoMode)}
+                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${isVideoMode ? "text-[#C68E17] bg-[#1a1a1a]" : "text-[#aaa] hover:bg-[#1a1a1a]"}`}
+                                        >
+                                            <Video className="w-3.5 h-3.5" />
+                                            <span>Video Mode</span>
+                                        </button>
+
                                         {/* Resolution Selector */}
                                         <div className="relative" ref={resolutionRef}>
                                             <button
