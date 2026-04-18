@@ -170,9 +170,9 @@ export default function Home() {
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
-              <h1 className="font-playfair text-5xl md:text-6xl font-medium tracking-tight leading-none text-[#fff] flex items-center justify-center gap-x-3 md:gap-x-4">
-                <span className="opacity-95">Creating</span>
-                <div className="relative h-[1.1em] flex items-center overflow-hidden">
+              <h1 className="font-playfair text-5xl md:text-6xl font-medium tracking-tight leading-none text-[#fff] flex items-center justify-center gap-x-2 md:gap-x-4">
+                <span className="opacity-100">Creating</span>
+                <div className="relative h-[1.18em] flex items-center overflow-hidden px-1">
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={words[wordIndex]}
