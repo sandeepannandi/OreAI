@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X, Images, Layout, Zap } from "lucide-react";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
@@ -60,22 +60,36 @@ export default function CanvaComparisonPage() {
 
                     {/* Side-by-Side Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="p-6 rounded-[1rem] bg-white/[0.02] border border-white/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-white/30 font-bold mb-6 block font-archivo">Canva</span>
+                        <div className="flex flex-col p-6 rounded-[1rem] bg-white/[0.02] border border-white/5">
+                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-white/30 font-bold mb-6 block">Canva</span>
                             <h3 className="font-playfair text-2xl text-white font-medium mb-4">Generic brand assets from Canva</h3>
-                            <p className="font-archivo text-white/40 text-sm leading-relaxed">
+                            <p className="font-archivo text-white/40 text-sm leading-relaxed flex-grow">
                                 Canva is great for finding generic templates, but it's not built for your brand. You'll spend hours hand-picking elements and still end up with something that feels off-brand.
-                                Best for: designers, video editing, presentations, teams that need a full creative suite.
                             </p>
+                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
+                                <div className="grid grid-cols-2 gap-2 w-full h-full opacity-50">
+                                   <div className="bg-blue-500/10 rounded border border-blue-500/20 rotate-2"></div>
+                                   <div className="bg-purple-500/10 rounded border border-purple-500/20 -rotate-3"></div>
+                                   <div className="bg-pink-500/10 rounded border border-pink-500/20 rotate-1"></div>
+                                   <div className="bg-indigo-500/10 rounded border border-indigo-500/20 -rotate-1"></div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="p-6 rounded-[1rem] bg-white/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block font-archivo">Ore AI</span>
+                        <div className="flex flex-col p-6 rounded-[1rem] bg-white/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
+                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block">Ore AI</span>
                             <h3 className="font-playfair text-2xl text-white font-medium mb-4">Ore that stays on brand elements for you</h3>
-                            <p className="font-archivo text-white/50 text-sm leading-relaxed">
+                            <p className="font-archivo text-white/50 text-sm leading-relaxed flex-grow">
                                 Ore's AI was built to understand your identity first. Once we mine your style, every asset generated is automatically hard-coded to your brand's unique DNA.
-                                Best for: marketers, founders, and small teams that need on-brand images without design skills. 
                             </p>
+                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
+                                <div className="grid grid-cols-2 gap-2 w-full h-full">
+                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Images className="w-4 h-4 text-[#C68E17]/40" /></div>
+                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Layout className="w-4 h-4 text-[#C68E17]/40" /></div>
+                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Zap className="w-4 h-4 text-[#C68E17]/40" /></div>
+                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Check className="w-4 h-4 text-[#C68E17]/40" /></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

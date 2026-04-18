@@ -10,7 +10,7 @@ export default function TermsModal({ id, open, onClose }: TermsModalProps) {
   return (
     <div
       id={id}
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${
+      className={`fixed inset-0 z-[999] flex items-center justify-center px-4 transition-all duration-200 ${
         open
           ? "pointer-events-auto opacity-100 backdrop-blur-sm"
           : "pointer-events-none opacity-0"

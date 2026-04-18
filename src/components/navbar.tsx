@@ -12,7 +12,22 @@ interface NavbarProps {
     onSignInClick: () => void;
 }
 
+import { useEffect } from "react";
+
 export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, onSignInClick }: NavbarProps) {
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            const dropdown = document.getElementById("resources-dropdown");
+            if (dropdown && !dropdown.contains(event.target as Node)) {
+                setIsResourcesOpen(false);
+            }
+        }
+        if (isResourcesOpen) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [isResourcesOpen, setIsResourcesOpen]);
+
     return (
         <header className="sticky top-0 z-[100] w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
             {/* Left: Brand Logo Block */}
@@ -43,7 +58,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                 <Link href="/#pricing" className="text-[#fff] cursor-pointer">
                     Pricing
                 </Link>
-                <div className="relative">
+                <div className="relative" id="resources-dropdown">
                     <button
                         type="button"
                         onClick={() => setIsResourcesOpen(!isResourcesOpen)}
@@ -53,21 +68,15 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isResourcesOpen ? "rotate-180" : ""}`} />
                     </button>
                     {isResourcesOpen && (
-                        <>
-                            {/* Backdrop for closing */}
-                            <div
-                                className="fixed inset-0 z-[100]"
-                                onClick={() => setIsResourcesOpen(false)}
-                            />
-                            <div
-                                className="absolute top-full right-0 mt-2 w-46 rounded-xl bg-[#0a0a0a] border border-white/10 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden"
-                            >
+                        <div
+                            className="absolute top-full right-0 mt-2 w-46 rounded-xl bg-[#0a0a0a] border border-white/10 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden"
+                        >
                                 <div className="flex flex-col">
                                     {[
                                         { label: "Ore vs Canva", href: "/vs/canva" },
                                         { label: "Social Media Images", href: "/usecases/social-media" },
-                                        { label: "AI Ads", href: "/#showcase" },
-                                        { label: "Brand Videos", href: "/#features" },
+                                        { label: "AI Ads", href: "/usecases/ai-ads" },
+                                        { label: "Brand Videos", href: "/usecases/brand-videos" },
                                     ].map((item) => (
                                         <Link
                                             key={item.label}
@@ -81,8 +90,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                         </Link>
                                     ))}
                                 </div>
-                            </div>
-                        </>
+                        </div>
                     )}
                 </div>
                 {isAuthed ? (
