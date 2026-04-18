@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Images } from "lucide-react";
 
 type PricingModalProps = {
     id: string;
@@ -24,27 +25,26 @@ const monthlyTiers: Tier[] = [
         description: "Get started with Ore",
         price: "$0",
         cadenceSuffix: "",
-        credits: "6 credits/month",
-        features: ["6 credits per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support"],
+        credits: "10 assets/month",
+        features: ["10 assets per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support"],
     },
     {
         name: "Starter",
-        description: "For occasional creators",
-        price: "$12",
+        description: "For growing brands",
+        price: "$20",
         cadenceSuffix: "/mo",
-        credits: "25 credits/month",
-        features: ["25 credits per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support", "Limited brand chat"],
+        credits: "100 assets/month",
+        features: ["100 assets per month", "Credits reset monthly", "1K-2K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
         name: "Plus",
-        description: "For regular creators",
-        price: "$20",
+        description: "For high volume creators",
+        price: "$40",
         cadenceSuffix: "/mo",
-        credits: "50 credits/month",
+        credits: "200 assets/month",
         badge: "Recommended",
-        features: ["50 credits per month", "Credits reset monthly", "4K image generation", "Copy to Figma", "PNG + JPG + Vector support", "Unlimited brand chat"],
+        features: ["200 assets per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "Copy to Figma", "PNG + JPG + Vector support", "Unlimited brand chat"],
     },
-
 ];
 
 const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
@@ -150,10 +150,8 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
                                 </span>
                             </div>
                             <div className="mt-0 mb-6">
-                                <div className="font-archivo mt-4 inline-flex items-center gap-1 rounded-lg bg-[#fff6e9] px-4 py-2 text-sm font-semibold text-[#c68e17]">
-                                    <span role="img" aria-hidden="true">
-                                        🪙
-                                    </span>
+                                <div className="font-archivo mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#fff6e9] px-4 py-2 text-sm font-semibold text-[#c68e17]">
+                                    <Images className="w-4 h-4" />
                                     {tier.credits}
                                 </div>
                                 <ul className="font-archivo mt-4 space-y-2 text-sm text-[#2f2f2f]">
