@@ -122,6 +122,7 @@ export default function BrandDashboardPage() {
             if (isMounted) {
                 setAuthChecking(false);
                 fetchAllWorkspaces(profile.id);
+                fetchVideos(profile.id);
                 if (id) {
                     fetchBrandData(id as string, profile.id);
                 }
@@ -313,6 +314,30 @@ export default function BrandDashboardPage() {
                                     const currentEditingId = editingVideo?.id;
                                     const finalDuration = selectedDuration;
 
+                                    let savedId = currentEditingId || Math.random().toString(36).substr(2, 9);
+
+                                    // Auto-save generation
+                                    const { data: authData } = await supabaseClient.auth.getSession();
+                                    const currentUid = authData.session?.user?.id;
+                                    
+                                    if (currentUid) {
+                                        if (currentEditingId && currentEditingId.length > 20) {
+                                            // It's a proper UUID, update existing DB record
+                                            await supabaseClient.from('brand_videos').update({
+                                                component_code: finalCode,
+                                                prompt_used: userPrompt
+                                            }).eq('id', currentEditingId);
+                                        } else {
+                                            // Insert new
+                                            const { data: newVid } = await supabaseClient.from('brand_videos').insert({
+                                                user_id: currentUid,
+                                                prompt_used: userPrompt,
+                                                component_code: finalCode
+                                            }).select('id').single();
+                                            if (newVid) savedId = newVid.id;
+                                        }
+                                    }
+
                                     // Update history
                                     setVideos(prev => {
                                         if (currentEditingId) {
@@ -325,7 +350,7 @@ export default function BrandDashboardPage() {
                                         } else {
                                             // New Generation: Add to top
                                             return [{
-                                                id: Math.random().toString(36).substr(2, 9),
+                                                id: savedId,
                                                 code: finalCode,
                                                 prompt: userPrompt,
                                                 duration: finalDuration
@@ -342,7 +367,7 @@ export default function BrandDashboardPage() {
                                             type: "assistant",
                                             content: currentEditingId 
                                                 ? "I've updated your video with the requested changes!" 
-                                                : "Your video preview is ready! You can check it out in the grid.",
+                                                : "Your video preview is ready! I went ahead and saved it to your gallery.",
                                         },
                                     ]);
                                     break;
@@ -489,6 +514,31 @@ export default function BrandDashboardPage() {
 
         setIsNewWorkspace(false);
         setIsExtracting(false);
+    };
+
+    const fetchVideos = async (uid: string) => {
+        if (!uid) return;
+        try {
+            console.log("Fetching brand videos from Supabase...");
+            const { data, error } = await supabaseClient
+                .from("brand_videos")
+                .select("*")
+                .eq("user_id", uid)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error("Error fetching videos:", error);
+            } else if (data) {
+                setVideos(data.map(v => ({
+                    id: v.id,
+                    code: v.component_code,
+                    prompt: v.prompt_used || '',
+                    duration: 300 // default currently
+                })));
+            }
+        } catch (err) {
+            console.error("Unexpected error fetching videos:", err);
+        }
     };
 
     const fetchAllWorkspaces = async (uid: string) => {
@@ -1096,22 +1146,42 @@ export default function BrandDashboardPage() {
                                                 {vid.prompt}
                                             </div>
                                             
-                                            {/* Refine Button */}
-                                            <button
-                                                onClick={() => {
-                                                    if (isThinking) return;
-                                                    setEditingVideo(vid);
-                                                    setInput(vid.prompt);
-                                                    // Scroll to input box
-                                                    const textarea = document.querySelector('textarea');
-                                                    if (textarea) textarea.focus();
-                                                }}
-                                                disabled={isThinking}
-                                                className={`absolute top-2 right-2 bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
-                                                title={isThinking ? "Generation in progress..." : "Refine this video"}
-                                            >
-                                                <Sparkles className="w-3.5 h-3.5" />
-                                            </button>
+                                            <div className="absolute top-2 right-2 flex items-center gap-2">
+                                                {/* Delete Button */}
+                                                <button
+                                                    onClick={async () => {
+                                                        if (isThinking) return;
+                                                        if (confirm("Delete this generated video?")) {
+                                                            setVideos(prev => prev.filter(v => v.id !== vid.id));
+                                                            if (vid.id.length > 20) { // check if it's a UUID
+                                                                await supabaseClient.from('brand_videos').delete().eq('id', vid.id);
+                                                            }
+                                                        }
+                                                    }}
+                                                    disabled={isThinking}
+                                                    className={`bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                    title="Delete Video"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                                
+                                                {/* Refine Button */}
+                                                <button
+                                                    onClick={() => {
+                                                        if (isThinking) return;
+                                                        setEditingVideo(vid);
+                                                        setInput(vid.prompt);
+                                                        // Scroll to input box
+                                                        const textarea = document.querySelector('textarea');
+                                                        if (textarea) textarea.focus();
+                                                    }}
+                                                    disabled={isThinking}
+                                                    className={`bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                    title={isThinking ? "Generation in progress..." : "Refine this video"}
+                                                >
+                                                    <Sparkles className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
                                     ))}
                                     {/* Spacer to ensure the last video row is not hidden by the input bar */}

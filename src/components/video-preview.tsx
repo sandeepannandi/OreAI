@@ -23,6 +23,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 }) => {
     const GeneratedComponent = useMemo(() => {
         if (!code) return null;
+        if (isGenerating) return null; // Avoid partial AST syntax errors on incomplete streaming code
         console.log("VideoPreview: Received new code. length:", code.length);
 // ... (rest of the useMemo logic remains same)
 
