@@ -134,8 +134,8 @@ export default function BrandDashboardPage() {
             if (isMounted) {
                 setAuthChecking(false);
                 fetchAllWorkspaces(profile.id);
-                fetchVideos(profile.id);
                 if (id) {
+                    fetchVideos(profile.id, id as string);
                     fetchBrandData(id as string, profile.id);
                 }
             }
@@ -244,30 +244,35 @@ export default function BrandDashboardPage() {
         const files = e.target.files;
         if (!files) return;
 
-        const newImages: string[] = [];
         const remainingSlots = 3 - selectedImages.length;
+        if (remainingSlots <= 0) return;
+        
         const filesToProcess = Array.from(files).slice(0, remainingSlots);
 
-        if (filesToProcess.length === 0) {
-            e.target.value = "";
-            return;
-        }
-
-        let processedCount = 0;
         filesToProcess.forEach((file) => {
             const reader = new FileReader();
             reader.onloadend = () => {
-                newImages.push(reader.result as string);
-                processedCount++;
-                if (processedCount === filesToProcess.length) {
-                    setSelectedImages((prev) => [...prev, ...newImages]);
-                }
+                const base64String = reader.result as string;
+                setSelectedImages((prev) => {
+                    if (prev.length >= 3) return prev;
+                    return [...prev, base64String];
+                });
             };
             reader.readAsDataURL(file);
         });
 
         // Reset input so the same file can be uploaded again if cleared
         e.target.value = "";
+    };
+
+    const handleSelectImage = (image: string) => {
+        setSelectedImages(prev => {
+            if (prev.includes(image)) {
+                return prev.filter(img => img !== image);
+            }
+            if (prev.length >= 3) return prev;
+            return [...prev, image];
+        });
     };
 
     const sendMessage = async () => {
@@ -335,18 +340,21 @@ export default function BrandDashboardPage() {
                                     const currentUid = authData.session?.user?.id;
                                     
                                     if (currentUid) {
+                                        const currentBrandId = id as string;
                                         if (currentEditingId && currentEditingId.length > 20) {
                                             // It's a proper UUID, update existing DB record
                                             await supabaseClient.from('brand_videos').update({
                                                 component_code: finalCode,
                                                 prompt_used: userPrompt,
                                                 duration: finalDuration,
-                                                image_assets: selectedImages
+                                                image_assets: selectedImages,
+                                                brand_id: currentBrandId
                                             }).eq('id', currentEditingId);
                                         } else {
                                             // Insert new
                                             const { data: newVid } = await supabaseClient.from('brand_videos').insert({
                                                 user_id: currentUid,
+                                                brand_id: currentBrandId,
                                                 prompt_used: userPrompt,
                                                 component_code: finalCode,
                                                 duration: finalDuration,
@@ -535,15 +543,20 @@ export default function BrandDashboardPage() {
         setIsExtracting(false);
     };
 
-    const fetchVideos = async (uid: string) => {
+    const fetchVideos = async (uid: string, brandId?: string) => {
         if (!uid) return;
         try {
             console.log("Fetching brand videos from Supabase...");
-            const { data, error } = await supabaseClient
+            let query = supabaseClient
                 .from("brand_videos")
                 .select("*")
-                .eq("user_id", uid)
-                .order('created_at', { ascending: false });
+                .eq("user_id", uid);
+            
+            if (brandId) {
+                query = query.eq("brand_id", brandId);
+            }
+
+            const { data, error } = await query.order('created_at', { ascending: false });
 
             if (error) {
                 console.error("Error fetching videos:", error);
@@ -813,7 +826,13 @@ export default function BrandDashboardPage() {
                                             </div>
 
                                             {/* Library Floating Box */}
-                                            <Library isOpen={isLibraryOpen} onClose={() => setIsLibraryOpen(false)} />
+                                            <Library 
+                                                isOpen={isLibraryOpen} 
+                                                onClose={() => setIsLibraryOpen(false)} 
+                                                images={Array.from(new Set(videos.flatMap(v => v.assets || [])))}
+                                                selectedImages={selectedImages}
+                                                onSelect={handleSelectImage}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -865,14 +884,10 @@ export default function BrandDashboardPage() {
                                             <div className="flex bg-white rounded-lg shadow-xl overflow-hidden pointer-events-auto">
                                                 <button
                                                     onClick={() => setIsLogoModalOpen(true)}
-                                                    className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors border-r border-gray-200"
+                                                    className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors"
                                                 >
                                                     <Maximize className="w-3.5 h-3.5" />
                                                     <span className="text-sm font-semibold">View</span>
-                                                </button>
-                                                <button className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors">
-                                                    <Maximize className="w-3.5 h-3.5" />
-                                                    <span className="text-sm font-semibold">Change</span>
                                                 </button>
                                             </div>
                                         </div>
