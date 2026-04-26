@@ -12,6 +12,10 @@ interface VideoPreviewProps {
     width?: number;
     height?: number;
     duration?: number;
+    assets?: {
+        logoUrl?: string;
+        userImages?: string[];
+    };
 }
 
 export const VideoPreview: React.FC<VideoPreviewProps> = ({ 
@@ -19,22 +23,48 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     isGenerating = false, 
     width = 1280, 
     height = 720,
-    duration = 300 
+    duration = 300,
+    assets
 }) => {
     const GeneratedComponent = useMemo(() => {
         if (!code) return null;
         if (isGenerating) return null; // Avoid partial AST syntax errors on incomplete streaming code
         console.log("VideoPreview: Received new code. length:", code.length);
-// ... (rest of the useMemo logic remains same)
 
         // 1. Clean the code (extract contents between markdown fences if they exist)
         const match = code.match(/```(?:tsx|typescript|javascript|js)?\n([\s\S]*?)```/);
         let cleanCode = match ? match[1].trim() : code.replace(/```tsx?|```/g, '').trim();
 
-        // If it starts with an explanation but contains an import, strip the explanation
-        if (cleanCode.includes('import') && !cleanCode.startsWith('import')) {
-            const importIndex = cleanCode.indexOf('import');
-            cleanCode = cleanCode.substring(importIndex);
+        // 2. Extra cleaning: Strip everything before the first REAL import
+        // Look for the specific structural pattern: 'import { ... } from 'remotion''
+        const importMatch = cleanCode.match(/import\s+[\{\*a-zA-Z]/);
+        if (importMatch && importMatch.index !== undefined) {
+             const slice = cleanCode.substring(importMatch.index);
+             // Ensure it's not a conversational sentence by checking for structural characters
+             if (slice.includes('from') && (slice.includes('"') || slice.includes("'"))) {
+                 cleanCode = slice;
+             }
+        }
+
+        // 3. Asset Replacement (Swap tokens for real URLs/Base64)
+        if (assets) {
+            if (assets.logoUrl) {
+                cleanCode = cleanCode.split('ASSET_LOGO').join(assets.logoUrl);
+            }
+            if (assets.userImages && assets.userImages.length > 0) {
+                assets.userImages.forEach((img, i) => {
+                    const token = `ASSET_IMAGE_${i + 1}`;
+                    cleanCode = cleanCode.split(token).join(img);
+                });
+            }
+        }
+
+        // 4. Fallback: If AI forgot 'export default' but wrote a function named 'RemotionVideo' or similar
+        if (!cleanCode.includes('export default') && cleanCode.includes('function')) {
+            const funcMatch = cleanCode.match(/function\s+([a-zA-Z0-9_]+)/);
+            if (funcMatch) {
+                cleanCode += `\nexport default ${funcMatch[1]};`;
+            }
         }
 
         try {
@@ -51,7 +81,23 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             // Mock require function to provide dependencies
             const requireMock = (name: string) => {
                 if (name === 'react') return React;
-                if (name === 'remotion') return Remotion;
+                if (name === 'remotion') {
+                    // Inject a slightly more robust version of Remotion hooks if needed
+                    return {
+                        ...Remotion,
+                        useVideoConfig: () => {
+                            const config = Remotion.useVideoConfig();
+                            // Ensure fps and other critical values have fallbacks
+                            return {
+                                ...config,
+                                fps: config.fps || 30,
+                                width: config.width || width,
+                                height: config.height || height,
+                                durationInFrames: config.durationInFrames || duration
+                            };
+                        }
+                    };
+                }
                 // Add other remotion packages if needed, e.g., @remotion/shapes
                 console.warn(`Module not found: ${name}`);
                 return null;

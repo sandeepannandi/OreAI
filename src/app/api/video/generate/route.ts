@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { prompt, brandData, referenceCode, referencePrompt, duration } = body;
+        const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration } = body;
         const finalDuration = duration || 300;
 
         if (!process.env.GROQ_API_KEY) {
@@ -16,75 +16,101 @@ export async function POST(req: Request) {
 
         console.log("Generating video with prompt:", prompt);
         if (referenceCode) console.log("Refinement mode active");
-        console.log("Brand context:", brandData?.title);
+        console.log("Brand context:", brandData?.site_title || brandData?.title);
 
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+        // 1. Vision Analysis (if images are present) using Groq
+        let imageDescriptions = "";
+        if (selectedImages && selectedImages.length > 0) {
+            try {
+                console.log(`Analyzing ${selectedImages.length} images with Groq Vision...`);
+                
+                // Construct messages array for vision
+                const visionMessages = [
+                    {
+                        role: "user",
+                        content: [
+                            { type: "text", text: "Describe these images in detail, focusing on subjects, colors, layout, and mood. Keep descriptions short and technical." },
+                            ...selectedImages.map((base64: string) => ({
+                                type: "image_url",
+                                image_url: { url: base64.startsWith('data:') ? base64 : `data:image/png;base64,${base64}` }
+                            }))
+                        ]
+                    }
+                ];
+
+                const visionResponse = await groq.chat.completions.create({
+                    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+                    messages: visionMessages as any,
+                });
+
+                imageDescriptions = visionResponse.choices[0]?.message?.content || "";
+                console.log("Groq Vision Analysis complete.");
+            } catch (visionError) {
+                console.error("Groq Vision Analysis Error:", visionError);
+                // Fallback
+            }
+        }
 
     const refinementInstruction = referenceCode ? `
 ## Refinement Mode
 You are modifying an existing Remotion component. 
-Original Prompt for the current video: "${referencePrompt}"
-Original Code for the current video: 
-\`\`\`tsx
+EXISTING CODE:
 ${referenceCode}
-\`\`\`
 
-Instructions for Modification: "${prompt}"
-Modify the code to fulfill the new instructions while maintaining the overall structure and brand alignment. Output ONLY the modified code.
+USER REFINEMENT PROMPT: "${prompt}"
 ` : `
-## Generation Mode
+## New Generation
+Create a new Remotion component from scratch.
 The user prompt is: "${prompt}"
 `;
 
+    // Format images for the prompt with strict mapping using TOKENS to avoid 400 errors
+    const imagesContext = selectedImages && selectedImages.length > 0 
+        ? `\n## Image Assets (STRICT TOKEN MAPPING)
+You are provided with ${selectedImages.length} image assets. To avoid payload limits, we use TOKENS. You MUST use the exact TOKEN as the src value.
+
+${selectedImages.map((img: string, i: number) => {
+    const assetId = `ASSET_IMAGE_${i + 1}`;
+    return `### TOKEN: ${assetId}
+- Visual Content (from Vision Analysis): ${imageDescriptions || "Use visual context from description."}
+- Usage: To show this image, you MUST use <Img src="${assetId}" />. We will swap this token for the real data during render.`;
+}).join('\n\n')}
+` : "";
+
     const systemPrompt = `
-You are a "Remotion Expert" AI assistant. Your sole purpose is to generate high-quality, valid, and performant React code for Remotion videos based on user brand data and prompts.
+You are a Remotion Video Engine. Output ONLY high-fidelity React code.
+## STRICT RULES
+- NO CONVERSATION. NO MARKDOWN FENCES in final payload. START with imports.
+- USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
+- FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
 
-## Core Requirements
-- Output ONLY the contents of a single .tsx file.
-- **CRITICAL**: Do NOT include any conversational text, introductory remarks, or explanations. The response must start immediately with an import statement.
-- Do NOT include markdown code blocks (no \`\`\`tsx).
-- Export a single default component.
-- Use useCurrentFrame() to handle animations based on time.
-- Use interpolate() from remotion for smooth transitions.
-- The component must be compatible with a standard Player component.
-- **Duration**: The video is currently set to ${finalDuration} frames (${finalDuration / 30} seconds at 30fps). Ensure your animations fit within this window.
+## CONTEXT
+- Brand: ${brandData?.site_title || "Modern"} | ${brandData?.tagline || ""}
+- Colors: ${brandData?.colors?.join(", ") || "#000000"}
+- Aesthetic: ${brandData?.aesthetic || "Premium"}
+${imagesContext}
 
-## Brand Context
-Name: ${brandData?.title || "Brand"}
-Tagline: ${brandData?.tagline || ""}
-Colors: ${brandData?.colors?.join(", ") || ""}
-## Reference Structure (For Inspiration - START)
-import { interpolate, useCurrentFrame, useVideoConfig, AbsoluteFill } from 'remotion';
+## USER INSTRUCTION
+${prompt}
 
-export default function MyScene() {
-    const frame = useCurrentFrame();
-    const { fps, durationInFrames, width, height } = useVideoConfig();
-
-    const opacity = interpolate(frame, [0, 20], [0, 1], {
-        extrapolateLeft: 'clamp',
-        extrapolateRight: 'clamp',
-    });
-
-    return (
-        <AbsoluteFill style={{ backgroundColor: 'white', justifyContent: 'center', alignItems: 'center' }}>
-            <h1 style={{ opacity, fontSize: 80 }}>Hello World</h1>
-        </AbsoluteFill>
-    );
+## REFERENCE PATTERN
+import { useVideoConfig, spring, useCurrentFrame, AbsoluteFill, Img } from 'remotion';
+export default function Scene() {
+  const { fps = 30 } = useVideoConfig();
+  const frame = useCurrentFrame();
+  const scale = spring({ frame, fps });
+  return <AbsoluteFill style={{ background: '${brandData?.colors?.[0] || "#000"}' }}>
+    <Img src="ASSET_IMAGE_1" style={{ transform: \`scale(\${scale})\` }} />
+  </AbsoluteFill>;
 }
-## Reference Structure (For Inspiration - END)
-
-${refinementInstruction}
-
-## Constraints
-- Ensure all imports are correct and available in a standard Remotion environment.
-- Use inline styles for simplicity.
-- Respect the brand's colors and tone.
 `;
 
         try {
             const userMessage = referenceCode 
                 ? `REFINEMENT REQUEST: Take the provided code and modify it according to these new instructions: "${prompt}"` 
-                : `Generate a new Remotion video component for: "${prompt}"`;
+                : `Generate a new Remotion video component for: "${prompt}". Based on these image descriptions: ${imageDescriptions}`;
 
             const stream = await groq.chat.completions.create({
                 messages: [
@@ -97,7 +123,7 @@ ${refinementInstruction}
                         content: userMessage,
                     },
                 ],
-                model: "llama-3.3-70b-versatile",
+                model: "qwen/qwen3-32b",
                 stream: true,
             });
 

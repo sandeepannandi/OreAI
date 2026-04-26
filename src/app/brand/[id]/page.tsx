@@ -61,8 +61,8 @@ export default function BrandDashboardPage() {
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [videoCode, setVideoCode] = useState<string | null>(null);
-    const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string } | null>(null);
-    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number }>>([]);
+    const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; assets?: string[] } | null>(null);
+    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; assets?: string[] }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -291,6 +291,7 @@ export default function BrandDashboardPage() {
                     body: JSON.stringify({ 
                         prompt: userPrompt, 
                         brandData,
+                        selectedImages,
                         referenceCode: editingVideo?.code,
                         referencePrompt: editingVideo?.prompt,
                         duration: selectedDuration
@@ -322,7 +323,8 @@ export default function BrandDashboardPage() {
                                     setIsThinking(false);
                                     setThinkingStage(null);
                                     
-                                    const finalCode = accumulatedCode;
+                                    // Obliterate any <think> tags from the final code
+                                    const finalCode = accumulatedCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
                                     const currentEditingId = editingVideo?.id;
                                     const finalDuration = selectedDuration;
 
@@ -338,7 +340,8 @@ export default function BrandDashboardPage() {
                                             await supabaseClient.from('brand_videos').update({
                                                 component_code: finalCode,
                                                 prompt_used: userPrompt,
-                                                duration: finalDuration
+                                                duration: finalDuration,
+                                                image_assets: selectedImages
                                             }).eq('id', currentEditingId);
                                         } else {
                                             // Insert new
@@ -346,7 +349,8 @@ export default function BrandDashboardPage() {
                                                 user_id: currentUid,
                                                 prompt_used: userPrompt,
                                                 component_code: finalCode,
-                                                duration: finalDuration
+                                                duration: finalDuration,
+                                                image_assets: selectedImages
                                             }).select('id').single();
                                             if (newVid) savedId = newVid.id;
                                         }
@@ -358,7 +362,7 @@ export default function BrandDashboardPage() {
                                             // Refinement: Update in-place
                                             return prev.map(vid => 
                                                 vid.id === currentEditingId 
-                                                    ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration }
+                                                    ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration, assets: selectedImages }
                                                     : vid
                                             );
                                         } else {
@@ -367,7 +371,8 @@ export default function BrandDashboardPage() {
                                                 id: savedId,
                                                 code: finalCode,
                                                 prompt: userPrompt,
-                                                duration: finalDuration
+                                                duration: finalDuration,
+                                                assets: selectedImages
                                             }, ...prev];
                                         }
                                     });
@@ -547,7 +552,8 @@ export default function BrandDashboardPage() {
                     id: v.id,
                     code: v.component_code,
                     prompt: v.prompt_used || '',
-                    duration: v.duration || 300
+                    duration: v.duration || 300,
+                    assets: v.image_assets || []
                 })));
             }
         } catch (err) {
@@ -828,7 +834,6 @@ export default function BrandDashboardPage() {
                                 <div className="space-y-3 group/edit">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Tagline</span>
-                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
                                     </div>
                                     <p className="font-archivo text-sm text-white font-medium leading-relaxed">
                                         "{brandData.tagline || "No tagline available"}"
@@ -866,7 +871,7 @@ export default function BrandDashboardPage() {
                                                     <span className="text-sm font-semibold">View</span>
                                                 </button>
                                                 <button className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors">
-                                                    <PenTool className="w-3.5 h-3.5" />
+                                                    <Maximize className="w-3.5 h-3.5" />
                                                     <span className="text-sm font-semibold">Change</span>
                                                 </button>
                                             </div>
@@ -878,7 +883,6 @@ export default function BrandDashboardPage() {
                                 <div className="space-y-4 group/edit">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Colors</span>
-                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.colors?.slice(0, 5).map((color: string, i: number) => (
@@ -897,7 +901,6 @@ export default function BrandDashboardPage() {
                                 <div className="space-y-4 group/edit">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Fonts</span>
-                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.fonts?.slice(0, 2).map((font: string, i: number) => (
@@ -915,7 +918,6 @@ export default function BrandDashboardPage() {
                                 <div className="space-y-4 group/edit">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Tone</span>
-                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.tone?.map((tag: string, i: number) => (
@@ -933,7 +935,6 @@ export default function BrandDashboardPage() {
                                 <div className="space-y-4 group/edit">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Aesthetic</span>
-                                        <PenTool className="w-3.5 h-3.5 text-[#fff] opacity-0 group-hover/edit:opacity-100 transition-opacity cursor-pointer" />
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         {brandData.aesthetic?.map((tag: string, i: number) => (
@@ -1155,6 +1156,10 @@ export default function BrandDashboardPage() {
                                                 width={selectedResolution === "4K" ? 3840 : 1920}
                                                 height={selectedResolution === "4K" ? 2160 : 1080}
                                                 duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
+                                                assets={{
+                                                    logoUrl: brandData?.logo_url,
+                                                    userImages: vid.assets || []
+                                                }}
                                             />
                                             <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 max-w-[80%] truncate">
                                                 {vid.prompt}
