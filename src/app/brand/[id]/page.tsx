@@ -5,7 +5,16 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { VideoPreview } from '@/components/video-preview';
-import { Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, Lightbulb, Star, BarChart3, Hash, FileText, Megaphone, Layout, Package, Shirt, Bell, Quote, BookOpen, ChevronDown, Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, MoreVertical, Monitor, Check, X, Coins, MessageCircle, Loader2, Folders, Video, Clock } from "lucide-react";
+import { 
+    Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, 
+    Lightbulb, BarChart3, Hash, FileText, Megaphone, 
+    Layout, Package, Bell, BookOpen, ChevronDown, 
+    Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
+    MoreVertical, Monitor, Check, X, Coins, MessageCircle, 
+    Loader2, Folders, Video, Clock, Send, ArrowLeft, 
+    Settings, ExternalLink, RefreshCw, Layers, Palette, 
+    Briefcase, Info, Star, Shirt, Quote
+} from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
 import CreateNewModal from "../../createnewmodal";
@@ -17,6 +26,7 @@ import PricingModal from "../../pricingmodal";
 import ConsultSidePanel from "../../consultsidepanel";
 import Walkthrough from "../../walkthrough";
 import Library from "../../library";
+import DeleteVideoModal from "../../deletevideomodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -73,6 +83,8 @@ export default function BrandDashboardPage() {
     const [isConsultOpen, setIsConsultOpen] = useState(false);
     const [showWalkthrough, setShowWalkthrough] = useState(false);
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+    const [isDeleteVideoModalOpen, setIsDeleteVideoModalOpen] = useState(false);
+    const [videoToDelete, setVideoToDelete] = useState<string | null>(null);
     const searchParams = useSearchParams();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
@@ -325,14 +337,16 @@ export default function BrandDashboardPage() {
                                             // It's a proper UUID, update existing DB record
                                             await supabaseClient.from('brand_videos').update({
                                                 component_code: finalCode,
-                                                prompt_used: userPrompt
+                                                prompt_used: userPrompt,
+                                                duration: finalDuration
                                             }).eq('id', currentEditingId);
                                         } else {
                                             // Insert new
                                             const { data: newVid } = await supabaseClient.from('brand_videos').insert({
                                                 user_id: currentUid,
                                                 prompt_used: userPrompt,
-                                                component_code: finalCode
+                                                component_code: finalCode,
+                                                duration: finalDuration
                                             }).select('id').single();
                                             if (newVid) savedId = newVid.id;
                                         }
@@ -533,7 +547,7 @@ export default function BrandDashboardPage() {
                     id: v.id,
                     code: v.component_code,
                     prompt: v.prompt_used || '',
-                    duration: 300 // default currently
+                    duration: v.duration || 300
                 })));
             }
         } catch (err) {
@@ -1146,20 +1160,16 @@ export default function BrandDashboardPage() {
                                                 {vid.prompt}
                                             </div>
                                             
-                                            <div className="absolute top-2 right-2 flex items-center gap-2">
+                                            <div className="absolute top-2 right-2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
                                                 {/* Delete Button */}
                                                 <button
-                                                    onClick={async () => {
+                                                    onClick={() => {
                                                         if (isThinking) return;
-                                                        if (confirm("Delete this generated video?")) {
-                                                            setVideos(prev => prev.filter(v => v.id !== vid.id));
-                                                            if (vid.id.length > 20) { // check if it's a UUID
-                                                                await supabaseClient.from('brand_videos').delete().eq('id', vid.id);
-                                                            }
-                                                        }
+                                                        setVideoToDelete(vid.id);
+                                                        setIsDeleteVideoModalOpen(true);
                                                     }}
                                                     disabled={isThinking}
-                                                    className={`bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                    className={`bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg transition-colors shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
                                                     title="Delete Video"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1176,7 +1186,7 @@ export default function BrandDashboardPage() {
                                                         if (textarea) textarea.focus();
                                                     }}
                                                     disabled={isThinking}
-                                                    className={`bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                    className={`bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg transition-colors shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
                                                     title={isThinking ? "Generation in progress..." : "Refine this video"}
                                                 >
                                                     <Sparkles className="w-3.5 h-3.5" />
@@ -1826,6 +1836,22 @@ export default function BrandDashboardPage() {
                 id={pricingModalId}
                 open={isPricingOpen}
                 onClose={() => setIsPricingOpen(false)}
+            />
+
+            <DeleteVideoModal
+                id="delete-video-modal"
+                open={isDeleteVideoModalOpen}
+                onClose={() => setIsDeleteVideoModalOpen(false)}
+                onConfirm={async () => {
+                    if (videoToDelete) {
+                        const vidId = videoToDelete;
+                        setVideos(prev => prev.filter(v => v.id !== vidId));
+                        if (vidId.length > 20) { // check if it's a UUID
+                            await supabaseClient.from('brand_videos').delete().eq('id', vidId);
+                        }
+                        setVideoToDelete(null);
+                    }
+                }}
             />
 
             <ConsultSidePanel
