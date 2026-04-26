@@ -13,7 +13,7 @@ import {
     MoreVertical, Monitor, Check, X, Coins, MessageCircle, 
     Loader2, Folders, Video, Clock, Send, ArrowLeft, 
     Settings, ExternalLink, RefreshCw, Layers, Palette, 
-    Briefcase, Info, Star, Shirt, Quote
+    Briefcase, Info, Star, Shirt, Quote, Download
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -1161,6 +1161,17 @@ export default function BrandDashboardPage() {
                                             </div>
                                             
                                             <div className="absolute top-2 right-2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                {/* Download Button */}
+                                                <button
+                                                    onClick={() => {
+                                                        alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
+                                                    }}
+                                                    className="bg-blue-500/80 hover:bg-blue-600 text-white p-1.5 rounded-lg transition-colors shadow-lg"
+                                                    title="Download MP4"
+                                                >
+                                                    <Download className="w-3.5 h-3.5" />
+                                                </button>
+
                                                 {/* Delete Button */}
                                                 <button
                                                     onClick={() => {
