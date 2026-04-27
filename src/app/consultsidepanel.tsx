@@ -227,7 +227,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                             : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
                                             }`}
                                     >
-                                        {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*)/g).map((part, i) => {
+                                        {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*|^[ \t]*-[ \t]+[^\n]+)/gm).map((part, i) => {
                                             if (!part) return null;
                                             if (part.includes('---')) return <div key={i} className="h-4" />;
 
@@ -237,7 +237,23 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                                 return <h2 key={i} className="text-base font-bold mt-2 mb-1">{cleanHeader}</h2>;
                                             }
                                             if (part.startsWith('**') && part.endsWith('**')) {
-                                                return <strong key={i}>{part.slice(2, -2)}</strong>;
+                                                return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+                                            }
+                                            if (part.trim().startsWith('- ')) {
+                                                const bulletContent = part.trim().slice(2).trim();
+                                                return (
+                                                    <div key={i} className="flex gap-2 items-start group/bullet">
+                                                        <div className="w-1 h-1 rounded-full bg-[#fff] mt-[8px] flex-shrink-0" />
+                                                        <div className="flex-1">
+                                                            {bulletContent.split(/(\*\*[^*]+\*\*)/g).map((subPart, si) => {
+                                                                if (subPart.startsWith('**') && subPart.endsWith('**')) {
+                                                                    return <strong key={si} className="font-semibold">{subPart.slice(2, -2)}</strong>;
+                                                                }
+                                                                return subPart;
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                );
                                             }
                                             return part;
                                         })}
