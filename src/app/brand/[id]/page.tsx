@@ -1665,107 +1665,111 @@ export default function BrandDashboardPage() {
                                         </button>
 
                                         {/* Resolution Selector */}
-                                        <div className="relative" ref={resolutionRef}>
-                                            <button
-                                                type="button"
-                                                onClick={() => setResolutionOpen((prev) => !prev)}
-                                                className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
-                                                aria-haspopup="listbox"
-                                                aria-expanded={resolutionOpen}
-                                            >
-                                                <Monitor className="w-3.5 h-3.5" />
-                                                <span>{selectedResolution}</span>
-                                                <ChevronDown className={`w-3 h-3 transition-transform ${resolutionOpen ? "rotate-180" : ""}`} />
-                                            </button>
-                                            {resolutionOpen && (
-                                                <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
-                                                    <div className="py-1 px-1">
-                                                        {[
-                                                            { label: "2K", credits: "1 credit" },
-                                                            { label: "4K", credits: "2 credits", plus: true },
-                                                        ].map((item) => (
-                                                            <button
-                                                                key={item.label}
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setSelectedResolution(item.label);
-                                                                    setResolutionOpen(false);
-                                                                }}
-                                                                className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedResolution === item.label ? "text-[#C68E17]" : "text-[#ccc]"
-                                                                    }`}
-                                                                role="option"
-                                                                aria-selected={selectedResolution === item.label}
-                                                            >
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="font-medium">
-                                                                        {item.label}
-                                                                    </span>
-                                                                    {item.plus && (
-                                                                        <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-wider">
-                                                                            Plus
+                                        {!isVideoMode && (
+                                            <div className="relative" ref={resolutionRef}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setResolutionOpen((prev) => !prev)}
+                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                    aria-haspopup="listbox"
+                                                    aria-expanded={resolutionOpen}
+                                                >
+                                                    <Monitor className="w-3.5 h-3.5" />
+                                                    <span>{selectedResolution}</span>
+                                                    <ChevronDown className={`w-3 h-3 transition-transform ${resolutionOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {resolutionOpen && (
+                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+                                                        <div className="py-1 px-1">
+                                                            {[
+                                                                { label: "2K", credits: "1 credit" },
+                                                                { label: "4K", credits: "2 credits", plus: true },
+                                                            ].map((item) => (
+                                                                <button
+                                                                    key={item.label}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setSelectedResolution(item.label);
+                                                                        setResolutionOpen(false);
+                                                                    }}
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedResolution === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                        }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedResolution === item.label}
+                                                                >
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="font-medium">
+                                                                            {item.label}
                                                                         </span>
-                                                                    )}
-                                                                </div>
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="text-[11px] text-[#666]">
-                                                                        {item.credits}
-                                                                    </span>
-                                                                </div>
-                                                            </button>
-                                                        ))}
+                                                                        {item.plus && (
+                                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-wider">
+                                                                                Plus
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="text-[11px] text-[#666]">
+                                                                            {item.credits}
+                                                                        </span>
+                                                                    </div>
+                                                                </button>
+                                                            ))}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                                )}
+                                            </div>
+                                        )}
 
                                         {/* Dimension Selector */}
-                                        <div className="relative" ref={dimensionRef}>
-                                            <button
-                                                type="button"
-                                                onClick={() => setDimensionOpen((prev) => !prev)}
-                                                className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
-                                                aria-haspopup="listbox"
-                                                aria-expanded={dimensionOpen}
-                                            >
-                                                <Move className="w-3.5 h-3.5" />
-                                                <span>{selectedDimension}</span>
-                                                <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
-                                            </button>
-                                            {dimensionOpen && (
-                                                <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
-                                                    <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
-                                                        {[
-                                                            "Square (1:1)",
-                                                            "Portrait (2:3)",
-                                                            "Portrait (3:4)",
-                                                            "Social (4:5)",
-                                                            "Mobile (9:16)",
-                                                            "Landscape (3:2)",
-                                                            "Landscape (4:3)",
-                                                            "Classic (5:4)",
-                                                            "Widescreen (16:9)",
-                                                            "Cinematic (21:9)",
-                                                            "Auto (AI decides)",
-                                                        ].map((item) => (
-                                                            <button
-                                                                key={item}
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setSelectedDimension(item);
-                                                                    setDimensionOpen(false);
-                                                                }}
-                                                                className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
-                                                                    }`}
-                                                                role="option"
-                                                                aria-selected={selectedDimension === item}
-                                                            >
-                                                                {item}
-                                                            </button>
-                                                        ))}
+                                        {!isVideoMode && (
+                                            <div className="relative" ref={dimensionRef}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDimensionOpen((prev) => !prev)}
+                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                    aria-haspopup="listbox"
+                                                    aria-expanded={dimensionOpen}
+                                                >
+                                                    <Move className="w-3.5 h-3.5" />
+                                                    <span>{selectedDimension}</span>
+                                                    <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {dimensionOpen && (
+                                                    <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                                                        <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                                                            {[
+                                                                "Square (1:1)",
+                                                                "Portrait (2:3)",
+                                                                "Portrait (3:4)",
+                                                                "Social (4:5)",
+                                                                "Mobile (9:16)",
+                                                                "Landscape (3:2)",
+                                                                "Landscape (4:3)",
+                                                                "Classic (5:4)",
+                                                                "Widescreen (16:9)",
+                                                                "Cinematic (21:9)",
+                                                                "Auto (AI decides)",
+                                                            ].map((item) => (
+                                                                <button
+                                                                    key={item}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setSelectedDimension(item);
+                                                                        setDimensionOpen(false);
+                                                                    }}
+                                                                    className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                        }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedDimension === item}
+                                                                >
+                                                                    {item}
+                                                                </button>
+                                                            ))}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                                )}
+                                            </div>
+                                        )}
                                         <button
                                             type="submit"
                                             className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15px_rgba(198,142,23,0.3)] group"
