@@ -83,6 +83,7 @@ export default function RootLayout({
               "applicationCategory": "DesignApplication",
               "operatingSystem": "Web",
               "description": "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
+              "url": "https://tryore.ai",
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -104,12 +105,100 @@ export default function RootLayout({
               "name": "Ore",
               "url": "https://tryore.ai",
               "logo": "https://tryore.ai/icon.png",
+              "description": "An AI-powered branding platform that automates asset creation.",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Online",
+                "addressCountry": "Remote"
+              },
               "sameAs": [
                 "https://x.com/SandeepanNandi",
                 "https://www.instagram.com/tryore.ai",
                 "https://discord.gg/MdKNgxwMHg"
               ]
             })
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": [
+                {
+                  "@type": "Question",
+                  "name": "What does Ore generate?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ore scans your site to build a living brand system, including colors, typography, logo lockups, and exportable assets."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Do I need design files to start?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. Just provide your website URL and Ore will extract the brand patterns automatically."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How are credits used?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Each full brand generation consumes one credit. Credits reset monthly on paid plans."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Can I export assets?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. You can export logos, palettes, and typography tokens for design and code handoff."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Is there team access?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Plus and higher plans support multi-seat access with shared brand systems."
+                  }
+                }
+              ]
+            })
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "Service",
+                "name": "AI Brand Style Extraction",
+                "serviceType": "Style Analysis",
+                "provider": { "@type": "Organization", "name": "Ore" },
+                "description": "Automatically extract brand colors, fonts, and tone from any website URL."
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Service",
+                "name": "On-brand Video Generation",
+                "serviceType": "Video Production",
+                "provider": { "@type": "Organization", "name": "Ore" },
+                "description": "Create marketing videos using your unique brand identity in seconds."
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Service",
+                "name": "AI Image & Ad Content Creation",
+                "serviceType": "Content Generation",
+                "provider": { "@type": "Organization", "name": "Ore" },
+                "description": "Generate on-brand product shots, advertisements, and social media posts."
+              }
+            ])
           }}
         />
         {children}

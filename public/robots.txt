@@ -1,0 +1,31 @@
+# robots.txt for https://tryore.ai
+
+# Allow all standard crawlers
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /brand/
+
+# GPTBot (OpenAI / ChatGPT)
+User-agent: GPTBot
+Allow: /
+
+# ClaudeBot (Anthropic)
+User-agent: ClaudeBot
+Allow: /
+
+# PerplexityBot (Perplexity)
+User-agent: PerplexityBot
+Allow: /
+
+# Google-Extended (Google AI training)
+User-agent: Google-Extended
+Allow: /
+
+# CCBot (Common Crawl)
+User-agent: CCBot
+Allow: /
+
+# Sitemap
+Sitemap: https://tryore.ai/sitemap.xml
