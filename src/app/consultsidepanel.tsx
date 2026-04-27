@@ -234,7 +234,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                             if (part.startsWith('###')) {
                                                 // Clean the header: remove ### and any inner ** tags
                                                 const cleanHeader = part.slice(3).replace(/\*\*/g, '').trim();
-                                                return <h2 key={i} className="text-base font-bold mt-2 mb-1">{cleanHeader}</h2>;
+                                                return <h2 key={i} className="text-base font-bold mt-2">{cleanHeader}</h2>;
                                             }
                                             if (part.startsWith('**') && part.endsWith('**')) {
                                                 return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
@@ -243,7 +243,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                                 const bulletContent = part.trim().slice(2).trim();
                                                 return (
                                                     <div key={i} className="flex gap-2 items-start group/bullet">
-                                                        <div className="w-1 h-1 rounded-full bg-[#fff] mt-[8px] flex-shrink-0" />
+                                                        <div className="w-1 h-1 rounded-full bg-[#fff] mt-[7px] flex-shrink-0" />
                                                         <div className="flex-1">
                                                             {bulletContent.split(/(\*\*[^*]+\*\*)/g).map((subPart, si) => {
                                                                 if (subPart.startsWith('**') && subPart.endsWith('**')) {
