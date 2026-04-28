@@ -7,7 +7,7 @@ const showcaseItems = [
     { brand: "Travel", type: "Flat Lay", image: "/uploads/travelpack.jpg" },
     { brand: "Skincare", type: "Ad Creative", image: "/uploads/skincare.jpg" },
     { brand: "Jewellery", type: "Instagram Post", image: "/uploads/nua.jpg" },
-    { brand: "Aethera", type: "Instagram Story", image: "/uploads/aethera.jpg" },
+    { brand: "Cosmetics", type: "Instagram Story", image: "/uploads/aethera.jpg" },
     { brand: "Beverage", type: "Product Ad", image: "/uploads/beverage.jpg" },
     { brand: "Furniture", type: "Product Shot", image: "/uploads/furniture.jpg" },
     { brand: "Activewear", type: "Campaign", image: "/uploads/newbalance.jpg" },
@@ -48,7 +48,7 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
                     x: reverse ? [-contentWidth, 0] : [0, -contentWidth]
                 }}
                 transition={{
-                    duration: 30,
+                    duration: 50,
                     repeat: Infinity,
                     ease: "linear",
                     repeatType: "loop"
