@@ -1,55 +1,86 @@
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 const showcaseItems = [
-    { brand: "Skincare", type: "Ad Creative", image: "https://images.unsplash.com/photo-1552046122-03184de85e08?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Nua", type: "Instagram Post", image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Aethera", type: "Instagram Story", image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Nua", type: "Website Hero", image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1200", width: "w-[350px] md:w-[500px]", aspect: "aspect-[16/7]" },
-    { brand: "Furniture", type: "Product Shot", image: "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Aethera", type: "Website Shot", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&q=80&w=1200", width: "w-[350px] md:w-[500px]", aspect: "aspect-[16/7]" },
-    { brand: "Bags", type: "Product Shot", image: "https://images.unsplash.com/photo-1584917033904-493867b8a282?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Makeup", type: "Product Shot", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Candles", type: "Ad Creative", image: "https://images.unsplash.com/photo-1603006375271-7f3b904bb152?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
-    { brand: "Aethera", type: "Instagram Post", image: "https://images.unsplash.com/photo-1620917670397-dc7bc45e6976?auto=format&fit=crop&q=80&w=800", width: "w-[220px] md:w-[280px]", aspect: "aspect-square" },
+    { brand: "Sneakers", type: "Story", image: "/uploads/nike.jpg" },
+    { brand: "Audio", type: "Editorial", image: "/uploads/marshall.jpg" },
+    { brand: "Travel", type: "Flat Lay", image: "/uploads/travelpack.jpg" },
+    { brand: "Skincare", type: "Ad Creative", image: "/uploads/skincare.jpg" },
+    { brand: "Jewellery", type: "Instagram Post", image: "/uploads/nua.jpg" },
+    { brand: "Aethera", type: "Instagram Story", image: "/uploads/aethera.jpg" },
+    { brand: "Beverage", type: "Product Ad", image: "/uploads/beverage.jpg" },
+    { brand: "Furniture", type: "Product Shot", image: "/uploads/furniture.jpg" },
+    { brand: "Activewear", type: "Campaign", image: "/uploads/newbalance.jpg" },
+    { brand: "Bags", type: "Product Shot", image: "/uploads/bags.jpg" },
+    { brand: "Activewear", type: "Story", image: "/uploads/trainhard.jpg" },
+    { brand: "Body Wash", type: "Product Shot", image: "/uploads/wash.jpg" },
+    { brand: "Watch", type: "Social Post", image: "/uploads/watch.jpg" },
 ];
 
-const row1 = showcaseItems.slice(0, 5);
-const row2 = showcaseItems.slice(5, 10);
+const row1 = showcaseItems.slice(0, 6);
+const row2 = showcaseItems.slice(6);
 
 const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems, reverse?: boolean }) => {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const [contentWidth, setContentWidth] = useState(0);
+
+    useEffect(() => {
+        if (scrollRef.current) {
+            // We measure half the scrollWidth because we duplicated the items
+            setContentWidth(scrollRef.current.scrollWidth / 2);
+        }
+        
+        // Recalculate on window resize
+        const handleResize = () => {
+            if (scrollRef.current) {
+                setContentWidth(scrollRef.current.scrollWidth / 2);
+            }
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [items]);
+
     return (
-        <div className="flex overflow-hidden">
+        <div className="flex overflow-hidden h-[300px] md:h-[450px]">
             <motion.div
+                ref={scrollRef}
                 animate={{
-                    x: reverse ? ["-50%", "0%"] : ["0%", "-50%"]
+                    x: reverse ? [-contentWidth, 0] : [0, -contentWidth]
                 }}
                 transition={{
-                    duration: 40,
+                    duration: 30,
                     repeat: Infinity,
-                    ease: "linear"
+                    ease: "linear",
+                    repeatType: "loop"
                 }}
-                className="flex gap-4 pr-4"
+                className="flex w-max"
             >
                 {[...items, ...items].map((item, index) => (
                     <div
                         key={index}
-                        className={`${item.width} ${item.aspect} relative rounded-[1rem] overflow-hidden group bg-white/[0.02] border border-white/5 flex-shrink-0`}
+                        className="h-full relative flex-shrink-0 px-2"
                     >
-                        <Image
-                            src={item.image}
-                            alt={`${item.brand} - ${item.type}`}
-                            fill
-                            className="object-cover opacity-100 group-hover:opacity-100 transition-opacity duration-500"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
-                        <div className="absolute bottom-6 left-6 z-10 text-left">
-                            <h4 className="font-playfair text-lg md:text-xl text-white font-medium mb-0.5 whitespace-nowrap">
-                                {item.brand}
-                            </h4>
-                            <p className="font-archivo text-white/60 text-[9px] md:text-xs tracking-wider uppercase font-medium whitespace-nowrap">
-                                {item.type}
-                            </p>
+                        <div className="h-full relative rounded-2xl overflow-hidden group bg-white/[0.02] border border-white/5">
+                            <img
+                                src={item.image}
+                                alt={`${item.brand} - ${item.type}`}
+                                className="h-full w-auto object-cover transition-all duration-500"
+                                onLoad={() => {
+                                    // Recalculate width as images load
+                                    if (scrollRef.current) {
+                                        setContentWidth(scrollRef.current.scrollWidth / 2);
+                                    }
+                                }}
+                            />
+                            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
+                            <div className="absolute bottom-8 left-8 z-10 text-left">
+                                <h4 className="font-playfair text-xl md:text-2xl text-white font-medium mb-1 whitespace-nowrap">
+                                    {item.brand}
+                                </h4>
+                                <p className="font-archivo text-white/60 text-xs md:text-sm tracking-wider uppercase font-medium whitespace-nowrap">
+                                    {item.type}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 ))}
