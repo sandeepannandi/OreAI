@@ -227,20 +227,20 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                             : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
                                             }`}
                                     >
-                                        {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*|^[ \t]*-[ \t]+[^\n]+)/gm).map((part, i) => {
+                                        {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*|^[ \t]*[-*][ \t]+[^\n]+)/gm).map((part, i) => {
                                             if (!part) return null;
                                             if (part.includes('---')) return <div key={i} className="h-4" />;
 
                                             if (part.startsWith('###')) {
-                                                // Clean the header: remove ### and any inner ** tags
                                                 const cleanHeader = part.slice(3).replace(/\*\*/g, '').trim();
                                                 return <h2 key={i} className="text-base font-bold mt-2">{cleanHeader}</h2>;
                                             }
                                             if (part.startsWith('**') && part.endsWith('**')) {
                                                 return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
                                             }
-                                            if (part.trim().startsWith('- ')) {
-                                                const bulletContent = part.trim().slice(2).trim();
+                                            const trimmed = part.trim();
+                                            if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                                                const bulletContent = trimmed.slice(2).trim();
                                                 return (
                                                     <div key={i} className="flex gap-2 items-start group/bullet">
                                                         <div className="w-1 h-1 rounded-full bg-[#fff] mt-[7px] flex-shrink-0" />

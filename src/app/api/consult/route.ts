@@ -143,17 +143,13 @@ Answer based on the context above. Match the brand's voice. Be concise and strat
                 { role: "system", content: systemPrompt },
                 ...messages.map((m: any) => ({ role: m.role, content: m.content })),
             ],
-            model: "qwen/qwen3-32b",
+            model: "llama-3.3-70b-versatile",
             stream: false,
             temperature: 0.6,
             max_tokens: 1024,
         });
 
-        let assistantMessage = response.choices[0]?.message?.content || "";
-
-        // 7. Clean up the response
-        // Remove <think>...</think> and its content, then trim leading/trailing space
-        assistantMessage = assistantMessage.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+        const assistantMessage = (response.choices[0]?.message?.content || "").trim();
 
         // 8. Save assistant response to chat_history
         if (assistantMessage) {
