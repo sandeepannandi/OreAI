@@ -14,7 +14,6 @@
     "@lottiefiles/dotlottie-react": "^0.17.12",
     "@remotion/player": "^4.0.448",
     "@supabase/supabase-js": "^2.87.3",
-    "axios": "^1.15.0",
     "framer-motion": "^12.23.26",
     "groq-sdk": "^0.37.0",
     "lucide-react": "^0.556.0",

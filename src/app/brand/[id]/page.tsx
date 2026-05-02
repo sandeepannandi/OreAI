@@ -63,6 +63,7 @@ export default function BrandDashboardPage() {
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; assets?: string[] } | null>(null);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; assets?: string[] }>>([]);
+    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; created_at: string }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -136,6 +137,7 @@ export default function BrandDashboardPage() {
                 fetchAllWorkspaces(profile.id);
                 if (id) {
                     fetchVideos(profile.id, id as string);
+                    fetchImages(profile.id, id as string);
                     fetchBrandData(id as string, profile.id);
                 }
             }
@@ -419,21 +421,45 @@ export default function BrandDashboardPage() {
             return;
         }
 
-        const extractingTimer = setTimeout(() => setThinkingStage("extracting"), 900);
-        const creatingTimer = setTimeout(() => setThinkingStage("creating"), 1800);
-        const doneTimer = setTimeout(() => {
-            setIsThinking(false);
-            setThinkingStage(null);
-            setMessages((prev) => [
-                ...prev,
-                {
-                    type: "assistant",
-                    content: "Creating your preview now. I’ll surface your brand assets shortly.",
-                },
-            ]);
-        }, 2800);
+        // Image Generation
+        setIsGenerating(true);
+        try {
+            const response = await fetch("/api/images/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    prompt: userPrompt, 
+                    brandData,
+                    dimensions: selectedDimension,
+                    resolution: selectedResolution,
+                    assets: selectedImages
+                }),
+            });
 
-        timersRef.current.push(extractingTimer, creatingTimer, doneTimer);
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || "Failed to generate image");
+            }
+
+            const data = await response.json();
+            
+            // Add new image to state
+            const newImg = {
+                id: data.id,
+                url: data.public_url,
+                prompt: userPrompt,
+                dimensions: selectedDimension,
+                created_at: new Date().toISOString()
+            };
+            
+            setImages(prev => [newImg, ...prev]);
+            setCredits(prev => prev - (selectedDimension.includes("Auto") || selectedDimension.includes("1:1") ? 1 : 2));
+        } catch (err: any) {
+            console.error("Image generation error:", err);
+            setMessages(prev => [...prev, { type: "assistant", content: `Failed to generate image: ${err.message}` }]);
+        } finally {
+            setIsGenerating(false);
+        }
     };
 
     const handleDataReady = async (data: any) => {
@@ -571,6 +597,37 @@ export default function BrandDashboardPage() {
             }
         } catch (err) {
             console.error("Unexpected error fetching videos:", err);
+        }
+    };
+
+    const fetchImages = async (uid: string, brandId?: string) => {
+        if (!uid) return;
+        try {
+            console.log("Fetching brand images from Supabase...");
+            let query = supabaseClient
+                .from("brand_images")
+                .select("*")
+                .eq("user_id", uid);
+            
+            if (brandId) {
+                query = query.eq("brand_id", brandId);
+            }
+
+            const { data, error } = await query.order('created_at', { ascending: false });
+
+            if (error) {
+                console.error("Error fetching images:", error);
+            } else if (data) {
+                setImages(data.map(img => ({
+                    id: img.id,
+                    url: img.public_url,
+                    prompt: img.prompt,
+                    dimensions: img.dimensions,
+                    created_at: img.created_at
+                })));
+            }
+        } catch (err) {
+            console.error("Unexpected error fetching images:", err);
         }
     };
 
@@ -1147,7 +1204,8 @@ export default function BrandDashboardPage() {
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-0">
                         <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
-                            {(isVideoMode && (videos.length > 0 || isThinking)) ? (
+
+                            {isVideoMode ? (
                                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full max-w-7xl mx-auto">
                                     {/* Currently streaming video (only for NEW generations) */}
                                     {isThinking && !editingVideo && (
@@ -1225,25 +1283,89 @@ export default function BrandDashboardPage() {
                                             </div>
                                         </div>
                                     ))}
-                                    {/* Spacer to ensure the last video row is not hidden by the input bar */}
-                                    <div className="col-span-1 xl:col-span-2 h-[150px]" aria-hidden="true" />
+                                    {videos.length === 0 && !isThinking && (
+                                        <div className="col-span-1 xl:col-span-2 flex flex-col items-center justify-center py-12">
+                                            <div className="mb-6 opacity-20">
+                                                <Video className="w-20 h-20 mx-auto" />
+                                            </div>
+                                            <p className="font-archivo text-base text-[#555]">No videos generated yet</p>
+                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Switch to Video Mode in the chat and describe a scene to start creating.</p>
+                                        </div>
+                                    )}
+                                    {/* Only show spacer if there are videos or we are generating one */}
+                                    {(videos.length > 0 || isThinking) && (
+                                        <div className="col-span-1 xl:col-span-2 h-[150px]" aria-hidden="true" />
+                                    )}
                                 </div>
                             ) : (
-                                <div className="h-full w-full flex items-center justify-center">
-                                    <div className="text-center">
-                                        <div className="mb-6 opacity-20">
-                                            <Image
-                                                src="/icon.png"
-                                                alt="Ore logo"
-                                                width={120}
-                                                height={120}
-                                                className="h-30 w-30 mx-auto"
-                                            />
-                                        </div>
-                                        <p className="font-archivo text-lg text-[#666]">
-                                            Your preview will appear here
-                                        </p>
+                                <div className="w-full max-w-7xl mx-auto">
+                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        {isGenerating && (
+                                            <div className="aspect-square bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] flex flex-col items-center justify-center gap-4 animate-pulse">
+                                                <div className="relative">
+                                                     <RefreshCw className="w-8 h-8 text-[#C68E17] animate-spin" />
+                                                     <div className="absolute inset-0 blur-lg bg-[#C68E17]/20"></div>
+                                                </div>
+                                                <div className="space-y-1.5 text-center px-4">
+                                                    <div className="text-xs font-archivo font-medium text-white">Painting...</div>
+                                                    <div className="text-[10px] font-archivo text-[#666]">Crafting on-brand assets</div>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {images.map((img) => (
+                                            <div key={img.id} className="group relative aspect-square rounded-2xl border border-[#2a2a2a] bg-[#111] overflow-hidden hover:border-[#444] transition-all duration-300">
+                                                <img src={img.url} alt={img.prompt} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                                
+                                                {/* Image Overlay */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end gap-2">
+                                                    <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed font-archivo mb-1">{img.prompt}</p>
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-[9px] font-bold text-white/40 bg-white/5 px-1.5 py-0.5 rounded border border-white/5 uppercase tracking-tighter">
+                                                            {img.dimensions}
+                                                        </span>
+                                                        <div className="flex items-center gap-2">
+                                                            <button 
+                                                                onClick={() => window.open(img.url, '_blank')}
+                                                                className="p-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
+                                                                title="Download Image"
+                                                            >
+                                                                <Download className="w-3.5 h-3.5" />
+                                                            </button>
+                                                            <button 
+                                                                onClick={async () => {
+                                                                    setImages(prev => prev.filter(i => i.id !== img.id));
+                                                                    await supabaseClient.from('brand_images').delete().eq('id', img.id);
+                                                                }}
+                                                                className="p-1.5 bg-red-500/20 hover:bg-red-500/40 rounded-lg text-red-500 transition-colors"
+                                                                title="Delete Image"
+                                                            >
+                                                                <Trash2 className="w-3.5 h-3.5" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
+                                    
+                                    {images.length === 0 && !isGenerating && (
+                                        <div className="flex flex-col items-center justify-center py-12">
+                                            <div className="mb-6 opacity-20">
+                                                <ImageIconSub className="w-20 h-20 mx-auto" />
+                                            </div>
+                                            <p className="font-archivo text-base text-[#555]">
+                                                Your image gallery is empty
+                                            </p>
+                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">
+                                                Submit a prompt to generate high-quality on-brand assets.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* Only show spacer if there are images or we are generating one */}
+                                    {(images.length > 0 || isGenerating) && (
+                                        <div className="h-[150px]" aria-hidden="true" />
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -1465,7 +1587,7 @@ export default function BrandDashboardPage() {
                                 {editingVideo && (
                                     <div className="flex items-center justify-between px-1 pb-1">
                                         <div className="flex items-center gap-2 text-[#C68E17]">
-                                            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                                            <Sparkles className="w-3.5 h-3.5" />
                                             <span className="text-[11px] font-archivo font-medium">Refining Video</span>
                                         </div>
                                         <button 
