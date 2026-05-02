@@ -10,10 +10,13 @@ import {
     Lightbulb, BarChart3, Hash, FileText, Megaphone, 
     Layout, Package, Bell, BookOpen, ChevronDown, 
     Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
-    MoreVertical, Monitor, Check, X, Coins, MessageCircle, 
+    Monitor, Check, X, Coins, MessageCircle, 
     Loader2, Folders, Video, Clock, Send, ArrowLeft, 
     Settings, ExternalLink, RefreshCw, Layers, Palette, 
-    Briefcase, Info, Star, Shirt, Quote, Download
+    Briefcase, Info, Star, Shirt, Quote, Download,
+    Edit3,
+    Expand,
+    SquarePen
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -63,7 +66,7 @@ export default function BrandDashboardPage() {
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; assets?: string[] } | null>(null);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; assets?: string[] }>>([]);
-    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; created_at: string }>>([]);
+    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; created_at: string }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -449,6 +452,7 @@ export default function BrandDashboardPage() {
                 url: data.public_url,
                 prompt: userPrompt,
                 dimensions: selectedDimension,
+                quality: selectedResolution.toLowerCase() === '4k' ? 'high' : 'medium',
                 created_at: new Date().toISOString()
             };
             
@@ -623,6 +627,7 @@ export default function BrandDashboardPage() {
                     url: img.public_url,
                     prompt: img.prompt,
                     dimensions: img.dimensions,
+                    quality: img.quality || 'medium',
                     created_at: img.created_at
                 })));
             }
@@ -770,7 +775,7 @@ export default function BrandDashboardPage() {
         }
     };
 
-    const handleChoiceClick = async (topic: string, type: 'idea' | 'aesthetic' = 'idea') => {
+    const handleChoiceClick = async (topic: string, type: 'idea' | 'aesthetic' | 'refine' = 'idea') => {
         if (!brandData) return;
 
         if (type === 'aesthetic') {
@@ -1204,7 +1209,6 @@ export default function BrandDashboardPage() {
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-0">
                         <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
-
                             {isVideoMode ? (
                                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full max-w-7xl mx-auto">
                                     {/* Currently streaming video (only for NEW generations) */}
@@ -1239,7 +1243,6 @@ export default function BrandDashboardPage() {
                                             </div>
                                             
                                             <div className="absolute top-2 right-2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
-                                                {/* Download Button */}
                                                 <button
                                                     onClick={() => {
                                                         alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
@@ -1249,34 +1252,31 @@ export default function BrandDashboardPage() {
                                                 >
                                                     <Download className="w-3.5 h-3.5" />
                                                 </button>
-
-                                                {/* Delete Button */}
                                                 <button
                                                     onClick={() => {
-                                                        if (isThinking) return;
+                                                        setEditingVideo(vid);
+                                                        setSelectedDuration(vid.duration || 300);
+                                                        setInput(vid.prompt);
+                                                    }}
+                                                    className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-1.5 rounded-lg border border-white/10 transition-all"
+                                                    title="Edit Prompt"
+                                                >
+                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button
+                                                    onClick={() => {
                                                         setVideoToDelete(vid.id);
                                                         setIsDeleteVideoModalOpen(true);
                                                     }}
-                                                    disabled={isThinking}
-                                                    className={`bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg transition-colors shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                    className="bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg transition-colors shadow-lg"
                                                     title="Delete Video"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
                                                 </button>
-                                                
-                                                {/* Refine Button */}
                                                 <button
-                                                    onClick={() => {
-                                                        if (isThinking) return;
-                                                        setEditingVideo(vid);
-                                                        setInput(vid.prompt);
-                                                        // Scroll to input box
-                                                        const textarea = document.querySelector('textarea');
-                                                        if (textarea) textarea.focus();
-                                                    }}
-                                                    disabled={isThinking}
-                                                    className={`bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg transition-colors shadow-lg ${isThinking ? 'cursor-not-allowed opacity-50' : ''}`}
-                                                    title={isThinking ? "Generation in progress..." : "Refine this video"}
+                                                    onClick={() => handleChoiceClick(vid.prompt, 'refine')}
+                                                    className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-1.5 rounded-lg border border-white/10 transition-all"
+                                                    title="Refine Ideas"
                                                 >
                                                     <Sparkles className="w-3.5 h-3.5" />
                                                 </button>
@@ -1292,77 +1292,113 @@ export default function BrandDashboardPage() {
                                             <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Switch to Video Mode in the chat and describe a scene to start creating.</p>
                                         </div>
                                     )}
-                                    {/* Only show spacer if there are videos or we are generating one */}
                                     {(videos.length > 0 || isThinking) && (
                                         <div className="col-span-1 xl:col-span-2 h-[150px]" aria-hidden="true" />
                                     )}
                                 </div>
                             ) : (
                                 <div className="w-full max-w-7xl mx-auto">
-                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                        {isGenerating && (
-                                            <div className="aspect-square bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] flex flex-col items-center justify-center gap-4 animate-pulse">
-                                                <div className="relative">
-                                                     <RefreshCw className="w-8 h-8 text-[#C68E17] animate-spin" />
-                                                     <div className="absolute inset-0 blur-lg bg-[#C68E17]/20"></div>
+                                    {(images.length > 0 || isGenerating) ? (
+                                        <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+                                            {isGenerating && (
+                                                <div className="break-inside-avoid aspect-square bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] flex flex-col items-center justify-center gap-4 animate-pulse mb-4">
+                                                    <div className="relative">
+                                                         <RefreshCw className="w-8 h-8 text-[#C68E17] animate-spin" />
+                                                         <div className="absolute inset-0 blur-lg bg-[#C68E17]/20"></div>
+                                                    </div>
+                                                    <div className="space-y-1.5 text-center px-4">
+                                                        <div className="text-xs font-archivo font-medium text-white">Painting...</div>
+                                                        <div className="text-[10px] font-archivo text-[#666]">Crafting on-brand assets</div>
+                                                    </div>
                                                 </div>
-                                                <div className="space-y-1.5 text-center px-4">
-                                                    <div className="text-xs font-archivo font-medium text-white">Painting...</div>
-                                                    <div className="text-[10px] font-archivo text-[#666]">Crafting on-brand assets</div>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {images.map((img) => (
-                                            <div key={img.id} className="group relative aspect-square rounded-2xl border border-[#2a2a2a] bg-[#111] overflow-hidden hover:border-[#444] transition-all duration-300">
-                                                <img src={img.url} alt={img.prompt} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                                                
-                                                {/* Image Overlay */}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end gap-2">
-                                                    <p className="text-[10px] text-white/70 line-clamp-2 leading-relaxed font-archivo mb-1">{img.prompt}</p>
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-[9px] font-bold text-white/40 bg-white/5 px-1.5 py-0.5 rounded border border-white/5 uppercase tracking-tighter">
-                                                            {img.dimensions}
-                                                        </span>
-                                                        <div className="flex items-center gap-2">
-                                                            <button 
-                                                                onClick={() => window.open(img.url, '_blank')}
-                                                                className="p-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
-                                                                title="Download Image"
-                                                            >
-                                                                <Download className="w-3.5 h-3.5" />
-                                                            </button>
-                                                            <button 
-                                                                onClick={async () => {
-                                                                    setImages(prev => prev.filter(i => i.id !== img.id));
-                                                                    await supabaseClient.from('brand_images').delete().eq('id', img.id);
-                                                                }}
-                                                                className="p-1.5 bg-red-500/20 hover:bg-red-500/40 rounded-lg text-red-500 transition-colors"
-                                                                title="Delete Image"
-                                                            >
-                                                                <Trash2 className="w-3.5 h-3.5" />
-                                                            </button>
+                                            )}
+                                            {images.map((img) => (
+                                                <div key={img.id} className="break-inside-avoid group relative rounded-xl border border-[#2a2a2a] bg-[#111] overflow-hidden transition-all duration-300 mb-4">
+                                                    <img src={img.url} alt={img.prompt} className="w-full h-auto object-cover transition-transform duration-500" />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/90 opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-between">
+                                                        {/* Top Info */}
+                                                        <div className="flex items-start justify-between gap-4">
+                                                            <p className="text-[10px] font-medium text-white/90 line-clamp-1 bg-black/40 px-2 py-1 rounded-md backdrop-blur-sm border border-white/5">
+                                                                {img.prompt}
+                                                            </p>
+                                                            <div className="px-1.5 py-0.5 bg-white/10 backdrop-blur-md rounded border border-white/10 text-[9px] font-bold text-white/40 uppercase tracking-widest">
+                                                                {img.quality === 'high' ? '4K' : '2K'}
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Bottom Actions */}
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center gap-2">
+                                                                <button 
+                                                                    onClick={() => window.open(img.url, '_blank')}
+                                                                    className="p-1.5 bg-white/25 hover:bg-white/40 rounded-lg text-white transition-colors"
+                                                                    title="Expand View"
+                                                                >
+                                                                    <Expand className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setInput(img.prompt);
+                                                                        // Small timeout to ensure input is set before send
+                                                                        setTimeout(() => {
+                                                                            const submitBtn = document.getElementById('chat-submit-btn');
+                                                                            if (submitBtn) submitBtn.click();
+                                                                        }, 50);
+                                                                    }}
+                                                                    className="p-1.5 bg-white/25 hover:bg-white/40 rounded-lg text-white transition-colors"
+                                                                    title="Regenerate"
+                                                                >
+                                                                    <RefreshCw className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => setInput(img.prompt)}
+                                                                    className="p-1.5 bg-white/25 hover:bg-white/40 rounded-lg text-white transition-colors"
+                                                                    title="Edit Image"
+                                                                >
+                                                                    <SquarePen className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-2">
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        const link = document.createElement('a');
+                                                                        link.href = img.url;
+                                                                        link.download = `ore-ai-${img.id}.png`;
+                                                                        document.body.appendChild(link);
+                                                                        link.click();
+                                                                        document.body.removeChild(link);
+                                                                    }}
+                                                                    className="p-1.5 bg-white/25 hover:bg-white/40 rounded-lg text-white transition-colors"
+                                                                    title="Download"
+                                                                >
+                                                                    <Download className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <button 
+                                                                    onClick={async () => {
+                                                                        setImages(prev => prev.filter(i => i.id !== img.id));
+                                                                        await supabaseClient.from('brand_images').delete().eq('id', img.id);
+                                                                    }}
+                                                                    className="p-1.5 bg-red-500/35 hover:bg-red-500/50 rounded-lg text-red-500 transition-colors"
+                                                                    title="Delete"
+                                                                >
+                                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    
-                                    {images.length === 0 && !isGenerating && (
+                                            ))}
+                                        </div>
+                                    ) : (
                                         <div className="flex flex-col items-center justify-center py-12">
                                             <div className="mb-6 opacity-20">
                                                 <ImageIconSub className="w-20 h-20 mx-auto" />
                                             </div>
-                                            <p className="font-archivo text-base text-[#555]">
-                                                Your image gallery is empty
-                                            </p>
-                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">
-                                                Submit a prompt to generate high-quality on-brand assets.
-                                            </p>
+                                            <p className="font-archivo text-base text-[#555]">Your image gallery is empty</p>
+                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Submit a prompt to generate high-quality on-brand assets.</p>
                                         </div>
                                     )}
-
-                                    {/* Only show spacer if there are images or we are generating one */}
                                     {(images.length > 0 || isGenerating) && (
                                         <div className="h-[150px]" aria-hidden="true" />
                                     )}
@@ -1957,7 +1993,7 @@ export default function BrandDashboardPage() {
                         </div>
                     )
                 }
-            </div >
+            </div>
 
             <AccountSettingsModal
                 id={accountModalId}
@@ -2032,7 +2068,7 @@ export default function BrandDashboardPage() {
                     />
                 )
             }
-        </div >
+        </div>
     );
 }
 
