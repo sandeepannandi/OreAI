@@ -26,9 +26,10 @@ export async function POST(req: NextRequest) {
 BRAND: ${title} | ${summary} | Vibe: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
 
 RULES:
-1. Start with the media type (eg- Generate a/an and then whatever the topic user asks for). Adapt composition to that format.
-2. Describe the COMPLETE image: subject, pose/arrangement, lighting setup, camera angle, textures/materials, color palette, and mood. Be specific — name the light type (softbox, golden hour, rim light etc.), the lens feel (macro, wide, cinematic), and surface qualities.
-3. NO quotes, NO neon lights, NO holograms. Don't echo the vibe words. Output one vivid paragraph.`;
+1. Start with the media type (eg- Generate a/an and followed by the topic user asks for).
+2. Describe a HIGH-FIDELITY, complete scene which is very detailed: subject details, arrangement/composition, specific lighting setup (e.g., volumetric lighting, high-contrast chiaroscuro, soft studio glow, etc what is best for the given topic and brand), camera optics (e.g., 35mm wide angle, macro lens, 85mm portrait blur, etc), and materials/textures.
+3. TYPOGRAPHY: If the concept requires text, specify the exact text in "quotes", the font style (bold sans-serif, elegant script, retro serif, etc what is best for the given topic and brand), its precise position (centered, upper third, overlayed on object, etc), and color.
+4. ABSOLUTES: NO quotes (except for image text), NO neon lights, NO holograms unless requested. Output one vivid, professional paragraph of maximum 100 words.`;
 
         const response = await groq.chat.completions.create({
             messages: [
