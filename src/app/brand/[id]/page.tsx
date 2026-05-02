@@ -1623,16 +1623,16 @@ export default function BrandDashboardPage() {
                                                     <ChevronDown className={`w-3 h-3 transition-transform ${durationOpen ? "rotate-180" : ""}`} />
                                                 </button>
                                                 {durationOpen && (
-                                                    <div className="absolute bottom-full left-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
+                                                    <div className="absolute bottom-full left-0 mb-2 w-36 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
                                                         <div className="py-1 px-1">
                                                             {[
-                                                                { label: "5s", value: 150 },
-                                                                { label: "10s", value: 300 },
-                                                                { label: "30s", value: 900 },
-                                                                { label: "1m", value: 1800 },
-                                                                { label: "2m", value: 3600 },
-                                                                { label: "3m", value: 5400 },
-                                                                { label: "4m", value: 7200 },
+                                                                { label: "5s", value: 150, credits: "1 credit" },
+                                                                { label: "10s", value: 300, credits: "1 credit" },
+                                                                { label: "30s", value: 900, credits: "2 credits" },
+                                                                { label: "1m", value: 1800, credits: "4 credits" },
+                                                                { label: "2m", value: 3600, credits: "8 credits" },
+                                                                { label: "3m", value: 5400, credits: "10 credits" },
+                                                                { label: "4m", value: 7200, credits: "14 credits" },
                                                             ].map((item) => (
                                                                 <button
                                                                     key={item.value}
@@ -1641,12 +1641,13 @@ export default function BrandDashboardPage() {
                                                                         setSelectedDuration(item.value);
                                                                         setDurationOpen(false);
                                                                     }}
-                                                                    className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDuration === item.value ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDuration === item.value ? "text-[#C68E17]" : "text-[#ccc]"
                                                                         }`}
                                                                     role="option"
                                                                     aria-selected={selectedDuration === item.value}
                                                                 >
-                                                                    {item.label}
+                                                                    <span className="font-medium">{item.label}</span>
+                                                                    <span className="text-[11px] text-[#666]">{item.credits}</span>
                                                                 </button>
                                                             ))}
                                                         </div>
@@ -1735,34 +1736,35 @@ export default function BrandDashboardPage() {
                                                     <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
                                                 </button>
                                                 {dimensionOpen && (
-                                                    <div className="absolute bottom-full right-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                                                    <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
                                                         <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
                                                             {[
-                                                                "Square (1:1)",
-                                                                "Portrait (2:3)",
-                                                                "Portrait (3:4)",
-                                                                "Social (4:5)",
-                                                                "Mobile (9:16)",
-                                                                "Landscape (3:2)",
-                                                                "Landscape (4:3)",
-                                                                "Classic (5:4)",
-                                                                "Widescreen (16:9)",
-                                                                "Cinematic (21:9)",
-                                                                "Auto (AI decides)",
+                                                                { label: "Square (1:1)", credits: "1 credit" },
+                                                                { label: "Portrait (2:3)", credits: "1 credit" },
+                                                                { label: "Portrait (3:4)", credits: "1 credit" },
+                                                                { label: "Social (4:5)", credits: "2 credits" },
+                                                                { label: "Mobile (9:16)", credits: "1 credit" },
+                                                                { label: "Landscape (3:2)", credits: "1 credit" },
+                                                                { label: "Landscape (4:3)", credits: "1 credit" },
+                                                                { label: "Classic (5:4)", credits: "2 credits" },
+                                                                { label: "Widescreen (16:9)", credits: "1 credits" },
+                                                                { label: "Cinematic (21:9)", credits: "2 credits" },
+                                                                { label: "Auto (AI decides)", credits: "1-2 credits" },
                                                             ].map((item) => (
                                                                 <button
-                                                                    key={item}
+                                                                    key={item.label}
                                                                     type="button"
                                                                     onClick={() => {
-                                                                        setSelectedDimension(item);
+                                                                        setSelectedDimension(item.label);
                                                                         setDimensionOpen(false);
                                                                     }}
-                                                                    className={`w-full text-left rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-[#ccc]"
                                                                         }`}
                                                                     role="option"
-                                                                    aria-selected={selectedDimension === item}
+                                                                    aria-selected={selectedDimension === item.label}
                                                                 >
-                                                                    {item}
+                                                                    <span className="font-medium">{item.label}</span>
+                                                                    <span className="text-[11px] text-[#666]">{item.credits}</span>
                                                                 </button>
                                                             ))}
                                                         </div>
