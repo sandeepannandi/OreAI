@@ -1193,6 +1193,12 @@ export default function BrandDashboardPage() {
                                             </button>
                                             <button
                                                 type="button"
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                            >
+                                                <BarChart3 className="w-4 h-4 text-[#cfcfcf]" /> Usage
+                                            </button>
+                                            <button
+                                                type="button"
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
                                                 <LogOut className="w-4 h-4" /> Sign Out
