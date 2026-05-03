@@ -11,21 +11,21 @@ type CuratedModalProps = {
 
 const aesthetics = [
     {
-        title: "Streetwear Merch",
+        title: "Streetwear",
         color1: "bg-neutral-800",
         color2: "bg-neutral-700",
         color3: "bg-neutral-600",
         images: ["/uploads/1.webp", "/uploads/2.webp", "/uploads/4.webp"],
     },
     {
-        title: "Premium Editorial",
+        title: "Editorial",
         color1: "bg-purple-900",
         color2: "bg-indigo-900",
         color3: "bg-blue-900",
         images: ["/uploads/21.webp", "/uploads/22.webp", "/uploads/23.webp"],
     },
     {
-        title: "Elevated Brand Identity",
+        title: "Brand Identity",
         color1: "bg-stone-300",
         color2: "bg-stone-400",
         color3: "bg-stone-500",
@@ -33,7 +33,7 @@ const aesthetics = [
         images: ["/uploads/31.webp", "/uploads/32.webp", "/uploads/33.webp"],
     },
     {
-        title: "Epic Landscape",
+        title: "3D logo",
         color1: "bg-sky-700",
         color2: "bg-cyan-700",
         color3: "bg-teal-700",
@@ -47,11 +47,103 @@ const aesthetics = [
         images: ["/uploads/51.webp", "/uploads/52.webp", "/uploads/53.webp"],
     },
     {
-        title: "Organic Essentials",
+        title: "Product Shot",
         color1: "bg-green-700",
         color2: "bg-emerald-600",
         color3: "bg-lime-600",
         images: ["/uploads/61.webp", "/uploads/62.webp", "/uploads/63.webp"],
+    },
+    {
+        title: "Billboard",
+        images: ["/uploads/1.webp", "/uploads/2.webp", "/uploads/4.webp"],
+    },
+    {
+        title: "Storefront",
+        images: ["/uploads/21.webp", "/uploads/22.webp", "/uploads/23.webp"],
+    },
+    {
+        title: "Sneakers",
+        images: ["/uploads/31.webp", "/uploads/32.webp", "/uploads/33.webp"],
+    },
+    {
+        title: "Neon lights",
+        images: ["/uploads/41.webp", "/uploads/42.webp", "/uploads/43.webp"],
+    },
+    {
+        title: "Liquid chrome",
+        images: ["/uploads/51.webp", "/uploads/52.webp", "/uploads/53.webp"],
+    },
+    {
+        title: "Double exposure",
+        images: ["/uploads/61.webp", "/uploads/62.webp", "/uploads/63.webp"],
+    },
+    {
+        title: "Motion blur",
+        images: ["/uploads/1.webp", "/uploads/2.webp", "/uploads/4.webp"],
+    },
+    {
+        title: "Infrared",
+        images: ["/uploads/21.webp", "/uploads/22.webp", "/uploads/23.webp"],
+    },
+    {
+        title: "Pixel art",
+        images: ["/uploads/31.webp", "/uploads/32.webp", "/uploads/33.webp"],
+    },
+    {
+        title: "Psychedelic",
+        images: ["/uploads/41.webp", "/uploads/42.webp", "/uploads/43.webp"],
+    },
+    {
+        title: "Ukiyo-e",
+        images: ["/uploads/51.webp", "/uploads/52.webp", "/uploads/53.webp"],
+    },
+    {
+        title: "Vaporwave",
+        images: ["/uploads/61.webp", "/uploads/62.webp", "/uploads/63.webp"],
+    },
+    {
+        title: "Vintage poster",
+        images: ["/uploads/1.webp", "/uploads/2.webp", "/uploads/4.webp"],
+    },
+    {
+        title: "Risograph",
+        images: ["/uploads/21.webp", "/uploads/22.webp", "/uploads/23.webp"],
+    },
+    {
+        title: "Vinyl record",
+        images: ["/uploads/31.webp", "/uploads/32.webp", "/uploads/33.webp"],
+    },
+    {
+        title: "Screen print",
+        images: ["/uploads/41.webp", "/uploads/42.webp", "/uploads/43.webp"],
+    },
+    {
+        title: "Botanical",
+        images: ["/uploads/51.webp", "/uploads/52.webp", "/uploads/53.webp"],
+    },
+    {
+        title: "Blueprint",
+        images: ["/uploads/61.webp", "/uploads/62.webp", "/uploads/63.webp"],
+    },
+    {
+        title: "Carved stone",
+        images: ["/uploads/1.webp", "/uploads/2.webp", "/uploads/4.webp"],
+    },
+    {
+        title: "Enamel pin",
+        images: ["/uploads/21.webp", "/uploads/22.webp", "/uploads/23.webp"],
+    },
+    {
+        title: "Sticker sheet",
+        images: ["/uploads/31.webp", "/uploads/32.webp", "/uploads/33.webp"],
+    },
+    {
+        title: "Embroided patch",
+        images: ["/uploads/41.webp", "/uploads/42.webp", "/uploads/43.webp"],
+    },
+    {
+        title: "Terrazzo",
+        images: ["/uploads/51.webp", "/uploads/52.webp", "/uploads/53.webp"],
     },
 ];
 
@@ -71,11 +163,11 @@ export default function CuratedModal({ open, onClose, onSelectAesthetic }: Curat
 
             {/* Modal Content */}
             <div
-                className={`relative w-full max-w-3xl transform rounded-xl bg-[#fff]/98 border border-[#222] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                className={`relative w-full max-w-3xl transform rounded-xl bg-[#fff]/98 border border-[#222] p-6 pb-10 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 max-h-[80vh] overflow-y-auto scroll-hidden ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
                     }`}
             >
                 {/* Header */}
-                <div className="flex items-start justify-between mb-6">
+                <div className="flex items-start justify-between mb-8">
                     <div>
                         <div className="flex items-center gap-2 mb-1">
                             <h2 className="font-playfair text-2xl font-semibold text-black">
@@ -90,60 +182,52 @@ export default function CuratedModal({ open, onClose, onSelectAesthetic }: Curat
                 </div>
 
                 {/* Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
                     {aesthetics.map((item, index) => (
                         <button
                             key={index}
                             onClick={() => onSelectAesthetic?.(item.title)}
-                            className="group flex flex-col items-start text-left bg-[#f4f4f5] border border-[#e5e5e5] rounded-xl overflow-hidden hover:border-[#d4d4d4] transition-all"
+                            className="group flex flex-col items-start text-left transition-all"
                         >
-                            <div className="w-full aspect-[4/3] p-1.5 bg-white grid grid-cols-3 gap-1.5 border-b border-[#e5e5e5]">
-                                <div className="relative col-span-2 h-full rounded-lg overflow-hidden bg-neutral-100">
-                                    {(item as any).images ? (
-                                        <Image
-                                            src={(item as any).images[0]}
-                                            alt={`${item.title} preview 1`}
-                                            fill
-                                            className="object-cover"
-                                        />
-                                    ) : (
-                                        <div className={`w-full h-full ${item.color1} opacity-90 group-hover:opacity-100 transition-opacity`} />
-                                    )}
-                                </div>
-                                <div className="col-span-1 flex flex-col gap-1.5 h-full">
-                                    <div className="relative flex-1 rounded-lg overflow-hidden bg-neutral-100">
-                                        {(item as any).images ? (
-                                            <Image
-                                                src={(item as any).images[1]}
-                                                alt={`${item.title} preview 2`}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        ) : (
-                                            <div className={`w-full h-full ${item.color2} opacity-90 group-hover:opacity-100 transition-opacity`} />
-                                        )}
+                            <div className="w-full aspect-[4/3] relative flex items-center justify-center">
+                                {item.images ? (
+                                    <div className="relative w-full h-full flex items-center justify-center">
+                                        {/* Back Card - Tilted Left */}
+                                        <div className="absolute w-[90%] aspect-square rounded-xl overflow-hidden shadow-md transform -rotate-[5deg] transition-all duration-300 group-hover:-rotate-[10deg] group-hover:-translate-x-2 opacity-50 group-hover:opacity-100 bg-neutral-100">
+                                            <Image src={item.images[2]} alt="" fill className="object-cover" />
+                                        </div>
+
+                                        {/* Middle Card - Straight */}
+                                        <div className="absolute w-[90%] aspect-square rounded-xl overflow-hidden shadow-md transform rotate-0 transition-all duration-300 group-hover:-translate-y-2 z-10 opacity-80 group-hover:opacity-100 bg-neutral-100">
+                                            <Image src={item.images[1]} alt="" fill className="object-cover" />
+                                        </div>
+                                        
+                                        {/* Front Card - Tilted Right */}
+                                        <div className="relative w-[90%] aspect-square rounded-2xl overflow-hidden shadow-md z-20 transform rotate-[6deg] transition-all duration-300 group-hover:rotate-[10deg] group-hover:translate-x-2 bg-neutral-100">
+                                            <Image src={item.images[0]} alt={item.title} fill className="object-cover" />
+                                        </div>
+
+                                        {/* Generate Button Overlay - Straight */}
+                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
+                                            <div className="px-4 py-1 bg-white/90 backdrop-blur-sm rounded-xl cursor-pointer">
+                                                <span className="text-black font-archivo text-[12px] font-semibold">Generate</span>
+                                            </div>
+                                        </div>
+
+                                        {/* Label Pill - Straight */}
+                                        <div className="absolute bottom-[-10px] left-1/2 -translate-x-1/2 px-4 py-0 bg-white/90 backdrop-blur-md rounded-full shadow-xs z-40 transition-shadow">
+                                            <span className="text-black font-archivo text-[12px] font-semibold tracking-tight whitespace-nowrap">
+                                                {item.title}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div className="relative flex-1 rounded-lg overflow-hidden bg-neutral-100">
-                                        {(item as any).images ? (
-                                            <Image
-                                                src={(item as any).images[2]}
-                                                alt={`${item.title} preview 3`}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        ) : (
-                                            <div className={`w-full h-full ${item.color3} opacity-90 group-hover:opacity-100 transition-opacity`} />
-                                        )}
+                                ) : (
+                                    <div className="flex gap-1">
+                                        <div className={`w-12 h-12 rounded-lg ${item.color1}`} />
+                                        <div className={`w-12 h-12 rounded-lg ${item.color2}`} />
+                                        <div className={`w-12 h-12 rounded-lg ${item.color3}`} />
                                     </div>
-                                </div>
-                            </div>
-                            <div className="w-full p-3 relative h-11 flex items-center">
-                                <span className="font-archivo text-sm font-medium text-[#111] group-hover:opacity-0 transition-opacity duration-200 absolute left-3">
-                                    {item.title}
-                                </span>
-                                <span className="font-archivo text-sm font-medium text-[#C68E17] opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-3 flex items-center gap-2">
-                                    Click to generate <span className="text-lg leading-none">→</span>
-                                </span>
+                                )}
                             </div>
                         </button>
                     ))}

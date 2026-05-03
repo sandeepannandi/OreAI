@@ -1238,7 +1238,7 @@ export default function BrandDashboardPage() {
                                                     userImages: vid.assets || []
                                                 }}
                                             />
-                                            <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 max-w-[80%] truncate">
+                                            <div className="absolute top-2 left-2 max-w-[calc(100%-140px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
                                                 {vid.prompt}
                                             </div>
                                             
@@ -1247,7 +1247,7 @@ export default function BrandDashboardPage() {
                                                     onClick={() => {
                                                         alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
                                                     }}
-                                                    className="bg-blue-500/80 hover:bg-blue-600 text-white p-1.5 rounded-lg transition-colors shadow-lg"
+                                                    className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-lg transition-colors"
                                                     title="Download MP4"
                                                 >
                                                     <Download className="w-3.5 h-3.5" />
@@ -1258,27 +1258,20 @@ export default function BrandDashboardPage() {
                                                         setSelectedDuration(vid.duration || 300);
                                                         setInput(vid.prompt);
                                                     }}
-                                                    className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-1.5 rounded-lg border border-white/10 transition-all"
-                                                    title="Edit Prompt"
+                                                    className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-lg transition-all"
+                                                    title="Refine Video"
                                                 >
-                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                    <Sparkles className="w-3.5 h-3.5" />
                                                 </button>
                                                 <button
                                                     onClick={() => {
                                                         setVideoToDelete(vid.id);
                                                         setIsDeleteVideoModalOpen(true);
                                                     }}
-                                                    className="bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg transition-colors shadow-lg"
+                                                    className="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg transition-colors"
                                                     title="Delete Video"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleChoiceClick(vid.prompt, 'refine')}
-                                                    className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white p-1.5 rounded-lg border border-white/10 transition-all"
-                                                    title="Refine Ideas"
-                                                >
-                                                    <Sparkles className="w-3.5 h-3.5" />
                                                 </button>
                                             </div>
                                         </div>
