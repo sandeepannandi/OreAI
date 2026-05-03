@@ -7,7 +7,7 @@ import Image from "next/image";
 type AdLibraryModalProps = {
     open: boolean;
     onClose: () => void;
-    onSelectAd?: (prompt: string) => void;
+    onSelectAd?: (prompt: string, imageUrl: string) => void;
 };
 
 const adTemplates = [
@@ -81,6 +81,31 @@ const moreCategories = [
     "Human Resources", "Media", "Real Estate", "Travel", "Wellness"
 ];
 
+const softwareImages = [
+    "1139969374948349.webp", "1177805687329611.webp", "1192732289599437.webp",
+    "1199322725584925.webp", "1213125340311041.webp", "1214048967170029.webp",
+    "1226956572750524.webp", "1232685005245204.webp", "1255171189847774.webp",
+    "1291913836080724.webp", "1355066069321305.webp", "1367924024642616.webp", 
+    "1394863962319330.webp", "1405405221129825.webp", "1407977597732408.webp", 
+    "1413754367167994.webp", "1415303853393379.webp", "1435907037989395.webp", 
+    "1437143644727571.webp", "1460489198864986.webp", "1491320529314111.webp", 
+    "1492223262320541.webp", "1600297507882819.webp", "1604059950725183.webp", 
+    "1604278130572432.webp", "1607775620349697.webp", "1635653057877932.webp", 
+    "1760707828220683.webp", "1788581875170245.webp", "1896494251292792.webp", 
+    "1906726983537035.webp", "1912681429285782.webp", "1971765496715264.webp", 
+    "1984336922153833.webp", "2007420656349244.webp", "2013513186715819.webp", 
+    "2066736657444731.webp", "2287268625087598.webp", "2304413413297362.webp", 
+    "2446936812376164.webp", "3450089245140437.webp", "3477806752374974.webp", 
+    "3712753529032800.webp", "4260148507632928.webp", "4324275227784730.webp", 
+    "679095531933770.webp", "768865049621621.webp", "770594739186368.webp", 
+    "773960711663494.webp", "808757371549581.webp", "831840656608835.webp", 
+    "842062938849494.webp", "847213408285760.webp", "848106851423586.webp", 
+    "872866432012637.webp", "882401134194915.webp", "889485387245887.webp", 
+    "893459706717119.webp", "904412475544188.webp", "916087651314043.webp", 
+    "934343539353146.webp", "934848459039129.webp", "937112052589820.webp", 
+    "945932165072568.webp", "951068680698804.webp"
+];
+
 export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryModalProps) {
     const [activeCategory, setActiveCategory] = useState("All");
     const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -105,7 +130,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
 
             {/* Modal Content */}
             <div
-                className={`relative w-full max-w-5xl transform rounded-xl bg-[#fff]/98 border border-[#222] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 max-h-[80vh] overflow-y-auto scroll-hidden ${
+                className={`relative w-full max-h-[90vh] max-w-6xl transform rounded-xl bg-[#fff]/98 border border-[#222] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 max-h-[80vh] overflow-y-auto scroll-hidden ${
                     open ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
                 }`}
             >
@@ -124,7 +149,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                 </div>
 
                 {/* Toolbar */}
-                <div className="flex items-center w-full justify-between mb-8">
+                <div className="flex items-center w-full justify-left gap-4 mb-8">
                         {categories.map((cat) => (
                             <div key={cat} className="relative">
                                 <button
@@ -171,52 +196,36 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                             </div>
                         ))}
 
-                    <div className="relative w-84">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input 
-                            type="text"
-                            placeholder="Search ads..."
-                            className="w-full pl-9 pr-4 py-1.5 rounded-lg border border-gray-200 text-sm font-archivo text-black focus:outline-none focus:ring-2 focus:ring-black/5"
-                        />
-                    </div>
+                    
                 </div>
 
                 {/* Grid Content */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredAds.map((ad, index) => (
-                            <div 
-                                key={index}
-                                onClick={() => onSelectAd?.(ad.prompt)}
-                                className="group relative rounded-xl border border-gray-200 bg-white overflow-hidden cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-80"
-                            >
-                                {/* Mock Ad Visuals */}
-                                <div className={`w-full h-full p-6 flex flex-col justify-between ${ad.gradient}`}>
-                                    <div className="flex justify-between items-start">
-                                        <div className={`font-bold tracking-tight text-sm ${ad.textPrimary} opacity-90`}>
-                                            {ad.brand}
-                                        </div>
-                                    </div>
-                                    
-                                    <div className={`space-y-3 ${ad.textPrimary}`}>
-                                        <h3 className="font-playfair text-2xl font-bold leading-tight">
-                                            {ad.title}
-                                        </h3>
-                                        <p className="text-sm font-archivo opacity-80 max-w-[85%] leading-snug truncate">
-                                            Unlock your next win with AI.
-                                        </p>
-                                        <div className="pt-2">
-                                            <button className="px-4 py-2 bg-white/20 backdrop-blur-md rounded border border-white/20 text-xs font-bold uppercase tracking-wider backdrop-saturate-150">
-                                                Recreate Ad
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                {/* Overlay gradient on hover */}
-                                <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 space-y-3">
+                    {/* Software Images (Real Uploads) */}
+                    {(activeCategory === "All" || activeCategory === "Software") && softwareImages.map((imgName, index) => (
+                        <div 
+                            key={`soft-${index}`}
+                            onClick={() => onSelectAd?.("A premium B2B software advertisement featuring clean UI elements and bold typography.", `/uploads/software/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/software/${imgName}`} 
+                                alt={`Software Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            
+                            {/* Hover Overlay */}
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
                             </div>
-                        ))}
-                    </div>
+                        </div>
+                    ))}
+
+
+                </div>
             </div>
         </div>
     );

@@ -111,6 +111,7 @@ export default function BrandDashboardPage() {
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
     const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
+    const [recreateImages, setRecreateImages] = useState<string[]>([]);
     
     const router = useRouter();
 
@@ -1844,8 +1845,13 @@ export default function BrandDashboardPage() {
                                                                         alt="Preview"
                                                                         className="w-auto h-auto object-contain max-h-48"
                                                                     />
-                                                                    <div className="bg-[#111] px-2 py-1 border-t border-[#222] flex items-center justify-center">
-                                                                        <span className="text-[9px] text-[#666] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                    <div className="bg-[#111] px-2 py-1 border-t border-[#222] flex items-center justify-center gap-1.5">
+                                                                        {recreateImages.includes(img) && (
+                                                                            <span className="text-[9px] text-[#C68E17] font-semibold uppercase tracking-wider">Recreate</span>
+                                                                        )}
+                                                                        {!recreateImages.includes(img) && (
+                                                                            <span className="text-[9px] text-[#666] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                                 {/* Triangle Arrow */}
@@ -2190,8 +2196,9 @@ export default function BrandDashboardPage() {
             <AdLibraryModal
                 open={isAdLibraryOpen}
                 onClose={() => setIsAdLibraryOpen(false)}
-                onSelectAd={(prompt) => {
-                    setInput(prompt);
+                onSelectAd={(prompt, imageUrl) => {
+                    setSelectedImages(prev => [...prev, imageUrl]);
+                    setRecreateImages(prev => [...prev, imageUrl]);
                     setIsAdLibraryOpen(false);
                 }}
             />
