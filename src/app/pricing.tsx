@@ -37,7 +37,7 @@ const monthlyTiers: Tier[] = [
         cadenceSuffix: "/mo",
         credits: "200 assets/month",
         badge: "Recommended",
-        features: ["200 assets per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "Copy to Figma", "PNG + JPG + Vector support", "Unlimited brand chat"],
+        features: ["200 assets per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "PNG + JPG + Vector support", "Unlimited brand chat"],
     },
 ];
 
