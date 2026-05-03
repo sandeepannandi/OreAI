@@ -2197,6 +2197,7 @@ export default function BrandDashboardPage() {
                 open={isAdLibraryOpen}
                 onClose={() => setIsAdLibraryOpen(false)}
                 onSelectAd={(prompt, imageUrl) => {
+                    setInput(`Recreate this ad but using the brand details of ${selectedWorkspace?.title || "my brand"}`);
                     setSelectedImages(prev => [...prev, imageUrl]);
                     setRecreateImages(prev => [...prev, imageUrl]);
                     setIsAdLibraryOpen(false);
