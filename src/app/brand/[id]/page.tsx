@@ -16,7 +16,8 @@ import {
     Briefcase, Info, Star, Shirt, Quote, Download,
     Edit3,
     Expand,
-    SquarePen
+    SquarePen,
+    LayoutTemplate
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -31,6 +32,8 @@ import Walkthrough from "../../walkthrough";
 import Library from "../../library";
 import DeleteVideoModal from "../../deletevideomodal";
 import { GridLoadingArea } from "@/components/GridLoadingArea";
+import UsageModal from "../../usagemodal";
+import AdLibraryModal from "../../adlibrarymodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -105,6 +108,9 @@ export default function BrandDashboardPage() {
     const [editingImage, setEditingImage] = useState<{ id: string; url: string; prompt: string } | null>(null);
     const [activeDownloadDropdown, setActiveDownloadDropdown] = useState<string | null>(null);
     const [regeneratingImages, setRegeneratingImages] = useState<string[]>([]);
+    
+    const [isUsageOpen, setIsUsageOpen] = useState(false);
+    const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
     
     const router = useRouter();
 
@@ -1271,6 +1277,10 @@ export default function BrandDashboardPage() {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => {
+                                                    setIsProfileOpen(false);
+                                                    setIsUsageOpen(true);
+                                                }}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
                                                 <BarChart3 className="w-4 h-4 text-[#cfcfcf]" /> Usage
@@ -1902,6 +1912,19 @@ export default function BrandDashboardPage() {
                                                 Curated Aesthetics
                                             </div>
                                         </div>
+                                        <div className="relative group">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsAdLibraryOpen(true)}
+                                                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
+                                                aria-label="Ad Library"
+                                            >
+                                                <LayoutTemplate className="w-4 h-4" strokeWidth={2} />
+                                            </button>
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                Ad Library
+                                            </div>
+                                        </div>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         {isVideoMode && (
@@ -2140,6 +2163,13 @@ export default function BrandDashboardPage() {
                 userEmail={userEmail}
             />
 
+            <UsageModal
+                isOpen={isUsageOpen}
+                onClose={() => setIsUsageOpen(false)}
+                credits={credits}
+                maxCredits={10}
+            />
+            
             <CreateNewModal
                 id={createNewModalId}
                 open={isCreateNewOpen}
@@ -2155,6 +2185,15 @@ export default function BrandDashboardPage() {
                 open={isCuratedOpen}
                 onClose={() => setIsCuratedOpen(false)}
                 onSelectAesthetic={(aesthetic) => handleChoiceClick(aesthetic, 'aesthetic')}
+            />
+
+            <AdLibraryModal
+                open={isAdLibraryOpen}
+                onClose={() => setIsAdLibraryOpen(false)}
+                onSelectAd={(prompt) => {
+                    setInput(prompt);
+                    setIsAdLibraryOpen(false);
+                }}
             />
 
             <DeleteWorkspaceModal
