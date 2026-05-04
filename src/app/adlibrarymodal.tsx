@@ -116,6 +116,37 @@ const softwareImages = [
     "951068680698804.webp", "987543250886172.webp"
 ];
 
+const electronicsImages = [
+    "1099042279075629.webp", "1123645059759849.webp", "1153730303426572.webp", "1183145623897015.webp", "1199913965273629.webp", 
+    "1221254543457361.webp", "1222288635901938.webp", "1224688589600383.webp", "1230177292620151.webp", "1242795777425176 (1).webp", 
+    "1242795777425176.webp", "1248420437421972.webp", "1252693030074547.webp", "1254811862808326.webp", "1262607089103262.webp", 
+    "1263410379073373.webp", "1264572932267692.webp", "1265417848248669.webp", "1270735858241269.webp", "1276174997754674.webp", 
+    "1279044067423341.webp", "1282338513805544.webp", "1286536016675355.webp", "1303965427949131.webp", "1309590874552391.webp", 
+    "1382217893285371.webp", "1412789010302054.webp", "1413469213862450.webp", "1422297206080481.webp", "1430606325219787.webp", 
+    "1437077881231507.webp", "1448319283513399.webp", "1451825743024504.webp", "1457071086048085.webp", "1461042518926925.webp", 
+    "1464416425296579.webp", "1465690485091209.webp", "1466217218456115.webp", "1467009368460843.webp", "1470431921475840.webp", 
+    "1471019581384515.webp", "1492925965510284.webp", "1518303529655764.webp", "1541400330273709.webp", "1553058319314296.webp", 
+    "1580879579999027.webp", "1582419389731965.webp", "1595850685002009.webp", "1606680207443783.webp", "1615287839396264.webp", 
+    "1624449581586823.webp", "1636380710700301.webp", "1670769110585496.webp", "1714293199980009.webp", "1795877341068037.webp", 
+    "1819170518726858.webp", "1827113087940515.webp", "1866505444233155.webp", "1905979920284209.webp", "1935797797290215.webp", 
+    "1956162738322563.webp", "1995134641377256.webp", "2004102350489935.webp", "2008443039768985.webp", "2010272269833839.webp", 
+    "2027599048058847.webp", "2056711524882723.webp", "2057637184809351.webp", "2059642471559614.webp", "2063183884460219.webp", 
+    "2077926603027439.webp", "2107784966664191.webp", "2160857371408226.webp", "2194397534721201.webp", "2245603185784369.webp", 
+    "2273037349888191.webp", "2406242970209559.webp", "2425390187927392.webp", "2460154227747447.webp", "25671355052564087.webp", 
+    "2600017410398955.webp", "2607033053030410.webp", "26113841221586737.webp", "26377496315187571.webp", "3241980655982536.webp", 
+    "32444908345153202.webp", "3319014664929084.webp", "34756038707328738.webp", "4122735428017681.webp", "4193462130965416.webp", 
+    "4399097020364996.webp", "4428608504037760.webp", "4474548629532534.webp", "577329458273215.webp", "707235975774850.webp", 
+    "778881685273299.webp", "804596386059407.webp", "835277892754188.webp", "852881357794773.webp", "866079456167140.webp", 
+    "882574480789230.webp", "896440623338915.webp", "897086073156460.webp", "910140725168266.webp", "914013571282733.webp", 
+    "918760081005996.webp", "924251213321103.webp", "929101123200647.webp", "932196932833154.webp", "932444419110693.webp", 
+    "936843029337643.webp", "946460818034600.webp", "951677997516423.webp", "966697779151619.webp"
+];
+
+const allMixedImages = [
+    ...softwareImages.map(img => ({ name: img, category: 'software' })),
+    ...electronicsImages.map(img => ({ name: img, category: 'electronics' }))
+].sort(() => 0.5 - Math.random());
+
 export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryModalProps) {
     const [activeCategory, setActiveCategory] = useState("All");
     const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -211,8 +242,29 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
 
                 {/* Grid Content */}
                 <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 space-y-3">
-                    {/* Software Images (Real Uploads) */}
-                    {(activeCategory === "All" || activeCategory === "Software") && softwareImages.map((imgName, index) => (
+                    {/* All (Mixed) Images */}
+                    {activeCategory === "All" && allMixedImages.map((img, index) => (
+                        <div 
+                            key={`all-${index}`}
+                            onClick={() => onSelectAd?.(`A premium ${img.category} advertisement featuring clean UI elements and bold typography.`, `/uploads/${img.category}/${img.name}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/${img.category}/${img.name}`} 
+                                alt={`${img.category} Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Software Images */}
+                    {activeCategory === "Software" && softwareImages.map((imgName, index) => (
                         <div 
                             key={`soft-${index}`}
                             onClick={() => onSelectAd?.("A premium B2B software advertisement featuring clean UI elements and bold typography.", `/uploads/software/${imgName}`)}
@@ -224,8 +276,6 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
-                            
-                            {/* Hover Overlay */}
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
                                     Recreate Ad
@@ -234,7 +284,26 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                         </div>
                     ))}
 
-
+                    {/* Electronics Images */}
+                    {activeCategory === "Electronics" && electronicsImages.map((imgName, index) => (
+                        <div 
+                            key={`elec-${index}`}
+                            onClick={() => onSelectAd?.("A high-tech electronics advertisement featuring cutting-edge design and sleek product shots.", `/uploads/electronics/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/electronics/${imgName}`} 
+                                alt={`Electronics Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>
