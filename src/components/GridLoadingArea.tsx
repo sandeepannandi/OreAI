@@ -81,7 +81,7 @@ export function GridLoadingArea({ dimension, isOverlay = false }: GridLoadingAre
 
                     ctx.beginPath();
                     ctx.arc(x, y + yOffset, dotSize + pulse * 0.8, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(100, 100, 100, ${0.15 + pulse * 0.25})`;
+                    ctx.fillStyle = `rgba(180, 180, 180, ${0.15 + pulse * 0.25})`;
                     ctx.fill();
                 }
             }
@@ -98,7 +98,7 @@ export function GridLoadingArea({ dimension, isOverlay = false }: GridLoadingAre
     }, [aspectRatio, isOverlay]);
 
     return (
-        <div className={`w-full relative flex items-center justify-center overflow-hidden ${isOverlay ? 'absolute inset-0 z-40 bg-[#121212]/90 backdrop-blur-sm' : 'break-inside-avoid mb-4 rounded-lg bg-[#121212] border border-[#1a1a1a]'}`}>
+        <div className={`w-full flex items-center justify-center overflow-hidden ${isOverlay ? 'absolute inset-0 z-50 bg-[#121212]/90 backdrop-blur-sm' : 'relative break-inside-avoid mb-4 rounded-lg bg-[#121212] border border-[#1a1a1a]'}`}>
             {/* The canvas container needs to maintain the aspect ratio */}
             <div 
                 className={isOverlay ? 'w-full h-full absolute inset-0' : 'w-full'}

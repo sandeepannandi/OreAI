@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
         const { summary, title, aesthetic } = brandData;
 
-        const systemPrompt = `Expert image-prompt engineer. Write a fully detailed image generation prompt (50-80 WORDS).
+        const systemPrompt = `Expert image-prompt engineer. Write a fully detailed image generation prompt (100 WORDS MAX).
 
 BRAND: ${title} | ${summary} | Vibe: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
 

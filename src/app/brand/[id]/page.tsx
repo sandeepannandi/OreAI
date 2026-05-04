@@ -70,7 +70,7 @@ export default function BrandDashboardPage() {
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; assets?: string[] } | null>(null);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; assets?: string[] }>>([]);
-    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; created_at: string }>>([]);
+    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -307,7 +307,7 @@ export default function BrandDashboardPage() {
         });
     };
 
-    const handleRegenerateImage = async (img: { id: string; prompt: string }) => {
+    const handleRegenerateImage = async (img: { id: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[] }) => {
         setRegeneratingImages(prev => [...prev, img.id]);
         try {
             const response = await fetch("/api/images/generate", {
@@ -316,9 +316,10 @@ export default function BrandDashboardPage() {
                 body: JSON.stringify({ 
                     prompt: img.prompt, 
                     brandData,
-                    dimensions: selectedDimension,
-                    resolution: selectedResolution,
-                    assets: selectedImages
+                    dimensions: img.dimensions,
+                    resolution: img.quality === 'high' ? '4K' : '2K',
+                    assets: img.reference_assets || [],
+                    isRegeneration: true
                 }),
             });
 
@@ -329,6 +330,7 @@ export default function BrandDashboardPage() {
             setImages(prev => prev.map(i => i.id === img.id ? {
                 ...i,
                 url: data.public_url,
+                reference_assets: data.reference_assets || img.reference_assets,
                 created_at: new Date().toISOString()
             } : i));
         } catch (err) {
@@ -530,21 +532,30 @@ export default function BrandDashboardPage() {
             }
 
             const data = await response.json();
-            
-            // Add new image to state
+            setIsThinking(false);
+            setThinkingStage(null);
+
             const newImg = {
-                id: data.id,
+                id: data.id || Math.random().toString(36).substr(2, 9),
                 url: data.public_url,
                 prompt: userPrompt,
                 dimensions: selectedDimension,
                 quality: selectedResolution.toLowerCase() === '4k' ? 'high' : 'medium',
+                reference_assets: selectedImages,
                 created_at: new Date().toISOString()
             };
             
             setImages(prev => [newImg, ...prev]);
             setCredits(prev => prev - (selectedDimension.includes("Auto") || selectedDimension.includes("1:1") ? 1 : 2));
+            
+            // Clear refinement states after success
+            setEditingImage(null);
+            setSelectedImages([]);
+            setInput("");
         } catch (err: any) {
             console.error("Image generation error:", err);
+            setIsThinking(false);
+            setThinkingStage(null);
             setMessages(prev => [...prev, { type: "assistant", content: `Failed to generate image: ${err.message}` }]);
         } finally {
             setIsGenerating(false);
@@ -713,6 +724,7 @@ export default function BrandDashboardPage() {
                     prompt: img.prompt,
                     dimensions: img.dimensions,
                     quality: img.quality || 'medium',
+                    reference_assets: img.reference_assets || [],
                     created_at: img.created_at
                 })));
             }
@@ -862,7 +874,7 @@ export default function BrandDashboardPage() {
 
     const handleChoiceClick = async (topic: string, type: 'idea' | 'aesthetic' | 'refine' = 'idea') => {
         if (!brandData) return;
-
+ 
         if (type === 'aesthetic') {
             setIsCuratedOpen(false);
             const aestheticPrompts: Record<string, string> = {
@@ -876,13 +888,11 @@ export default function BrandDashboardPage() {
             setInput(aestheticPrompts[topic] || topic);
             return;
         }
-
-        setIsGenerating(true);
+ 
         setActiveIdea(topic);
-        // We still keep isThinking for some UI logic if needed, but the main feedback is activeIdea
         setIsThinking(true);
         setThinkingStage("thinking");
-
+ 
         try {
             const response = await fetch("/api/brand/generate-prompt", {
                 method: "POST",
@@ -893,9 +903,9 @@ export default function BrandDashboardPage() {
                     topic
                 })
             });
-
+ 
             if (!response.ok) throw new Error("Failed to generate prompt");
-
+ 
             const data = await response.json();
             if (data.prompt) {
                 setInput(data.prompt);
@@ -910,7 +920,6 @@ export default function BrandDashboardPage() {
                 }
             ]);
         } finally {
-            setIsGenerating(false);
             setActiveIdea(null);
             setIsThinking(false);
             setThinkingStage(null);
@@ -1407,10 +1416,11 @@ export default function BrandDashboardPage() {
                                              )}
                                              {images.map((img) => (
                                                  <div key={img.id} className="break-inside-avoid group relative rounded-lg bg-[#111] overflow-hidden transition-all duration-300 mb-4 border-none">
+                                                     <img src={img.url} alt={img.prompt} className="w-full h-auto object-cover transition-transform duration-500" />
+                                                     
                                                      {regeneratingImages.includes(img.id) && (
                                                          <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
                                                      )}
-                                                     <img src={img.url} alt={img.prompt} className="w-full h-auto object-cover transition-transform duration-500" />
                                                      
                                                      {/* Top Prompt Info */}
                                                      <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
@@ -1482,16 +1492,16 @@ export default function BrandDashboardPage() {
                                                              
                                                              {activeDownloadDropdown === img.id && (
                                                                  <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
-                                                                     <div className="py-1">
+                                                                     <div className="py-1 px-1">
                                                                          <button
                                                                              onClick={() => handleDownloadImage(img.url, 'png', img.id)}
-                                                                             className="w-full flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
                                                                          >
                                                                              Download PNG
                                                                          </button>
                                                                          <button
                                                                              onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
-                                                                             className="w-full flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
                                                                          >
                                                                              Download JPG
                                                                          </button>
@@ -1528,7 +1538,7 @@ export default function BrandDashboardPage() {
                                         </div>
                                     )}
                                     {(images.length > 0 || isGenerating) && (
-                                        <div className="h-[150px]" aria-hidden="true" />
+                                        <div className="h-[250px]" aria-hidden="true" />
                                     )}
                                 </div>
                             )}
@@ -1570,7 +1580,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Facebook Post", icon: <FacebookIcon /> },
                                                             { name: "Pinterest Pin", icon: <PinterestIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1590,7 +1600,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Billboard Ad", icon: <Hash className="w-3 h-3" /> },
                                                             { name: "Coupon / Voucher", icon: <TicketIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1610,7 +1620,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Coming Soon", icon: <ClockIcon /> },
                                                             { name: "Seasonal / Holiday", icon: <GiftIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1628,7 +1638,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Case Study Cover", icon: <PenTool className="w-3 h-3" /> },
                                                             { name: "Podcast Cover", icon: <MicIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1646,7 +1656,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Team Spotlight", icon: <UsersIcon /> },
                                                             { name: "Inspirational Quote", icon: <SparkleIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1664,7 +1674,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Comparison Chart", icon: <ScaleIcon /> },
                                                             { name: "Stats Highlight", icon: <TrendingUpIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1682,7 +1692,7 @@ export default function BrandDashboardPage() {
                                                             { name: "YouTube Channel Art", icon: <YoutubeIcon /> },
                                                             { name: "Facebook Cover", icon: <FacebookIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1698,7 +1708,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Hero Product Shot", icon: <Maximize className="w-3 h-3" /> },
                                                             { name: "Lifestyle Shot", icon: <HeartIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1716,7 +1726,7 @@ export default function BrandDashboardPage() {
                                                             { name: "Tote Bag", icon: <BagIcon /> },
                                                             { name: "Cap & Hat", icon: <CrownIcon /> }
                                                         ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                         ))}
                                                     </div>
                                                 </div>
@@ -1732,7 +1742,7 @@ export default function BrandDashboardPage() {
                                                     { name: "Social Media Ad", icon: <Smartphone className="w-3 h-3" /> },
                                                     { name: "Sale Event", icon: <TagIcon /> },
                                                 ].map((tag) => (
-                                                    <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isGenerating={isGenerating} />
+                                                    <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
                                                 ))}
                                             </div>
                                             <button
@@ -1846,11 +1856,12 @@ export default function BrandDashboardPage() {
                                                                         className="w-auto h-auto object-contain max-h-48"
                                                                     />
                                                                     <div className="bg-[#111] px-2 py-1 border-t border-[#222] flex items-center justify-center gap-1.5">
-                                                                        {recreateImages.includes(img) && (
+                                                                        {recreateImages.includes(img) ? (
                                                                             <span className="text-[9px] text-[#C68E17] font-semibold uppercase tracking-wider">Recreate</span>
-                                                                        )}
-                                                                        {!recreateImages.includes(img) && (
-                                                                            <span className="text-[9px] text-[#666] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                        ) : img.startsWith('data:') ? (
+                                                                            <span className="text-[9px] text-[#888] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                        ) : (
+                                                                            <span className="text-[9px] text-[#4facfe] font-bold uppercase tracking-wider">Edit</span>
                                                                         )}
                                                                     </div>
                                                                 </div>
@@ -2256,13 +2267,13 @@ export default function BrandDashboardPage() {
             {/* Image Expansion Modal */}
             <div
                 className={`fixed inset-0 z-[200] flex items-center justify-center p-6 transition-all duration-300 ${selectedImageForExpand
-                    ? "pointer-events-auto opacity-100 backdrop-blur-xl"
+                    ? "pointer-events-auto opacity-100 backdrop-blur-xl animate-in fade-in"
                     : "pointer-events-none opacity-0"
                     } bg-black/90`}
                 onClick={() => setSelectedImageForExpand(null)}
             >
                 <div
-                    className={`relative max-w-full max-h-full transform transition-all duration-300 flex items-center justify-center ${selectedImageForExpand ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                    className={`relative max-w-full max-h-full transform transition-all duration-300 flex items-center justify-center ${selectedImageForExpand ? "scale-100 translate-y-0 animate-in fade-in zoom-in-95 duration-200" : "scale-95 translate-y-4"
                         }`}
                     onClick={(e) => e.stopPropagation()}
                 >
@@ -2275,9 +2286,9 @@ export default function BrandDashboardPage() {
                             />
                             <button
                                 onClick={() => setSelectedImageForExpand(null)}
-                                className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/80 rounded-full text-white backdrop-blur-md transition-all border border-white/10 group"
+                                className="absolute top-4 right-4 p-1.5 bg-black/50 hover:bg-black/80 rounded-full text-white backdrop-blur-md transition-all border border-white/10 group"
                             >
-                                <X className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                                <X className="w-3.5 h-3.5 transition-transform" />
                             </button>
                         </div>
                     )}
@@ -2501,23 +2512,23 @@ function CrownIcon({ className = "w-3 h-3" }: { className?: string }) {
 }
 
 
-function IdeaTag({ name, icon, onClick, activeIdea, isGenerating }: {
+function IdeaTag({ name, icon, onClick, activeIdea, isThinking }: {
     name: string;
     icon: React.ReactNode;
     onClick: (topic: string) => void;
     activeIdea: string | null;
-    isGenerating: boolean;
+    isThinking: boolean;
 }) {
     const isActive = activeIdea === name;
     return (
         <button
             type="button"
-            disabled={isGenerating}
+            disabled={isThinking}
             onClick={() => onClick(name)}
             className={`whitespace-nowrap px-3 py-1.5 rounded-md border transition-all flex-shrink-0 text-xs flex items-center gap-2 ${isActive
                 ? 'bg-[#222] text-white border-[#444]'
                 : 'bg-[#1a1a1a] text-[#aaa] border-[#333] hover:border-[#444] hover:text-white'
-                } ${isGenerating && !isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
+                } ${isThinking && !isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
             {isActive ? <Loader2 className="w-3 h-3 animate-spin" /> : icon}
             <span className="font-medium">{name}</span>

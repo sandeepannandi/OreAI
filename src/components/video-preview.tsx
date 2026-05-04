@@ -5,6 +5,7 @@ import { Player } from '@remotion/player';
 import * as Remotion from 'remotion';
 import { transform } from 'sucrase';
 import { Video } from 'lucide-react';
+import { GridLoadingArea } from './GridLoadingArea';
 
 interface VideoPreviewProps {
     code: string;
@@ -130,9 +131,11 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 
     if (!GeneratedComponent) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 text-[#666] h-full w-full bg-[#0a0a0a] rounded-xl border border-[#222]">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-[#C68E17] mb-4" />
-                <p className="font-archivo text-sm">Preparing your video preview...</p>
+            <div className="relative w-full h-full overflow-hidden rounded-xl border border-[#222] bg-[#0a0a0a]">
+                <GridLoadingArea dimension="Landscape (16:9)" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 z-50">
+                    <p className="font-archivo text-sm text-[#888] mt-24">Preparing your video preview...</p>
+                </div>
             </div>
         );
     }

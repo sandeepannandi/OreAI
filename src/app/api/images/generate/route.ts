@@ -6,68 +6,85 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { prompt, brandData, dimensions, resolution, assets } = body;
+        const { prompt, brandData, dimensions, resolution, assets, isRegeneration } = body;
 
-        // 1. Parameter Mapping
+        // 1. Brand Context Injection
+        const brandTitle = brandData?.title || brandData?.site_title || "Modern Brand";
+        const brandColors = Array.isArray(brandData?.colors) ? brandData.colors.join(", ") : brandData?.colors || "Standard";
+        const brandContext = `[Brand: ${brandTitle}. Theme Colors: ${brandColors}. Output MUST follow this brand's aesthetic.]`;
+        const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
+
         const qualityMapping = resolution === "4K" ? "high" : "medium";
+        const isEditing = (assets && assets.length > 0) || (brandData?.logo && !isRegeneration);
 
-        // 2. Prepare Multi-Modal Payload for Responses API
-        // Correct syntax: "input_text" and "input_image"
-        const content = [
-            { type: "input_text", text: prompt },
-            ...(assets || []).map((b64: string) => ({
-                type: "input_image",
-                image_url: { url: b64.startsWith('data:') ? b64 : `data:image/png;base64,${b64}` }
-            }))
-        ];
-
-        const apiPayload = {
-            model: "gpt-4o", // The orchestrator model
-            input: [
-                {
-                    role: "user",
-                    content: content
-                }
-            ],
-            tools: [
-                {
-                    type: "image_generation",
-                    image_generation: {
-                        model: "gpt-image-2",
-                        size: dimensions,
-                        quality: qualityMapping
-                    }
-                }
-            ],
-            tool_choice: { type: "tool", name: "image_generation" }
+        let apiUrl = "https://api.openai.com/v1/images/generations";
+        let apiHeaders: Record<string, string> = {
+            "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
         };
+        let apiBody: any;
 
-        console.log(`Calling Responses API with ${assets?.length || 0} reference images...`);
+        if (isEditing) {
+            console.log("Preparing Edits API with brand identity...");
+            apiUrl = "https://api.openai.com/v1/images/edits";
+            const formData = new FormData();
+            formData.append("model", "gpt-image-2");
+            formData.append("prompt", finalPrompt);
+            formData.append("size", dimensions);
+            formData.append("response_format", "b64_json");
 
-        const response = await fetch("https://api.openai.com/v1/responses", {
+            // Add brand logo as first reference if exists
+            if (brandData?.logo && !isRegeneration) {
+                try {
+                    const logoRes = await fetch(brandData.logo);
+                    if (logoRes.ok) {
+                        const logoBuffer = await logoRes.arrayBuffer();
+                        const logoBlob = new Blob([logoBuffer], { type: 'image/png' });
+                        formData.append("image[]", logoBlob, "logo.png");
+                        console.log("Brand logo injected as reference.");
+                    }
+                } catch (e) {
+                    console.error("Failed to fetch brand logo:", e);
+                }
+            }
+
+            // Add user uploaded assets
+            for (const b64 of (assets || [])) {
+                const base64Data = b64.includes(",") ? b64.split(",")[1] : b64;
+                const buffer = Buffer.from(base64Data, 'base64');
+                const blob = new Blob([buffer], { type: 'image/png' });
+                formData.append("image[]", blob, "image.png");
+            }
+            apiBody = formData;
+            // Note: Don't set Content-Type header manually for FormData, 
+            // the fetch API will set it automatically with the correct boundary.
+        } else {
+            console.log("Calling Generations API with brand context...");
+            apiHeaders["Content-Type"] = "application/json";
+            apiBody = JSON.stringify({
+                model: "gpt-image-2",
+                prompt: finalPrompt,
+                size: dimensions,
+                quality: qualityMapping,
+                n: 1,
+                response_format: "b64_json",
+            });
+        }
+
+        const response = await fetch(apiUrl, {
             method: "POST",
-            headers: {
-                "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(apiPayload)
+            headers: apiHeaders,
+            body: apiBody
         });
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`Responses API failed: ${errorText}`);
+            throw new Error(`OpenAI API failed (${response.status}): ${errorText}`);
         }
 
         const result = await response.json();
         
-        // Correct parsing for Responses API:
-        // Filter output for type "image_generation_call" and extract the result
-        // The result is usually either a URL or a base64 string.
-        const imageData = result.output
-            ?.filter((out: any) => out.type === "image_generation_call")
-            ?.map((out: any) => out.result);
-
-        const imageIdentifier = imageData?.[0]; // This can be a URL or base64
+        // Standard parsing for Generations/Edits API:
+        const imageIdentifier = result.data?.[0]?.b64_json || result.data?.[0]?.url;
 
         if (!imageIdentifier) {
             console.error("No image data in API response:", JSON.stringify(result));
@@ -116,6 +133,7 @@ export async function POST(req: Request) {
                 public_url: publicUrl,
                 dimensions: dimensions,
                 quality: qualityMapping,
+                reference_assets: assets,
                 created_at: new Date().toISOString()
             })
             .select()
