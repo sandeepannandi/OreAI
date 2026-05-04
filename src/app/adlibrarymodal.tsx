@@ -142,9 +142,42 @@ const electronicsImages = [
     "936843029337643.webp", "946460818034600.webp", "951677997516423.webp", "966697779151619.webp"
 ];
 
+const educationImages = [
+    "1000144255862341.webp", "1026127939067350.webp", "1051590066394541.webp", "1082015830752321.webp", "1099104262373633.webp", 
+    "1107459031274929.webp", "1120957116686692.webp", "1148382293858131.webp", "1159602662775563.webp", "1179634387118996.webp", 
+    "1203098761611445.webp", "1205190158479018.webp", "1222972326370213.webp", "1224027736287616.webp", "1227150855617635.webp", 
+    "1237207251959986.webp", "1240062594137198.webp", "1241562684816023.webp", "1245181754371128.webp", "1245759521069766.webp", 
+    "1246695660741802.webp", "1248490216706129.webp", "1249180773980592.webp", "1267996165390802.webp", "1268011952201211.webp", 
+    "1283154957075116.webp", "1286638400193056.webp", "1287940669262376.webp", "1289451343220693.webp", "1298175882152771.webp", 
+    "1303488754872229.webp", "1310939954217409.webp", "1311123710762344.webp", "1311621829903887.webp", "1358879976047119.webp", 
+    "1405469684355212.webp", "1409175160936638.webp", "1416090187185929.webp", "1418860446247402.webp", "1423359072859673.webp", 
+    "1432691348599647.webp", "1433603125051787.webp", "1437403014719562.webp", "1451650492567578.webp", "1459479032301394.webp", 
+    "1464145085382688.webp", "1467430974923852.webp", "1468813787560861.webp", "1475944303863025.webp", "1479931553515476.webp", 
+    "1489565855898011.webp", "1496420112487148.webp", "1510173076993619.webp", "1514247940755342.webp", "1525860066207436.webp", 
+    "1534312444337622.webp", "1540221023710020.webp", "1551397985847706.webp", "1552054932568203.webp", "1564857661251244.webp", 
+    "1588442482428045.webp", "1595360144847143.webp", "1610514776739667.webp", "1620056648970867.webp", "1627025518727346.webp", 
+    "1630841465002575.webp", "1643478986808631.webp", "1653040675875454.webp", "1655779125601708.webp", "1668547364144845.webp", 
+    "1691277792253042.webp", "1692127701797579.webp", "1755275862009976.webp", "1755376885124879.webp", "1768332887457476.webp", 
+    "1816496575716872.webp", "1842883576683650.webp", "1890536558325852.webp", "1897774028281986.webp", "1949112542315813.webp", 
+    "1963892361166431.webp", "1973153730080790.webp", "1974290853489214.webp", "2018794929066919.webp", "2021887378702298.webp", 
+    "2052226125572303.webp", "2158834791528664.webp", "2241206316702857.webp", "2348841998951808.webp", "2388426314997045.webp", 
+    "2430107734077471.webp", "2447654205662915.webp", "2449601355496465.webp", "25436722012672327.webp", "26220753910892162.webp", 
+    "3016069065451119.webp", "3139073286275314.webp", "3231125877061782.webp", "3499165926889004.webp", 
+    "4181758482122772.webp", "4182488855334243.webp", "4236483639962289.webp", "4309710345954330.webp", "4323128657901722.webp", 
+    "5209092682649820.webp", "701311952370502.webp", "717829554043721.webp", "780629624730187.webp", "791601540108888.webp", 
+    "794177623393556.webp", "804776045349580.webp", "825984176812164.webp", "827688206955285.webp", "828363460276904.webp", 
+    "834402496296273.webp", "846300885124233.webp", "856850197398640.webp", "857466447342508.webp", "866533373103236.webp", 
+    "870791105586044.webp", "885781684286599.webp", "895152853484132.webp", "903562795744002.webp", "904511449046578.webp", 
+    "906571808950838.webp", "910979311670477.webp", "913146001540593.webp", "922624024006129.webp", "923906553920420.webp", 
+    "926610236834032.webp", "927156213036069.webp", "927295606863352.webp", "929299532762321.webp", "930330326218676.webp", 
+    "947798667686290.webp", "948398167693497.webp", "951086270638738.webp", "959438723314246.webp", "970368372189819.webp", 
+    "974996378375874.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map(img => ({ name: img, category: 'software' })),
-    ...electronicsImages.map(img => ({ name: img, category: 'electronics' }))
+    ...electronicsImages.map(img => ({ name: img, category: 'electronics' })),
+    ...educationImages.map(img => ({ name: img, category: 'education' }))
 ].sort(() => 0.5 - Math.random());
 
 export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryModalProps) {
@@ -294,6 +327,27 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                             <img 
                                 src={`/uploads/electronics/${imgName}`} 
                                 alt={`Electronics Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Education Images */}
+                    {activeCategory === "Education" && educationImages.map((imgName, index) => (
+                        <div 
+                            key={`edu-${index}`}
+                            onClick={() => onSelectAd?.("A comprehensive educational advertisement featuring modern learning visuals and approachable design.", `/uploads/education/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/education/${imgName}`} 
+                                alt={`Education Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
