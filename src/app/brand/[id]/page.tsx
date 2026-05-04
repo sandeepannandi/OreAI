@@ -68,8 +68,8 @@ export default function BrandDashboardPage() {
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [videoCode, setVideoCode] = useState<string | null>(null);
-    const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; assets?: string[] } | null>(null);
-    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; assets?: string[] }>>([]);
+    const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; dimensions?: string; assets?: string[] } | null>(null);
+    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[] }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
@@ -391,7 +391,8 @@ export default function BrandDashboardPage() {
                         selectedImages,
                         referenceCode: editingVideo?.code,
                         referencePrompt: editingVideo?.prompt,
-                        duration: selectedDuration
+                        duration: selectedDuration,
+                        dimensions: selectedDimension
                     }),
                 });
 
@@ -440,7 +441,8 @@ export default function BrandDashboardPage() {
                                                 prompt_used: userPrompt,
                                                 duration: finalDuration,
                                                 image_assets: selectedImages,
-                                                brand_id: currentBrandId
+                                                brand_id: currentBrandId,
+                                                dimensions: selectedDimension
                                             }).eq('id', currentEditingId);
                                         } else {
                                             // Insert new
@@ -450,7 +452,8 @@ export default function BrandDashboardPage() {
                                                 prompt_used: userPrompt,
                                                 component_code: finalCode,
                                                 duration: finalDuration,
-                                                image_assets: selectedImages
+                                                image_assets: selectedImages,
+                                                dimensions: selectedDimension
                                             }).select('id').single();
                                             if (newVid) savedId = newVid.id;
                                         }
@@ -462,7 +465,7 @@ export default function BrandDashboardPage() {
                                             // Refinement: Update in-place
                                             return prev.map(vid => 
                                                 vid.id === currentEditingId 
-                                                    ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration, assets: selectedImages }
+                                                    ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration, dimensions: selectedDimension, assets: selectedImages }
                                                     : vid
                                             );
                                         } else {
@@ -472,6 +475,7 @@ export default function BrandDashboardPage() {
                                                 code: finalCode,
                                                 prompt: userPrompt,
                                                 duration: finalDuration,
+                                                dimensions: selectedDimension,
                                                 assets: selectedImages
                                             }, ...prev];
                                         }
@@ -692,6 +696,7 @@ export default function BrandDashboardPage() {
                     code: v.component_code,
                     prompt: v.prompt_used || '',
                     duration: v.duration || 300,
+                    dimensions: v.dimensions || 'Widescreen (16:9)',
                     assets: v.image_assets || []
                 })));
             }
@@ -1314,109 +1319,119 @@ export default function BrandDashboardPage() {
                     <div className="flex-1 relative overflow-hidden h-0">
                         <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
                             {isVideoMode ? (
-                                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full max-w-7xl mx-auto">
-                                    {/* Currently streaming video (only for NEW generations) */}
-                                    {isThinking && !editingVideo && (
-                                        <div className={`w-full ${selectedDimension.includes("9:16") ? 'aspect-[9/16] max-w-[400px] mx-auto' : selectedDimension.includes("1:1") ? 'aspect-square max-w-[600px] mx-auto' : 'aspect-video'}`}>
-                                            <VideoPreview 
-                                                code={videoCode || ""} 
-                                                isGenerating={true}
-                                                width={
-                                                    selectedDimension.includes("(9:16)") ? 1080 : 
-                                                    selectedDimension.includes("(1:1)") ? 1080 : 1920
-                                                }
-                                                height={
-                                                    selectedDimension.includes("(9:16)") ? 1920 : 
-                                                    selectedDimension.includes("(1:1)") ? 1080 : 1080
-                                                }
-                                                duration={selectedDuration}
-                                            />
-                                        </div>
-                                    )}
-                                    
-                                    {/* Video History Grid */}
-                                    {videos.map((vid) => (
-                                        <div key={vid.id} className={`w-full group relative ${selectedDimension.includes("9:16") ? 'aspect-[9/16] max-w-[400px] mx-auto' : selectedDimension.includes("1:1") ? 'aspect-square max-w-[600px] mx-auto' : 'aspect-video'}`}>
-                                            <VideoPreview 
-                                                code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
-                                                isGenerating={isThinking && editingVideo?.id === vid.id}
-                                                width={
-                                                    selectedDimension.includes("(9:16)") ? 1080 : 
-                                                    selectedDimension.includes("(1:1)") ? 1080 : 1920
-                                                }
-                                                height={
-                                                    selectedDimension.includes("(9:16)") ? 1920 : 
-                                                    selectedDimension.includes("(1:1)") ? 1080 : 1080
-                                                }
-                                                duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
-                                                assets={{
-                                                    logoUrl: brandData?.logo_url,
-                                                    userImages: vid.assets || []
-                                                }}
-                                            />
-                                            <div className="absolute top-2 left-2 max-w-[calc(100%-140px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
-                                                {vid.prompt}
-                                            </div>
-                                            
-                                             <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
-                                                <div className="relative group/tooltip">
-                                                    <button
-                                                        onClick={() => {
-                                                            alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
-                                                        }}
-                                                        className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-md transition-colors"
-                                                    >
-                                                        <Download className="w-3.5 h-3.5" />
-                                                    </button>
-                                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                        Download MP4
-                                                    </div>
-                                                </div>
-
-                                                <div className="relative group/tooltip">
-                                                    <button
-                                                        onClick={() => {
-                                                            setEditingVideo(vid);
-                                                            setSelectedDuration(vid.duration || 300);
-                                                            setInput(vid.prompt);
-                                                        }}
-                                                        className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-md transition-all"
-                                                    >
-                                                        <Sparkles className="w-3.5 h-3.5" />
-                                                    </button>
-                                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                        Refine Video
-                                                    </div>
-                                                </div>
-
-                                                <div className="relative group/tooltip">
-                                                    <button
-                                                        onClick={() => {
-                                                            setVideoToDelete(vid.id);
-                                                            setIsDeleteVideoModalOpen(true);
-                                                        }}
-                                                        className="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-md transition-colors"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
-                                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 tracking-wider">
-                                                        Delete
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    {videos.length === 0 && !isThinking && (
-                                        <div className="col-span-1 xl:col-span-2 flex flex-col items-center justify-center py-12">
+                                <div className="w-full max-w-7xl mx-auto">
+                                    {videos.length === 0 && !isThinking ? (
+                                        <div className="flex flex-col items-center justify-center py-12 w-full">
                                             <div className="mb-6 opacity-20">
                                                 <Video className="w-20 h-20 mx-auto" />
                                             </div>
-                                            <p className="font-archivo text-base text-[#555]">No videos generated yet</p>
+                                            <p className="font-archivo text-base text-[#555]">Your video gallery is empty</p>
                                             <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Switch to Video Mode in the chat and describe a scene to start creating.</p>
+                                        </div>
+                                    ) : (
+                                        <div className="columns-1 sm:columns-2 gap-3 space-y-3">
+                                            {/* Currently streaming video (only for NEW generations) */}
+                                            {isThinking && !editingVideo && (
+                                                thinkingStage === "thinking" ? (
+                                                    <GridLoadingArea dimension={selectedDimension} />
+                                                ) : (
+                                                    <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                        <VideoPreview 
+                                                            code={videoCode || ""} 
+                                                            isGenerating={true}
+                                                            width={
+                                                                selectedDimension.includes("(9:16)") ? 1080 : 
+                                                                selectedDimension.includes("(1:1)") ? 1080 : 1920
+                                                            }
+                                                            height={
+                                                                selectedDimension.includes("(9:16)") ? 1920 : 
+                                                                selectedDimension.includes("(1:1)") ? 1080 : 1080
+                                                            }
+                                                            duration={selectedDuration}
+                                                        />
+                                                    </div>
+                                                )
+                                            )}
+                                            
+                                            {/* Video History Grid */}
+                                            {videos.map((vid) => {
+                                                const vidDim = vid.dimensions || 'Widescreen (16:9)';
+                                                return (
+                                                    <div key={vid.id} className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                        <VideoPreview 
+                                                            code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
+                                                            isGenerating={isThinking && editingVideo?.id === vid.id}
+                                                            width={
+                                                                vidDim.includes("(9:16)") ? 1080 : 
+                                                                vidDim.includes("(1:1)") ? 1080 : 1920
+                                                            }
+                                                            height={
+                                                                vidDim.includes("(9:16)") ? 1920 : 
+                                                                vidDim.includes("(1:1)") ? 1080 : 1080
+                                                            }
+                                                            duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
+                                                            assets={{
+                                                                logoUrl: brandData?.logo_url,
+                                                                userImages: vid.assets || []
+                                                            }}
+                                                        />
+                                                        <div className="absolute top-2 left-2 max-w-[calc(100%-140px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
+                                                            {vid.prompt}
+                                                        </div>
+                                                        
+                                                        <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                            <div className="relative group/tooltip">
+                                                                <button
+                                                                    onClick={() => {
+                                                                        alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
+                                                                    }}
+                                                                    className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-md transition-colors"
+                                                                >
+                                                                    <Download className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                    download MP4
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="relative group/tooltip">
+                                                                <button
+                                                                    onClick={() => {
+                                                                        setEditingVideo(vid);
+                                                                        setSelectedDuration(vid.duration || 300);
+                                                                        setInput(vid.prompt);
+                                                                    }}
+                                                                    className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-md transition-all"
+                                                                >
+                                                                    <Sparkles className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                    refine video
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="relative group/tooltip">
+                                                                <button
+                                                                    onClick={() => {
+                                                                        setVideoToDelete(vid.id);
+                                                                        setIsDeleteVideoModalOpen(true);
+                                                                    }}
+                                                                    className="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-md transition-colors"
+                                                                >
+                                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                                </button>
+                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize tracking-wider">
+                                                                    delete
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     )}
                                     {(videos.length > 0 || isThinking) && (
-                                        <div className="col-span-1 xl:col-span-2 h-[150px]" aria-hidden="true" />
+                                        <div className="h-[150px] w-full" aria-hidden="true" />
                                     )}
                                 </div>
                             ) : (

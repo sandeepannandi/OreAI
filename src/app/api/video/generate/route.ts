@@ -6,15 +6,16 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration } = body;
+        const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration, dimensions } = body;
         const finalDuration = duration || 300;
+        const targetDimension = dimensions || "Widescreen (16:9)";
 
         if (!process.env.GROQ_API_KEY) {
             console.error("GROQ_API_KEY is not defined");
             return NextResponse.json({ error: "Groq API key not configured" }, { status: 500 });
         }
 
-        console.log("Generating video with prompt:", prompt);
+        console.log("Generating video with prompt:", prompt, "at dimension:", targetDimension);
         if (referenceCode) console.log("Refinement mode active");
         console.log("Brand context:", brandData?.site_title || brandData?.title);
 
@@ -85,6 +86,14 @@ You are a Remotion Video Engine. Output ONLY high-fidelity React code.
 - NO CONVERSATION. NO MARKDOWN FENCES in final payload. START with imports.
 - USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
 - FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
+
+## TARGET DIMENSIONS
+- Aspect Ratio: ${targetDimension}
+- Layout: ${
+    targetDimension.includes("9:16") ? "VERTICAL (Mobile Layout). Optimize for portrait viewing. Center elements vertically and use larger typography." :
+    targetDimension.includes("1:1") ? "SQUARE. Balanced, centered composition." :
+    "WIDESCREEN (16:9). Use full horizontal cinematic space."
+}
 
 ## CONTEXT
 - Brand: ${brandData?.site_title || "Modern"} | ${brandData?.tagline || ""}

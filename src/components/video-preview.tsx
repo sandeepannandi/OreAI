@@ -133,9 +133,6 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         return (
             <div className="relative w-full h-full overflow-hidden rounded-xl border border-[#222] bg-[#0a0a0a]">
                 <GridLoadingArea dimension="Landscape (16:9)" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 z-50">
-                    <p className="font-archivo text-sm text-[#888] mt-24">Preparing your video preview...</p>
-                </div>
             </div>
         );
     }
