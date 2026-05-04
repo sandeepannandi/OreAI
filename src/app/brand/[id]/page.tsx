@@ -1317,12 +1317,18 @@ export default function BrandDashboardPage() {
                                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full max-w-7xl mx-auto">
                                     {/* Currently streaming video (only for NEW generations) */}
                                     {isThinking && !editingVideo && (
-                                        <div className="aspect-video w-full">
+                                        <div className={`w-full ${selectedDimension.includes("9:16") ? 'aspect-[9/16] max-w-[400px] mx-auto' : selectedDimension.includes("1:1") ? 'aspect-square max-w-[600px] mx-auto' : 'aspect-video'}`}>
                                             <VideoPreview 
                                                 code={videoCode || ""} 
                                                 isGenerating={true}
-                                                width={selectedResolution === "4K" ? 3840 : 1920}
-                                                height={selectedResolution === "4K" ? 2160 : 1080}
+                                                width={
+                                                    selectedDimension.includes("(9:16)") ? 1080 : 
+                                                    selectedDimension.includes("(1:1)") ? 1080 : 1920
+                                                }
+                                                height={
+                                                    selectedDimension.includes("(9:16)") ? 1920 : 
+                                                    selectedDimension.includes("(1:1)") ? 1080 : 1080
+                                                }
                                                 duration={selectedDuration}
                                             />
                                         </div>
@@ -1330,12 +1336,18 @@ export default function BrandDashboardPage() {
                                     
                                     {/* Video History Grid */}
                                     {videos.map((vid) => (
-                                        <div key={vid.id} className="aspect-video w-full group relative">
+                                        <div key={vid.id} className={`w-full group relative ${selectedDimension.includes("9:16") ? 'aspect-[9/16] max-w-[400px] mx-auto' : selectedDimension.includes("1:1") ? 'aspect-square max-w-[600px] mx-auto' : 'aspect-video'}`}>
                                             <VideoPreview 
                                                 code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
                                                 isGenerating={isThinking && editingVideo?.id === vid.id}
-                                                width={selectedResolution === "4K" ? 3840 : 1920}
-                                                height={selectedResolution === "4K" ? 2160 : 1080}
+                                                width={
+                                                    selectedDimension.includes("(9:16)") ? 1080 : 
+                                                    selectedDimension.includes("(1:1)") ? 1080 : 1920
+                                                }
+                                                height={
+                                                    selectedDimension.includes("(9:16)") ? 1920 : 
+                                                    selectedDimension.includes("(1:1)") ? 1080 : 1080
+                                                }
                                                 duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
                                                 assets={{
                                                     logoUrl: brandData?.logo_url,
@@ -1993,7 +2005,16 @@ export default function BrandDashboardPage() {
                                         {/* Video Mode Toggle */}
                                         <button
                                             type="button"
-                                            onClick={() => setIsVideoMode(!isVideoMode)}
+                                            onClick={() => {
+                                                const nextMode = !isVideoMode;
+                                                setIsVideoMode(nextMode);
+                                                if (nextMode) {
+                                                    const videoOptions = ["Widescreen (16:9)", "Mobile (9:16)", "Square (1:1)"];
+                                                    if (!videoOptions.includes(selectedDimension)) {
+                                                        setSelectedDimension("Widescreen (16:9)");
+                                                    }
+                                                }
+                                            }}
                                             className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${isVideoMode ? "text-[#C68E17] bg-[#1a1a1a]" : "text-[#aaa] hover:bg-[#1a1a1a]"}`}
                                         >
                                             <Video className="w-3.5 h-3.5" />
@@ -2057,23 +2078,45 @@ export default function BrandDashboardPage() {
                                         )}
 
                                         {/* Dimension Selector */}
-                                        {!isVideoMode && (
-                                            <div className="relative" ref={dimensionRef}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDimensionOpen((prev) => !prev)}
-                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
-                                                    aria-haspopup="listbox"
-                                                    aria-expanded={dimensionOpen}
-                                                >
-                                                    <Move className="w-3.5 h-3.5" />
-                                                    <span>{selectedDimension}</span>
-                                                    <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
-                                                </button>
-                                                {dimensionOpen && (
-                                                    <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
-                                                        <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
-                                                            {[
+                                        <div className="relative" ref={dimensionRef}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setDimensionOpen((prev) => !prev)}
+                                                className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                aria-haspopup="listbox"
+                                                aria-expanded={dimensionOpen}
+                                            >
+                                                <Move className="w-3.5 h-3.5" />
+                                                <span>{selectedDimension}</span>
+                                                <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
+                                            </button>
+                                            {dimensionOpen && (
+                                                <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                                                    <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                                                        {isVideoMode ? (
+                                                            [
+                                                                { label: "Widescreen (16:9)", credits: "1 credit" },
+                                                                { label: "Mobile (9:16)", credits: "1 credit" },
+                                                                { label: "Square (1:1)", credits: "1 credit" },
+                                                            ].map((item) => (
+                                                                <button
+                                                                    key={item.label}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setSelectedDimension(item.label);
+                                                                        setDimensionOpen(false);
+                                                                    }}
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                        }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedDimension === item.label}
+                                                                >
+                                                                    <span className="font-medium">{item.label}</span>
+                                                                    <span className="text-[11px] text-[#666]">{item.credits}</span>
+                                                                </button>
+                                                            ))
+                                                        ) : (
+                                                            [
                                                                 { label: "Square (1:1)", credits: "1 credit" },
                                                                 { label: "Portrait (2:3)", credits: "1 credit" },
                                                                 { label: "Portrait (3:4)", credits: "1 credit" },
@@ -2101,12 +2144,12 @@ export default function BrandDashboardPage() {
                                                                     <span className="font-medium">{item.label}</span>
                                                                     <span className="text-[11px] text-[#666]">{item.credits}</span>
                                                                 </button>
-                                                            ))}
-                                                        </div>
+                                                            ))
+                                                        )}
                                                     </div>
-                                                )}
-                                            </div>
-                                        )}
+                                                </div>
+                                            )}
+                                        </div>
                                         <button
                                             type="submit"
                                             className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15px_rgba(198,142,23,0.3)] group"
