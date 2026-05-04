@@ -801,6 +801,11 @@ export default function BrandDashboardPage() {
         }
     };
 
+    const handleSignOut = async () => {
+        await supabaseClient.auth.signOut();
+        window.location.href = "/";
+    };
+
     const indexBrandData = async (brandId: string, payload: any) => {
         console.log("Triggering semantic indexing for brand:", brandId);
         try {
@@ -1302,6 +1307,7 @@ export default function BrandDashboardPage() {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={handleSignOut}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
                                                 <LogOut className="w-4 h-4" /> Sign Out

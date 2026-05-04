@@ -87,14 +87,22 @@ export default function Home() {
     const fetchSession = async () => {
       const { data } = await supabaseClient.auth.getSession();
       if (!active) return;
+      setIsAuthed(!!data.session);
       if (data.session) {
-        setIsAuthed(true);
         setIsModalOpen(false);
       }
     };
     void fetchSession();
+
+    // Listen for auth state changes
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setIsAuthed(!!session);
+    });
+
     return () => {
       active = false;
+      subscription.unsubscribe();
     };
   }, []);
 

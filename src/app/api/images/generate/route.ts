@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
 import { supabaseClient } from "@/lib/supabaseClient";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
     try {
+        const supabase = await createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
         const body = await req.json();
         const { prompt, brandData, dimensions, resolution, assets, isRegeneration } = body;
 
