@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { VideoPreview } from '@/components/video-preview';
+import { driver } from "driver.js";
+import "driver.js/dist/driver.css";
 import { 
     Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, 
     Lightbulb, BarChart3, Hash, FileText, Megaphone, 
@@ -180,6 +182,80 @@ export default function BrandDashboardPage() {
             setShowWalkthrough(true);
         }
     }, [brandData, searchParams]);
+
+    // Driver.js Walkthrough Trigger
+    useEffect(() => {
+        if (!authChecking && workspaces.length > 0) {
+            const hasSeenWorkspaceTour = localStorage.getItem("ore_workspace_tour_seen_v6");
+            if (!hasSeenWorkspaceTour) {
+                const workspaceTarget = document.getElementById("workspace-selector");
+                if (workspaceTarget) {
+                    const driverObj = driver({
+                        stagePadding: 4,
+                        showProgress: true,
+                        progressText: '{{current}} / {{total}}',
+                        allowClose: false,
+                        popoverClass: "driverjs-theme-dark",
+                        nextBtnText: 'Next',
+                        prevBtnText: 'Previous',
+                        doneBtnText: 'Done',
+                        showButtons: ['next', 'previous'],
+                        steps: [
+                            {
+                                element: '#workspace-selector',
+                                popover: { title: 'Manage Your Workspaces', description: 'Manage or delete your brand workspaces.', side: "bottom", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-library',
+                                popover: { title: 'Brand Library', description: 'Access all your uploaded assets here.', side: "right", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-consult',
+                                popover: { title: 'Consult with your brand', description: 'Start a consultation chat with Ore AI.', side: "bottom", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-add-assets',
+                                popover: { title: 'Add Assets', description: 'Upload reference images for generation.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-ideas',
+                                popover: { title: 'Ideas', description: 'Get inspiration for your brand assets.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-curated',
+                                popover: { title: 'Curated Aesthetics', description: 'Apply ready-to-use premium aesthetic styles.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-ad-library',
+                                popover: { title: 'Ad Library', description: 'Browse several advertisements to recreate.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-video-mode',
+                                popover: { title: 'Video Mode', description: 'Toggle between image and video generation.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-quality',
+                                popover: { title: 'Quality', description: 'Choose the resolution for your generated visuals.', side: "top", align: 'start' }
+                            },
+                            {
+                                element: '#walkthrough-dimensions',
+                                popover: { title: 'Dimensions', description: 'Select the aspect ratio for your assets.', side: "top", align: 'end' }
+                            }
+                        ],
+                        onDestroyStarted: () => {
+                            localStorage.setItem("ore_workspace_tour_seen_v6", "true");
+                            driverObj.destroy();
+                        }
+                    });
+                    
+                    // Small timeout to let UI render properly
+                    setTimeout(() => {
+                        driverObj.drive();
+                    }, 500);
+                }
+            }
+        }
+    }, [authChecking, workspaces]);
 
     useEffect(() => {
         if (!isProfileOpen) return;
@@ -1002,7 +1078,7 @@ export default function BrandDashboardPage() {
                                             <span>{brandData.site_url?.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
                                             <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
                                         </a>
-                                        <div className="relative group/library" ref={libraryRef}>
+                                        <div className="relative group/library" ref={libraryRef} id="walkthrough-library">
                                             <button
                                                 onClick={() => setIsLibraryOpen(!isLibraryOpen)}
                                                 className={`p-1.5 rounded-md transition-colors ${isLibraryOpen ? 'bg-[#1a1a1a] text-white' : 'hover:bg-[#1a1a1a] hover:text-white'
@@ -1177,7 +1253,7 @@ export default function BrandDashboardPage() {
                 {/* Top Bar */}
                 {!isExtracting && (
                     <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-4" id="workspace-selector">
                             {/* Workspace Selector */}
                             {workspaces.length > 0 && (
                                 <div className="relative" ref={workspaceRef}>
@@ -1256,6 +1332,7 @@ export default function BrandDashboardPage() {
                                 </div>
                             </button>
                             <button
+                                id="walkthrough-consult"
                                 type="button"
                                 onClick={() => setIsConsultOpen(true)}
                                 className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
@@ -1940,7 +2017,7 @@ export default function BrandDashboardPage() {
                                                 ))}
 
                                                 {selectedImages.length < 3 && (
-                                                    <div className="relative group">
+                                                    <div className="relative group" id="walkthrough-add-assets">
                                                         <button
                                                             type="button"
                                                             onClick={() => fileInputRef.current?.click()}
@@ -1956,7 +2033,7 @@ export default function BrandDashboardPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="relative group">
+                                        <div className="relative group" id="walkthrough-ideas">
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -1972,7 +2049,7 @@ export default function BrandDashboardPage() {
                                                 Ideas
                                             </div>
                                         </div>
-                                        <div className="relative group">
+                                        <div className="relative group" id="walkthrough-curated">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsCuratedOpen(true)}
@@ -1985,7 +2062,7 @@ export default function BrandDashboardPage() {
                                                 Curated Aesthetics
                                             </div>
                                         </div>
-                                        <div className="relative group">
+                                        <div className="relative group" id="walkthrough-ad-library">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsAdLibraryOpen(true)}
@@ -2048,6 +2125,7 @@ export default function BrandDashboardPage() {
                                         )}
                                         {/* Video Mode Toggle */}
                                         <button
+                                            id="walkthrough-video-mode"
                                             type="button"
                                             onClick={() => {
                                                 const nextMode = !isVideoMode;
@@ -2067,7 +2145,7 @@ export default function BrandDashboardPage() {
 
                                         {/* Resolution Selector */}
                                         {!isVideoMode && (
-                                            <div className="relative" ref={resolutionRef}>
+                                            <div className="relative" ref={resolutionRef} id="walkthrough-quality">
                                                 <button
                                                     type="button"
                                                     onClick={() => setResolutionOpen((prev) => !prev)}
@@ -2122,7 +2200,7 @@ export default function BrandDashboardPage() {
                                         )}
 
                                         {/* Dimension Selector */}
-                                        <div className="relative" ref={dimensionRef}>
+                                        <div className="relative" ref={dimensionRef} id="walkthrough-dimensions">
                                             <button
                                                 type="button"
                                                 onClick={() => setDimensionOpen((prev) => !prev)}

@@ -221,3 +221,70 @@ a {
 .custom-scrollbar-light::-webkit-scrollbar-thumb:hover {
   background: #b07d14;
 }
+
+/* Custom Driver.js Dark Theme */
+.driverjs-theme-dark.driver-popover {
+  background-color: #1a1a1a;
+  color: #fff;
+  border: 1px solid #272727;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+  padding: 18px;
+  min-width: 320px;
+}
+
+
+.driverjs-theme-dark .driver-popover-title {
+  font-size: 15px;
+  font-family: var(--font-archivo), sans-serif;
+  color: #fff;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.driverjs-theme-dark .driver-popover-description {
+  font-size: 12px;
+  font-family: var(--font-archivo), sans-serif;
+  color: #999;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.driverjs-theme-dark .driver-popover-progress-text {
+  color: #888;
+  font-size: 13px;
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 500;
+}
+.driverjs-theme-dark .driver-popover-arrow {
+  /* Arrow Base */
+}
+.driverjs-theme-dark[data-side="bottom"] .driver-popover-arrow { border-bottom-color: #1a1a1a !important; }
+.driverjs-theme-dark[data-side="top"] .driver-popover-arrow { border-top-color: #1a1a1a !important; }
+.driverjs-theme-dark[data-side="left"] .driver-popover-arrow { border-left-color: #1a1a1a !important; }
+.driverjs-theme-dark[data-side="right"] .driver-popover-arrow { border-right-color: #1a1a1a !important; }
+
+.driverjs-theme-dark .driver-popover-footer {
+  margin-top: 14px;
+}
+.driverjs-theme-dark button.driver-popover-next-btn,
+.driverjs-theme-dark button.driver-popover-prev-btn {
+  background-color: #222 !important;
+  color: #fff !important;
+  border: 1px solid #333 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  padding: 8px 16px !important;
+  text-shadow: none !important;
+  cursor: pointer !important;
+}
+.driverjs-theme-dark button.driver-popover-next-btn:hover:not(.driver-popover-btn-disabled),
+.driverjs-theme-dark button.driver-popover-prev-btn:hover:not(.driver-popover-btn-disabled) {
+  background-color: #333 !important;
+}
+.driverjs-theme-dark button.driver-popover-btn-disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+}
+.driverjs-theme-dark button.driver-popover-close-btn {
+  display: none !important;
+}
