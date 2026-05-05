@@ -185,8 +185,9 @@ export default function BrandDashboardPage() {
 
     // Driver.js Walkthrough Trigger
     useEffect(() => {
-        if (!authChecking && workspaces.length > 0) {
-            const hasSeenWorkspaceTour = localStorage.getItem("ore_workspace_tour_seen_v10");
+        const isFirstExtraction = searchParams?.get("new") === "true";
+        if (!authChecking && workspaces.length === 1 && isFirstExtraction) {
+            const hasSeenWorkspaceTour = localStorage.getItem("ore_walkthrough_final_completed");
             if (!hasSeenWorkspaceTour) {
                 const workspaceTarget = document.getElementById("workspace-selector");
                 if (workspaceTarget) {
@@ -256,7 +257,7 @@ export default function BrandDashboardPage() {
                             }
                         ],
                         onDestroyStarted: () => {
-                            localStorage.setItem("ore_workspace_tour_seen_v10", "true");
+                            localStorage.setItem("ore_walkthrough_final_completed", "true");
                             driverObj.destroy();
                         }
                     });
