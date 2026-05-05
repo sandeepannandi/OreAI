@@ -8,72 +8,11 @@ type AdLibraryModalProps = {
     open: boolean;
     onClose: () => void;
     onSelectAd?: (prompt: string, imageUrl: string) => void;
+    brandName?: string;
 };
 
-const adTemplates = [
-    {
-        title: "Q1 got you feeling stuck?",
-        brand: "HubSpot",
-        category: "Software",
-        theme: "Dark Green Minimal",
-        prompt: "A modern software advertisement with a dark green background (#0B3A32). Bold, clean white serif typography reading 'Q1 got you feeling stuck?'. A bright orange prominent call-to-action button saying 'Download Now' at the bottom left. Minimalist, professional, B2B aesthetic.",
-        gradient: "bg-gradient-to-br from-[#0B3A32] to-[#0A2E28]",
-        textPrimary: "text-white",
-        tag: "B2B Marketing"
-    },
-    {
-        title: "Complete Course For Work",
-        brand: "Udemy",
-        category: "Education",
-        theme: "Corporate Blue Gradient",
-        prompt: "An educational platform advertisement featuring a sleek corporate aesthetic. Top half is clean white with bold black serif headline. Bottom half features a surreal, luminous 3D glass icon floating over a stylized horizon with a subtle blue and cyan gradient sky. 'Start Course' button in stark black.",
-        gradient: "bg-gradient-to-b from-white to-[#0c5989]",
-        textPrimary: "text-black",
-        tag: "E-Learning"
-    },
-    {
-        title: "Organize Everything.",
-        brand: "Notion",
-        category: "Software",
-        theme: "Bold Yellow",
-        prompt: "A striking, highly legible software ad with a solid vibrant yellow background. The central focal point is a bold, heavyweight sans-serif typography stating 'Organize Everything.' accompanied by a simple, recognizable 3D cube logo at the top. The design feels friendly, structured, and modern.",
-        gradient: "bg-[#F7B91B]",
-        textPrimary: "text-black",
-        tag: "Productivity"
-    },
-    {
-        title: "Experience Reality.",
-        brand: "Oculus",
-        category: "Electronics",
-        theme: "Neon Metaverse",
-        prompt: "A futuristic electronics advertisement. A dark, moody background featuring horizontal, glowing neon scanlines in vibrant magenta and toxic green. A sleek white 3D geometric logo sits dead center. The aesthetic is extremely cyber, immersive, and high-tech.",
-        gradient: "bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900 via-black to-black",
-        textPrimary: "text-white",
-        tag: "Hardware"
-    },
-    {
-        title: "Just Move.",
-        brand: "Nike",
-        category: "Apparel",
-        theme: "High Contrast Grayscale",
-        prompt: "A gritty, high-contrast black and white athletic wear advertisement. Extreme light and shadow emphasizing motion. A bold, capitalized sans-serif phrase dominates the composition. Raw, intense, and motivational aesthetic with subtle film grain.",
-        gradient: "bg-neutral-900",
-        textPrimary: "text-white",
-        tag: "Sports"
-    },
-    {
-        title: "Taste the Future.",
-        brand: "Oatly",
-        category: "F&B",
-        theme: "Quirky Typographic",
-        prompt: "A playful food & beverage ad featuring a muted pastel background (soft pink or oat color). The entire ad is driven by offbeat, chunky, hand-drawn typography that looks slightly imperfect and organic. The design is approachable, sustainable, and distinctly un-corporate.",
-        gradient: "bg-[#F3E5D8]",
-        textPrimary: "text-[#3D3B39]",
-        tag: "Consumer Goods"
-    }
-];
 
-const categories = ["All", "Software", "Electronics", "Education", "Automotive", "More"];
+const categories = ["All", "Software", "Electronics", "Education", "Automotive", "Activewear", "More"];
 
 const moreCategories = [
     "Beauty", "Beverage", "Construction", "Fashion", "Finance", 
@@ -174,19 +113,59 @@ const educationImages = [
     "974996378375874.webp"
 ];
 
+const automotiveImages = [
+    "1155915103269654.webp", "1166040062116554.webp", "1176478694216738.webp", "1177868374462066.webp", "1209697807854984.webp",
+    "1215073887454465.webp", "1218978070018617.webp", "1225303089807406.webp", "1248917903863935.webp", "1253053103636169.webp",
+    "1258189352924867.webp", "1263409228942832.webp", "1264836358922181.webp", "1272009898132736.webp", "1273401247969539.webp",
+    "1282242563787770.webp", "1294382495893336.webp", "1343627574252548.webp", "1352952393520050.webp", "1364625665514758.webp",
+    "1407193107401930.webp", "1422967812635816.webp", "1425714985354940.webp", "1455018049390025.webp", "1455853502774324.webp",
+    "1464601538381903.webp", "1471902331196523.webp", "1513609303082649.webp", "1515491346219910.webp", "1518523332550106.webp",
+    "1527583124995908.webp", "1537821564090532.webp", "1555810912156627.webp", "1560994045184960.webp", "1585008379417742.webp",
+    "1601303884451389.webp", "1613937366588225.webp", "1615456349467528.webp", "1622911718901549.webp", "1626190305073803.webp",
+    "1630987231596560.webp", "1649452866052996.webp", "1652544502566935.webp", "1659254671744966.webp", "1664746934953955.webp",
+    "1674110490256703.webp", "1694749298573601.webp", "1703827354306892.webp", "1814930649224938.webp", "1820502178615953.webp",
+    "1833843073976856.webp", "1841778986699676.webp", "1853768275316932.webp", "1890585934902536.webp", "1903518073604988.webp",
+    "1956728844925923.webp", "1963012638428311.webp", "1979939772920545.webp", "2008138073448905.webp", "2123872941773238.webp",
+    "2129126081157476.webp", "2143010322902732.webp", "2145451592870849.webp", "2186309455242260.webp", "2305279783318825.webp",
+    "2350841432061529.webp", "2362282837547293.webp", "2466045150481195.webp", "26076251695304921.webp", "26180430654931904.webp",
+    "26350552794635450.webp", "26708336268756351.webp", "2757112761296570.webp", "2868252436678727.webp", "33685855624394696.webp",
+    "3497308713743535.webp", "3585154714952651.webp", "3749846081816909.webp", "3781880951944293.webp", "3953092544834299.webp",
+    "4182745062039383.webp", "4217824295200067.webp", "4232093660377565.webp", "4488342391487325.webp", "4831567537070141.webp",
+    "648024425064740.webp", "757860713584994.webp", "772160729285818.webp", "777618764804245.webp", "777853234870467.webp",
+    "796403096322156.webp", "801506716256112.webp", "829857700125683.webp", "849875404289678.webp", "869357636129687.webp",
+    "874143345216745.webp", "876756605125626.webp", "879707415066800.webp", "888045900259909.webp", "891551350576516.webp",
+    "893451936950801.webp", "896270836604104.webp", "897460286388820.webp", "898015682655215.webp", "899973272938722.webp",
+    "900634862696451.webp", "900768706105060.webp", "904233685677711.webp", "907467681987891.webp", "907915472405103.webp",
+    "917220631471640.webp", "917916707685154.webp", "924409570452475.webp", "927073626734371.webp", "927323576717216.webp",
+    "929573733163597.webp", "959423113434114.webp", "964993582859692.webp", "973519311667908.webp", "987471624248387.webp"
+];
+
+
 const allMixedImages = [
-    ...softwareImages.map(img => ({ name: img, category: 'software' })),
-    ...electronicsImages.map(img => ({ name: img, category: 'electronics' })),
-    ...educationImages.map(img => ({ name: img, category: 'education' }))
+    ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
+    ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
+    ...educationImages.map((img: string) => ({ name: img, category: 'education' as const })),
+    ...automotiveImages.map((img: string) => ({ name: img, category: 'automotive' as const }))
 ].sort(() => 0.5 - Math.random());
 
-export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryModalProps) {
+export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
     const [activeCategory, setActiveCategory] = useState("All");
     const [isMoreOpen, setIsMoreOpen] = useState(false);
 
-    const filteredAds = activeCategory === "All" 
-        ? adTemplates 
-        : adTemplates.filter(ad => ad.category === activeCategory);
+
+    const getPrompt = (category: string) => {
+        const basePrompts: Record<string, string> = {
+            Software: "A premium B2B software advertisement featuring clean UI elements and bold typography.",
+            Electronics: "A high-tech electronics advertisement featuring cutting-edge design and sleek product shots.",
+            Education: "A comprehensive educational advertisement featuring modern learning visuals and approachable design.",
+            Automotive: "A high-performance automotive advertisement featuring sleek vehicle shots and dynamic lighting.",
+            Activewear: "A high-performance activewear advertisement featuring clean UI elements and bold typography."
+        };
+        const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
+        
+        const name = brandName || "my brand";
+        return `${base} but using the brand details and aesthetic of ${name}.`;
+    };
 
     return (
         <div
@@ -275,11 +254,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
 
                 {/* Grid Content */}
                 <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 space-y-3">
+
                     {/* All (Mixed) Images */}
                     {activeCategory === "All" && allMixedImages.map((img, index) => (
                         <div 
                             key={`all-${index}`}
-                            onClick={() => onSelectAd?.(`A premium ${img.category} advertisement featuring clean UI elements and bold typography.`, `/uploads/${img.category}/${img.name}`)}
+                            onClick={() => onSelectAd?.(getPrompt(img.category), `/uploads/${img.category}/${img.name}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
                             <img 
@@ -300,7 +280,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                     {activeCategory === "Software" && softwareImages.map((imgName, index) => (
                         <div 
                             key={`soft-${index}`}
-                            onClick={() => onSelectAd?.("A premium B2B software advertisement featuring clean UI elements and bold typography.", `/uploads/software/${imgName}`)}
+                            onClick={() => onSelectAd?.(getPrompt("Software"), `/uploads/software/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
                             <img 
@@ -321,7 +301,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                     {activeCategory === "Electronics" && electronicsImages.map((imgName, index) => (
                         <div 
                             key={`elec-${index}`}
-                            onClick={() => onSelectAd?.("A high-tech electronics advertisement featuring cutting-edge design and sleek product shots.", `/uploads/electronics/${imgName}`)}
+                            onClick={() => onSelectAd?.(getPrompt("Electronics"), `/uploads/electronics/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
                             <img 
@@ -342,12 +322,33 @@ export default function AdLibraryModal({ open, onClose, onSelectAd }: AdLibraryM
                     {activeCategory === "Education" && educationImages.map((imgName, index) => (
                         <div 
                             key={`edu-${index}`}
-                            onClick={() => onSelectAd?.("A comprehensive educational advertisement featuring modern learning visuals and approachable design.", `/uploads/education/${imgName}`)}
+                            onClick={() => onSelectAd?.(getPrompt("Education"), `/uploads/education/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
                             <img 
                                 src={`/uploads/education/${imgName}`} 
                                 alt={`Education Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Automotive Images */}
+                    {activeCategory === "Automotive" && automotiveImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`auto-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Automotive"), `/uploads/automotive/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/automotive/${imgName}`} 
+                                alt={`Automotive Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
