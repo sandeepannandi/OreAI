@@ -186,7 +186,7 @@ export default function BrandDashboardPage() {
     // Driver.js Walkthrough Trigger
     useEffect(() => {
         if (!authChecking && workspaces.length > 0) {
-            const hasSeenWorkspaceTour = localStorage.getItem("ore_workspace_tour_seen_v6");
+            const hasSeenWorkspaceTour = localStorage.getItem("ore_workspace_tour_seen_v10");
             if (!hasSeenWorkspaceTour) {
                 const workspaceTarget = document.getElementById("workspace-selector");
                 if (workspaceTarget) {
@@ -200,6 +200,19 @@ export default function BrandDashboardPage() {
                         prevBtnText: 'Previous',
                         doneBtnText: 'Done',
                         showButtons: ['next', 'previous'],
+                        onPopoverRender: (popover: any) => {
+                            const popoverEl = popover.wrapper || popover;
+                            if (popoverEl && !popoverEl.querySelector('.custom-driver-close')) {
+                                const closeBtn = document.createElement('button');
+                                closeBtn.className = 'custom-driver-close absolute top-3 right-3 text-[#555] hover:text-white transition-colors flex items-center justify-center p-1 cursor-pointer z-[100]';
+                                closeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+                                closeBtn.onclick = (e) => {
+                                    e.preventDefault();
+                                    driverObj.destroy();
+                                };
+                                popoverEl.appendChild(closeBtn);
+                            }
+                        },
                         steps: [
                             {
                                 element: '#workspace-selector',
@@ -243,7 +256,7 @@ export default function BrandDashboardPage() {
                             }
                         ],
                         onDestroyStarted: () => {
-                            localStorage.setItem("ore_workspace_tour_seen_v6", "true");
+                            localStorage.setItem("ore_workspace_tour_seen_v10", "true");
                             driverObj.destroy();
                         }
                     });

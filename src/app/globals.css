@@ -286,5 +286,17 @@ a {
   cursor: not-allowed !important;
 }
 .driverjs-theme-dark button.driver-popover-close-btn {
-  display: none !important;
+  color: #888 !important;
+  font-size: 18px !important;
+  top: 14px !important;
+  right: 14px !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  line-height: 1 !important;
+  transition: color 0.2s;
+}
+.driverjs-theme-dark button.driver-popover-close-btn:hover {
+  color: #fff !important;
 }
