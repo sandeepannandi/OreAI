@@ -2364,6 +2364,8 @@ export default function BrandDashboardPage() {
                 onClose={() => setIsUsageOpen(false)}
                 credits={credits}
                 maxCredits={10}
+                imagesCount={images.length}
+                maxImages={100}
             />
             
             <CreateNewModal

@@ -8,9 +8,18 @@ interface UsageModalProps {
     onClose: () => void;
     credits: number;
     maxCredits?: number;
+    imagesCount?: number;
+    maxImages?: number;
 }
 
-export default function UsageModal({ isOpen, onClose, credits, maxCredits = 100 }: UsageModalProps) {
+export default function UsageModal({ 
+    isOpen, 
+    onClose, 
+    credits, 
+    maxCredits = 100,
+    imagesCount = 5,
+    maxImages = 100
+}: UsageModalProps) {
     const [isRendered, setIsRendered] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
 
@@ -28,7 +37,9 @@ export default function UsageModal({ isOpen, onClose, credits, maxCredits = 100 
     if (!isRendered) return null;
 
     const usedCredits = maxCredits - credits;
-    const usagePercentage = Math.min(100, Math.max(0, (usedCredits / maxCredits) * 100));
+    const creditUsagePercentage = Math.min(100, Math.max(0, (usedCredits / maxCredits) * 100));
+    
+    const imageUsagePercentage = Math.min(100, Math.max(0, (imagesCount / maxImages) * 100));
 
     return (
         <div
@@ -60,14 +71,14 @@ export default function UsageModal({ isOpen, onClose, credits, maxCredits = 100 
                             </h2>
                         </div>
                         <p className="font-archivo text-sm text-[#888]">
-                            Monitor your credit consumption across images and videos.
+                            Monitor your consumption across credits and assets.
                         </p>
                     </div>
                 </div>
 
                 {/* Content */}
                 <div className="space-y-8">
-                    {/* Progress Bar & Primary Stats */}
+                    {/* Credits Progress */}
                     <div>
                         <div className="flex items-end justify-between mb-3">
                             <div>
@@ -82,7 +93,27 @@ export default function UsageModal({ isOpen, onClose, credits, maxCredits = 100 
                         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div 
                                 className="h-full bg-[#CC9933] transition-all duration-1000 ease-out rounded-full"
-                                style={{ width: `${usagePercentage}%` }}
+                                style={{ width: `${creditUsagePercentage}%` }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Images Progress */}
+                    <div>
+                        <div className="flex items-end justify-between mb-3">
+                            <div>
+                                <span className="text-3xl font-archivo font-bold text-black">{maxImages - imagesCount}</span>
+                                <span className="text-sm font-archivo text-[#666] ml-2">images remaining</span>
+                            </div>
+                            <div className="text-sm font-archivo font-medium text-[#444]">
+                                {imagesCount} / {maxImages} generated
+                            </div>
+                        </div>
+                        
+                        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                                className="h-full bg-black transition-all duration-1000 delay-300 ease-out rounded-full"
+                                style={{ width: `${imageUsagePercentage}%` }}
                             />
                         </div>
                     </div>
@@ -93,9 +124,19 @@ export default function UsageModal({ isOpen, onClose, credits, maxCredits = 100 
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3 text-gray-700 text-sm font-archivo">
                                 <Zap className="w-4 h-4 text-black" />
-                                <span>Total Used</span>
+                                <span>Credits Used</span>
                             </div>
                             <span className="text-black text-sm font-semibold">{usedCredits} Credits</span>
+                        </div>
+
+                        <div className="h-[1px] w-full bg-gray-200" />
+
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3 text-gray-700 text-sm font-archivo">
+                                <ImageIcon className="w-4 h-4 text-black" />
+                                <span>Images Generated</span>
+                            </div>
+                            <span className="text-black text-sm font-semibold">{imagesCount} Images</span>
                         </div>
 
                         <div className="h-[1px] w-full bg-gray-200" />
