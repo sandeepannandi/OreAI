@@ -245,7 +245,7 @@ export default function BrandDashboardPage() {
                             },
                             {
                                 element: '#walkthrough-video-mode',
-                                popover: { title: 'Video Mode', description: 'Toggle between image and video generation.', side: "top", align: 'start' }
+                                popover: { title: 'Video Mode', description: 'Toggle video mode to generate videos using Remotion.', side: "top", align: 'start' }
                             },
                             {
                                 element: '#walkthrough-quality',
