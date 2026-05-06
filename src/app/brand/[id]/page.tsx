@@ -19,7 +19,8 @@ import {
     Edit3,
     Expand,
     SquarePen,
-    LayoutTemplate
+    LayoutTemplate,
+    ImageUpscale
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -36,6 +37,7 @@ import DeleteVideoModal from "../../deletevideomodal";
 import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "../../usagemodal";
 import AdLibraryModal from "../../adlibrarymodal";
+import ResizeModal from "../../resizemodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -113,13 +115,34 @@ export default function BrandDashboardPage() {
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
     const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
+    const [activeResizeId, setActiveResizeId] = useState<string | null>(null);
+    const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
+    const [resizingImages, setResizingImages] = useState<string[]>([]);
     
     const router = useRouter();
 
     const clearTimers = () => {
         timersRef.current.forEach(clearTimeout);
         timersRef.current = [];
+    };
+
+    const getAspectRatioFromDimensions = (dims?: string) => {
+        if (!dims) return "1:1";
+        const [w, h] = dims.split('x').map(Number);
+        if (!w || !h) return "1:1";
+        const ratio = w / h;
+        if (Math.abs(ratio - 1) < 0.1) return "1:1";
+        if (Math.abs(ratio - 1.33) < 0.1) return "4:3";
+        if (Math.abs(ratio - 0.75) < 0.1) return "3:4";
+        if (Math.abs(ratio - 1.77) < 0.1) return "16:9";
+        if (Math.abs(ratio - 0.56) < 0.1) return "9:16";
+        if (Math.abs(ratio - 1.5) < 0.1) return "3:2";
+        if (Math.abs(ratio - 0.66) < 0.1) return "2:3";
+        if (Math.abs(ratio - 0.8) < 0.1) return "4:5";
+        if (Math.abs(ratio - 1.25) < 0.1) return "5:4";
+        if (Math.abs(ratio - 2.33) < 0.1) return "21:9";
+        return "1:1";
     };
 
     useEffect(
@@ -362,6 +385,8 @@ export default function BrandDashboardPage() {
         return () => document.removeEventListener("mousedown", handler);
     }, [activeDownloadDropdown]);
 
+
+
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files) return;
@@ -425,7 +450,6 @@ export default function BrandDashboardPage() {
             } : i));
         } catch (err) {
             console.error("Regeneration error:", err);
-        } finally {
             setRegeneratingImages(prev => prev.filter(id => id !== img.id));
         }
     };
@@ -455,6 +479,46 @@ export default function BrandDashboardPage() {
         } catch (err) {
             console.error("Download error:", err);
         }
+    };
+
+    const handleGenerativeResize = async (img: any, ratio: string) => {
+        const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+        if (!cloudName) {
+            console.error("Cloudinary Cloud Name is not configured");
+            alert("Cloudinary Cloud Name is not configured in .env");
+            return;
+        }
+
+        setResizingImages(prev => [...prev, img.id]);
+        setActiveResizeId(null);
+
+        try {
+            // Cloudinary Fetch URL Pattern:
+            // https://res.cloudinary.com/[CLOUD_NAME]/image/fetch/ar_[ratio],c_pad,b_gen_fill/[ORIGINAL_URL]
+            // Note: We encode the URL to ensure special characters don't break the Cloudinary path
+            const cloudinaryUrl = `https://res.cloudinary.com/${cloudName}/image/fetch/ar_${ratio},c_pad,b_gen_fill/${encodeURIComponent(img.url)}`;
+
+            const { error } = await supabaseClient
+                .from("brand_images")
+                .update({ public_url: cloudinaryUrl, dimensions: ratio })
+                .eq("id", img.id);
+
+            if (error) throw error;
+
+            setImages(prev => prev.map(i => 
+                i.id === img.id ? { ...i, url: cloudinaryUrl, dimensions: ratio } : i
+            ));
+
+        } catch (err) {
+            console.error("Generative resize failed:", err);
+            alert("Generative resize failed. Please try again.");
+            setResizingImages(prev => prev.filter(id => id !== img.id));
+        }
+    };
+
+    const handleImageLoad = (id: string) => {
+        setResizingImages(prev => prev.filter(mid => mid !== id));
+        setRegeneratingImages(prev => prev.filter(mid => mid !== id));
     };
 
     const sendMessage = async () => {
@@ -1562,10 +1626,15 @@ export default function BrandDashboardPage() {
                                                  <GridLoadingArea dimension={selectedDimension} />
                                              )}
                                              {images.map((img) => (
-                                                 <div key={img.id} className="break-inside-avoid group relative rounded-lg bg-[#111] overflow-hidden transition-all duration-300 mb-4 border-none">
-                                                     <img src={img.url} alt={img.prompt} className="w-full h-auto object-cover transition-transform duration-500" />
+                                                 <div key={img.id} className={`break-inside-avoid group relative rounded-lg bg-[#111] transition-all duration-300 mb-4 border-none ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                     <img 
+                                                         src={img.url} 
+                                                         alt={img.prompt} 
+                                                         onLoad={() => handleImageLoad(img.id)}
+                                                         className="w-full h-auto object-cover transition-transform duration-500" 
+                                                     />
                                                      
-                                                     {regeneratingImages.includes(img.id) && (
+                                                     {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id)) && (
                                                          <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
                                                      )}
                                                      
@@ -1581,6 +1650,22 @@ export default function BrandDashboardPage() {
 
                                                      {/* Bottom Right Actions */}
                                                      <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                         <div className="relative">
+                                                             <div className="relative group/tooltip">
+                                                                 <button 
+                                                                     onClick={() => setActiveResizeId(activeResizeId === img.id ? null : img.id)}
+                                                                     className="p-1.5 rounded-md text-white transition-colors bg-pink-500 hover:bg-pink-600"
+                                                                 >
+                                                                     <ImageUpscale className="w-3.5 h-3.5" />
+                                                                 </button>
+                                                                 {!activeResizeId && (
+                                                                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         Resize
+                                                                     </div>
+                                                                 )}
+                                                             </div>
+                                                         </div>
+
                                                          <div className="relative group/tooltip">
                                                              <button 
                                                                  onClick={() => setSelectedImageForExpand(img.url)}
@@ -1672,6 +1757,16 @@ export default function BrandDashboardPage() {
                                                              </div>
                                                          </div>
                                                      </div>
+
+                                                     {activeResizeId === img.id && (
+                                                         <ResizeModal 
+                                                             isOpen={true}
+                                                             onClose={() => setActiveResizeId(null)}
+                                                             onResize={(ratio) => handleGenerativeResize(img, ratio)}
+                                                             imageUrl={img.url}
+                                                             currentRatio={getAspectRatioFromDimensions(img.dimensions || selectedDimension)}
+                                                         />
+                                                     )}
                                                  </div>
                                              ))}
                                          </div>
@@ -2396,6 +2491,7 @@ export default function BrandDashboardPage() {
                     setIsAdLibraryOpen(false);
                 }}
             />
+
 
             <DeleteWorkspaceModal
                 id={deleteModalId}
