@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { Images } from "lucide-react";
 import { useState } from "react";
 
@@ -71,15 +72,32 @@ export default function Pricing() {
         <section id="pricing" className="py-32 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
-                    <h2 className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6">
+                    <motion.h2 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6"
+                    >
                         Pricing
-                    </h2>
-                    <p className="font-archivo text-white/50 text-sm max-w-lg mx-auto">
+                    </motion.h2>
+                    <motion.p 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 }}
+                        className="font-archivo text-white/50 text-sm max-w-lg mx-auto"
+                    >
                         Simple, transparent pricing for every creator
-                    </p>
+                    </motion.p>
                 </div>
 
-                <div className="flex items-center justify-center mb-12">
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 }}
+                    className="flex items-center justify-center mb-12"
+                >
                     <div className="inline-flex rounded-2xl border border-white/10 bg-white/5 p-1 text-sm font-archivo">
                         <button
                             type="button"
@@ -105,12 +123,16 @@ export default function Pricing() {
                             </span>
                         </button>
                     </div>
-                </div>
+                </motion.div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                    {tiers.map((tier) => (
-                        <div
+                    {tiers.map((tier, index) => (
+                        <motion.div
                             key={`${billing}-${tier.name}`}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.1 * index }}
                             className={`relative flex h-full flex-col rounded-2xl border p-8 transition-all duration-300 bg-white/[0.02] hover:border-white/20 ${tier.badge ? "border-[#C68E17] shadow-[0_18px_40px_rgba(198,142,23,0.1)]" : "border-white/[0.08]"}`}
                         >
                             {tier.badge && (
@@ -159,12 +181,18 @@ export default function Pricing() {
                             >
                                 {tier.name === "Free" ? "Get Started" : "Upgrade Plan"}
                             </button>
-                        </div>
+                        </motion.div>
                     ))}
                 </div>
 
                 {/* Scale Plan Section */}
-                <div className="p-8 md:p-0 rounded-3xl border border-white/[0.08] bg-white/[0.02] flex flex-col md:flex-row gap-8 items-center hover:border-white/20 transition-all duration-300">
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.4 }}
+                    className="p-8 md:p-0 rounded-3xl border border-white/[0.08] bg-white/[0.02] flex flex-col md:flex-row gap-8 items-center hover:border-white/20 transition-all duration-300"
+                >
                     <div className="flex-1 space-y-6 p-12">
                         <div>
                             <h3 className="font-playfair text-3xl font-semibold text-white mb-2">Scale</h3>
@@ -249,7 +277,7 @@ export default function Pricing() {
                             </a>
                         </div>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );
