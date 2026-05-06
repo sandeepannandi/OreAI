@@ -175,12 +175,40 @@ const activewearImages = [
     "972533008433730.webp", "999948899133445.webp"
 ];
 
+const beautyImages = [
+    "1178726897666157.webp", "1209112884664363.webp", "1210560967513912.webp", "1213501926911521.webp", "1218798107090211.webp",
+    "1222117946766710.webp", "1223615929500783.webp", "1233029869034692.webp", "1238805644344580.webp", "1245164083825968.webp",
+    "1251151083787837.webp", "1257494925802066.webp", "1278487517462114.webp", "1281817450663247.webp", "1293035482881914.webp",
+    "1298827352089430.webp", "1305834721353292.webp", "1333848992117135.webp", "1360100492549134.webp", "1360388655770736.webp",
+    "1378316986819650.webp", "1404861218055332.webp", "1408818684355095.webp", "1426412585828664.webp", "1433361042131179.webp",
+    "1433504128504311.webp", "1434013335054617.webp", "1434724361677864.webp", "1443026830709850.webp", "1445066360736056.webp",
+    "1452292203260477.webp", "1459298665610134.webp", "1461959181563727.webp", "1475491587519553.webp", "1477383940391232.webp",
+    "1477515187288840.webp", "1480194623774301.webp", "1482280379932455.webp", "1489869069169866.webp", "1510691420055077.webp",
+    "1517562333441759.webp", "1525828071750532.webp", "1529344874803251.webp", "1550547759369316.webp", "1570331190717368.webp",
+    "1579436780070977.webp", "1589772608978231.webp", "1593142018557280.webp", "1596445841568466.webp", "1600145577906647.webp",
+    "1601843780833010.webp", "1605030217379542.webp", "1619635699269630.webp", "1632115114618875.webp", "1650480412777076.webp",
+    "1668724667820422.webp", "1683928299262056.webp", "1691068352335798.webp", "1700343664709065.webp", "1706740866963843.webp",
+    "1717327036339820.webp", "1786217068740955.webp", "1849296129046215.webp", "1858668098152060.webp", "1866997274189709.webp",
+    "1911801789701986.webp", "1920039858725790.webp", "1953571545274698.webp", "1980668585994010.webp", "1994057328215508.webp",
+    "2003856210202368.webp", "2013598179227258.webp", "2018364378713765.webp", "2064988817592285.webp", "2069106910532386.webp",
+    "2102981423824346.webp", "2110834906419805.webp", "2153213045493142.webp", "2185767662185240.webp", "2197603691059274.webp",
+    "2311856709309911.webp", "2320415208456107.webp", "2321001608377404.webp", "2427324377739832.webp", "2528422624220504.webp",
+    "2534861776970170.webp", "25902648979429670.webp", "26839068172377422.webp", "2694014197650227.webp", "26993077296960634.webp",
+    "3037001356654425.webp", "4199639100299580.webp", "4380638032182340.webp", "4484644125194690.webp", "699055506564124.webp",
+    "783599644372838.webp", "799727239845195.webp", "815849230925500.webp", "817862501339699.webp", "840355021797100.webp",
+    "846020331800974.webp", "851655620571214.webp", "857394707352851.webp", "893202563668393.webp", "895607683386597.webp",
+    "898654266463795.webp", "902357199066103.webp", "9042337892234779.webp", "908206715274911.webp", "911963037950827.webp",
+    "917608804318413.webp", "919671147139005.webp", "927541810208350.webp", "931668466282351.webp", "946632487886743.webp",
+    "958564973188055.webp", "958745263281642.webp", "966231305972959.webp", "997716273426707.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
     ...educationImages.map((img: string) => ({ name: img, category: 'education' as const })),
     ...automotiveImages.map((img: string) => ({ name: img, category: 'automotive' as const })),
-    ...activewearImages.map((img: string) => ({ name: img, category: 'activewear' as const }))
+    ...activewearImages.map((img: string) => ({ name: img, category: 'activewear' as const })),
+    ...beautyImages.map((img: string) => ({ name: img, category: 'beauty' as const }))
 ].sort(() => 0.5 - Math.random());
 
 export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
@@ -194,7 +222,8 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Electronics: "A high-tech electronics advertisement featuring cutting-edge design and sleek product shots.",
             Education: "A comprehensive educational advertisement featuring modern learning visuals and approachable design.",
             Automotive: "A high-performance automotive advertisement featuring sleek vehicle shots and dynamic lighting.",
-            Activewear: "A high-performance activewear advertisement featuring clean UI elements and bold typography."
+            Activewear: "A high-performance activewear advertisement featuring clean UI elements and bold typography.",
+            Beauty: "A premium beauty and skincare advertisement featuring elegant product presentation and soft lighting."
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -405,6 +434,27 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             <img 
                                 src={`/uploads/activewear/${imgName}`} 
                                 alt={`Activewear Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Beauty Images */}
+                    {activeCategory === "Beauty" && beautyImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`beauty-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Beauty"), `/uploads/beauty/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/beauty/${imgName}`} 
+                                alt={`Beauty Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
