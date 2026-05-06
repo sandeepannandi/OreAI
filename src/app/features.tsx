@@ -137,7 +137,7 @@ export default function Features() {
                                         src={feature.images[0]}
                                         alt={`${feature.title} - AI Branding Feature Preview`}
                                         fill
-                                        className="object-cover grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-600"
+                                        className="object-cover group-hover:opacity-100 transition-all duration-600"
                                     />
                                     <div className="absolute inset-0" />
                                 </div>

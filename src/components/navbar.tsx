@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Images, Zap, Video, Layout, Camera, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface NavbarProps {
     isAuthed: boolean;
@@ -12,31 +13,60 @@ interface NavbarProps {
     onSignInClick: () => void;
 }
 
-import { useEffect, useState } from "react";
+const compareItems = [
+    { 
+        label: "Ore vs Canva", 
+        href: "/vs/canva", 
+        desc: "Why hard-coded identity beats generic templates.",
+        icon: Layout,
+        color: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
+    },
+    { 
+        label: "Ore vs Flair.ai", 
+        href: "/vs/flair", 
+        desc: "Deep identity mining vs manual scene building.",
+        icon: Camera,
+        color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+    },
+    { 
+        label: "Ore vs Bloom AI", 
+        href: "/vs/bloom", 
+        desc: "Enterprise-grade brand DNA vs generic AI visuals.",
+        icon: Sparkles,
+        color: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+    },
+];
+
+const resourceItems = [
+    { 
+        label: "Social Media", 
+        href: "/usecases/social-media", 
+        desc: "Generate high-conversion Instagram and LinkedIn posts.",
+        icon: Images,
+        color: "bg-blue-500/10 text-blue-400 border-blue-500/20"
+    },
+    { 
+        label: "AI Ads", 
+        href: "/usecases/ai-ads", 
+        desc: "Build production-ready Meta and Google ads in seconds.",
+        icon: Zap,
+        color: "bg-[#C68E17]/10 text-[#C68E17] border-[#C68E17]/20"
+    },
+    { 
+        label: "Brand Videos", 
+        href: "/usecases/brand-videos", 
+        desc: "Construct cinematic brand motion assets automatically.",
+        icon: Video,
+        color: "bg-purple-500/10 text-purple-400 border-purple-500/20"
+    },
+];
 
 export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, onSignInClick }: NavbarProps) {
-    const [isCompareOpen, setIsCompareOpen] = useState(false);
-
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            const resourcesDropdown = document.getElementById("resources-dropdown");
-            const compareDropdown = document.getElementById("compare-dropdown");
-            
-            if (resourcesDropdown && !resourcesDropdown.contains(event.target as Node)) {
-                setIsResourcesOpen(false);
-            }
-            if (compareDropdown && !compareDropdown.contains(event.target as Node)) {
-                setIsCompareOpen(false);
-            }
-        }
-        if (isResourcesOpen || isCompareOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
-        }
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [isResourcesOpen, isCompareOpen, setIsResourcesOpen]);
+    const [isCompareHovered, setIsCompareHovered] = useState(false);
+    const [isResourcesHovered, setIsResourcesHovered] = useState(false);
 
     return (
-        <header className="sticky top-0 z-[100] w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
+        <header className="sticky top-0 z-[100] w-full flex items-center justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
             {/* Left: Brand Logo Block */}
             <div className="flex items-center gap-3 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 <Link href="/" className="flex items-center gap-3">
@@ -54,95 +84,121 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                 </Link>
             </div>
 
-            {/* Right: Navigation Block */}
-            <nav className="font-archivo flex items-center gap-6 text-sm font-medium text-[#fff] backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-3 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-                <Link href="/#features" className="text-[#fff] cursor-pointer ml-4">
+            {/* Center: Navigation Block */}
+            <nav className="hidden md:flex font-archivo items-center gap-8 text-sm font-medium text-[#fff] backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-8 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+                <Link href="/#features" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
                     Features
                 </Link>
-                <Link href="/#faq" className="text-[#fff] cursor-pointer">
+                <Link href="/#faq" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
                     FAQ
                 </Link>
-                <Link href="/#pricing" className="text-[#fff] cursor-pointer">
+                <Link href="/#pricing" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
                     Pricing
                 </Link>
-                <div className="relative" id="compare-dropdown">
+                
+                {/* Compare Dropdown */}
+                <div 
+                    className="relative py-2" 
+                    onMouseEnter={() => setIsCompareHovered(true)}
+                    onMouseLeave={() => setIsCompareHovered(false)}
+                >
                     <button
                         type="button"
-                        onClick={() => {
-                            setIsCompareOpen(!isCompareOpen);
-                            setIsResourcesOpen(false);
-                        }}
-                        className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/80 transition-colors"
+                        className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/70 transition-colors duration-300"
                     >
                         Compare
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isCompareOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isCompareHovered ? "rotate-180" : ""}`} />
                     </button>
-                    {isCompareOpen && (
-                        <div
-                            className="absolute top-full right-0 mt-2 w-46 rounded-xl bg-[#0a0a0a] border border-white/10 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden"
-                        >
-                                <div className="flex flex-col">
-                                    {[
-                                        { label: "Ore vs Canva", href: "/vs/canva" },
-                                        { label: "Ore vs Flair.ai", href: "/vs/flair" },
-                                        { label: "Ore vs Bloom AI", href: "/vs/bloom" },
-                                    ].map((item) => (
+                    <AnimatePresence>
+                        {isCompareHovered && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.2, ease: "easeOut" }}
+                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[400px] rounded-xl backdrop-blur-3xl bg-[#030303]/95 border border-white/10 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden pointer-events-auto"
+                            >
+                                <div className="grid grid-cols-1 gap-1">
+                                    {compareItems.map((item) => (
                                         <Link
                                             key={item.label}
                                             href={item.href}
-                                            className="flex items-center px-3 py-2 rounded-lg hover:bg-white/5 transition-all text-left group"
-                                            onClick={() => setIsCompareOpen(false)}
+                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
                                         >
-                                            <span className="font-archivo text-[13px] text-white/80 group-hover:text-white whitespace-nowrap">
-                                                {item.label}
-                                            </span>
+                                            <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
+                                                <item.icon className="w-5 h-5" />
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className="font-archivo text-[14px] font-semibold text-white group-hover:text-[#C68E17] transition-colors">
+                                                    {item.label}
+                                                </span>
+                                                <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
+                                                    {item.desc}
+                                                </span>
+                                            </div>
                                         </Link>
                                     ))}
                                 </div>
-                        </div>
-                    )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
-                <div className="relative" id="resources-dropdown">
+
+                {/* Resources Dropdown */}
+                <div 
+                    className="relative py-2"
+                    onMouseEnter={() => setIsResourcesHovered(true)}
+                    onMouseLeave={() => setIsResourcesHovered(false)}
+                >
                     <button
                         type="button"
-                        onClick={() => {
-                            setIsResourcesOpen(!isResourcesOpen);
-                            setIsCompareOpen(false);
-                        }}
-                        className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/80 transition-colors"
+                        className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/70 transition-colors duration-300"
                     >
                         Resources
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isResourcesOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isResourcesHovered ? "rotate-180" : ""}`} />
                     </button>
-                    {isResourcesOpen && (
-                        <div
-                            className="absolute top-full right-0 mt-2 w-46 rounded-xl bg-[#0a0a0a] border border-white/10 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden"
-                        >
-                                <div className="flex flex-col">
-                                    {[
-                                        { label: "Social Media Images", href: "/usecases/social-media" },
-                                        { label: "AI Ads", href: "/usecases/ai-ads" },
-                                        { label: "Brand Videos", href: "/usecases/brand-videos" },
-                                    ].map((item) => (
+                    <AnimatePresence>
+                        {isResourcesHovered && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.2, ease: "easeOut" }}
+                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[400px] rounded-xl backdrop-blur-md bg-black/20 border border-white/10 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden pointer-events-auto"
+                            >
+                                <div className="grid grid-cols-1 gap-1">
+                                    {resourceItems.map((item) => (
                                         <Link
                                             key={item.label}
                                             href={item.href}
-                                            className="flex items-center px-3 py-2 rounded-lg hover:bg-white/5 transition-all text-left group"
-                                            onClick={() => setIsResourcesOpen(false)}
+                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
                                         >
-                                            <span className="font-archivo text-[13px] text-white/80 group-hover:text-white whitespace-nowrap">
-                                                {item.label}
-                                            </span>
+                                            <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
+                                                <item.icon className="w-5 h-5" />
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className="font-archivo text-[14px] font-semibold text-white group-hover:text-[#C68E17] transition-colors">
+                                                    {item.label}
+                                                </span>
+                                                <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
+                                                    {item.desc}
+                                                </span>
+                                            </div>
                                         </Link>
                                     ))}
                                 </div>
-                        </div>
-                    )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
+            </nav>
+
+            {/* Right: Auth Action Block */}
+            <div className="flex items-center backdrop-blur-md bg-black/20 border border-white/10 rounded-full p-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 {isAuthed ? (
                     <Link
                         href="/brand"
-                        className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff]"
+                        className="font-archivo rounded-full cursor-pointer bg-white/20 px-5 py-2 text-sm font-semibold text-[#fff]! hover:bg-white/15 transition-all duration-300"
                     >
                         Go to Brands
                     </Link>
@@ -150,12 +206,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                     <button
                         type="button"
                         onClick={onSignInClick}
-                        className="font-archivo rounded-full cursor-pointer bg-white/10 px-5 py-2 text-sm font-semibold text-[#fff]"
+                        className="font-archivo rounded-full cursor-pointer bg-white/20 px-5 py-2 text-sm font-semibold text-[#fff]! hover:bg-white/15 transition-all duration-300"
                     >
                         Log in
                     </button>
                 )}
-            </nav>
+            </div>
         </header>
     );
 }
