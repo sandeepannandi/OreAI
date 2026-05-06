@@ -202,13 +202,43 @@ const beautyImages = [
     "958564973188055.webp", "958745263281642.webp", "966231305972959.webp", "997716273426707.webp"
 ];
 
+const beverageImages = [
+    "1160055602876515.webp", "1170375658414897.webp", "1182039427238212.webp", "1186578913263616.webp", "1192135622304608.webp",
+    "1193892202672899.webp", "1196034182608837.webp", "1207291894704442.webp", "1222857790018748.webp", "1223621626506249.webp",
+    "1243032324680688.webp", "1243243671265052.webp", "1250558927039758.webp", "1251038553888585.webp", "1253899122839516.webp",
+    "1266375692107069.webp", "1277508754280323.webp", "1277609067611661.webp", "1371215871160193.webp", "1390784925979760.webp",
+    "1419937582625213.webp", "1421544336260195.webp", "1428646098134415.webp", "1437731764491620.webp", "1442434547410619.webp",
+    "1446796160439963.webp", "1452549976263565.webp", "1452934103139214.webp", "1459030139103468.webp", "1466698218208858.webp",
+    "1475537660819324.webp", "1480860710141713.webp", "1489049432556014.webp", "1540593517240460.webp", "1547160996388247.webp",
+    "1594799328403292.webp", "1597435661532011.webp", "1607061467212631.webp", "1607559760538061.webp", "1609778193539128.webp",
+    "1629593748170567.webp", "1657922828717071.webp", "1665633254445612.webp", "1756709668626838.webp", "1805880883418320.webp",
+    "1806240550056639.webp", "1822543475118137.webp", "1844634462907893.webp", "1849443509265122.webp", "1850875532235494.webp",
+    "1887175671984743.webp", "1895723791312425.webp", "1911594369427895.webp", "1927979497796349.webp", "1930822290863957.webp",
+    "1964392524466116.webp", "1982638129357109.webp", "2037944480439053.webp", "2069784143963725.webp", "2076908296463859.webp",
+    "2079089576271606.webp", "2099583910798486.webp", "2132250654247679.webp", "2137330050352424.webp", "2165558934218585.webp",
+    "2174763439681150.webp", "2194513251311783.webp", "2201737150359773.webp", "2208690379877631.webp", "2348778395546562.webp",
+    "2414831935617279.webp", "2465998400504353.webp", "25119274917734463.webp", "25313073688366925.webp", "26011501555146975.webp",
+    "26281137664903774.webp", "2678277029206827.webp", "26874391652161976.webp", "3010310885827736.webp", "3101796653341137.webp",
+    "3185704818303012.webp", "34041590335432045.webp", "35140394452225741.webp", "35376556968610559.webp", "3585307338298285.webp",
+    "3852287788405648.webp", "4228432787486278.webp", "4336517953331581.webp", "652147354623356.webp", "679278181783163.webp",
+    "681080901262673.webp", "735838845537777.webp", "748809680912295.webp", "768740852970663.webp", "776069881641514.webp",
+    "777677741737712.webp", "779029928596279.webp", "780027321843550.webp", "792560969941056.webp", "825320047259930.webp",
+    "853740517180697.webp", "858565066525765.webp", "858881390506211.webp", "859100033516364.webp", "864396386452779.webp",
+    "878984775081692.webp", "881219977761904.webp", "882167774730048.webp", "893128376846263.webp", "899274552861187.webp",
+    "900669242883868.webp", "913128431313425.webp", "915559441261650.webp", "918191881076853.webp", "922176794050824.webp",
+    "925726556479409.webp", "926741430317348.webp", "935534469450964.webp", "936804845593174.webp", "938423995208048.webp",
+    "941998381847102.webp", "944411458170142.webp", "948302867703085.webp", "957292746944463.webp", "960003333048064.webp",
+    "963980542976517.webp", "992001643257017.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
     ...educationImages.map((img: string) => ({ name: img, category: 'education' as const })),
     ...automotiveImages.map((img: string) => ({ name: img, category: 'automotive' as const })),
     ...activewearImages.map((img: string) => ({ name: img, category: 'activewear' as const })),
-    ...beautyImages.map((img: string) => ({ name: img, category: 'beauty' as const }))
+    ...beautyImages.map((img: string) => ({ name: img, category: 'beauty' as const })),
+    ...beverageImages.map((img: string) => ({ name: img, category: 'beverages' as const }))
 ].sort(() => 0.5 - Math.random());
 
 export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
@@ -223,7 +253,8 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Education: "A comprehensive educational advertisement featuring modern learning visuals and approachable design.",
             Automotive: "A high-performance automotive advertisement featuring sleek vehicle shots and dynamic lighting.",
             Activewear: "A high-performance activewear advertisement featuring clean UI elements and bold typography.",
-            Beauty: "A premium beauty and skincare advertisement featuring elegant product presentation and soft lighting."
+            Beauty: "A premium beauty and skincare advertisement featuring elegant product presentation and soft lighting.",
+            Beverage: "A premium beverage advertisement featuring refreshing product presentation, vibrant colors, and dynamic liquid splashes."
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -455,6 +486,27 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             <img 
                                 src={`/uploads/beauty/${imgName}`} 
                                 alt={`Beauty Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Beverage Images */}
+                    {activeCategory === "Beverage" && beverageImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`beverage-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Beverage"), `/uploads/beverages/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/beverages/${imgName}`} 
+                                alt={`Beverage Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
