@@ -10,9 +10,9 @@ export default function Features() {
             description: "A product shot for your website, a summer sale banner, an Instagram carousel – if your brand needs it, Ore makes it.",
             className: "md:col-span-6 bg-white/5",
             images: [
-                "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1000",
-                "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=1000",
-                "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1000"
+                "/uploads/beverage.jpg",
+                "/uploads/nike.jpg",
+                "/uploads/skincare.jpg"
             ],
             isLarge: true
         },
@@ -22,9 +22,9 @@ export default function Features() {
             description: "Construct full-scale brand videos in seconds. Just type your vision and watch Ore animate your brand identity with precision.",
             className: "md:col-span-6 bg-white/5",
             images: [
-                "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80&w=1200",
-                "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200",
-                "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1200"
+                "/uploads/trainhard.jpg",
+                "/uploads/bags.jpg",
+                "/uploads/newbalance.jpg"
             ],
             isLarge: true
         },
@@ -33,35 +33,35 @@ export default function Features() {
             title: "Refine every detail with AI precision.",
             description: "Tweak headlines, swap products, or change backgrounds effortlessly. Perfect visuals, every time.",
             className: "md:col-span-3 bg-white/5",
-            images: ["https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=800"]
+            images: ["/uploads/watch.jpg"]
         },
         {
             category: "BRAND CONSULT",
             title: "Your AI strategic partner.",
             description: "Get instant insights on market positioning and brand voice from our trained AI consultants.",
             className: "md:col-span-3 bg-white/5",
-            images: ["https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800"]
+            images: ["/uploads/blueprint.webp"]
         },
         {
             category: "SMART RESIZE",
             title: "One design, every platform.",
             description: "Instantly adapt your assets for Instagram, LinkedIn, or Google Ads with a single click.",
             className: "md:col-span-2 bg-white/5",
-            images: ["https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=800"]
+            images: ["/uploads/travelpack.jpg"]
         },
         {
             category: "UPLOADS",
             title: "Turn photos into designer assets.",
             description: "Upload your raw product shots and watch Ore transform them into polished, branded content.",
             className: "md:col-span-2 bg-white/5",
-            images: ["https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&q=80&w=800"]
+            images: ["/uploads/wash.jpg"]
         },
         {
             category: "4K QUALITY",
             title: "Pixel-perfect production.",
             description: "Generate and export high-resolution 4K visuals ready for print and large-scale digital displays.",
             className: "md:col-span-2 bg-white/5",
-            images: ["https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800"]
+            images: ["/uploads/marshall.jpg"]
         },
     ];
 
@@ -121,7 +121,7 @@ export default function Features() {
                                 <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden md:block select-none pointer-events-none">
                                     <div className="relative w-full h-full flex items-center justify-center">
                                         <div className="absolute top-[10%] left-0 w-[45%] aspect-[3/4] bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-5deg] overflow-hidden">
-                                            <Image src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800" alt="Ore AI generated brand color palette and typography example" fill className="object-cover" />
+                                            <Image src="/uploads/aethera.jpg" alt="Ore AI generated brand color palette and typography example" fill className="object-cover" />
                                         </div>
                                         <div className="absolute top-[22%] right-[10%] w-[50%] aspect-square bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[5deg] overflow-hidden">
                                             <Image src={feature.images[1]} alt="Ore AI generated logo variants for a modern brand" fill className="object-cover" />
