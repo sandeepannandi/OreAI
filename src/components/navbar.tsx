@@ -12,21 +12,28 @@ interface NavbarProps {
     onSignInClick: () => void;
 }
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, onSignInClick }: NavbarProps) {
+    const [isCompareOpen, setIsCompareOpen] = useState(false);
+
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            const dropdown = document.getElementById("resources-dropdown");
-            if (dropdown && !dropdown.contains(event.target as Node)) {
+            const resourcesDropdown = document.getElementById("resources-dropdown");
+            const compareDropdown = document.getElementById("compare-dropdown");
+            
+            if (resourcesDropdown && !resourcesDropdown.contains(event.target as Node)) {
                 setIsResourcesOpen(false);
             }
+            if (compareDropdown && !compareDropdown.contains(event.target as Node)) {
+                setIsCompareOpen(false);
+            }
         }
-        if (isResourcesOpen) {
+        if (isResourcesOpen || isCompareOpen) {
             document.addEventListener("mousedown", handleClickOutside);
         }
         return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [isResourcesOpen, setIsResourcesOpen]);
+    }, [isResourcesOpen, isCompareOpen, setIsResourcesOpen]);
 
     return (
         <header className="sticky top-0 z-[100] w-full flex items-start justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
@@ -58,10 +65,50 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                 <Link href="/#pricing" className="text-[#fff] cursor-pointer">
                     Pricing
                 </Link>
+                <div className="relative" id="compare-dropdown">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setIsCompareOpen(!isCompareOpen);
+                            setIsResourcesOpen(false);
+                        }}
+                        className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/80 transition-colors"
+                    >
+                        Compare
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isCompareOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {isCompareOpen && (
+                        <div
+                            className="absolute top-full right-0 mt-2 w-46 rounded-xl bg-[#0a0a0a] border border-white/10 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden"
+                        >
+                                <div className="flex flex-col">
+                                    {[
+                                        { label: "Ore vs Canva", href: "/vs/canva" },
+                                        { label: "Ore vs Flair.ai", href: "/vs/flair" },
+                                        { label: "Ore vs Bloom AI", href: "/vs/bloom" },
+                                    ].map((item) => (
+                                        <Link
+                                            key={item.label}
+                                            href={item.href}
+                                            className="flex items-center px-3 py-2 rounded-lg hover:bg-white/5 transition-all text-left group"
+                                            onClick={() => setIsCompareOpen(false)}
+                                        >
+                                            <span className="font-archivo text-[13px] text-white/80 group-hover:text-white whitespace-nowrap">
+                                                {item.label}
+                                            </span>
+                                        </Link>
+                                    ))}
+                                </div>
+                        </div>
+                    )}
+                </div>
                 <div className="relative" id="resources-dropdown">
                     <button
                         type="button"
-                        onClick={() => setIsResourcesOpen(!isResourcesOpen)}
+                        onClick={() => {
+                            setIsResourcesOpen(!isResourcesOpen);
+                            setIsCompareOpen(false);
+                        }}
                         className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/80 transition-colors"
                     >
                         Resources
@@ -73,7 +120,6 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         >
                                 <div className="flex flex-col">
                                     {[
-                                        { label: "Ore vs Canva", href: "/vs/canva" },
                                         { label: "Social Media Images", href: "/usecases/social-media" },
                                         { label: "AI Ads", href: "/usecases/ai-ads" },
                                         { label: "Brand Videos", href: "/usecases/brand-videos" },

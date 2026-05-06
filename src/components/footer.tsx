@@ -17,19 +17,19 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                         <button
                             type="button"
                             onClick={onTermsClick}
-                            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+                            className="text-white/60 hover:text-white transition-colors cursor-pointer"
                         >
                             Terms
                         </button>
                         <button
                             type="button"
                             onClick={onPrivacyClick}
-                            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+                            className="text-white/60 hover:text-white transition-colors cursor-pointer"
                         >
                             Privacy
                         </button>
                     </div>
-                    <p className="text-white/20 text-[12px] font-medium">
+                    <p className="text-white/60 text-[12px] font-medium">
                         © 2026 Ore. All rights reserved.
                     </p>
                 </div>
