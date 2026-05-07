@@ -119,7 +119,7 @@ export default function Home() {
         onSignInClick={() => setIsModalOpen(true)}
       />
 
-      <div className="relative min-h-screen overflow-hidden text-[#000]">
+      <div className="relative min-h-screen overflow-hidden text-[#000] pt-[76px]">
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
