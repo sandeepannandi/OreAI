@@ -123,7 +123,7 @@ export default function Home() {
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
-              <h1 className="font-playfair text-3xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-none text-[#fff] flex items-center justify-center gap-x-2 md:gap-x-4">
+              <h1 className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight md:leading-none text-[#fff] flex flex-col md:flex-row items-center justify-center md:gap-x-4">
                 <span className="opacity-100">Creating</span>
                 <div className="relative h-[1.18em] flex items-center overflow-hidden px-1">
                   <AnimatePresence mode="wait">
@@ -140,7 +140,7 @@ export default function Home() {
                   </AnimatePresence>
                 </div>
               </h1>
-              <p className="font-playfair text-3xl md:text-5xl lg:text-6xl font-medium tracking-tight italic leading-none text-[#fff] mt-1 md:mt-2">
+              <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight italic leading-none text-[#fff] mt-1 md:mt-2">
                 made effortless
               </p>
             </div>
