@@ -195,6 +195,14 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
 
             {/* Right: Auth Action Block */}
             <div className="flex items-center backdrop-blur-md bg-black/20 border border-white/10 rounded-full p-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+                <Link
+                    href="https://discord.gg/MdKNgxwMHg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-archivo px-4 py-2 text-sm font-semibold text-white! hover:text-white/70! transition-all duration-300"
+                >
+                    Contact Us
+                </Link>
                 {isAuthed ? (
                     <Link
                         href="/brand"
