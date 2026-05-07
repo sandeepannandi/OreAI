@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Images, Zap, Video, Layout, Camera, Sparkles } from "lucide-react";
+import { ChevronDown, Images, Zap, Video, Layout, Camera, Sparkles, FileSpreadsheet, GalleryHorizontalEnd, Flame, Rose } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface NavbarProps {
@@ -18,21 +18,21 @@ const compareItems = [
         label: "Ore vs Canva", 
         href: "/vs/canva", 
         desc: "Why hard-coded identity beats generic templates.",
-        icon: Layout,
+        icon: GalleryHorizontalEnd,
         color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "Ore vs Flair.ai", 
         href: "/vs/flair", 
         desc: "Deep identity mining vs manual scene building.",
-        icon: Camera,
+        icon: Flame,
         color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "Ore vs Bloom AI", 
         href: "/vs/bloom", 
         desc: "Enterprise-grade brand DNA vs generic AI visuals.",
-        icon: Sparkles,
+        icon: Rose,
         color: "bg-white/10 text-white/90 border-white/10"
     },
 ];
@@ -49,7 +49,7 @@ const resourceItems = [
         label: "AI Ads", 
         href: "/usecases/ai-ads", 
         desc: "Build production-ready Meta and Google ads in seconds.",
-        icon: Zap,
+        icon: FileSpreadsheet,
         color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
