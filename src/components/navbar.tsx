@@ -19,21 +19,21 @@ const compareItems = [
         href: "/vs/canva", 
         desc: "Why hard-coded identity beats generic templates.",
         icon: Layout,
-        color: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "Ore vs Flair.ai", 
         href: "/vs/flair", 
         desc: "Deep identity mining vs manual scene building.",
         icon: Camera,
-        color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "Ore vs Bloom AI", 
         href: "/vs/bloom", 
         desc: "Enterprise-grade brand DNA vs generic AI visuals.",
         icon: Sparkles,
-        color: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
 ];
 
@@ -43,21 +43,21 @@ const resourceItems = [
         href: "/usecases/social-media", 
         desc: "Generate high-conversion Instagram and LinkedIn posts.",
         icon: Images,
-        color: "bg-blue-500/10 text-blue-400 border-blue-500/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "AI Ads", 
         href: "/usecases/ai-ads", 
         desc: "Build production-ready Meta and Google ads in seconds.",
         icon: Zap,
-        color: "bg-[#C68E17]/10 text-[#C68E17] border-[#C68E17]/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
     { 
         label: "Brand Videos", 
         href: "/usecases/brand-videos", 
         desc: "Construct cinematic brand motion assets automatically.",
         icon: Video,
-        color: "bg-purple-500/10 text-purple-400 border-purple-500/20"
+        color: "bg-white/10 text-white/90 border-white/10"
     },
 ];
 
@@ -116,20 +116,20 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[400px] rounded-xl backdrop-blur-3xl bg-[#030303]/95 border border-white/10 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden pointer-events-auto"
+                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[420px] rounded-xl backdrop-saturate-150 backdrop-blur-lg bg-black border border-white/10 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-[110] overflow-hidden pointer-events-auto"
                             >
                                 <div className="grid grid-cols-1 gap-1">
                                     {compareItems.map((item) => (
                                         <Link
                                             key={item.label}
                                             href={item.href}
-                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
+                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/10 transition-all text-left group"
                                         >
                                             <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
                                                 <item.icon className="w-5 h-5" />
                                             </div>
                                             <div className="flex flex-col">
-                                                <span className="font-archivo text-[14px] font-semibold text-white group-hover:text-[#C68E17] transition-colors">
+                                                <span className="font-archivo text-sm font-semibold text-white group-hover:text-white transition-colors">
                                                     {item.label}
                                                 </span>
                                                 <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
@@ -164,20 +164,20 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[400px] rounded-xl backdrop-blur-md bg-black/20 border border-white/10 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-[110] overflow-hidden pointer-events-auto"
+                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[420px] rounded-xl backdrop-saturate-150 backdrop-blur-lg bg-black border border-white/10 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-[110] overflow-hidden pointer-events-auto"
                             >
                                 <div className="grid grid-cols-1 gap-1">
                                     {resourceItems.map((item) => (
                                         <Link
                                             key={item.label}
                                             href={item.href}
-                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
+                                            className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/10 transition-all text-left group"
                                         >
                                             <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
                                                 <item.icon className="w-5 h-5" />
                                             </div>
                                             <div className="flex flex-col">
-                                                <span className="font-archivo text-[14px] font-semibold text-white group-hover:text-[#C68E17] transition-colors">
+                                                <span className="font-archivo text-sm font-semibold text-white group-hover:text-white transition-colors">
                                                     {item.label}
                                                 </span>
                                                 <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
