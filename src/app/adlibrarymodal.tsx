@@ -231,6 +231,24 @@ const beverageImages = [
     "963980542976517.webp", "992001643257017.webp"
 ];
 
+const constructionImages = [
+    "1059430747254513.webp", "1082501197408912.webp", "1148311300639976.webp", "1149148450528156.webp", "1180279520852355.webp",
+    "1192853309593790.webp", "1199179348712142.webp", "1206530541607980.webp", "1208013511140448.webp", "1216061013840271.webp",
+    "1235326405391739.webp", "1254661440152014.webp", "1263145832537616.webp", "1270125048416566.webp", "1380394573776372.webp",
+    "1390051929105247.webp", "1454300422527567.webp", "1459016078958516.webp", "1491881059229711.webp", "1495540845471805.webp",
+    "1503357457876534.webp", "1513585266859309.webp", "1523524183107608.webp", "1562281248211192.webp", "1581333872973219.webp",
+    "1588051255644678.webp", "1601356007955093.webp", "1608002900500512.webp", "1630024251363502.webp", "1637834894303284.webp",
+    "1639326870600287.webp", "1680538199968870.webp", "1730161034654880.webp", "1767990754159382.webp", "1983435392555304.webp",
+    "2021900528683736.webp", "2072747593293093.webp", "2114487612426374.webp", "2134290537317613.webp", "2152839375119952.webp",
+    "2187348678701618.webp", "2333998617130335.webp", "2351219532062493.webp", "2439003699864305.webp", "25840653788968393.webp",
+    "25921324397495321.webp", "2700826516950991.webp", "2751575751869293.webp", "3136078236576298.webp", "3824906204483362.webp",
+    "4280020442257500.webp", "4313220758965450.webp", "4353589044961425.webp", "734289575613318.webp", "773996298803390.webp",
+    "780708758431938.webp", "787386781093652.webp", "855875930244861.webp", "873130605773244.webp", "886127317529281.webp",
+    "893730056801053.webp", "895777156666384.webp", "900477789281668.webp", "901965942642485.webp", "903078925956858.webp",
+    "904285745666882.webp", "904832502518157.webp", "906157305368649.webp", "906916438628091.webp", "913284077959408.webp",
+    "918853267659146.webp", "930785696576116.webp", "969244638951756.webp", "990201040101932.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
@@ -238,7 +256,8 @@ const allMixedImages = [
     ...automotiveImages.map((img: string) => ({ name: img, category: 'automotive' as const })),
     ...activewearImages.map((img: string) => ({ name: img, category: 'activewear' as const })),
     ...beautyImages.map((img: string) => ({ name: img, category: 'beauty' as const })),
-    ...beverageImages.map((img: string) => ({ name: img, category: 'beverages' as const }))
+    ...beverageImages.map((img: string) => ({ name: img, category: 'beverages' as const })),
+    ...constructionImages.map((img: string) => ({ name: img, category: 'construction' as const }))
 ].sort(() => 0.5 - Math.random());
 
 export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
@@ -254,7 +273,8 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Automotive: "A high-performance automotive advertisement featuring sleek vehicle shots and dynamic lighting.",
             Activewear: "A high-performance activewear advertisement featuring clean UI elements and bold typography.",
             Beauty: "A premium beauty and skincare advertisement featuring elegant product presentation and soft lighting.",
-            Beverage: "A premium beverage advertisement featuring refreshing product presentation, vibrant colors, and dynamic liquid splashes."
+            Beverage: "A premium beverage advertisement featuring refreshing product presentation, vibrant colors, and dynamic liquid splashes.",
+            Construction: "A professional construction and architecture advertisement featuring high-quality structural shots and bold industrial typography."
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -507,6 +527,27 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             <img 
                                 src={`/uploads/beverages/${imgName}`} 
                                 alt={`Beverage Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Construction Images */}
+                    {activeCategory === "Construction" && constructionImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`const-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Construction"), `/uploads/construction/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/construction/${imgName}`} 
+                                alt={`Construction Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
