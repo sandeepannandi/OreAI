@@ -8,7 +8,7 @@ export default function Features() {
             category: "CREATE IMAGES",
             title: "Create anything your brand needs in seconds.",
             description: "A product shot for your website, a summer sale banner, an Instagram carousel – if your brand needs it, Ore makes it.",
-            className: "md:col-span-6 bg-white/5",
+            className: "lg:col-span-6 bg-white/5",
             images: [
                 "/uploads/beverage.jpg",
                 "/uploads/nike.jpg",
@@ -20,7 +20,7 @@ export default function Features() {
             category: "VIDEO ENGINE",
             title: "Bring your brand to life with motion.",
             description: "Construct full-scale brand videos in seconds. Just type your vision and watch Ore animate your brand identity with precision.",
-            className: "md:col-span-6 bg-white/5",
+            className: "lg:col-span-6 bg-white/5",
             images: [
                 "/uploads/trainhard.jpg",
                 "/uploads/bags.jpg",
@@ -32,35 +32,35 @@ export default function Features() {
             category: "EDIT IMAGES",
             title: "Refine every detail with AI precision.",
             description: "Tweak headlines, swap products, or change backgrounds effortlessly. Perfect visuals, every time.",
-            className: "md:col-span-3 bg-white/5",
+            className: "lg:col-span-3 bg-white/5",
             images: ["/uploads/watch.jpg"]
         },
         {
             category: "BRAND CONSULT",
             title: "Your AI strategic partner.",
             description: "Get instant insights on market positioning and brand voice from our trained AI consultants.",
-            className: "md:col-span-3 bg-white/5",
+            className: "lg:col-span-3 bg-white/5",
             images: ["/uploads/blueprint.webp"]
         },
         {
             category: "SMART RESIZE",
             title: "One design, every platform.",
             description: "Instantly adapt your assets for Instagram, LinkedIn, or Google Ads with a single click.",
-            className: "md:col-span-2 bg-white/5",
+            className: "lg:col-span-2 bg-white/5",
             images: ["/uploads/travelpack.jpg"]
         },
         {
             category: "UPLOADS",
             title: "Turn photos into designer assets.",
             description: "Upload your raw product shots and watch Ore transform them into polished, branded content.",
-            className: "md:col-span-2 bg-white/5",
+            className: "lg:col-span-2 bg-white/5",
             images: ["/uploads/wash.jpg"]
         },
         {
             category: "4K QUALITY",
             title: "Pixel-perfect production.",
             description: "Generate and export high-resolution 4K visuals ready for print and large-scale digital displays.",
-            className: "md:col-span-2 bg-white/5",
+            className: "lg:col-span-2 bg-white/5",
             images: ["/uploads/marshall.jpg"]
         },
     ];
@@ -89,7 +89,7 @@ export default function Features() {
                     </motion.p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-6 gap-4">
                     {features.map((feature, index) => (
                         <motion.div
                             key={feature.title}
@@ -118,7 +118,7 @@ export default function Features() {
                             </div>
 
                             {feature.isLarge ? (
-                                <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden md:block select-none pointer-events-none">
+                                <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden lg:block select-none pointer-events-none">
                                     <div className="relative w-full h-full flex items-center justify-center">
                                         <div className="absolute top-[10%] left-0 w-[45%] aspect-[3/4] bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-5deg] overflow-hidden">
                                             <Image src="/uploads/aethera.jpg" alt="Ore AI generated brand color palette and typography example" fill className="object-cover" />
@@ -132,7 +132,7 @@ export default function Features() {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="mt-8 relative h-32 md:h-50 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
+                                <div className="mt-8 relative h-32 lg:h-50 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
                                     <Image
                                         src={feature.images[0]}
                                         alt={`${feature.title} - AI Branding Feature Preview`}

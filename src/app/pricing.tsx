@@ -125,7 +125,7 @@ export default function Pricing() {
                     </div>
                 </motion.div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
                     {tiers.map((tier, index) => (
                         <motion.div
                             key={`${billing}-${tier.name}`}
@@ -191,9 +191,9 @@ export default function Pricing() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.4 }}
-                    className="p-8 md:p-0 rounded-3xl border border-white/[0.08] bg-white/[0.02] flex flex-col md:flex-row gap-8 items-center hover:border-white/20 transition-all duration-300"
+                    className="p-8 lg:p-0 rounded-3xl border border-white/[0.08] bg-white/[0.02] flex flex-col lg:flex-row gap-8 items-center hover:border-white/20 transition-all duration-300"
                 >
-                    <div className="flex-1 space-y-6 p-12">
+                    <div className="flex-1 space-y-6 lg:p-12">
                         <div>
                             <h3 className="font-playfair text-3xl font-semibold text-white mb-2">Scale</h3>
                             <p className="font-archivo text-white/40 text-sm max-w-md">
@@ -217,7 +217,7 @@ export default function Pricing() {
                         </ul>
                     </div>
 
-                    <div className="w-full md:w-[400px] p-8 space-y-8">
+                    <div className="w-full lg:w-[400px] lg:p-8 space-y-8">
                         <div className="flex justify-between items-end">
                             <div className="space-y-1">
                                 <div className="font-archivo text-4xl font-bold text-white">

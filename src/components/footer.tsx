@@ -46,9 +46,9 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 </div>
             </div>
 
-            <div className="flex items-start justify-center gap-10 mt-2">
+            <div className="flex items-center md:items-start justify-center gap-0 md:gap-10 mt-2">
                 {/* Brand Logo (Left) */}
-                <div className="relative h-34 w-34 shrink-0 mb-0">
+                <div className="hidden md:block relative h-20 w-20 md:h-34 md:w-34 shrink-0 mb-0">
                     <DotPattern
                         width={6}
                         height={6}
@@ -68,7 +68,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 </div>
 
                 {/* Dotted "Ore" Text (Right) - Using Doto font mask */}
-                <div className="relative h-44 w-[380px] shrink-0">
+                <div className="relative h-24 w-[380px] md:h-44 md:w-[380px] shrink-0">
                     <DotPattern
                         width={6}
                         height={6}
