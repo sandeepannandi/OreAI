@@ -79,7 +79,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
     }, [isMenuOpen]);
 
     return (
-        <header className="sticky top-0 z-[100] w-full flex items-center justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
+        <header className="fixed top-0 left-0 z-[100] w-full flex items-center justify-between px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
             {/* Left: Brand Logo Block */}
             <div className="flex items-center gap-3 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 <Link href="/" className="flex items-center gap-3">
