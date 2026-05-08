@@ -320,7 +320,7 @@ const fitnessImages = [
     "1282089960450656.webp", "1293750726140667.webp", "1313385210822928.webp", "1323492305977866.webp", "1331317615422366.webp",
     "1357284739760886.webp", "1359963422486727.webp", "1394267561941299.webp", "1397595048348579.webp", "1433818245103443.webp",
     "1435885871415296.webp", "1436295331393044.webp", "1447602116849928.webp", "1463892175345390.webp", "1464495905354141.webp",
-    "1468584285050692.webp", "1483495709898846.webp", "1513380947056229.webp", "1567268864533542.webp", "1574795613800377.webp",
+    "1483495709898846.webp", "1513380947056229.webp", "1567268864533542.webp", "1574795613800377.webp",
     "1602929670755651.webp", "1610448906959803.webp", "1618566485951609.webp", "1658520605108154.webp", "1677966859842914.webp",
     "1693100728521880.webp", "1698760874828384.webp", "1702887571122390.webp", "1712355509735975.webp", "1811155166246101.webp",
     "1835809703655076.webp", "1848507272487994.webp", "1850190828937931.webp", "1851219315812109.webp", "1858319394843791.webp",
@@ -472,11 +472,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt(img.category.charAt(0).toUpperCase() + img.category.slice(1)), `/uploads/${img.category}/${img.name}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/${img.category}/${img.name}`} 
                                 alt={`${img.category} Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -493,11 +494,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Software"), `/uploads/software/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/software/${imgName}`} 
                                 alt={`Software Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -514,11 +516,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Electronics"), `/uploads/electronics/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/electronics/${imgName}`} 
                                 alt={`Electronics Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -535,11 +538,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Education"), `/uploads/education/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/education/${imgName}`} 
                                 alt={`Education Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -556,11 +560,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Automotive"), `/uploads/automotive/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/automotive/${imgName}`} 
                                 alt={`Automotive Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -577,11 +582,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Activewear"), `/uploads/activewear/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/activewear/${imgName}`} 
                                 alt={`Activewear Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -598,11 +604,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Beauty"), `/uploads/beauty/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/beauty/${imgName}`} 
                                 alt={`Beauty Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -619,11 +626,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Beverage"), `/uploads/beverages/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/beverages/${imgName}`} 
                                 alt={`Beverage Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -640,11 +648,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Construction"), `/uploads/construction/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/construction/${imgName}`} 
                                 alt={`Construction Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -661,11 +670,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Fashion"), `/uploads/fashion/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/fashion/${imgName}`} 
                                 alt={`Fashion Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -682,11 +692,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Finance"), `/uploads/finance/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/finance/${imgName}`} 
                                 alt={`Finance Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
@@ -703,11 +714,12 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             onClick={() => onSelectAd?.(getPrompt("Fitness"), `/uploads/fitness/${imgName}`)}
                             className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
                         >
-                            <img 
+                            <Image 
                                 src={`/uploads/fitness/${imgName}`} 
                                 alt={`Fitness Ad ${index}`} 
+                                width={500}
+                                height={500}
                                 className="w-full h-auto object-cover"
-                                loading="lazy"
                             />
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
