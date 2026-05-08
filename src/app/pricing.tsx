@@ -203,6 +203,7 @@ export default function Pricing() {
 
                         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
                             {[
+                                "Team access",
                                 "Collaborative workspaces",
                                 "Pooled team credits",
                                 "Bulk discounts on credits",

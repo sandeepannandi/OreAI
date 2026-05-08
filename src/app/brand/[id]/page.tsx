@@ -20,7 +20,8 @@ import {
     Expand,
     SquarePen,
     LayoutTemplate,
-    ImageUpscale
+    ImageUpscale,
+    UsersRound
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -38,6 +39,7 @@ import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "../../usagemodal";
 import AdLibraryModal from "../../adlibrarymodal";
 import ResizeModal from "../../resizemodal";
+import InviteTeamModal from "../../inviteteammodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -97,6 +99,8 @@ export default function BrandDashboardPage() {
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
     const [isDeleteVideoModalOpen, setIsDeleteVideoModalOpen] = useState(false);
     const [videoToDelete, setVideoToDelete] = useState<string | null>(null);
+    const [isInviteTeamOpen, setIsInviteTeamOpen] = useState(false);
+    const inviteTeamModalId = useId();
     const searchParams = useSearchParams();
     const profileRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<HTMLDivElement | null>(null);
@@ -1462,6 +1466,16 @@ export default function BrandDashboardPage() {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => {
+                                                    setIsProfileOpen(false);
+                                                    setIsInviteTeamOpen(true);
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                            >
+                                                <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                            </button>
+                                            <button
+                                                type="button"
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
                                                 <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
@@ -2572,6 +2586,11 @@ export default function BrandDashboardPage() {
                     )}
                 </div>
             </div>
+            <InviteTeamModal 
+                id={inviteTeamModalId}
+                open={isInviteTeamOpen}
+                onClose={() => setIsInviteTeamOpen(false)}
+            />
         </div>
     );
 }

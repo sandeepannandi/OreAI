@@ -356,6 +356,29 @@ const foodsImages = [
     "956045896934994.webp", "978451944848717.webp", "985156237268609.webp"
 ];
 
+const furnishingImages = [
+    "1071822362676028.webp", "1133021212231468.webp", "1139323431564777.webp", "1171047368278260.webp", "1184025653813285.webp",
+    "1248734100072047.webp", "1249446620664981.webp", "1261614092046706.webp", "1262399196082195.webp", "1276479561062381.webp",
+    "1282285136707288.webp", "1285067960041985.webp", "1294255866177601.webp", "1320812776190084.webp", "1341291964686894.webp",
+    "1371134501368040.webp", "1374575224280663.webp", "1419487649573200.webp", "1434870378353161.webp", "1438351597806897.webp",
+    "1441392010661549.webp", "1446952296905924.webp", "1453973542803389.webp", "1458808098973122.webp", "1460113902162497.webp",
+    "1472794351132574.webp", "1484256080016822.webp", "1485309469688507.webp", "1497165898498691.webp", "1504766160632702.webp",
+    "1510839170710195.webp", "1511261851009270.webp", "1571776254140985.webp", "1592490195302360.webp", "1593262028646986.webp",
+    "1597982328289089.webp", "1604092020899876.webp", "1626296558692773.webp", "1626847535129279.webp", "1631675407972189.webp",
+    "1641543373522759.webp", "1646834496275681.webp", "1657611268713190.webp", "1665443971309033.webp", "1671493630686943.webp",
+    "1677483830290499.webp", "1783632045605380.webp", "1796371137937931.webp", "1829968994171622.webp", "1834872733843806.webp",
+    "1853101132746789.webp", "1868587433784616.webp", "1916436858983440.webp", "1932942014017604.webp", "1940336366568623.webp",
+    "1969993943911237.webp", "1971360634263935.webp", "2016359085980395.webp", "2040314820215621.webp", "2043773852875197.webp",
+    "2081328665978076.webp", "2237699953742070.webp", "2355766228235292.webp", "2383522342094128.webp", "2385465655223922.webp",
+    "2443605692726525.webp", "25980546548303877.webp", "25999679339666448.webp", "26244864055149308.webp", "26358341077136287.webp",
+    "3168367376703450.webp", "3469363103216331.webp", "3878843442421959.webp", "4327874650818011.webp", "754949013978767.webp",
+    "787499821044741.webp", "816372727451886.webp", "847288678351858.webp", "860210056910941.webp", "877833378500305.webp",
+    "886213837532753.webp", "903416509218397.webp", "906393925615279.webp", "907152392180764.webp", "908280122242245.webp",
+    "909790491687974.webp", "912593934751085.webp", "913792944920728.webp", "915060127939901.webp", "915305518022363.webp",
+    "917250997720874.webp", "923127917077852.webp", "929578222781426.webp", "930225629366309.webp", "934879255567617.webp",
+    "937027058979765.webp", "941823851836935.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
@@ -368,8 +391,10 @@ const allMixedImages = [
     ...fashionImages.map((img: string) => ({ name: img, category: 'fashion' as const })),
     ...financeImages.map((img: string) => ({ name: img, category: 'finance' as const })),
     ...fitnessImages.map((img: string) => ({ name: img, category: 'fitness' as const })),
-    ...foodsImages.map((img: string) => ({ name: img, category: 'foods' as const }))
+    ...foodsImages.map((img: string) => ({ name: img, category: 'foods' as const })),
+    ...furnishingImages.map((img: string) => ({ name: img, category: 'furnishing' as const }))
 ].sort(() => 0.5 - Math.random());
+
 
 export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
     const [activeCategory, setActiveCategory] = useState("All");
@@ -391,6 +416,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Fitness: "A high-energy fitness and gym advertisement featuring powerful athletic shots, motivational atmosphere, and bold typography.",
             Foods: "A premium food and culinary advertisement featuring delicious dishes, artistic plating, and warm lighting.",
             Food: "A premium food and culinary advertisement featuring delicious dishes, artistic plating, and warm lighting.",
+            Furnishing: "A premium furnishing and interior design advertisement featuring elegant furniture, stylish home decor, and professional interior photography.",
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -771,7 +797,30 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             </div>
                         </div>
                     ))}
+
+                    {/* Furnishing Images */}
+                    {activeCategory === "Furnishing" && furnishingImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`furnishing-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Furnishing"), `/uploads/furnishing/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <Image 
+                                src={`/uploads/furnishing/${imgName}`} 
+                                alt={`Furnishing Ad ${index}`} 
+                                width={500}
+                                height={500}
+                                className="w-full h-auto object-cover"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
                 </div>
+
             </div>
         </div>
     );

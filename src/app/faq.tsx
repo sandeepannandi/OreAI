@@ -22,7 +22,7 @@ const faqs = [
     },
     {
         q: "Is there team access?",
-        a: "Plus and higher plans support multi-seat access with shared brand systems.",
+        a: "Scale and higher plans support multi-seat access with shared brand systems.",
     },
 ];
 

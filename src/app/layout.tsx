@@ -163,7 +163,7 @@ export default function RootLayout({
                   "name": "Is there team access?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Plus and higher plans support multi-seat access with shared brand systems."
+                    "text": "Scale and higher plans support multi-seat access with shared brand systems."
                   }
                 }
               ]

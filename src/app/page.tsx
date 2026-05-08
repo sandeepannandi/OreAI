@@ -140,7 +140,7 @@ export default function Home() {
                   </AnimatePresence>
                 </div>
               </h1>
-              <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight italic leading-none text-[#fff] mt-1 md:mt-2">
+              <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight text-[#fff] mt-1 md:mt-2">
                 made effortless
               </p>
             </div>
