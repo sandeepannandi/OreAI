@@ -314,6 +314,30 @@ const financeImages = [
     "956871430007656.webp", "958918709808292.webp", "973001121722047.webp"
 ];
 
+const fitnessImages = [
+    "1006135498595709.webp", "1091322139786730.webp", "1204429861393781.webp", "1210244187828557.webp", "1227781575457720.webp",
+    "1230252885949298.webp", "1239525754992055.webp", "1245531400889328.webp", "1264568098978197.webp", "1277003787687214.webp",
+    "1282089960450656.webp", "1293750726140667.webp", "1313385210822928.webp", "1323492305977866.webp", "1331317615422366.webp",
+    "1357284739760886.webp", "1359963422486727.webp", "1394267561941299.webp", "1397595048348579.webp", "1433818245103443.webp",
+    "1435885871415296.webp", "1436295331393044.webp", "1447602116849928.webp", "1463892175345390.webp", "1464495905354141.webp",
+    "1468584285050692.webp", "1483495709898846.webp", "1513380947056229.webp", "1567268864533542.webp", "1574795613800377.webp",
+    "1602929670755651.webp", "1610448906959803.webp", "1618566485951609.webp", "1658520605108154.webp", "1677966859842914.webp",
+    "1693100728521880.webp", "1698760874828384.webp", "1702887571122390.webp", "1712355509735975.webp", "1811155166246101.webp",
+    "1835809703655076.webp", "1848507272487994.webp", "1850190828937931.webp", "1851219315812109.webp", "1858319394843791.webp",
+    "1886087245351922.webp", "1894198621972593.webp", "1948189829120103.webp", "1972635670347631.webp", "2007326036490314.webp",
+    "2007403816788040.webp", "2039011020075842.webp", "2053734265555660.webp", "2066946087494030.webp", "2112342156282762.webp",
+    "2124488588295268.webp", "2307029249787444.webp", "2346344962539484.webp", "2365126320677502.webp", "2380850095700154.webp",
+    "2412374062554591.webp", "2417202102041811.webp", "2445073689286620.webp", "2558965384499448.webp", "25592686667096704.webp",
+    "2562229107506692.webp", "26149965744603582.webp", "2637311906637085.webp", "26534653652837197.webp", "27081910584730860.webp",
+    "3068095940067967.webp", "3113704199018502.webp", "4230357683905589.webp", "4343302389262829.webp", "4404275846484740.webp",
+    "4443765305871281.webp", "4623476807866365.webp", "730113143368693.webp", "771810708812774.webp", "805234402541439.webp",
+    "842566042022993.webp", "844479534872643.webp", "854420280967010.webp", "854972403578957.webp", "855176647523717.webp",
+    "855793027475917.webp", "866969836304639.webp", "868692986185465.webp", "884906430997247.webp", "891946189915581.webp",
+    "893439440242284.webp", "898704456312531.webp", "901211642551470.webp", "907908055441091.webp", "933027536340107.webp",
+    "935810525773321.webp", "936860772151713.webp", "938910542141632.webp", "941062398301019.webp", "945941951281184.webp",
+    "951682587289035.webp", "956026436753858.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
@@ -324,7 +348,8 @@ const allMixedImages = [
     ...beverageImages.map((img: string) => ({ name: img, category: 'beverages' as const })),
     ...constructionImages.map((img: string) => ({ name: img, category: 'construction' as const })),
     ...fashionImages.map((img: string) => ({ name: img, category: 'fashion' as const })),
-    ...financeImages.map((img: string) => ({ name: img, category: 'finance' as const }))
+    ...financeImages.map((img: string) => ({ name: img, category: 'finance' as const })),
+    ...fitnessImages.map((img: string) => ({ name: img, category: 'fitness' as const }))
 ].sort(() => 0.5 - Math.random());
 
 export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }: AdLibraryModalProps) {
@@ -343,7 +368,8 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Beverage: "A premium beverage advertisement featuring refreshing product presentation, vibrant colors, and dynamic liquid splashes.",
             Construction: "A professional construction and architecture advertisement featuring high-quality structural shots and bold industrial typography.",
             Fashion: "A high-end fashion and lifestyle advertisement featuring trendy models, elegant clothing, and a premium editorial aesthetic.",
-            Finance: "A professional finance and banking advertisement featuring clean data visualizations, trustworthy imagery, and a modern corporate aesthetic."
+            Finance: "A professional finance and banking advertisement featuring clean data visualizations, trustworthy imagery, and a modern corporate aesthetic.",
+            Fitness: "A high-energy fitness and gym advertisement featuring powerful athletic shots, motivational atmosphere, and bold typography."
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -659,6 +685,27 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             <img 
                                 src={`/uploads/finance/${imgName}`} 
                                 alt={`Finance Ad ${index}`} 
+                                className="w-full h-auto object-cover"
+                                loading="lazy"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Fitness Images */}
+                    {activeCategory === "Fitness" && fitnessImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`fitness-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Fitness"), `/uploads/fitness/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <img 
+                                src={`/uploads/fitness/${imgName}`} 
+                                alt={`Fitness Ad ${index}`} 
                                 className="w-full h-auto object-cover"
                                 loading="lazy"
                             />
