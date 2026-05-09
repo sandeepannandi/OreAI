@@ -35,7 +35,7 @@ export default function Home() {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const words = ["Brand Assets", "Product Shots", "Meta Ads", "Ads", "Instagram Stories", "Posts", "Brand Videos", "Merch"];
+  const words = ["Brand Assets", "Product Shots", "Social Images", "Meta Ads", "Instagram Stories", "Ads", "Posts", "Brand Videos", "Merchandise"];
   const [wordIndex, setWordIndex] = useState(0);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function Home() {
       setWordIndex((prev) => (prev + 1) % words.length);
     }, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [words.length]);
 
   const websites = [
     "https://yourwebsite.com",
