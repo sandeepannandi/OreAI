@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import Image from "next/image";
 
 type AdLibraryModalProps = {
@@ -102,7 +102,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
 
                 {!data ? (
                     <div className="flex items-center justify-center h-64">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                        <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
                     </div>
                 ) : (
                     <>
