@@ -12,6 +12,7 @@
     "@google/generative-ai": "^0.24.1",
     "@huggingface/inference": "^4.13.5",
     "@lottiefiles/dotlottie-react": "^0.17.12",
+    "@neplex/vectorizer": "^0.0.5",
     "@remotion/player": "^4.0.448",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.87.3",

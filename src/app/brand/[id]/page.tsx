@@ -116,6 +116,7 @@ export default function BrandDashboardPage() {
     const [editingImage, setEditingImage] = useState<{ id: string; url: string; prompt: string } | null>(null);
     const [activeDownloadDropdown, setActiveDownloadDropdown] = useState<string | null>(null);
     const [regeneratingImages, setRegeneratingImages] = useState<string[]>([]);
+    const [isVectorizing, setIsVectorizing] = useState<string[]>([]);
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
     const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
@@ -458,8 +459,34 @@ export default function BrandDashboardPage() {
         }
     };
 
-    const handleDownloadImage = async (imgUrl: string, format: 'png' | 'jpg', id: string) => {
+    const handleDownloadImage = async (imgUrl: string, format: 'png' | 'jpg' | 'svg', id: string) => {
         try {
+            if (format === 'svg') {
+                setIsVectorizing(prev => [...prev, id]);
+                const response = await fetch("/api/vectorize", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ imageUrl: imgUrl }),
+                });
+
+                if (!response.ok) throw new Error("Vectorization failed");
+
+                const svgText = await response.text();
+                const blob = new Blob([svgText], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `ore-ai-${id}.svg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                setIsVectorizing(prev => prev.filter(vid => vid !== id));
+                setActiveDownloadDropdown(null);
+                return;
+            }
+
             const response = await fetch(imgUrl);
             const blob = await response.blob();
             const bitmap = await createImageBitmap(blob);
@@ -482,6 +509,7 @@ export default function BrandDashboardPage() {
             setActiveDownloadDropdown(null);
         } catch (err) {
             console.error("Download error:", err);
+            setIsVectorizing(prev => prev.filter(vid => vid !== id));
         }
     };
 
@@ -1756,6 +1784,13 @@ export default function BrandDashboardPage() {
                                                                              className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
                                                                          >
                                                                              Download JPG
+                                                                         </button>
+                                                                         <button
+                                                                             onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
+                                                                             disabled={isVectorizing.includes(img.id)}
+                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                         >
+                                                                             {isVectorizing.includes(img.id) ? 'Vectorizing...' : 'Download SVG'}
                                                                          </button>
                                                                      </div>
                                                                  </div>
