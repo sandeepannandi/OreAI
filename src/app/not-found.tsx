@@ -27,14 +27,14 @@ export default function NotFound() {
                 >
 
                     <p className="font-archivo text-[#888] max-w-sm mx-auto leading-relaxed text-[16px]">
-                        The vein you're searching for seems to have run dry. This path leads to a dead end in the deep mines.
+                        The page you're searching for doesn't belong to Ore. This path leads to a dead end in the deep mines.
                     </p>
                 </div>
 
                 <div>
                     <Link
                         href="/"
-                        className="group relative inline-flex items-center gap-2 px-6 py-3 overflow-hidden rounded-lg font-archivo font-semibold text-sm transition-all duration-300 shadow-[0_20px_40px_rgba(0,0,0,0.3)]"
+                        className="group relative inline-flex items-center gap-2 px-6 py-3 overflow-hidden rounded-xl font-archivo font-semibold text-sm transition-all duration-300 shadow-[0_20px_40px_rgba(0,0,0,0.3)]"
                     >
                         {/* Glossy Background Layer */}
                         <div className="absolute inset-0 bg-gradient-to-r from-[#C68E17] via-[#E8AF30] to-[#C68E17] transition-all duration-500" />

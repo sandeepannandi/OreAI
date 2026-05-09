@@ -379,6 +379,28 @@ const furnishingImages = [
     "937027058979765.webp", "941823851836935.webp"
 ];
 
+const healthcareImages = [
+    "1111031344403964.webp", "1138592921394585.webp", "1183466573906360.webp", "1223451996302461.webp", "1226946456284488.webp",
+    "1227059206215921.webp", "1228850972788057.webp", "1233034622232950.webp", "1242874924613556.webp", "1246793087014687.webp",
+    "1255596029878427.webp", "1262893615703610.webp", "1264731244991966.webp", "1269917821666141.webp", "1270410318564995.webp",
+    "1270683908418664.webp", "1333691005260687.webp", "1383938513760459.webp", "1387525216486473.webp", "1399762958450259.webp",
+    "1406214324283933.webp", "1407434843648271.webp", "1426129709082667.webp", "1427053578969097.webp", "1428976999241340.webp",
+    "1431519541845953.webp", "1432713761889767.webp", "1435263744724750.webp", "1438080834754372.webp", "1440332217765191.webp",
+    "1469537761452443.webp", "1487659879729950.webp", "1520263129693960.webp", "1561336614786747.webp", "1567716231128626.webp",
+    "1570551504208442.webp", "1580063973375104.webp", "1582572702862618.webp", "1597231934896492.webp", "1599590327914341.webp",
+    "1623722351969289.webp", "1632498841099781.webp", "1639911926993149.webp", "1640957503588619.webp", "1660150361664530.webp",
+    "1681924389918863.webp", "1683909522788148.webp", "1850609462289517.webp", "1856791298372347.webp", "1878956679426301.webp",
+    "1882631312616174.webp", "1894849961132946.webp", "1895306987756898.webp", "1904346863538245.webp", "1916019183126955.webp",
+    "1938972597037601.webp", "1942119960030956.webp", "1971733970092910.webp", "1977505259783697.webp", "1998879627362906.webp",
+    "2006096570120932.webp", "2012631529523749.webp", "2138402936974256.webp", "2199297217544191.webp", "2294449904695181.webp",
+    "26030320943240898.webp", "2686426725022367.webp", "27120429977557970.webp", "2770224039976228.webp", "2776918579316849.webp",
+    "3261877673992866.webp", "3814629108673572.webp", "3940333516189128.webp", "743346458238097.webp", "758991273303027.webp",
+    "764724256652796.webp", "775580661948689.webp", "776381848361773.webp", "780991235049406.webp", "815081790929290.webp",
+    "837860538866449.webp", "852223404211871.webp", "853061234443275.webp", "881028798291931.webp", "903266492594765.webp",
+    "913231048017555.webp", "914126751039306.webp", "936935862208659.webp", "967387335633353.webp", "971006165360003.webp",
+    "995420599474290.jpg"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
@@ -392,7 +414,8 @@ const allMixedImages = [
     ...financeImages.map((img: string) => ({ name: img, category: 'finance' as const })),
     ...fitnessImages.map((img: string) => ({ name: img, category: 'fitness' as const })),
     ...foodsImages.map((img: string) => ({ name: img, category: 'foods' as const })),
-    ...furnishingImages.map((img: string) => ({ name: img, category: 'furnishing' as const }))
+    ...furnishingImages.map((img: string) => ({ name: img, category: 'furnishing' as const })),
+    ...healthcareImages.map((img: string) => ({ name: img, category: 'healthcare' as const }))
 ].sort(() => 0.5 - Math.random());
 
 
@@ -417,6 +440,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Foods: "A premium food and culinary advertisement featuring delicious dishes, artistic plating, and warm lighting.",
             Food: "A premium food and culinary advertisement featuring delicious dishes, artistic plating, and warm lighting.",
             Furnishing: "A premium furnishing and interior design advertisement featuring elegant furniture, stylish home decor, and professional interior photography.",
+            Healthcare: "A professional healthcare and medical advertisement featuring clean clinical environments, compassionate care imagery, and trust-building visuals.",
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
         
@@ -808,6 +832,28 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             <Image 
                                 src={`/uploads/furnishing/${imgName}`} 
                                 alt={`Furnishing Ad ${index}`} 
+                                width={500}
+                                height={500}
+                                className="w-full h-auto object-cover"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+
+                    {/* Healthcare Images */}
+                    {activeCategory === "Healthcare" && healthcareImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`healthcare-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Healthcare"), `/uploads/healthcare/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <Image 
+                                src={`/uploads/healthcare/${imgName}`} 
+                                alt={`Healthcare Ad ${index}`} 
                                 width={500}
                                 height={500}
                                 className="w-full h-auto object-cover"
