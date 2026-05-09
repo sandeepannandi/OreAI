@@ -35,15 +35,15 @@ export async function vectorizeImage(buffer: Buffer, options: VectorizeOptions =
     const config = {
       colorMode: options.colorMode ?? 0,
       hierarchical: options.hierarchical ?? 0,
-      filterSpeckle: options.filterSpeckle ?? 4,
-      colorPrecision: options.colorPrecision ?? 6,
-      layerDifference: options.layerDifference ?? 16,
+      filterSpeckle: options.filterSpeckle ?? 8, // Increased to reduce path artifacts
+      colorPrecision: options.colorPrecision ?? 4, // Reduced to lower path count/file size
+      layerDifference: options.layerDifference ?? 30, // Increased for simpler layers
       mode: options.mode ?? 2,
       cornerThreshold: options.cornerThreshold ?? 60,
       lengthThreshold: options.lengthThreshold ?? 4,
-      maxIterations: options.maxIterations ?? 10,
+      maxIterations: options.maxIterations ?? 7, // Reduced for faster/smaller output
       spliceThreshold: options.spliceThreshold ?? 45,
-      pathPrecision: options.pathPrecision ?? 2,
+      pathPrecision: options.pathPrecision ?? 1.2, // Reduced for simpler curves
     };
 
     const svg = await vectorize(buffer, config as any);

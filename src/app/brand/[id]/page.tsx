@@ -117,6 +117,7 @@ export default function BrandDashboardPage() {
     const [activeDownloadDropdown, setActiveDownloadDropdown] = useState<string | null>(null);
     const [regeneratingImages, setRegeneratingImages] = useState<string[]>([]);
     const [isVectorizing, setIsVectorizing] = useState<string[]>([]);
+    const [vectorizingStages, setVectorizingStages] = useState<Record<string, string>>({});
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
     const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
@@ -463,12 +464,20 @@ export default function BrandDashboardPage() {
         try {
             if (format === 'svg') {
                 setIsVectorizing(prev => [...prev, id]);
+                setVectorizingStages(prev => ({ ...prev, [id]: 'Vectorizing...' }));
+                
+                // Change stage after 10 seconds
+                const stageTimer = setTimeout(() => {
+                    setVectorizingStages(prev => ({ ...prev, [id]: 'Downloading...' }));
+                }, 10000);
+
                 const response = await fetch("/api/vectorize", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ imageUrl: imgUrl }),
                 });
 
+                clearTimeout(stageTimer);
                 if (!response.ok) throw new Error("Vectorization failed");
 
                 const svgText = await response.text();
@@ -703,6 +712,8 @@ export default function BrandDashboardPage() {
 
         // Image Generation
         setIsGenerating(true);
+        setIsThinking(true);
+        setThinkingStage("thinking");
         try {
             const response = await fetch("/api/images/generate", {
                 method: "POST",
@@ -1790,7 +1801,12 @@ export default function BrandDashboardPage() {
                                                                              disabled={isVectorizing.includes(img.id)}
                                                                              className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                                                          >
-                                                                             {isVectorizing.includes(img.id) ? 'Vectorizing...' : 'Download SVG'}
+                                                                             {isVectorizing.includes(img.id) ? (
+                                                                                 <div className="flex items-center gap-1.5">
+                                                                                     <Loader2 className="w-3 h-3 animate-spin" />
+                                                                                     <span>{vectorizingStages[img.id] || 'Vectorizing...'}</span>
+                                                                                 </div>
+                                                                             ) : 'Download SVG'}
                                                                          </button>
                                                                      </div>
                                                                  </div>
