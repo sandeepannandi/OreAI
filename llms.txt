@@ -4,10 +4,11 @@
 Ore-AI is a powerful branding and content generation platform that automatically extracts a brand's visual identity from any website URL. It constructs a living brand system—incorporating colors, fonts, and tone—and generates high-impact marketing assets like videos, social posts, and product shots in seconds.
 
 ## Services and Pricing
-- Free Plan: $0/month (10 assets/month, 1K-2K image generation, PNG/JPG support)
-- Starter Plan: $20/month (100 assets/month, Limited video generation, Brand chat access)
-- Plus Plan: $40/month (200 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
-- Annual Billing: 20% discount on all paid plans ($192/yr for Starter, $384/yr for Plus)
+- Free Plan: $0/month (2 assets/month, 2K image generation, PNG/JPG support)
+- Starter Plan: $29/month (100 assets/month, Limited video generation, Limited brand chat access)
+- Plus Plan: $49/month (200 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
+- Scale Plan: $59-$280/month (500-2000 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
+- Annual Billing: 20% discount on all paid plans ($278.4/yr for Starter, $470.4/yr for Plus, $566.4/yr for Scale)
 
 ## Locations
 - Global / Remote (Headquartered online)

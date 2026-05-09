@@ -1472,8 +1472,14 @@ export default function BrandDashboardPage() {
                                                 }}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
-                                                <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
-                                            </button>
+                                                <div className="flex items-center justify-between w-full">
+                                                    <div className="flex items-center gap-3">
+                                                        <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                                    </div>
+                                                    <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                        SCALE
+                                                    </span>
+                                                </div>                                            </button>
                                             <button
                                                 type="button"
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
@@ -2214,16 +2220,16 @@ export default function BrandDashboardPage() {
                                                     <ChevronDown className={`w-3 h-3 transition-transform ${durationOpen ? "rotate-180" : ""}`} />
                                                 </button>
                                                 {durationOpen && (
-                                                    <div className="absolute bottom-full left-0 mb-2 w-36 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
+                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
                                                         <div className="py-1 px-1">
                                                             {[
                                                                 { label: "5s", value: 150, credits: "1 credit" },
                                                                 { label: "10s", value: 300, credits: "1 credit" },
                                                                 { label: "30s", value: 900, credits: "2 credits" },
-                                                                { label: "1m", value: 1800, credits: "4 credits" },
-                                                                { label: "2m", value: 3600, credits: "8 credits" },
-                                                                { label: "3m", value: 5400, credits: "10 credits" },
-                                                                { label: "4m", value: 7200, credits: "14 credits" },
+                                                                { label: "1m", value: 1800, credits: "4 credits", plan: "Starter" },
+                                                                { label: "2m", value: 3600, credits: "8 credits", plan: "Starter" },
+                                                                { label: "3m", value: 5400, credits: "10 credits", plan: "Starter" },
+                                                                { label: "4m", value: 7200, credits: "14 credits", plan: "Plus" },
                                                             ].map((item) => (
                                                                 <button
                                                                     key={item.value}
@@ -2237,7 +2243,14 @@ export default function BrandDashboardPage() {
                                                                     role="option"
                                                                     aria-selected={selectedDuration === item.value}
                                                                 >
-                                                                    <span className="font-medium">{item.label}</span>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="font-medium">{item.label}</span>
+                                                                        {item.plan && (
+                                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                                {item.plan}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
                                                                     <span className="text-[11px] text-[#666]">{item.credits}</span>
                                                                 </button>
                                                             ))}
@@ -2304,8 +2317,8 @@ export default function BrandDashboardPage() {
                                                                             {item.label}
                                                                         </span>
                                                                         {item.plus && (
-                                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-wider">
-                                                                                Plus
+                                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                                Starter
                                                                             </span>
                                                                         )}
                                                                     </div>

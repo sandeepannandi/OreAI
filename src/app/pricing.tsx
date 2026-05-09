@@ -21,7 +21,7 @@ const monthlyTiers: Tier[] = [
         price: "$0",
         cadenceSuffix: "",
         credits: "2 assets/month",
-        features: ["2 assets per month", "Credits reset monthly", "1K-2K image generation", "PNG + JPG support"],
+        features: ["2 assets per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
     },
     {
         name: "Starter",
@@ -29,7 +29,7 @@ const monthlyTiers: Tier[] = [
         price: "$29",
         cadenceSuffix: "/mo",
         credits: "100 assets/month",
-        features: ["100 assets per month", "Credits reset monthly", "1K-2K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
+        features: ["100 assets per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
         name: "Plus",
