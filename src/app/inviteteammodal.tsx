@@ -15,6 +15,16 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
     const [inviteEmail, setInviteEmail] = useState("");
     const [inviteRole, setInviteRole] = useState("Member");
     const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
+    const [scaleCredits, setScaleCredits] = useState(500);
+
+    const creditOptions = [300, 500, 1000, 2000];
+    const getPrice = (credits: number) => {
+        if (credits === 300) return 59;
+        if (credits === 500) return 100;
+        if (credits === 1000) return 160;
+        if (credits === 2000) return 280;
+        return 100;
+    };
 
     // Reset state when modal opens
     useEffect(() => {
@@ -25,6 +35,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
             setInviteEmail("");
             setInviteRole("Member");
             setIsRoleDropdownOpen(false);
+            setScaleCredits(500);
         }
     }, [open]);
 
@@ -75,6 +86,12 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
         }
     ];
 
+    const scaleFeatures = [
+        ["Team access", "Collaborative workspaces"],
+        ["Pooled team credits", "Bulk discounts on credits"],
+        ["Single invoice billing", "No per-seat fees"]
+    ];
+
     return (
         <div
             id={id}
@@ -89,7 +106,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
             }}
         >
             <div
-                className={`w-full max-w-lg transform rounded-2xl bg-white/98 shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-200 ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
+                className={`w-full ${step === 4 ? "max-w-3xl" : "max-w-lg"} transform rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.25)] transition-all duration-300 ${open ? "scale-100 translate-y-0" : "scale-95 translate-y-3"
                     } overflow-hidden`}
             >
                 <div className="relative p-6 md:p-6">
@@ -217,7 +234,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                     </button>
                                 </div>
                             </motion.div>
-                        ) : (
+                        ) : step === 3 ? (
                             <motion.div
                                 key="step3"
                                 initial={{ opacity: 0, x: 20 }}
@@ -366,11 +383,112 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <div className="flex justify-end gap-3 font-archivo text-sm">
                                     <button
                                         type="button"
-                                        onClick={onClose}
+                                        onClick={() => setStep(4)}
                                         className="px-6 py-2 rounded-lg bg-[#C68E17] text-white hover:bg-[#b07d14] transition-colors shadow-[0_8px_30px_rgba(0,0,0,0.2)]"
                                     >
                                         {invitedMembers.length > 0 ? "Send invites" : "Skip for now"}
                                     </button>
+                                </div>
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="step4"
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 20 }}
+                                transition={{ duration: 0.2 }}
+                                className="font-archivo"
+                            >
+                                {/* Progress Indicator */}
+                                <div className="flex justify-center gap-2 mb-8">
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setStep(3)}
+                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                >
+                                    <ArrowLeft className="w-3.5 h-3.5" />
+                                    Back
+                                </button>
+
+                                <div className="flex flex-col md:flex-row gap-8">
+                                    <div className="flex-1 space-y-6">
+                                        <div>
+                                            <h2 className="font-playfair text-2xl font-bold text-black mb-2">Get a Scale plan</h2>
+                                            <p className="text-[#888] text-sm leading-normal">
+                                                Get lower per-credit rates for individuals, teams, and agencies with high-volume needs.
+                                            </p>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                                            {scaleFeatures.map((row, i) => (
+                                                row.map((feature, j) => (
+                                                    <div key={`${i}-${j}`} className="flex items-center gap-2">
+                                                        <svg className="w-4 h-4 text-[#C68E17]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                                                        </svg>
+                                                        <span className="text-sm text-[#444]">{feature}</span>
+                                                    </div>
+                                                ))
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="w-full md:w-[260px] space-y-8">
+                                        <div className="space-y-1">
+                                            <div className="flex items-baseline gap-1">
+                                                <span className="text-3xl font-bold text-black">${getPrice(scaleCredits)}</span>
+                                                <span className="text-[#888] text-sm">/mo</span>
+                                            </div>
+                                            <p className="text-[#aaa] text-xs font-medium">Billed monthly</p>
+                                        </div>
+
+                                        <div className="space-y-4">
+                                            <p className="text-sm font-semibold text-black">{scaleCredits} credits/mo</p>
+                                            <div className="relative pt-1 pb-6">
+                                                <input
+                                                    type="range"
+                                                    min="0"
+                                                    max={creditOptions.length - 1}
+                                                    step="1"
+                                                    value={creditOptions.indexOf(scaleCredits)}
+                                                    onChange={(e) => setScaleCredits(creditOptions[parseInt(e.target.value)])}
+                                                    className="w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-[#C68E17] transition-all"
+                                                    style={{
+                                                        background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${(creditOptions.indexOf(scaleCredits) / (creditOptions.length - 1)) * 100}%, #f0f0f0 ${(creditOptions.indexOf(scaleCredits) / (creditOptions.length - 1)) * 100}%, #f0f0f0 100%)`
+                                                    }}
+                                                />
+                                                <div className="flex justify-between mt-3 px-0.5">                                                    {creditOptions.map((opt) => (
+                                                        <span 
+                                                            key={opt} 
+                                                            className={`text-xs font-medium transition-colors ${scaleCredits === opt ? "text-[#C68E17]" : "text-[#888]"}`}
+                                                        >
+                                                            {opt}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={onClose}
+                                                className="w-full py-3 rounded-xl bg-[#C68E17] text-white font-semibold text-sm hover:bg-[#b07d14] transition-all shadow-[0_4px_24px_rgba(198,142,23,0.3)]"
+                                            >
+                                                Get Scale Plan
+                                            </button>
+                                            
+                                            <button 
+                                                type="button"
+                                                className="w-full text-center text-xs text-[#888] hover:text-black transition-colors"
+                                            >
+                                                Contact us for more credits
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </motion.div>
                         )}
