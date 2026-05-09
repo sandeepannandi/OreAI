@@ -401,6 +401,24 @@ const healthcareImages = [
     "995420599474290.jpg"
 ];
 
+const hospitalityImages = [
+    "1055383750047010.webp", "1116172327345796.webp", "1148871043986113.webp", "1162937732702169.webp", "1176760677986092.webp",
+    "1199840178642843.webp", "1235649368626602.webp", "1236692165284067.webp", "1275641794377584.webp", "1365936785553367.webp",
+    "1371577794493909.webp", "1381718667033786.webp", "1408761627691904.webp", "1423788346113822.webp", "1433820894276083.webp",
+    "1447103160476381.webp", "1447969713339059.webp", "1454206756090548.webp", "1462313395237055.webp", "1476200560740526.webp",
+    "1500725344943973.webp", "1510344157323367.webp", "1536270757667286.webp", "1547441219739736.webp", "1591517695485109.webp",
+    "1598996014452780.webp", "1603292844366034.webp", "1609296153736448.webp", "1619505462586213.webp", "1643878850294759.webp",
+    "1651256779203542.webp", "1672107110865326.webp", "1693809845311432.webp", "1804312830254889.webp", "1863504964310265.webp",
+    "1903606103564611.webp", "1915817579809914.webp", "1969710710295185.webp", "2089523058469951.webp", "2135029263965921.webp",
+    "2169684457120435.webp", "2376363719475748.webp", "25223818977276926.webp", "25245102428491055.webp", "3055562024631905.webp",
+    "34681521321439184.webp", "4112270625751510.webp", "4402268153383772.webp", "694909423710395.webp", "748305541656305.webp",
+    "751815804602187.webp", "761146720148695.webp", "834212356154322.webp", "848295618011330.webp", "876680745192170.webp",
+    "878325998476695.webp", "883096344246807.webp", "889253157339099.webp", "889849400558309.webp", "894736600106332.webp",
+    "898635089377362.webp", "901021872649578.webp", "901891912615038.webp", "911455924612569.webp", "911996898431644.webp",
+    "917334913954151.webp", "918575427248727.webp", "931502309811374.webp", "934086076024446.webp", "942225205419369.webp",
+    "949491054429999.webp", "954495250249712.webp"
+];
+
 const allMixedImages = [
     ...softwareImages.map((img: string) => ({ name: img, category: 'software' as const })),
     ...electronicsImages.map((img: string) => ({ name: img, category: 'electronics' as const })),
@@ -415,7 +433,8 @@ const allMixedImages = [
     ...fitnessImages.map((img: string) => ({ name: img, category: 'fitness' as const })),
     ...foodsImages.map((img: string) => ({ name: img, category: 'foods' as const })),
     ...furnishingImages.map((img: string) => ({ name: img, category: 'furnishing' as const })),
-    ...healthcareImages.map((img: string) => ({ name: img, category: 'healthcare' as const }))
+    ...healthcareImages.map((img: string) => ({ name: img, category: 'healthcare' as const })),
+    ...hospitalityImages.map((img: string) => ({ name: img, category: 'hospitality' as const }))
 ].sort(() => 0.5 - Math.random());
 
 
@@ -441,9 +460,10 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
             Food: "A premium food and culinary advertisement featuring delicious dishes, artistic plating, and warm lighting.",
             Furnishing: "A premium furnishing and interior design advertisement featuring elegant furniture, stylish home decor, and professional interior photography.",
             Healthcare: "A professional healthcare and medical advertisement featuring clean clinical environments, compassionate care imagery, and trust-building visuals.",
+            Hospitality: "A premium hospitality and travel advertisement featuring luxurious stay experiences, warm service, and an inviting atmosphere.",
         };
         const base = basePrompts[category] || `A premium ${category} advertisement featuring clean UI elements and bold typography.`;
-        
+
         const name = brandName || "my brand";
         return `${base} but using the brand details and aesthetic of ${name}.`;
     };
@@ -504,7 +524,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                                     {cat === "More" && moreCategories.includes(activeCategory) ? activeCategory : cat}
                                     {cat === "More" && <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
                                 </button>
-                                
+
                                 {cat === "More" && isMoreOpen && (
                                     <>
                                         <div 
@@ -530,7 +550,7 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             </div>
                         ))}
 
-                    
+
                 </div>
 
                 {/* Grid Content */}
@@ -865,7 +885,30 @@ export default function AdLibraryModal({ open, onClose, onSelectAd, brandName }:
                             </div>
                         </div>
                     ))}
+
+                    {/* Hospitality Images */}
+                    {activeCategory === "Hospitality" && hospitalityImages.map((imgName: string, index: number) => (
+                        <div 
+                            key={`hospitality-${index}`}
+                            onClick={() => onSelectAd?.(getPrompt("Hospitality"), `/uploads/hospitality/${imgName}`)}
+                            className="group relative rounded-xl border border-gray-50 bg-gray-50 overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm"
+                        >
+                            <Image 
+                                src={`/uploads/hospitality/${imgName}`} 
+                                alt={`Hospitality Ad ${index}`} 
+                                width={500}
+                                height={500}
+                                className="w-full h-auto object-cover"
+                            />
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button className="px-5 py-2 rounded-xl cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                    Recreate Ad
+                                </button>
+                            </div>
+                        </div>
+                    ))}
                 </div>
+
 
             </div>
         </div>
