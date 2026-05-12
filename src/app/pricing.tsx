@@ -3,8 +3,10 @@
 import { motion } from "framer-motion";
 import { Images } from "lucide-react";
 import { useState } from "react";
+import { supabaseClient } from "../lib/supabaseClient";
 
 type Tier = {
+    id: string;
     name: string;
     description: string;
     price: string;
@@ -14,8 +16,14 @@ type Tier = {
     features: string[];
 };
 
+type PricingProps = {
+    onUnauthenticated?: () => void;
+    isAuthed?: boolean;
+};
+
 const monthlyTiers: Tier[] = [
     {
+        id: "free",
         name: "Free",
         description: "Get started with Ore",
         price: "$0",
@@ -24,6 +32,7 @@ const monthlyTiers: Tier[] = [
         features: ["2 assets per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
     },
     {
+        id: "starter",
         name: "Starter",
         description: "For growing brands",
         price: "$29",
@@ -32,6 +41,7 @@ const monthlyTiers: Tier[] = [
         features: ["100 assets per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
+        id: "plus",
         name: "Plus",
         description: "For high volume creators",
         price: "$49",
@@ -51,11 +61,42 @@ const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
     cadenceSuffix: "/yr",
 }));
 
-export default function Pricing() {
+export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
     const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+    const [isLoading, setIsLoading] = useState<string | null>(null);
     const tiers = billing === "monthly" ? monthlyTiers : annualTiers;
 
     const [scaleCredits, setScaleCredits] = useState(500);
+
+    const handleUpgrade = async (tierId: string) => {
+        // Check authentication for all plans including Free
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) {
+            onUnauthenticated?.();
+            return;
+        }
+
+        if (tierId === "free") return;
+        
+        setIsLoading(tierId);
+        try {
+            const response = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ planId: tierId, billingCycle: billing })
+            });
+
+            if (!response.ok) throw new Error('Checkout failed');
+
+            const { url } = await response.json();
+            window.location.href = url;
+        } catch (err) {
+            console.error("Pricing Page Error:", err);
+            alert("Something went wrong. Please try again.");
+        } finally {
+            setIsLoading(null);
+        }
+    };
 
     const getScalePrice = (credits: number) => {
         const pricing: Record<number, number> = {
@@ -174,12 +215,14 @@ export default function Pricing() {
 
                             <button
                                 type="button"
+                                onClick={() => handleUpgrade(tier.id)}
+                                disabled={!!isLoading || (tier.id === "free" && isAuthed)}
                                 className={`w-full py-3 rounded-xl text-sm font-medium transition-all duration-300 font-archivo ${tier.badge
                                     ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
                                     : "bg-white/5 text-white hover:bg-white/10 border border-white/5"
-                                    }`}
+                                    } ${(isLoading === tier.id || (tier.id === "free" && isAuthed)) ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
-                                {tier.name === "Free" ? "Get Started" : "Upgrade Plan"}
+                                {isLoading === tier.id ? "Processing..." : (tier.id === "free" ? (isAuthed ? "Current Plan" : "Get Started") : "Upgrade Plan")}
                             </button>
                         </motion.div>
                     ))}
@@ -270,8 +313,12 @@ export default function Pricing() {
                         </div>
 
                         <div className="space-y-4 text-center">
-                            <button className="w-full py-3 rounded-xl bg-[#C68E17] text-white font-archivo font-medium text-sm hover:bg-[#b07d14] transition-all duration-300 shadow-lg">
-                                Get Scale Plan
+                            <button 
+                                onClick={() => handleUpgrade(`scale_${scaleCredits}`)}
+                                disabled={!!isLoading}
+                                className="w-full py-3 rounded-xl bg-[#C68E17] text-white font-archivo font-medium text-sm hover:bg-[#b07d14] transition-all duration-300 shadow-lg"
+                            >
+                                {isLoading === `scale_${scaleCredits}` ? "Processing..." : "Get Scale Plan"}
                             </button>
                             <a href="mailto:support@ore.ai" className="inline-block !text-white text-xs hover:opacity-80 transition-opacity">
                                 Contact us for more credits

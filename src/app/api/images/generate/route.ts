@@ -25,6 +25,32 @@ export async function POST(req: Request) {
         const qualityMapping = resolution === "4K" ? "high" : "medium";
         const isEditing = (assets && assets.length > 0) || (brandData?.logo && !isRegeneration);
 
+        // --- CREDIT CALCULATION & DEDUCTION ---
+        const qualityCredits = resolution === "4K" ? 2 : 1;
+        
+        // Match UI dimension costs
+        const dim2CreditPatterns = ["4:5", "5:4", "21:9"];
+        const dimensionCredits = dim2CreditPatterns.some(p => dimensions?.includes(p)) ? 2 : 1;
+
+        // Atomic deduction via Supabase RPC
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+            p_user_id: user.id,
+            p_brand_id: brandData?.id,
+            p_action: isEditing ? 'image_edit' : 'image_generate',
+            p_quality_credits: qualityCredits,
+            p_dimension_credits: dimensionCredits,
+            p_request_meta: { prompt, dimensions, resolution, isEditing }
+        });
+
+        if (creditError || !creditResult?.success) {
+            console.error("Credit Deduction failed:", creditError || creditResult?.error);
+            return NextResponse.json({ 
+                error: "Insufficient credits", 
+                details: creditResult?.error || "Unable to verify balance" 
+            }, { status: 402 });
+        }
+        // --- END CREDIT LOGIC ---
+
         let apiUrl = "https://api.openai.com/v1/images/generations";
         let apiHeaders: Record<string, string> = {
             "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,

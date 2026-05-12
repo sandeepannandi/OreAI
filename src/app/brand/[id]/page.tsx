@@ -70,7 +70,7 @@ export default function BrandDashboardPage() {
     const [isExtracting, setIsExtracting] = useState(false);
     const [extractionUrl, setExtractionUrl] = useState("");
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
-    const [credits, setCredits] = useState(5);
+    const [credits, setCredits] = useState(2);
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [videoCode, setVideoCode] = useState<string | null>(null);
@@ -125,6 +125,10 @@ export default function BrandDashboardPage() {
     const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
     const [resizingImages, setResizingImages] = useState<string[]>([]);
+    
+    const [maxCredits, setMaxCredits] = useState(2);
+    const [maxAssets, setMaxAssets] = useState(2);
+    const [resetDate, setResetDate] = useState<string>("");
     
     const router = useRouter();
 
@@ -185,6 +189,7 @@ export default function BrandDashboardPage() {
             if (isMounted) {
                 setAuthChecking(false);
                 fetchAllWorkspaces(profile.id);
+                fetchCredits(profile.id);
                 if (id) {
                     fetchVideos(profile.id, id as string);
                     fetchImages(profile.id, id as string);
@@ -688,6 +693,9 @@ export default function BrandDashboardPage() {
                                                 : "Your video preview is ready! I went ahead and saved it to your gallery.",
                                         },
                                     ]);
+
+                                    // Refresh credits after video generation
+                                    if (userId) fetchCredits(userId);
                                     break;
                                 }
                                 try {
@@ -747,7 +755,9 @@ export default function BrandDashboardPage() {
             };
             
             setImages(prev => [newImg, ...prev]);
-            setCredits(prev => prev - (selectedDimension.includes("Auto") || selectedDimension.includes("1:1") ? 1 : 2));
+            
+            // Re-fetch real credits from DB after generation
+            if (userId) fetchCredits(userId);
             
             // Clear refinement states after success
             setEditingImage(null);
@@ -964,6 +974,85 @@ export default function BrandDashboardPage() {
             }
         } catch (err) {
             console.error("Unexpected error fetching workspaces:", err);
+        }
+    };
+
+    const fetchCredits = async (uid: string) => {
+        if (!uid) return;
+        try {
+            console.log("Fetching credit balance and plan details from Supabase...");
+            
+            // Fetch balance
+            const { data: balanceData, error: balanceError } = await supabaseClient
+                .from("credit_balances")
+                .select("balance, period_end")
+                .eq("user_id", uid)
+                .single();
+
+            if (balanceError) {
+                // If it's a "no rows returned" error, we handle it silently as it's expected for new users
+                if (balanceError.code !== 'PGRST116') {
+                    console.error("Error fetching balance:", balanceError);
+                }
+                setCredits(2); // Fallback for new/uninitialized users
+                
+                // Fallback reset date (e.g. end of current month)
+                const nextMonth = new Date();
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+                nextMonth.setDate(1);
+                setResetDate(nextMonth.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                }));
+            } else if (balanceData) {
+                setCredits(balanceData.balance);
+                if (balanceData.period_end) {
+                    setResetDate(new Date(balanceData.period_end).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    }));
+                } else {
+                    // Fallback reset date (e.g. end of current month)
+                    const nextMonth = new Date();
+                    nextMonth.setMonth(nextMonth.getMonth() + 1);
+                    nextMonth.setDate(1);
+                    setResetDate(nextMonth.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    }));
+                }
+            }
+
+            // Fetch plan limits
+            const { data: subData, error: subError } = await supabaseClient
+                .from("subscriptions")
+                .select(`
+                    plan_id,
+                    pricing_plans (
+                        credits_monthly
+                    )
+                `)
+                .eq("user_id", uid)
+                .eq("status", "active")
+                .maybeSingle();
+
+            if (subError) {
+                console.error("Error fetching subscription:", subError);
+            } else if (subData && subData.pricing_plans) {
+                const plans = subData.pricing_plans as any;
+                setMaxCredits(plans.credits_monthly || 2);
+                setMaxAssets(plans.credits_monthly || 2); // Assuming 1 asset = 1 credit for now, or use a separate column
+            } else {
+                // Default to Free plan limits
+                setMaxCredits(2);
+                setMaxAssets(2);
+            }
+
+        } catch (err) {
+            console.error("Unexpected error fetching usage data:", err);
         }
     };
 
@@ -2536,9 +2625,10 @@ export default function BrandDashboardPage() {
                 isOpen={isUsageOpen}
                 onClose={() => setIsUsageOpen(false)}
                 credits={credits}
-                maxCredits={10}
-                imagesCount={images.length}
-                maxImages={100}
+                maxCredits={maxCredits}
+                assetsCount={images.length + videos.length}
+                maxAssets={maxAssets}
+                resetDate={resetDate}
             />
             
             <CreateNewModal
@@ -2605,6 +2695,7 @@ export default function BrandDashboardPage() {
                 onClose={() => setIsConsultOpen(false)}
                 brandData={brandData}
                 workspaceUrl={selectedWorkspace?.url}
+                onCreditUpdate={() => userId && fetchCredits(userId)}
             />
 
             {

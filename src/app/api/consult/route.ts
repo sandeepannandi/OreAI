@@ -15,6 +15,31 @@ export async function POST(req: NextRequest) {
     try {
         const { messages, brand_id } = await req.json();
 
+        // 0. AUTH & CREDITS
+        const { createClient: createServerClient } = await import("@/utils/supabase/server");
+        const supabaseServer = await createServerClient();
+        const { data: { user } } = await supabaseServer.auth.getUser();
+
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        // Call the batched chat deduction RPC
+        // This increments the counter and deducts 1 credit every 30 messages
+        const { data: creditResult, error: creditError } = await supabaseServer.rpc('deduct_chat_credit', {
+            p_user_id: user.id,
+            p_brand_id: brand_id
+        });
+
+        if (creditError || !creditResult?.success) {
+            console.error("Chat Credit Deduction failed:", creditError || creditResult?.error);
+            return NextResponse.json({ 
+                error: "Insufficient credits", 
+                details: creditResult?.error || "Unable to verify balance" 
+            }, { status: 402 });
+        }
+        // --- END CREDIT LOGIC ---
+
         if (!messages || !Array.isArray(messages)) {
             return NextResponse.json({ error: "Invalid messages format" }, { status: 400 });
         }

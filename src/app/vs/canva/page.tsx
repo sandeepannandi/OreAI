@@ -45,7 +45,7 @@ export default function CanvaComparisonPage() {
                 onSignInClick={() => setIsModalOpen(true)}
             />
 
-            <main className="pt-20 pb-32">
+            <main className="pt-40 pb-32">
                 <div className="max-w-7xl mx-auto px-5">
                     {/* Hero Section */}
                     <div className="text-center mb-24 max-w-4xl mx-auto">

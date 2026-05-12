@@ -18,6 +18,34 @@ export async function POST(req: Request) {
         const finalDuration = duration || 300;
         const targetDimension = dimensions || "Widescreen (16:9)";
 
+        // --- CREDIT CALCULATION & DEDUCTION ---
+        let timeCredits = 1;
+        if (finalDuration >= 7200) timeCredits = 14;      // 4m
+        else if (finalDuration >= 5400) timeCredits = 10; // 3m
+        else if (finalDuration >= 3600) timeCredits = 8;  // 2m
+        else if (finalDuration >= 1800) timeCredits = 4;  // 1m
+        else if (finalDuration >= 900) timeCredits = 2;   // 30s
+        else timeCredits = 1;                             // 5s/10s
+
+        // Atomic deduction via Supabase RPC
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+            p_user_id: user.id,
+            p_brand_id: brandData?.id,
+            p_action: referenceCode ? 'video_refine' : 'video_generate',
+            p_quality_credits: timeCredits,
+            p_dimension_credits: 1, // All video formats are 1 dimension credit
+            p_request_meta: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode }
+        });
+
+        if (creditError || !creditResult?.success) {
+            console.error("Credit Deduction failed:", creditError || creditResult?.error);
+            return NextResponse.json({ 
+                error: "Insufficient credits", 
+                details: creditResult?.error || "Unable to verify balance" 
+            }, { status: 402 });
+        }
+        // --- END CREDIT LOGIC ---
+
         if (!process.env.GROQ_API_KEY) {
             console.error("GROQ_API_KEY is not defined");
             return NextResponse.json({ error: "Groq API key not configured" }, { status: 500 });

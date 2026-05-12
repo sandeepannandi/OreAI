@@ -196,7 +196,10 @@ export default function Home() {
 
       <Features />
       <Showcase />
-      <Pricing />
+      <Pricing 
+        isAuthed={isAuthed}
+        onUnauthenticated={() => setIsModalOpen(true)} 
+      />
       <FAQ />
 
       <div className="relative z-[200]">

@@ -10,6 +10,7 @@ type PricingModalProps = {
 };
 
 type Tier = {
+    id: string;
     name: string;
     description: string;
     price: string;
@@ -21,6 +22,7 @@ type Tier = {
 
 const monthlyTiers: Tier[] = [
     {
+        id: "free",
         name: "Free",
         description: "Get started with Ore",
         price: "$0",
@@ -29,6 +31,7 @@ const monthlyTiers: Tier[] = [
         features: ["2 assets per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
     },
     {
+        id: "starter",
         name: "Starter",
         description: "For growing brands",
         price: "$29",
@@ -37,6 +40,7 @@ const monthlyTiers: Tier[] = [
         features: ["100 assets per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
+        id: "plus",
         name: "Plus",
         description: "For high volume creators",
         price: "$49",
@@ -58,7 +62,31 @@ const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
 
 export default function PricingModal({ id, open, onClose }: PricingModalProps) {
     const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
+    const [isLoading, setIsLoading] = useState<string | null>(null);
     const tiers = billing === "monthly" ? monthlyTiers : annualTiers;
+
+    const handleUpgrade = async (tierId: string) => {
+        if (tierId === "free") return onClose();
+        
+        setIsLoading(tierId);
+        try {
+            const response = await fetch('/api/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ planId: tierId, billingCycle: billing })
+            });
+
+            if (!response.ok) throw new Error('Checkout failed');
+
+            const { url } = await response.json();
+            window.location.href = url;
+        } catch (err) {
+            console.error("Pricing Modal Error:", err);
+            alert("Something went wrong. Please try again.");
+        } finally {
+            setIsLoading(null);
+        }
+    };
 
     return (
         <div
@@ -167,12 +195,14 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
                             </div>
                             <button
                                 type="button"
+                                onClick={() => handleUpgrade(tier.id)}
+                                disabled={!!isLoading || tier.id === "free"}
                                 className={`mt-auto w-full py-2.5 rounded-xl text-sm font-medium transition-colors duration-300 ${tier.badge
                                     ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
                                     : "bg-[#f5f5f5] text-[#333] hover:bg-[#e5e5e5]"
-                                    }`}
+                                    } ${(isLoading === tier.id || tier.id === "free") ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
-                                {tier.name === "Free" ? "Get Started" : "Upgrade Plan"}
+                                {isLoading === tier.id ? "Processing..." : (tier.id === "free" ? "Current Plan" : "Upgrade Plan")}
                             </button>
                         </div>
                     ))}

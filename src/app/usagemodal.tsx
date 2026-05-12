@@ -8,8 +8,9 @@ interface UsageModalProps {
     onClose: () => void;
     credits: number;
     maxCredits?: number;
-    imagesCount?: number;
-    maxImages?: number;
+    assetsCount?: number;
+    maxAssets?: number;
+    resetDate?: string;
 }
 
 export default function UsageModal({ 
@@ -17,8 +18,9 @@ export default function UsageModal({
     onClose, 
     credits, 
     maxCredits = 100,
-    imagesCount = 5,
-    maxImages = 100
+    assetsCount = 0,
+    maxAssets = 100,
+    resetDate = "Oct 1, 2024"
 }: UsageModalProps) {
     const [isRendered, setIsRendered] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
@@ -36,10 +38,10 @@ export default function UsageModal({
 
     if (!isRendered) return null;
 
-    const usedCredits = maxCredits - credits;
+    const usedCredits = Math.max(0, maxCredits - credits);
     const creditUsagePercentage = Math.min(100, Math.max(0, (usedCredits / maxCredits) * 100));
     
-    const imageUsagePercentage = Math.min(100, Math.max(0, (imagesCount / maxImages) * 100));
+    const assetUsagePercentage = Math.min(100, Math.max(0, (assetsCount / maxAssets) * 100));
 
     return (
         <div
@@ -98,22 +100,22 @@ export default function UsageModal({
                         </div>
                     </div>
 
-                    {/* Images Progress */}
+                    {/* Assets Progress */}
                     <div>
                         <div className="flex items-end justify-between mb-3">
                             <div>
-                                <span className="text-3xl font-archivo font-bold text-black">{maxImages - imagesCount}</span>
-                                <span className="text-sm font-archivo text-[#666] ml-2">images remaining</span>
+                                <span className="text-3xl font-archivo font-bold text-black">{Math.max(0, maxAssets - assetsCount)}</span>
+                                <span className="text-sm font-archivo text-[#666] ml-2">assets remaining</span>
                             </div>
                             <div className="text-sm font-archivo font-medium text-[#444]">
-                                {imagesCount} / {maxImages} generated
+                                {assetsCount} / {maxAssets} generated
                             </div>
                         </div>
                         
                         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div 
                                 className="h-full bg-black transition-all duration-1000 delay-300 ease-out rounded-full"
-                                style={{ width: `${imageUsagePercentage}%` }}
+                                style={{ width: `${assetUsagePercentage}%` }}
                             />
                         </div>
                     </div>
@@ -134,9 +136,9 @@ export default function UsageModal({
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3 text-gray-700 text-sm font-archivo">
                                 <ImageIcon className="w-4 h-4 text-black" />
-                                <span>Images Generated</span>
+                                <span>Asset Generated</span>
                             </div>
-                            <span className="text-black text-sm font-semibold">{imagesCount} Images</span>
+                            <span className="text-black text-sm font-semibold">{assetsCount} Assets</span>
                         </div>
 
                         <div className="h-[1px] w-full bg-gray-200" />
@@ -146,7 +148,7 @@ export default function UsageModal({
                                 <Calendar className="w-4 h-4 text-black" />
                                 <span>Cycle Resets</span>
                             </div>
-                            <span className="text-black text-sm font-semibold">Oct 1, 2024</span>
+                            <span className="text-black text-sm font-semibold">{resetDate || "End of Month"}</span>
                         </div>
                     </div>
                 </div>

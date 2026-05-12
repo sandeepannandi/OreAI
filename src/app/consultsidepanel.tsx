@@ -9,9 +9,10 @@ type ConsultSidePanelProps = {
     onClose: () => void;
     brandData: any;
     workspaceUrl?: string;
+    onCreditUpdate?: () => void;
 };
 
-export default function ConsultSidePanel({ open, onClose, brandData, workspaceUrl }: ConsultSidePanelProps) {
+export default function ConsultSidePanel({ open, onClose, brandData, workspaceUrl, onCreditUpdate }: ConsultSidePanelProps) {
     const [input, setInput] = useState("");
     const [processingStep, setProcessingStep] = useState<"idle" | "thinking" | "attributing" | "analyzing">("idle");
 
@@ -113,6 +114,9 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                 content: assistantMessage,
                 isNew: true
             }]);
+
+            // Refresh credits on dashboard
+            onCreditUpdate?.();
 
         } catch (error) {
             console.error("Consult Error:", error);
