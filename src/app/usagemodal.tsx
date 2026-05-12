@@ -94,7 +94,7 @@ export default function UsageModal({
                         
                         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div 
-                                className="h-full bg-[#CC9933] transition-all duration-1000 ease-out rounded-full"
+                                className="h-full bg-[#C68E17] transition-all duration-1000 ease-out rounded-full"
                                 style={{ width: `${creditUsagePercentage}%` }}
                             />
                         </div>
@@ -114,7 +114,7 @@ export default function UsageModal({
                         
                         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div 
-                                className="h-full bg-black transition-all duration-1000 delay-300 ease-out rounded-full"
+                                className="h-full bg-[#C68E17] transition-all duration-1000 delay-300 ease-out rounded-full"
                                 style={{ width: `${assetUsagePercentage}%` }}
                             />
                         </div>
