@@ -58,7 +58,7 @@ export async function POST(req: Request) {
           email: user.email,
           name: user.user_metadata?.full_name || user.email?.split('@')[0],
         },
-        return_url: `${req.headers.get('origin')}/dashboard?success=true`,
+        return_url: `${req.headers.get('origin')}/brand?success=true`,
         metadata: {
           user_id: user.id,
           plan_id: planId,

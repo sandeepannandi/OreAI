@@ -2,8 +2,9 @@
 
 import { motion } from "framer-motion";
 import { Images } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabaseClient } from "../lib/supabaseClient";
+import DowngradeModal from "./downgrademodal";
 
 type Tier = {
     id: string;
@@ -61,12 +62,58 @@ const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
     cadenceSuffix: "/yr",
 }));
 
+const PLAN_HIERARCHY: Record<string, number> = {
+    "free": 0,
+    "starter": 1,
+    "plus": 2,
+    "scale_300": 3,
+    "scale_500": 4,
+    "scale_1000": 5,
+    "scale_2000": 6
+};
+
 export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
     const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
     const [isLoading, setIsLoading] = useState<string | null>(null);
+    const [currentPlanId, setCurrentPlanId] = useState<string>("free");
+    const [isDowngradeOpen, setIsDowngradeOpen] = useState(false);
+    const [pendingDowngradeId, setPendingDowngradeId] = useState<string | null>(null);
+
     const tiers = billing === "monthly" ? monthlyTiers : annualTiers;
 
     const [scaleCredits, setScaleCredits] = useState(500);
+
+    // Fetch current plan if authenticated
+    useEffect(() => {
+        async function fetchCurrentPlan() {
+            if (!isAuthed) return;
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session?.user) {
+                const { data } = await supabaseClient
+                    .from("subscriptions")
+                    .select("plan_id")
+                    .eq("user_id", session.user.id)
+                    .eq("status", "active")
+                    .maybeSingle();
+                
+                if (data?.plan_id) {
+                    setCurrentPlanId(data.plan_id);
+                }
+            }
+        }
+        fetchCurrentPlan();
+    }, [isAuthed]);
+
+    const getButtonText = (tierId: string) => {
+        if (isLoading === tierId) return "Processing...";
+        if (!isAuthed && tierId === "free") return "Get Started";
+        if (tierId === currentPlanId) return "Current Plan";
+        
+        const currentScore = PLAN_HIERARCHY[currentPlanId] || 0;
+        const targetScore = PLAN_HIERARCHY[tierId] || 0;
+        
+        return targetScore > currentScore ? "Upgrade Plan" : "Downgrade Plan";
+    };
 
     const handleUpgrade = async (tierId: string) => {
         // Check authentication for all plans including Free
@@ -76,8 +123,19 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
             return;
         }
 
-        if (tierId === "free") return;
+        if (tierId === currentPlanId) return;
         
+        const currentScore = PLAN_HIERARCHY[currentPlanId] || 0;
+        const targetScore = PLAN_HIERARCHY[tierId] || 0;
+
+        // Trigger Downgrade Modal for ANY lower plan (End of Cycle)
+        if (targetScore < currentScore || tierId === "free") {
+            setPendingDowngradeId(tierId);
+            setIsDowngradeOpen(true);
+            return;
+        }
+
+        // For Upgrades (Immediate)
         setIsLoading(tierId);
         try {
             const response = await fetch('/api/checkout', {
@@ -95,6 +153,23 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
             alert("Something went wrong. Please try again.");
         } finally {
             setIsLoading(null);
+        }
+    };
+
+    const executeDowngrade = async () => {
+        if (!pendingDowngradeId) return;
+        
+        setIsLoading(pendingDowngradeId);
+        try {
+            // All downgrades at end of cycle work by cancelling the current subscription
+            const response = await fetch('/api/subscription/cancel', { method: 'POST' });
+            if (!response.ok) throw new Error('Cancellation failed');
+        } catch (err) {
+            console.error("Downgrade execution error:", err);
+            throw err;
+        } finally {
+            setIsLoading(null);
+            setPendingDowngradeId(null);
         }
     };
 
@@ -216,13 +291,13 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                             <button
                                 type="button"
                                 onClick={() => handleUpgrade(tier.id)}
-                                disabled={!!isLoading || (tier.id === "free" && isAuthed)}
+                                disabled={!!isLoading || (isAuthed && tier.id === currentPlanId)}
                                 className={`w-full py-3 rounded-xl text-sm font-medium transition-all duration-300 font-archivo ${tier.badge
                                     ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
                                     : "bg-white/5 text-white hover:bg-white/10 border border-white/5"
-                                    } ${(isLoading === tier.id || (tier.id === "free" && isAuthed)) ? "opacity-50 cursor-not-allowed" : ""}`}
+                                    } ${(isLoading === tier.id || (isAuthed && tier.id === currentPlanId)) ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
-                                {isLoading === tier.id ? "Processing..." : (tier.id === "free" ? (isAuthed ? "Current Plan" : "Get Started") : "Upgrade Plan")}
+                                {getButtonText(tier.id)}
                             </button>
                         </motion.div>
                     ))}
@@ -315,10 +390,14 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                         <div className="space-y-4 text-center">
                             <button 
                                 onClick={() => handleUpgrade(`scale_${scaleCredits}`)}
-                                disabled={!!isLoading}
-                                className="w-full py-3 rounded-xl bg-[#C68E17] text-white font-archivo font-medium text-sm hover:bg-[#b07d14] transition-all duration-300 shadow-lg"
+                                disabled={!!isLoading || (isAuthed && `scale_${scaleCredits}` === currentPlanId)}
+                                className={`w-full py-3 rounded-xl text-white font-archivo font-medium text-sm transition-all duration-300 shadow-lg ${
+                                    (isAuthed && `scale_${scaleCredits}` === currentPlanId) 
+                                    ? "bg-white/10 cursor-not-allowed opacity-50" 
+                                    : "bg-[#C68E17] hover:bg-[#b07d14]"
+                                }`}
                             >
-                                {isLoading === `scale_${scaleCredits}` ? "Processing..." : "Get Scale Plan"}
+                                {getButtonText(`scale_${scaleCredits}`)}
                             </button>
                             <a href="mailto:support@ore.ai" className="inline-block !text-white text-xs hover:opacity-80 transition-opacity">
                                 Contact us for more credits
@@ -327,6 +406,14 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                     </div>
                 </motion.div>
             </div>
+
+            <DowngradeModal 
+                id="landing-downgrade-confirm"
+                open={isDowngradeOpen}
+                onClose={() => setIsDowngradeOpen(false)}
+                onConfirm={executeDowngrade}
+                targetPlanName={pendingDowngradeId ? (pendingDowngradeId === "free" ? "Free" : pendingDowngradeId.charAt(0).toUpperCase() + pendingDowngradeId.slice(1)) : ""}
+            />
         </section>
     );
 }

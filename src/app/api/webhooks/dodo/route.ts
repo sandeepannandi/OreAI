@@ -17,19 +17,34 @@ export async function POST(req: Request) {
       return new NextResponse('Missing headers', { status: 400 });
     }
 
-    // 2. Verify Signature
-    // Format: webhook-id.webhook-timestamp.raw_payload
+    // 2. Verify Signature (Svix / Dodo format)
+    // Strip 'whsec_' prefix and base64-decode the secret
+    const secretKey = webhookSecret.startsWith('whsec_') 
+      ? webhookSecret.slice(6) 
+      : webhookSecret;
+    const secretBytes = Buffer.from(secretKey, 'base64');
+
+    // Signed content: webhook-id.webhook-timestamp.raw_body
     const signedMessage = `${webhookId}.${timestamp}.${body}`;
     const expectedSignature = crypto
-      .createHmac('sha256', webhookSecret)
+      .createHmac('sha256', secretBytes)
       .update(signedMessage)
-      .digest('hex');
+      .digest('base64');
 
-    // Timing-safe comparison to prevent timing attacks
-    const isSignatureValid = crypto.timingSafeEqual(
-      Buffer.from(signature),
-      Buffer.from(expectedSignature)
-    );
+    // Dodo sends signatures as "v1,<base64sig>" (may have multiple, separated by spaces)
+    const passedSignatures = signature.split(' ');
+    const isSignatureValid = passedSignatures.some(sig => {
+      const sigValue = sig.split(',')[1]; // Extract base64 part after "v1,"
+      if (!sigValue) return false;
+      try {
+        return crypto.timingSafeEqual(
+          Buffer.from(sigValue),
+          Buffer.from(expectedSignature)
+        );
+      } catch {
+        return false;
+      }
+    });
 
     if (!isSignatureValid) {
       console.error('[Dodo Webhook] Invalid signature');
@@ -110,8 +125,8 @@ export async function POST(req: Request) {
           .from('credit_balances')
           .upsert({
             user_id: userId,
-            total_credits: plan.monthly_credits,
-            balance: plan.monthly_credits, // Reset balance to full on renewal
+            total_credits: plan.credits_monthly,
+            balance: plan.credits_monthly, // Reset balance to full on renewal
             used_credits: 0,
             chat_message_count: 0, // Reset chat counter
             period_start: new Date().toISOString(),
@@ -126,16 +141,19 @@ export async function POST(req: Request) {
           throw balanceError;
         }
 
-        // D. Create Transaction Record
-        await supabaseAdmin.from('credit_transactions').insert({
+        const { error: txError } = await supabaseAdmin.from('credit_transactions').insert({
           user_id: userId,
           type: 'grant',
-          amount: plan.monthly_credits,
-          balance_after: plan.monthly_credits,
+          amount: plan.credits_monthly,
+          balance_after: plan.credits_monthly,
           description: `Credit grant for ${plan.name} (${eventType})`,
           reference_type: 'subscription',
           reference_id: subscription_id
         });
+
+        if (txError) {
+          console.error('[Dodo Webhook] Credit transaction insert error:', txError);
+        }
 
         break;
       }
@@ -162,7 +180,7 @@ export async function POST(req: Request) {
           .single();
 
         if (user) {
-          await supabaseAdmin.from('payment_history').insert({
+          const { error: histError } = await supabaseAdmin.from('payment_history').insert({
             user_id: user.id,
             amount: amount,
             currency: currency,
@@ -171,6 +189,9 @@ export async function POST(req: Request) {
             provider_payment_id: payment_id,
             description: 'Subscription Payment'
           });
+          if (histError) console.error('[Dodo Webhook] Payment history insert error:', histError);
+        } else {
+            console.error('[Dodo Webhook] Payment received but user not found for customer_id:', customer_id);
         }
         break;
       }

@@ -128,6 +128,8 @@ export default function BrandDashboardPage() {
     
     const [maxCredits, setMaxCredits] = useState(2);
     const [maxAssets, setMaxAssets] = useState(2);
+    const [planName, setPlanName] = useState("Free");
+    const [currentPlanId, setCurrentPlanId] = useState("free");
     const [resetDate, setResetDate] = useState<string>("");
     
     const router = useRouter();
@@ -1026,12 +1028,13 @@ export default function BrandDashboardPage() {
                 }
             }
 
-            // Fetch plan limits
+            // Fetch plan details
             const { data: subData, error: subError } = await supabaseClient
                 .from("subscriptions")
                 .select(`
                     plan_id,
                     pricing_plans (
+                        name,
                         credits_monthly
                     )
                 `)
@@ -1043,10 +1046,14 @@ export default function BrandDashboardPage() {
                 console.error("Error fetching subscription:", subError);
             } else if (subData && subData.pricing_plans) {
                 const plans = subData.pricing_plans as any;
+                setPlanName(plans.name || "Starter");
+                setCurrentPlanId(subData.plan_id || "starter");
                 setMaxCredits(plans.credits_monthly || 2);
-                setMaxAssets(plans.credits_monthly || 2); // Assuming 1 asset = 1 credit for now, or use a separate column
+                setMaxAssets(plans.credits_monthly || 2); 
             } else {
                 // Default to Free plan limits
+                setPlanName("Free");
+                setCurrentPlanId("free");
                 setMaxCredits(2);
                 setMaxAssets(2);
             }
@@ -1578,7 +1585,12 @@ export default function BrandDashboardPage() {
                                 {isProfileOpen && (
                                     <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-50">
                                         <div className="px-4 py-3 border-b border-[#1f1f1f]">
-                                            <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
+                                            <div className="flex items-center gap-2 mb-0.5">
+                                                <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
+                                                <span className="px-1.5 py-0.5 rounded-[4px] bg-[#C68E17]/20 border border-[#C68E17]/30 text-[#C68E17] text-[9px] font-bold uppercase tracking-wider">
+                                                    {planName}
+                                                </span>
+                                            </div>
                                             <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
                                         </div>
                                         <div className="py-1 px-1">
@@ -2672,6 +2684,7 @@ export default function BrandDashboardPage() {
                 id={pricingModalId}
                 open={isPricingOpen}
                 onClose={() => setIsPricingOpen(false)}
+                currentPlanId={currentPlanId}
             />
 
             <DeleteVideoModal

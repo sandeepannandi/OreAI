@@ -2,11 +2,23 @@
 
 import { useState } from "react";
 import { Images } from "lucide-react";
+import DowngradeModal from "./downgrademodal";
 
 type PricingModalProps = {
     id: string;
     open: boolean;
     onClose: () => void;
+    currentPlanId?: string;
+};
+
+const PLAN_HIERARCHY: Record<string, number> = {
+    "free": 0,
+    "starter": 1,
+    "plus": 2,
+    "scale_300": 3,
+    "scale_500": 4,
+    "scale_1000": 5,
+    "scale_2000": 6
 };
 
 type Tier = {
@@ -60,14 +72,38 @@ const annualTiers: Tier[] = monthlyTiers.map((tier) => ({
     cadenceSuffix: "/yr",
 }));
 
-export default function PricingModal({ id, open, onClose }: PricingModalProps) {
+export default function PricingModal({ id, open, onClose, currentPlanId = "free" }: PricingModalProps) {
     const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
     const [isLoading, setIsLoading] = useState<string | null>(null);
+    const [isDowngradeOpen, setIsDowngradeOpen] = useState(false);
+    const [pendingDowngradeId, setPendingDowngradeId] = useState<string | null>(null);
+    
     const tiers = billing === "monthly" ? monthlyTiers : annualTiers;
 
-    const handleUpgrade = async (tierId: string) => {
-        if (tierId === "free") return onClose();
+    const getButtonText = (tierId: string) => {
+        if (isLoading === tierId) return "Processing...";
+        if (tierId === currentPlanId) return "Current Plan";
         
+        const currentScore = PLAN_HIERARCHY[currentPlanId] || 0;
+        const targetScore = PLAN_HIERARCHY[tierId] || 0;
+        
+        return targetScore > currentScore ? "Upgrade Plan" : "Downgrade Plan";
+    };
+
+    const handleUpgrade = async (tierId: string) => {
+        if (tierId === currentPlanId) return;
+        
+        const currentScore = PLAN_HIERARCHY[currentPlanId] || 0;
+        const targetScore = PLAN_HIERARCHY[tierId] || 0;
+
+        // Trigger Downgrade Modal for ANY lower plan (End of Cycle)
+        if (targetScore < currentScore || tierId === "free") {
+            setPendingDowngradeId(tierId);
+            setIsDowngradeOpen(true);
+            return;
+        }
+
+        // For Upgrades (Immediate)
         setIsLoading(tierId);
         try {
             const response = await fetch('/api/checkout', {
@@ -85,6 +121,23 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
             alert("Something went wrong. Please try again.");
         } finally {
             setIsLoading(null);
+        }
+    };
+
+    const executeDowngrade = async () => {
+        if (!pendingDowngradeId) return;
+        
+        setIsLoading(pendingDowngradeId);
+        try {
+            // All downgrades at end of cycle work by cancelling the current subscription
+            const response = await fetch('/api/subscription/cancel', { method: 'POST' });
+            if (!response.ok) throw new Error('Cancellation failed');
+        } catch (err) {
+            console.error("Downgrade execution error:", err);
+            throw err;
+        } finally {
+            setIsLoading(null);
+            setPendingDowngradeId(null);
         }
     };
 
@@ -196,18 +249,26 @@ export default function PricingModal({ id, open, onClose }: PricingModalProps) {
                             <button
                                 type="button"
                                 onClick={() => handleUpgrade(tier.id)}
-                                disabled={!!isLoading || tier.id === "free"}
+                                disabled={!!isLoading || tier.id === currentPlanId}
                                 className={`mt-auto w-full py-2.5 rounded-xl text-sm font-medium transition-colors duration-300 ${tier.badge
                                     ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
                                     : "bg-[#f5f5f5] text-[#333] hover:bg-[#e5e5e5]"
-                                    } ${(isLoading === tier.id || tier.id === "free") ? "opacity-50 cursor-not-allowed" : ""}`}
+                                    } ${(isLoading === tier.id || tier.id === currentPlanId) ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
-                                {isLoading === tier.id ? "Processing..." : (tier.id === "free" ? "Current Plan" : "Upgrade Plan")}
+                                {getButtonText(tier.id)}
                             </button>
                         </div>
                     ))}
                 </div>
             </div>
+
+            <DowngradeModal 
+                id="pricing-downgrade-confirm"
+                open={isDowngradeOpen}
+                onClose={() => setIsDowngradeOpen(false)}
+                onConfirm={executeDowngrade}
+                targetPlanName={pendingDowngradeId ? (pendingDowngradeId === "free" ? "Free" : pendingDowngradeId.charAt(0).toUpperCase() + pendingDowngradeId.slice(1)) : ""}
+            />
         </div>
     );
 }
