@@ -40,6 +40,7 @@ import UsageModal from "../../usagemodal";
 import AdLibraryModal from "../../adlibrarymodal";
 import ResizeModal from "../../resizemodal";
 import InviteTeamModal from "../../inviteteammodal";
+import BillingModal from "../../billingmodal";
 
 export default function BrandDashboardPage() {
     const { id } = useParams();
@@ -131,6 +132,9 @@ export default function BrandDashboardPage() {
     const [planName, setPlanName] = useState("Free");
     const [currentPlanId, setCurrentPlanId] = useState("free");
     const [resetDate, setResetDate] = useState<string>("");
+    const [isBillingOpen, setIsBillingOpen] = useState(false);
+    const billingModalId = useId();
+    const [fullSubscription, setFullSubscription] = useState<{ plan_id: string; status: string; current_period_end?: string } | null>(null);
     
     const router = useRouter();
 
@@ -1033,13 +1037,17 @@ export default function BrandDashboardPage() {
                 .from("subscriptions")
                 .select(`
                     plan_id,
+                    status,
+                    current_period_end,
                     pricing_plans (
                         name,
                         credits_monthly
                     )
                 `)
                 .eq("user_id", uid)
-                .eq("status", "active")
+                .in("status", ["active", "cancelling", "canceled"])
+                .order('created_at', { ascending: false })
+                .limit(1)
                 .maybeSingle();
 
             if (subError) {
@@ -1050,12 +1058,18 @@ export default function BrandDashboardPage() {
                 setCurrentPlanId(subData.plan_id || "starter");
                 setMaxCredits(plans.credits_monthly || 2);
                 setMaxAssets(plans.credits_monthly || 2); 
+                setFullSubscription({
+                    plan_id: subData.plan_id,
+                    status: subData.status,
+                    current_period_end: subData.current_period_end || undefined
+                });
             } else {
                 // Default to Free plan limits
                 setPlanName("Free");
                 setCurrentPlanId("free");
                 setMaxCredits(2);
                 setMaxAssets(2);
+                setFullSubscription(null);
             }
 
         } catch (err) {
@@ -1622,6 +1636,10 @@ export default function BrandDashboardPage() {
                                                 </div>                                            </button>
                                             <button
                                                 type="button"
+                                                onClick={() => {
+                                                    setIsProfileOpen(false);
+                                                    setIsBillingOpen(true);
+                                                }}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
                                                 <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
@@ -2758,6 +2776,13 @@ export default function BrandDashboardPage() {
                 id={inviteTeamModalId}
                 open={isInviteTeamOpen}
                 onClose={() => setIsInviteTeamOpen(false)}
+            />
+
+            <BillingModal 
+                id={billingModalId}
+                open={isBillingOpen}
+                onClose={() => setIsBillingOpen(false)}
+                subscription={fullSubscription}
             />
         </div>
     );
