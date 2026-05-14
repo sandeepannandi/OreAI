@@ -11,7 +11,8 @@ interface FooterProps {
 export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
     return (
         <footer className="font-archivo relative z-[100] flex flex-col gap-10 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col lg:flex-row items-start justify-between gap-10">
+                {/* Left: Original Terms & Privacy */}
                 <div className="flex flex-col gap-4">
                     <div className="font-archivo flex items-center gap-4 text-white/50">
                         <button
@@ -33,20 +34,73 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                         © 2026 Ore. All rights reserved.
                     </p>
                 </div>
+
+                {/* Center: New Columns (Explore, Compare, Resources) */}
+                <div className="flex flex-wrap items-start justify-center gap-x-12 gap-y-8">
+                    {/* Explore */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Explore</h4>
+                        <nav className="flex flex-col gap-2">
+                            <Link href="/#features" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Features
+                            </Link>
+                            <Link href="/#pricing" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Pricing
+                            </Link>
+                            <Link href="/#faq" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                FAQ
+                            </Link>
+                        </nav>
+                    </div>
+
+                    {/* Compare */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Compare</h4>
+                        <nav className="flex flex-col gap-2">
+                            <Link href="/vs/canva" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Ore vs Canva
+                            </Link>
+                            <Link href="/vs/flair" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Ore vs Flair.ai
+                            </Link>
+                            <Link href="/vs/bloom" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Ore vs Bloom AI
+                            </Link>
+                        </nav>
+                    </div>
+
+                    {/* Resources */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Resources</h4>
+                        <nav className="flex flex-col gap-2">
+                            <Link href="/usecases/social-media" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Social Media
+                            </Link>
+                            <Link href="/usecases/ai-ads" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                AI Ads
+                            </Link>
+                            <Link href="/usecases/brand-videos" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Brand Videos
+                            </Link>
+                        </nav>
+                    </div>
+                </div>
+
+                {/* Right: Original Social Links */}
                 <div className="flex items-center gap-8 shrink-0 text-white !opacity-100">
-                    <Link href="https://x.com/SandeepanNandi" className="text-white/60 hover:text-[#C68E17] transition-colors !opacity-100">
+                    <Link href="https://x.com/SandeepanNandi" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
                         <XIcon />
                     </Link>
-                    <Link href="https://www.instagram.com/tryore.ai" className="text-white/60 hover:text-[#C68E17] transition-colors !opacity-100">
+                    <Link href="https://www.instagram.com/tryore.ai" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
                         <InstagramIcon />
                     </Link>
-                    <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/60 hover:text-[#C68E17] transition-colors !opacity-100">
+                    <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
                         <DiscordIcon />
                     </Link>
                 </div>
             </div>
 
-            <div className="flex items-center md:items-start justify-center gap-0 md:gap-10 mt-2">
+            <div className="flex items-center md:items-start justify-center gap-0 md:gap-10 mt-22">
                 {/* Brand Logo (Left) */}
                 <div className="hidden md:block relative h-20 w-20 md:h-34 md:w-34 shrink-0 mb-0">
                     <DotPattern
