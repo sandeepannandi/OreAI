@@ -186,9 +186,23 @@ export default function Home() {
                   <ArrowIcon />
                 </button>
               </div>
-              <p className="font-archivo mt-6 text-xs font-medium text-[#fff]/70">
-                Trusted by 100+ brands
-              </p>
+              <div className="mt-16 flex items-center justify-center gap-3">
+                <div className="flex -space-x-2.5">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="relative h-7 w-7 rounded-full border-2 border-black overflow-hidden bg-[#1a1a1a]">
+                      <Image
+                        src={`/uploads/mem${i}.webp`}
+                        alt={`Trusted brand ${i}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="font-archivo text-xs font-medium text-[#fff]/70">
+                  Trusted by 1000+ brands
+                </p>
+              </div>
             </div>
           </main>
         </div>

@@ -1,72 +1,76 @@
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
 export default function Features() {
     const features = [
         {
-            category: "CREATE IMAGES",
-            title: "Create anything your brand needs in seconds.",
-            description: "A product shot for your website, a summer sale banner, an Instagram carousel – if your brand needs it, Ore makes it.",
-            className: "lg:col-span-6 bg-white/5",
-            images: [
-                "/uploads/beverage.jpg",
-                "/uploads/nike.jpg",
-                "/uploads/skincare.jpg"
-            ],
-            isLarge: true
-        },
-        {
-            category: "VIDEO ENGINE",
-            title: "Bring your brand to life with motion.",
-            description: "Construct full-scale brand videos in seconds. Just type your vision and watch Ore animate your brand identity with precision.",
-            className: "lg:col-span-6 bg-white/5",
-            images: [
-                "/uploads/trainhard.jpg",
-                "/uploads/bags.jpg",
-                "/uploads/newbalance.jpg"
-            ],
-            isLarge: true
-        },
-        {
+            id: "edit",
             category: "EDIT IMAGES",
-            title: "Refine every detail with AI precision.",
-            description: "Tweak headlines, swap products, or change backgrounds effortlessly. Perfect visuals, every time.",
-            className: "lg:col-span-3 bg-white/5",
-            images: ["/uploads/watch.jpg"]
+            title: "AI Precision.",
+            description: "Tweak headlines, swap products, or change backgrounds.",
+            image: "/uploads/watch.jpg",
+            className: "col-span-1 row-span-1"
         },
         {
-            category: "BRAND CONSULT",
-            title: "Your AI strategic partner.",
-            description: "Get instant insights on market positioning and brand voice from our trained AI consultants.",
-            className: "lg:col-span-3 bg-white/5",
-            images: ["/uploads/blueprint.webp"]
-        },
-        {
+            id: "resize",
             category: "SMART RESIZE",
-            title: "One design, every platform.",
-            description: "Instantly adapt your assets for Instagram, LinkedIn, or Google Ads with a single click.",
-            className: "lg:col-span-2 bg-white/5",
-            images: ["/uploads/travelpack.jpg"]
+            title: "One Click.",
+            description: "Instantly adapt assets for every platform.",
+            image: "/uploads/travelpack.jpg",
+            className: "col-span-1 row-span-1"
         },
         {
-            category: "UPLOADS",
-            title: "Turn photos into designer assets.",
-            description: "Upload your raw product shots and watch Ore transform them into polished, branded content.",
-            className: "lg:col-span-2 bg-white/5",
-            images: ["/uploads/wash.jpg"]
+            id: "ads",
+            category: "ADS LIBRARY",
+            title: "Access 10,000+ winning ad creative.",
+            description: "Explore high-performing ads from top brands and build your own with AI.",
+            image: "/uploads/billboard1.webp",
+            className: "col-span-2 row-span-1"
         },
         {
+            id: "create",
+            category: "CREATE IMAGES",
+            title: "Brand Native Assets.",
+            description: "Product shots, sale banners, and carousels – Ore makes it.",
+            image: "/uploads/beverage.jpg",
+            className: "col-span-1 row-span-2"
+        },
+        {
+            id: "video",
+            category: "VIDEO ENGINE",
+            title: "Cinematic Brand Motion.",
+            description: "Construct full-scale brand videos in seconds. Just type your vision and watch Ore animate.",
+            image: "/uploads/trainhard.jpg",
+            className: "col-span-2 row-span-1"
+        },
+        {
+            id: "quality",
             category: "4K QUALITY",
-            title: "Pixel-perfect production.",
-            description: "Generate and export high-resolution 4K visuals ready for print and large-scale digital displays.",
-            className: "lg:col-span-2 bg-white/5",
-            images: ["/uploads/marshall.jpg"]
+            title: "Pixel Perfect.",
+            description: "High-resolution visuals ready for print and digital.",
+            image: "/uploads/marshall.jpg",
+            className: "col-span-1 row-span-1"
         },
+        {
+            id: "ideas",
+            category: "IDEAS",
+            title: "AI Creative Strategist.",
+            description: "Get campaign ideas and visual concepts based on your brand DNA.",
+            image: "/uploads/blueprint.webp",
+            className: "col-span-2 row-span-1"
+        },
+        {
+            id: "consult",
+            category: "BRAND CONSULT",
+            title: "Strategic Partner.",
+            description: "Instant insights on market positioning and voice.",
+            image: "/uploads/botanical.webp",
+            className: "col-span-1 row-span-1"
+        }
     ];
 
     return (
-        <section id="features" className="py-32 px-5 md:px-10 lg:px-20 bg-[#030303]">
+        <section id="features" className="py-32 px-5 md:px-10 lg:px-10 bg-[#030303]">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-24">
                     <motion.h2
@@ -89,73 +93,45 @@ export default function Features() {
                     </motion.p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-6 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-rows-none lg:grid-rows-3 gap-4">
                     {features.map((feature, index) => (
                         <motion.div
-                            key={feature.title}
+                            key={feature.id}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.05 }}
-                            className={`rounded-[1rem] p-8 border border-white/[0.08] overflow-hidden flex flex-col justify-between relative group ${feature.className}`}
+                            className={`rounded-xl bg-white/[0.03] border border-white/[0.08] overflow-hidden flex flex-col group hover:border-[#C68E17]/30 transition-all duration-500 ${feature.className}`}
                         >
-                            <div className={feature.isLarge ? "max-w-md z-10" : "z-10"}>
-                                <div className="mb-5">
-                                    <span className="font-archivo text-[8px] font-bold tracking-[0.2em] text-[#C68E17] bg-[#C68E17]/10 px-3 py-1.5 rounded-lg border border-[#C68E17]/20 uppercase">
+                            {/* Image Placeholder at Top */}
+                            <div className="relative flex-1 min-h-[160px] overflow-hidden bg-white/[0.02]">
+                                <div className="absolute inset-0 bg-gradient-to-br from-[#C68E17]/5 to-transparent z-10" />
+                                <Image
+                                    src={feature.image}
+                                    alt={feature.title}
+                                    fill
+                                    className="object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-500 grayscale group-hover:grayscale-0 scale-105 group-hover:scale-100 transition-transform duration-700"
+                                />
+                            </div>
+
+                            {/* Content at Bottom */}
+                            <div className="p-6 md:p-5 flex flex-col">
+                                <div className="mb-3">
+                                    <span className="font-archivo text-[8px] font-semibold tracking-[0.16em] text-[#C68E17] bg-[#C68E17]/10 px-2 py-1 rounded-md border border-[#C68E17]/20 uppercase">
                                         {feature.category}
                                     </span>
                                 </div>
-                                <h3 className="font-playfair text-xl md:text-2xl font-medium text-white mb-3 leading-[1.2]">
+                                <h3 className="font-playfair text-xl md:text-2xl font-medium text-white mb-2 leading-tight">
                                     {feature.title}
                                 </h3>
-                                <p className="font-archivo text-white/50 text-[14px] leading-tight mb-10">
+                                <p className="font-archivo text-white/50 text-[13px] md:text-[14px] leading-relaxed line-clamp-2 group-hover:line-clamp-none transition-all duration-300">
                                     {feature.description}
                                 </p>
-
-                                <button className="flex items-center gap-2 font-archivo font-bold text-white text-xs tracking-wide transition-all group/btn">
-                                    Try Now <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
-                                </button>
                             </div>
-
-                            {feature.isLarge ? (
-                                <div className="absolute right-[-3%] bottom-[-10%] w-[55%] h-[110%] hidden lg:block select-none pointer-events-none">
-                                    <div className="relative w-full h-full flex items-center justify-center">
-                                        <div className="absolute top-[10%] left-0 w-[45%] aspect-[3/4] bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-5deg] overflow-hidden">
-                                            <Image src="/uploads/aethera.jpg" alt="Ore AI generated brand color palette and typography example" fill className="object-cover" />
-                                        </div>
-                                        <div className="absolute top-[22%] right-[10%] w-[50%] aspect-square bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[5deg] overflow-hidden">
-                                            <Image src={feature.images[1]} alt="Ore AI generated logo variants for a modern brand" fill className="object-cover" />
-                                        </div>
-                                        <div className="absolute bottom-[10%] left-[10%] w-[55%] aspect-video bg-[#1a1a1a] rounded-xl border border-white/10 shadow-2xl rotate-[-2deg] overflow-hidden">
-                                            <Image src={feature.images[2]} alt="Ore AI brand identity system application on desktop" fill className="object-cover" />
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="mt-8 relative h-32 lg:h-50 overflow-hidden rounded-xl border border-white/5 bg-white/[0.02]">
-                                    <Image
-                                        src={feature.images[0]}
-                                        alt={`${feature.title} - AI Branding Feature Preview`}
-                                        fill
-                                        className="object-cover group-hover:opacity-100 transition-all duration-600"
-                                    />
-                                    <div className="absolute inset-0" />
-                                </div>
-                            )}
                         </motion.div>
                     ))}
                 </div>
             </div>
-            {/* Style override for spin animation */}
-            <style jsx global>{`
-                @keyframes spin-slow {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                }
-                .animate-spin-slow {
-                    animation: spin-slow 8s linear infinite;
-                }
-            `}</style>
         </section>
     );
 }

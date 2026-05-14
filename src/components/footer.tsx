@@ -47,6 +47,9 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                             <Link href="/#pricing" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
                                 Pricing
                             </Link>
+                            <Link href="/teams" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
+                                Teams
+                            </Link>
                             <Link href="/#faq" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
                                 FAQ
                             </Link>

@@ -25,13 +25,13 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Ore | Generate brand assets in seconds",
+  title: "Ore | AI Marketing Tool for On-Brand Images and Videos",
   description:
     "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
   keywords: ["AI", "branding", "brand assets", "style extraction", "design system", "Ore"],
   authors: [{ name: "Sandeepan Nandi", url: "https://x.com/SandeepanNandi" }],
   openGraph: {
-    title: "Ore — Generate brand assets in seconds",
+    title: "Ore — Generate On-Brand Images and Videos in Seconds",
     description: "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
     url: "https://tryore.ai", // Adjust if needed
     siteName: "Ore",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ore — Generate brand assets in seconds",
+    title: "Ore — Generate On-Brand Images and Videos in Seconds",
     description: "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
     creator: "@SandeepanNandi",
     images: ["/og-image.png"],
