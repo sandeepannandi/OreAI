@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
+import EditImageAnimation from "@/components/features/EditImageAnimation";
+import SmartResizeAnimation from "@/components/features/SmartResizeAnimation";
+import AdsLibraryAnimation from "@/components/features/AdsLibraryAnimation";
 
 export default function Features() {
     const features = [
@@ -8,8 +11,9 @@ export default function Features() {
             category: "EDIT IMAGES",
             title: "AI Precision.",
             description: "Tweak headlines, swap products, or change backgrounds.",
-            image: "/uploads/watch.jpg",
-            className: "col-span-1 row-span-1"
+            image: "/uploads/edit.png",
+            className: "col-span-1 row-span-1",
+            animation: <EditImageAnimation />
         },
         {
             id: "resize",
@@ -17,7 +21,8 @@ export default function Features() {
             title: "One Click.",
             description: "Instantly adapt assets for every platform.",
             image: "/uploads/travelpack.jpg",
-            className: "col-span-1 row-span-1"
+            className: "col-span-1 row-span-1",
+            animation: <SmartResizeAnimation />
         },
         {
             id: "ads",
@@ -25,7 +30,8 @@ export default function Features() {
             title: "Access 10,000+ winning ad creative.",
             description: "Explore high-performing ads from top brands and build your own with AI.",
             image: "/uploads/billboard1.webp",
-            className: "col-span-2 row-span-1"
+            className: "col-span-2 row-span-1",
+            animation: <AdsLibraryAnimation />
         },
         {
             id: "create",
@@ -101,17 +107,21 @@ export default function Features() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.05 }}
-                            className={`rounded-xl bg-white/[0.03] border border-white/[0.08] overflow-hidden flex flex-col group hover:border-[#C68E17]/30 transition-all duration-500 ${feature.className}`}
+                            className={`rounded-xl bg-white/[0.03] border border-white/[0.08] overflow-hidden flex flex-col transition-all duration-500 ${feature.className}`}
                         >
                             {/* Image Placeholder at Top */}
                             <div className="relative flex-1 min-h-[160px] overflow-hidden bg-white/[0.02]">
-                                <div className="absolute inset-0 bg-gradient-to-br from-[#C68E17]/5 to-transparent z-10" />
-                                <Image
-                                    src={feature.image}
-                                    alt={feature.title}
-                                    fill
-                                    className="object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-500 grayscale group-hover:grayscale-0 scale-105 group-hover:scale-100 transition-transform duration-700"
-                                />
+                                <div className="absolute inset-0 to-transparent z-10" />
+                                {feature.animation ? (
+                                    feature.animation
+                                ) : (
+                                    <Image
+                                        src={feature.image}
+                                        alt={feature.title}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                )}
                             </div>
 
                             {/* Content at Bottom */}

@@ -185,7 +185,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
     };
 
     return (
-        <section id="pricing" className="py-32 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+        <section id="pricing" className="py-32 px-5 md:px-10 lg:px-20">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
                     <motion.h2 

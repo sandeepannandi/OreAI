@@ -11,6 +11,7 @@ import SignInModal from "./signinmodal";
 import FAQ from "./faq";
 import Features from "./features";
 import Showcase from "./showcase";
+import TeamsSection from "./teams-section";
 import Pricing from "./pricing";
 import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
@@ -210,6 +211,7 @@ export default function Home() {
 
       <Features />
       <Showcase />
+      <TeamsSection onGetStarted={() => setIsModalOpen(true)} />
       <Pricing 
         isAuthed={isAuthed}
         onUnauthenticated={() => setIsModalOpen(true)} 

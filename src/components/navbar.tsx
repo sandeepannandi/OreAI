@@ -109,7 +109,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                     <Link href="/#pricing" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
                         Pricing
                     </Link>
-                    <Link href="/teams" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
+                    <Link href="/#teams" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
                         Teams
                     </Link>
                     
@@ -306,7 +306,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 </Link>
 
                                 <Link 
-                                    href="/teams" 
+                                    href="/#teams" 
                                     onClick={() => setIsMenuOpen(false)} 
                                     className="font-archivo text-md font-medium text-white! py-4 border-b border-white/15"
                                 >
