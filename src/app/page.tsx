@@ -9,6 +9,7 @@ import { DotPattern } from "./dotpattern";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import FAQ from "./faq";
+import CTA from "./cta";
 import Features from "./features";
 import Showcase from "./showcase";
 import TeamsSection from "./teams-section";
@@ -217,6 +218,10 @@ export default function Home() {
         onUnauthenticated={() => setIsModalOpen(true)} 
       />
       <FAQ />
+      <CTA 
+        isAuthed={isAuthed}
+        onGetStarted={() => setIsModalOpen(true)}
+      />
 
       <div className="relative z-[200]">
         <Footer 

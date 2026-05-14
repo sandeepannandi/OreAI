@@ -10,7 +10,7 @@ interface FooterProps {
 
 export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
     return (
-        <footer className="font-archivo relative z-[100] flex flex-col gap-10 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+        <footer className="font-archivo relative z-[100] flex flex-col gap-10 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/15">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-10">
                 {/* Left: Original Terms & Privacy */}
                 <div className="flex flex-col gap-4">
