@@ -988,7 +988,7 @@ export default function BrandDashboardPage() {
         try {
             console.log("Fetching credit balance and plan details from Supabase...");
             
-            // Fetch balance
+            // 1. Fetch balance
             const { data: balanceData, error: balanceError } = await supabaseClient
                 .from("credit_balances")
                 .select("balance, period_end")
@@ -996,13 +996,11 @@ export default function BrandDashboardPage() {
                 .single();
 
             if (balanceError) {
-                // If it's a "no rows returned" error, we handle it silently as it's expected for new users
                 if (balanceError.code !== 'PGRST116') {
                     console.error("Error fetching balance:", balanceError);
                 }
-                setCredits(2); // Fallback for new/uninitialized users
+                setCredits(2); 
                 
-                // Fallback reset date (e.g. end of current month)
                 const nextMonth = new Date();
                 nextMonth.setMonth(nextMonth.getMonth() + 1);
                 nextMonth.setDate(1);
@@ -1020,7 +1018,6 @@ export default function BrandDashboardPage() {
                         year: 'numeric'
                     }));
                 } else {
-                    // Fallback reset date (e.g. end of current month)
                     const nextMonth = new Date();
                     nextMonth.setMonth(nextMonth.getMonth() + 1);
                     nextMonth.setDate(1);
@@ -1032,7 +1029,14 @@ export default function BrandDashboardPage() {
                 }
             }
 
-            // Fetch plan details
+            // 2. Fetch User's plan column as a fallback/source of truth for limits
+            const { data: userData } = await supabaseClient
+                .from("users")
+                .select("plan")
+                .eq("id", uid)
+                .maybeSingle();
+
+            // 3. Fetch subscription details
             const { data: subData, error: subError } = await supabaseClient
                 .from("subscriptions")
                 .select(`
@@ -1040,6 +1044,7 @@ export default function BrandDashboardPage() {
                     status,
                     current_period_end,
                     pricing_plans (
+                        id,
                         name,
                         credits_monthly
                     )
@@ -1052,19 +1057,59 @@ export default function BrandDashboardPage() {
 
             if (subError) {
                 console.error("Error fetching subscription:", subError);
-            } else if (subData && subData.pricing_plans) {
+            }
+
+            // Determine current plan ID from both sources
+            // Priority: subData.plan_id > userData.plan > 'free'
+            const effectivePlanId = subData?.plan_id || userData?.plan || "free";
+
+            // If we found subscription data, use it. 
+            // If it's missing but we have a user plan, fetch the limits for that plan.
+            if (subData && subData.pricing_plans) {
                 const plans = subData.pricing_plans as any;
-                setPlanName(plans.name || "Starter");
-                setCurrentPlanId(subData.plan_id || "starter");
-                setMaxCredits(plans.credits_monthly || 2);
-                setMaxAssets(plans.credits_monthly || 2); 
-                setFullSubscription({
-                    plan_id: subData.plan_id,
-                    status: subData.status,
-                    current_period_end: subData.current_period_end || undefined
-                });
+                
+                const isExpired = (subData.status === 'cancelling' || subData.status === 'canceled') && 
+                                 subData.current_period_end && 
+                                 new Date(subData.current_period_end) < new Date();
+
+                if (isExpired) {
+                    setPlanName("Free");
+                    setCurrentPlanId("free");
+                    setMaxCredits(2);
+                    setMaxAssets(2);
+                    setFullSubscription(null);
+                } else {
+                    setPlanName(plans.name || "Starter");
+                    setCurrentPlanId(subData.plan_id || "starter");
+                    setMaxCredits(plans.credits_monthly || 2);
+                    setMaxAssets(plans.credits_monthly || 2); 
+                    setFullSubscription({
+                        plan_id: subData.plan_id,
+                        status: subData.status,
+                        current_period_end: subData.current_period_end || undefined
+                    });
+                }
+            } else if (userData?.plan && userData.plan !== 'free') {
+                // Fallback: Fetch plan limits from pricing_plans if subscription record is missing
+                const { data: fallbackPlan } = await supabaseClient
+                    .from("pricing_plans")
+                    .select("name, credits_monthly")
+                    .eq("id", userData.plan)
+                    .single();
+
+                if (fallbackPlan) {
+                    setPlanName(fallbackPlan.name);
+                    setCurrentPlanId(userData.plan);
+                    setMaxCredits(fallbackPlan.credits_monthly);
+                    setMaxAssets(fallbackPlan.credits_monthly);
+                    setFullSubscription(null); // No subscription record found yet
+                } else {
+                    setPlanName("Free");
+                    setCurrentPlanId("free");
+                    setMaxCredits(2);
+                    setMaxAssets(2);
+                }
             } else {
-                // Default to Free plan limits
                 setPlanName("Free");
                 setCurrentPlanId("free");
                 setMaxCredits(2);
