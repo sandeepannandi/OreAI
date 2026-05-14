@@ -17,7 +17,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                         className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6 leading-tight"
                     >
                         Invite your team. <br />
-                        <span className="italic text-[#C68E17]">Ship together.</span>
+                        <span className="italic text-[#C68E17]">Create together.</span>
                     </motion.h2>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
