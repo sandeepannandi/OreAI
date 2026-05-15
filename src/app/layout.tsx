@@ -62,9 +62,9 @@ export const metadata: Metadata = {
     canonical: "https://tryore.ai",
   },
   icons: {
-    icon: "/icon.webp",
-    shortcut: "/icon.webp",
-    apple: "/icon.webp",
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
 };
 
@@ -109,7 +109,7 @@ export default function RootLayout({
               "@type": "Organization",
               "name": "Ore",
               "url": "https://tryore.ai",
-              "logo": "https://tryore.ai/icon.webp",
+              "logo": "https://tryore.ai/icon.svg",
               "description": "An AI-powered branding platform that automates asset creation.",
               "address": {
                 "@type": "PostalAddress",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 
 interface FooterProps {
     onTermsClick: () => void;
@@ -99,9 +100,8 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 {/* Left Side: Brand, Copyright, Socials, Legal */}
                 <div className="flex flex-col gap-6">
                     {/* Brand/Logo */}
-                    <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-[#C68E17] rounded-sm" />
-                        <span className="text-white font-medium text-lg">Ore AI</span>
+                    <div className="flex items-center">
+                        <Image src="/icon.webp" alt="Ore AI" width={44} height={44} />
                     </div>
 
                     {/* Copyright */}
