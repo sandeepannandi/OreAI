@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo, Doto, Inter, Playfair_Display } from "next/font/google";
+import { Archivo, Doto, Inter, Playfair_Display, Noto_Sans } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const playfairDisplayHeading = Playfair_Display({subsets:['latin'],variable:'--font-heading'});
+
+const notoSans = Noto_Sans({subsets:['latin'],variable:'--font-sans'});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,7 +74,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={cn("font-sans", notoSans.variable, playfairDisplayHeading.variable)}>
       <body
         className={`${inter.variable} ${playfair.variable} ${archivo.variable} ${doto.variable} antialiased`}
       >
