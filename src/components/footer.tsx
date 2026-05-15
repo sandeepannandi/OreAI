@@ -1,154 +1,177 @@
 "use client";
 
 import Link from "next/link";
-import { DotPattern } from "../app/dotpattern";
+import { useEffect, useRef } from "react";
 
 interface FooterProps {
     onTermsClick: () => void;
     onPrivacyClick: () => void;
 }
 
+function DotMatrix() {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let animationFrameId: number;
+        let time = 0;
+
+        const resize = () => {
+            const container = canvas.parentElement;
+            if (!container) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+        };
+
+        window.addEventListener("resize", resize);
+        resize();
+
+        // Optimized density and layout
+        const dotsX = 80; 
+        const dotsY = 20;
+
+        const render = () => {
+            time += 0.003; // Slightly slower for smoothness
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+            
+            // Calculate step for perfectly equal spacing
+            const stepX = w / (dotsX + 1);
+            const stepY = h / (dotsY + 1);
+
+            for (let i = 1; i <= dotsX; i++) {
+                for (let j = 1; j <= dotsY; j++) {
+                    const x = i * stepX;
+                    const y = j * stepY;
+
+                    // Smoother gradient-like wave pattern
+                    const wave = Math.sin(i * 0.1 + time) * 0.5 + 
+                                Math.sin(j * 0.2 + time * 0.8) * 0.5;
+                    
+                    const intensity = (wave + 1) / 2;
+                    
+                    // Palette: White, Gold, Gray, Black
+                    let color;
+                    if (intensity > 0.75) {
+                        color = `rgba(255, 255, 255, 0.8)`; // White highlights
+                    } else if (intensity > 0.45) {
+                        color = `rgba(255, 190, 50, 0.7)`; // Gold
+                    } else if (intensity > 0.15) {
+                        color = `rgba(80, 80, 80, 0.6)`; // Gray
+                    } else {
+                        color = `rgba(20, 20, 20, 0.5)`; // Near-black
+                    }
+
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(render);
+        };
+
+        render();
+
+        return () => {
+            window.removeEventListener("resize", resize);
+            cancelAnimationFrame(animationFrameId);
+        };
+    }, []);
+
+    return <canvas ref={canvasRef} className="w-full h-full block border-none" />;
+}
+
 export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
     return (
-        <footer className="font-archivo relative z-[100] flex flex-col gap-10 py-10 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/15">
-            <div className="flex flex-col lg:flex-row items-start justify-between gap-10">
-                {/* Left: Original Terms & Privacy */}
-                <div className="flex flex-col gap-4">
-                    <div className="font-archivo flex items-center gap-4 text-white/50">
-                        <button
-                            type="button"
-                            onClick={onTermsClick}
-                            className="text-white/60 hover:text-white transition-colors cursor-pointer"
-                        >
-                            Terms
-                        </button>
-                        <button
-                            type="button"
-                            onClick={onPrivacyClick}
-                            className="text-white/60 hover:text-white transition-colors cursor-pointer"
-                        >
-                            Privacy
-                        </button>
+        <footer className="font-archivo relative z-[1] flex flex-col bg-[#030303] border-t border-white/10">
+            <div className="flex flex-col lg:flex-row items-start justify-between gap-16 py-16 px-5 md:px-10 lg:px-20">
+                {/* Left Side: Brand, Copyright, Socials, Legal */}
+                <div className="flex flex-col gap-6">
+                    {/* Brand/Logo */}
+                    <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 bg-[#C68E17] rounded-sm" />
+                        <span className="text-white font-medium text-lg">Ore AI</span>
                     </div>
-                    <p className="text-white/60 text-[12px] font-medium">
-                        © 2026 Ore. All rights reserved.
-                    </p>
+
+                    {/* Copyright */}
+                    <div className="text-white/40 text-[13px]">
+                        <p>© 2026 Ore AI Inc. All rights reserved.</p>
+                    </div>
+
+                    {/* Socials */}
+                    <div className="flex items-center gap-6">
+                        <Link href="https://x.com/SandeepanNandi" className="text-white/40! hover:text-white! transition-colors">
+                            <XIcon />
+                        </Link>
+                        <Link href="https://www.instagram.com/tryore.ai" className="text-white/40! hover:text-white! transition-colors">
+                            <InstagramIcon />
+                        </Link>
+                        <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/40! hover:text-white! transition-colors">
+                            <DiscordIcon />
+                        </Link>
+                    </div>
+
+                    
                 </div>
 
-                {/* Center: New Columns (Explore, Compare, Resources) */}
-                <div className="flex flex-wrap items-start justify-center gap-x-12 gap-y-8">
+                {/* Right Side: Explore, Compare, Resources, Legal */}
+                <div className="flex flex-wrap items-start justify-end gap-x-16 gap-y-10 flex-1">
                     {/* Explore */}
-                    <div className="flex flex-col gap-4">
-                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Explore</h4>
+                    <div className="flex flex-col gap-5">
+                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Explore</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/#features" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Features
-                            </Link>
-                            <Link href="/#pricing" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Pricing
-                            </Link>
-                            <Link href="/#teams" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Teams
-                            </Link>
-                            <Link href="/#faq" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                FAQ
-                            </Link>
+                            <Link href="/#features" className="text-white/40! hover:text-white! transition-colors text-[14px]">Features</Link>
+                            <Link href="/#pricing" className="text-white/40! hover:text-white! transition-colors text-[14px]">Pricing</Link>
+                            <Link href="/#teams" className="text-white/40! hover:text-white! transition-colors text-[14px]">Teams</Link>
+                            <Link href="/#faq" className="text-white/40! hover:text-white! transition-colors text-[14px]">FAQ</Link>
                         </nav>
                     </div>
 
                     {/* Compare */}
-                    <div className="flex flex-col gap-4">
-                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Compare</h4>
+                    <div className="flex flex-col gap-5">
+                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Compare</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/vs/canva" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Ore vs Canva
-                            </Link>
-                            <Link href="/vs/flair" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Ore vs Flair.ai
-                            </Link>
-                            <Link href="/vs/bloom" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Ore vs Bloom AI
-                            </Link>
+                            <Link href="/vs/canva" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Canva</Link>
+                            <Link href="/vs/flair" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Flair.ai</Link>
+                            <Link href="/vs/bloom" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Bloom AI</Link>
                         </nav>
                     </div>
 
                     {/* Resources */}
-                    <div className="flex flex-col gap-4">
-                        <h4 className="text-white/50 text-[11px] font-medium tracking-[0.1em] uppercase">Resources</h4>
+                    <div className="flex flex-col gap-5">
+                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Resources</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/usecases/social-media" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Social Media
-                            </Link>
-                            <Link href="/usecases/ai-ads" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                AI Ads
-                            </Link>
-                            <Link href="/usecases/brand-videos" className="text-white/60! hover:text-white! transition-colors text-[14px] font-medium w-fit">
-                                Brand Videos
-                            </Link>
+                            <Link href="/usecases/social-media" className="text-white/40! hover:text-white! transition-colors text-[14px]">Social Media</Link>
+                            <Link href="/usecases/ai-ads" className="text-white/40! hover:text-white! transition-colors text-[14px]">AI Ads</Link>
+                            <Link href="/usecases/brand-videos" className="text-white/40! hover:text-white! transition-colors text-[14px]">Brand Videos</Link>
+                        </nav>
+                    </div>
+
+                    {/* Legal */}
+                    <div className="flex flex-col gap-5">
+                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Legal</h4>
+                        <nav className="flex flex-col gap-2">
+                            <button onClick={onTermsClick} className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Terms of Service</button>
+                            <button onClick={onPrivacyClick} className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Privacy Policy</button>
                         </nav>
                     </div>
                 </div>
-
-                {/* Right: Original Social Links */}
-                <div className="flex items-center gap-8 shrink-0 text-white !opacity-100">
-                    <Link href="https://x.com/SandeepanNandi" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
-                        <XIcon />
-                    </Link>
-                    <Link href="https://www.instagram.com/tryore.ai" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
-                        <InstagramIcon />
-                    </Link>
-                    <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/60! hover:text-[#fff]! transition-colors !opacity-100">
-                        <DiscordIcon />
-                    </Link>
-                </div>
             </div>
 
-            <div className="flex items-center md:items-start justify-center gap-0 md:gap-10 mt-22">
-                {/* Brand Logo (Left) */}
-                <div className="hidden md:block relative h-20 w-20 md:h-34 md:w-34 shrink-0 mb-0">
-                    <DotPattern
-                        width={6}
-                        height={6}
-                        cx={2}
-                        cy={2}
-                        cr={1.8}
-                        className="fill-white/90"
-                        style={{
-                            maskImage: "url(/icon.png)",
-                            WebkitMaskImage: "url(/icon.png)",
-                            maskSize: "contain",
-                            WebkitMaskSize: "contain",
-                            maskRepeat: "no-repeat",
-                            WebkitMaskRepeat: "no-repeat"
-                        }}
-                    />
-                </div>
-
-                {/* Dotted "Ore" Text (Right) - Using Doto font mask */}
-                <div className="relative h-24 w-[380px] md:h-44 md:w-[380px] shrink-0">
-                    <DotPattern
-                        width={6}
-                        height={6}
-                        cx={2}
-                        cy={2}
-                        cr={1.8}
-                        className="fill-white"
-                        maskContent={
-                            <text
-                                x="50%"
-                                y="50%"
-                                dominantBaseline="middle"
-                                textAnchor="middle"
-                                fontSize="200"
-                                fontWeight="900"
-                                className="font-doto"
-                                style={{ fontVariationSettings: '"ROND" 100, "RNDS" 100' }}
-                            >
-                                Ore
-                            </text>
-                        }
-                    />
-                </div>
+            {/* Extreme Bottom Animated Dot Matrix */}
+            <div className="w-full h-40 overflow-hidden border-t-0">
+                <DotMatrix />
             </div>
         </footer>
     );

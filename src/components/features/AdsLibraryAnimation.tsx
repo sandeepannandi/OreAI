@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 export default function AdsLibraryAnimation() {
+  const [mounted, setMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const mainGridRef = useRef<SVGGElement>(null);
   const recreateBtnRef = useRef<SVGGElement>(null);
@@ -11,6 +12,7 @@ export default function AdsLibraryAnimation() {
   const cardFocusRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    setMounted(true);
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ repeat: -1 });
       
@@ -50,7 +52,7 @@ export default function AdsLibraryAnimation() {
           duration: 1.2,
           stagger: {
             each: 0.005,
-            from: "left",
+            from: "start",
             grid: "auto"
           },
           ease: "expo.out"
@@ -158,7 +160,7 @@ export default function AdsLibraryAnimation() {
 
             {/* The Stippling Swarm (Hidden behind glass effect) */}
             <g ref={swarmRef} transform="translate(10, 10)">
-               {renderArtisticDots(120)}
+               {mounted && renderArtisticDots(120)}
             </g>
 
             {/* Recreate Button - Centered and High-Impact */}

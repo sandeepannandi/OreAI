@@ -14,6 +14,7 @@ import Features from "./features";
 import Showcase from "./showcase";
 import TeamsSection from "./teams-section";
 import Pricing from "./pricing";
+import HowItWorks from "./how-it-works";
 import TermsModal from "./termsmodal";
 import PrivacyModal from "./privacymodal";
 import PricingModal from "./pricingmodal";
@@ -210,6 +211,7 @@ export default function Home() {
         </div>
       </div>
 
+      <HowItWorks />
       <Features />
       <Showcase />
       <TeamsSection onGetStarted={() => setIsModalOpen(true)} />
