@@ -91,7 +91,7 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
 
 export default function Showcase() {
     return (
-        <section className="py-24 bg-[#030303] overflow-hidden">
+        <section className="pb-30 bg-[#030303] overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-5 mb-16">
                 <div className="text-center">
                     <motion.h2

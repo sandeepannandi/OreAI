@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Images, Layout, Video, Zap } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { DotPattern } from "./dotpattern";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import FAQ from "./faq";
@@ -110,7 +109,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col bg-black relative overflow-x-hidden">
+    <div className="flex flex-col bg-black relative overflow-x-clip">
       {/* Background Elements relocated to sit behind sticky header */}
       <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none" />
       <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent via-black/65 to-black/90 pointer-events-none" />
@@ -122,7 +121,7 @@ export default function Home() {
         onSignInClick={() => setIsModalOpen(true)}
       />
 
-      <div className="relative min-h-screen overflow-hidden text-[#000] pt-[76px]">
+      <div className="relative min-h-screen overflow-x-clip text-[#000] pt-[76px]">
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
