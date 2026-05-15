@@ -196,7 +196,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                 >
                                     <div className="w-16 h-16 flex items-center justify-center relative overflow-hidden group">
                                         <div className="absolute inset-0 transition-opacity" />
-                                        <Image src="/icon.png" alt="Ore" width={50} height={50} style={{ opacity: 0.8 }} />
+                                        <Image src="/icon.webp" alt="Ore" width={50} height={50} style={{ opacity: 0.8 }} />
                                     </div>
                                 </motion.div>
                                 <motion.div
@@ -220,8 +220,8 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                     className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                                 >
                                     {msg.role === "assistant" && (
-                                        <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
-                                            <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
+                                        <div className="rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
+                                            <Image src="/icon.webp" alt="Ore" width={36} height={36} className="object-cover" />
                                         </div>
                                     )}
 
@@ -281,8 +281,8 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                     exit={{ opacity: 0, y: -10 }}
                                     className="flex items-center gap-3"
                                 >
-                                    <div className="w-6 h-6 rounded-md overflow-hidden flex-shrink-0 relative">
-                                        <Image src="/icon.png" alt="Ore" width={20} height={20} className="object-cover" />
+                                    <div className="rounded-md overflow-hidden flex-shrink-0 relative">
+                                        <Image src="/icon.webp" alt="Ore" width={36} height={36} className="object-cover" />
                                     </div>
                                     <motion.span
                                         key={processingStep} // Triggers animation on text change

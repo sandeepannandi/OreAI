@@ -1326,16 +1326,15 @@ export default function BrandDashboardPage() {
             {!isExtracting && (
                 <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
                     {/* Header */}
-                    <div className="flex items-center justify-between pl-4 pr-3 pt-3 pb-3">
-                        <Link href="/brand" className="flex items-center gap-3">
+                    <div className="flex items-center justify-between pl-4 pt-4 pb-3">
+                        <Link href="/brand" className="flex items-center">
                             <Image
-                                src="/icon.png"
+                                src="/icon.webp"
                                 alt="Ore logo"
-                                width={24}
-                                height={24}
-                                className="h-6 w-6 rounded-md"
+                                width={44}
+                                height={44}
+                                className=""
                             />
-                            <span className="font-archivo text-lg font-semibold text-[#fff]">Ore</span>
                         </Link>
                     </div>
 
@@ -1506,12 +1505,12 @@ export default function BrandDashboardPage() {
                             </div>
                         ) : (
                             <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30">
-                                <div className="mb-6">
+                                <div className="mb-2">
                                     <Image
-                                        src="/icon.png"
+                                        src="/icon.webp"
                                         alt="Ore logo"
-                                        width={48}
-                                        height={48}
+                                        width={44}
+                                        height={44}
                                         className="mx-auto grayscale"
                                     />
                                 </div>

@@ -211,14 +211,22 @@ export default function Home() {
       </div>
 
       <HowItWorks />
-      <Features />
+      <div id="features">
+        <Features />
+      </div>
       <Showcase />
-      <TeamsSection onGetStarted={() => setIsModalOpen(true)} />
-      <Pricing 
-        isAuthed={isAuthed}
-        onUnauthenticated={() => setIsModalOpen(true)} 
-      />
-      <FAQ />
+      <div id="teams">
+        <TeamsSection onGetStarted={() => setIsModalOpen(true)} />
+      </div>
+      <div id="pricing">
+        <Pricing 
+          isAuthed={isAuthed}
+          onUnauthenticated={() => setIsModalOpen(true)} 
+        />
+      </div>
+      <div id="faq">
+        <FAQ />
+      </div>
       <CTA 
         isAuthed={isAuthed}
         onGetStarted={() => setIsModalOpen(true)}

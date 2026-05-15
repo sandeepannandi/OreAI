@@ -79,20 +79,19 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
     }, [isMenuOpen]);
 
     return (
-        <header className="fixed top-0 left-0 z-[100] w-full flex items-center justify-center px-5 py-4 md:px-10 lg:px-6 bg-transparent transition-all duration-300 pointer-events-none">
-            <div className="flex items-center justify-between w-full max-w-7xl backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+        <header className="fixed top-0 left-0 z-[100] w-full flex items-center justify-center bg-transparent transition-all duration-300 pointer-events-none">
+            <div className="flex items-center justify-between w-full backdrop-blur-lg bg-black/20 px-6 py-4 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 {/* Left: Brand Logo */}
                 <div className="flex items-center gap-3">
-                    <Link href="/" className="flex items-center gap-3">
+                    <Link href="/" className="flex items-center">
                         <Image
-                            src="/icon.png"
+                            src="/icon.webp"
                             alt="Ore logo"
-                            width={20}
-                            height={20}
-                            className="h-5 w-5 rounded-md"
+                            width={44}
+                            height={44}
                             priority
                         />
-                        <span className="font-archivo text-lg font-semibold text-[#fff]">
+                        <span className="font-archivo text-xl font-medium text-[#fff]">
                             Ore
                         </span>
                     </Link>
@@ -258,13 +257,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                             <div className="flex items-center justify-between mb-8 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                                 <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3">
                                     <Image
-                                        src="/icon.png"
+                                        src="/icon.webp"
                                         alt="Ore logo"
-                                        width={20}
-                                        height={20}
-                                        className="h-5 w-5 rounded-md"
+                                        width={44}
+                                        height={44}
                                     />
-                                    <span className="font-archivo text-lg font-semibold text-white">
+                                    <span className="font-archivo text-xl font-medium text-white">
                                         Ore
                                     </span>
                                 </Link>
