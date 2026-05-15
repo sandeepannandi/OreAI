@@ -86,7 +86,7 @@ const IndividualCard = ({ title, description, category, image, index, totalCards
                 position: "sticky", 
                 top: `${topOffset}px` 
             }}
-            className="w-full mb-[40vh] last:mb-0 z-10"
+            className="w-full mb-[20vh] last:mb-0 z-10"
         >
             <motion.div
                 style={{ scale }}

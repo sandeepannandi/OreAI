@@ -112,7 +112,7 @@ export default function Home() {
     <div className="flex flex-col bg-black relative overflow-x-clip">
       {/* Background Elements relocated to sit behind sticky header */}
       <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none" />
-      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent via-black/65 to-black/90 pointer-events-none" />
+      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent to-black pointer-events-none" />
 
       <Navbar 
         isAuthed={isAuthed} 
@@ -189,20 +189,8 @@ export default function Home() {
                 </button>
               </div>
               <div className="mt-16 flex items-center justify-center gap-3">
-                <div className="flex -space-x-2.5">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="relative h-7 w-7 rounded-full border-2 border-black overflow-hidden bg-[#1a1a1a]">
-                      <Image
-                        src={`/uploads/mem${i}.webp`}
-                        alt={`Trusted brand ${i}`}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <p className="font-archivo text-xs font-medium text-[#fff]/70">
-                  Trusted by 1000+ brands
+                <p className="font-archivo text-sm font-normal text-[#fff]/70">
+                  Ore is the Brand OS for your Business
                 </p>
               </div>
             </div>

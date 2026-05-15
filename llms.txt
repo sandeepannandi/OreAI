@@ -25,7 +25,7 @@ Ore-AI is a powerful branding and content generation platform that automatically
 - Trusted by 1000+ brands
 - Generations completed in under 30 seconds
 - Built on a "living brand system" architecture
-- Supports multi-modal exports (Image, Video, Vector, Figma)
+- Supports multi-modal exports (Image, Video, Vector)
 - Zero design files required for setup
 
 ## What Makes Us Different

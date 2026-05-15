@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --hero-image: url("/uploads/bgimg.png");
+  --hero-image: url("/uploads/hero.webp");
   --background: oklch(1 0 0);
   --foreground: oklch(0.147 0.004 49.3);
   --card: oklch(1 0 0);
@@ -118,7 +118,7 @@ a {
 
 .hero-illustration {
   background-image: var(--hero-image);
-  background-size: cover;
+  background-size: contain;
   background-position: center;
 }
 

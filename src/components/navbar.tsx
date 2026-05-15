@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Images, Zap, Video, Layout, Camera, Sparkles, FileSpreadsheet, GalleryHorizontalEnd, Flame, Rose, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface NavbarProps {
@@ -17,23 +17,17 @@ const compareItems = [
     { 
         label: "Ore vs Canva", 
         href: "/vs/canva", 
-        desc: "Why hard-coded identity beats generic templates.",
-        icon: GalleryHorizontalEnd,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Why hard-coded identity beats generic templates."
     },
     { 
         label: "Ore vs Flair.ai", 
         href: "/vs/flair", 
-        desc: "Deep identity mining vs manual scene building.",
-        icon: Flame,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Deep identity mining vs manual scene building."
     },
     { 
         label: "Ore vs Bloom AI", 
         href: "/vs/bloom", 
-        desc: "Enterprise-grade brand DNA vs generic AI visuals.",
-        icon: Rose,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Enterprise-grade brand DNA vs generic AI visuals."
     },
 ];
 
@@ -41,23 +35,17 @@ const resourceItems = [
     { 
         label: "Social Media", 
         href: "/usecases/social-media", 
-        desc: "Generate high-conversion Instagram and LinkedIn posts.",
-        icon: Images,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Generate high-conversion Instagram and LinkedIn posts."
     },
     { 
         label: "AI Ads", 
         href: "/usecases/ai-ads", 
-        desc: "Build production-ready Meta and Google ads in seconds.",
-        icon: FileSpreadsheet,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Build production-ready Meta and Google ads in seconds."
     },
     { 
         label: "Brand Videos", 
         href: "/usecases/brand-videos", 
-        desc: "Construct cinematic brand motion assets automatically.",
-        icon: Video,
-        color: "bg-white/10 text-white/90 border-white/10"
+        desc: "Construct cinematic brand motion assets automatically."
     },
 ];
 
@@ -128,30 +116,25 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         <AnimatePresence>
                             {isCompareHovered && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    transition={{ duration: 0.2, ease: "easeOut" }}
-                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[420px] rounded-xl backdrop-saturate-150 backdrop-blur-lg bg-black border border-white/10 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-[110] overflow-hidden pointer-events-auto"
+                                    initial={{ opacity: 0, y: -2 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -2 }}
+                                    transition={{ duration: 0.15, ease: "easeOut" }}
+                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-[#030303] border border-white/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-[110] overflow-hidden pointer-events-auto"
                                 >
-                                    <div className="grid grid-cols-1 gap-1">
+                                    <div className="grid grid-cols-1 gap-0.5">
                                         {compareItems.map((item) => (
                                             <Link
                                                 key={item.label}
                                                 href={item.href}
-                                                className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/10 transition-all text-left group"
+                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left group"
                                             >
-                                                <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
-                                                    <item.icon className="w-5 h-5" />
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="font-archivo text-sm font-semibold text-white group-hover:text-white transition-colors">
-                                                        {item.label}
-                                                    </span>
-                                                    <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
-                                                        {item.desc}
-                                                    </span>
-                                                </div>
+                                                <span className="font-archivo text-[13px] font-semibold text-white">
+                                                    {item.label}
+                                                </span>
+                                                <span className="font-archivo text-[11px] text-white/35 leading-tight">
+                                                    {item.desc}
+                                                </span>
                                             </Link>
                                         ))}
                                     </div>
@@ -176,30 +159,25 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         <AnimatePresence>
                             {isResourcesHovered && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                    transition={{ duration: 0.2, ease: "easeOut" }}
-                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[420px] rounded-xl backdrop-saturate-150 backdrop-blur-lg bg-black border border-white/10 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-[110] overflow-hidden pointer-events-auto"
+                                    initial={{ opacity: 0, y: -2 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -2 }}
+                                    transition={{ duration: 0.15, ease: "easeOut" }}
+                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-[#030303] border border-white/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-[110] overflow-hidden pointer-events-auto"
                                 >
-                                    <div className="grid grid-cols-1 gap-1">
+                                    <div className="grid grid-cols-1 gap-0.5">
                                         {resourceItems.map((item) => (
                                             <Link
                                                 key={item.label}
                                                 href={item.href}
-                                                className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/10 transition-all text-left group"
+                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left group"
                                             >
-                                                <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
-                                                    <item.icon className="w-5 h-5" />
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="font-archivo text-sm font-semibold text-white group-hover:text-white transition-colors">
-                                                        {item.label}
-                                                    </span>
-                                                    <span className="font-archivo text-[12px] text-white/40 leading-tight mt-0.5">
-                                                        {item.desc}
-                                                    </span>
-                                                </div>
+                                                <span className="font-archivo text-[13px] font-semibold text-white">
+                                                    {item.label}
+                                                </span>
+                                                <span className="font-archivo text-[11px] text-white/35 leading-tight">
+                                                    {item.desc}
+                                                </span>
                                             </Link>
                                         ))}
                                     </div>
@@ -334,19 +312,14 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                                         key={item.label} 
                                                         href={item.href} 
                                                         onClick={() => setIsMenuOpen(false)} 
-                                                        className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
+                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left"
                                                     >
-                                                        <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
-                                                            <item.icon className="w-5 h-5" />
-                                                        </div>
-                                                        <div className="flex flex-col">
-                                                            <span className="font-archivo text-sm font-semibold text-white! transition-colors">
-                                                                {item.label}
-                                                            </span>
-                                                            <span className="font-archivo text-[12px] text-white/40! leading-tight mt-0.5">
-                                                                {item.desc}
-                                                            </span>
-                                                        </div>
+                                                        <span className="font-archivo text-sm font-semibold text-white!">
+                                                            {item.label}
+                                                        </span>
+                                                        <span className="font-archivo text-[12px] text-white/40! leading-tight">
+                                                            {item.desc}
+                                                        </span>
                                                     </Link>
                                                 ))}
                                             </motion.div>
@@ -377,19 +350,14 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                                         key={item.label} 
                                                         href={item.href} 
                                                         onClick={() => setIsMenuOpen(false)} 
-                                                        className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left group"
+                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left"
                                                     >
-                                                        <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${item.color}`}>
-                                                            <item.icon className="w-5 h-5" />
-                                                        </div>
-                                                        <div className="flex flex-col">
-                                                            <span className="font-archivo text-sm font-semibold text-white! transition-colors">
-                                                                {item.label}
-                                                            </span>
-                                                            <span className="font-archivo text-[12px] text-white/40! leading-tight mt-0.5">
-                                                                {item.desc}
-                                                            </span>
-                                                        </div>
+                                                        <span className="font-archivo text-sm font-semibold text-white!">
+                                                            {item.label}
+                                                        </span>
+                                                        <span className="font-archivo text-[12px] text-white/40! leading-tight">
+                                                            {item.desc}
+                                                        </span>
                                                     </Link>
                                                 ))}
                                             </motion.div>
