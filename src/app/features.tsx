@@ -23,7 +23,7 @@ export default function Features() {
     });
 
     return (
-        <section className="bg-[#030303] pt-24 pb-0 relative overflow-visible">
+        <section className="bg-[#030303] pt-30 pb-10 relative overflow-visible">
             {/* Header Section */}
             <div className="max-w-6xl mx-auto px-6 mb-20 text-center overflow-visible">
                 <h2 className="font-playfair text-4xl md:text-5xl font-medium text-white mb-6">
@@ -90,10 +90,10 @@ const IndividualCard = ({ title, description, category, image, index, totalCards
         >
             <motion.div
                 style={{ scale }}
-                className="w-full h-[300px] items-start md:h-[320px] bg-black border border-white/10 rounded-2xl p-6 md:p-0 flex flex-col md:flex-row items-center justify-between gap-10 text-white relative shadow-[0_-20px_50px_-15px_rgba(0,0,0,0.3)] origin-top overflow-hidden"
+                className="w-full h-[440px] items-start md:h-[320px] bg-black border border-white/10 rounded-2xl p-6 md:p-0 flex flex-col md:flex-row items-center justify-between gap-10 text-white relative shadow-[0_-20px_50px_-15px_rgba(0,0,0,0.3)] origin-top overflow-hidden"
             >
                 {/* Left Side: Typography */}
-                <div className="w-full md:w-1/2 flex flex-col items-start relative z-10 pt-8 pl-8">
+                <div className="w-full md:w-1/2 flex flex-col items-start relative z-10 md:pt-8 md:pl-8">
                     <div className="mb-4 bg-[#C68E17]/10 px-3 py-1 rounded-md border border-[#C68E17]/10">
                         <span className="flex items-center justify-center text-center font-archivo text-[10px] font-semibold tracking-normal text-[#C68E17] uppercase">
                             {category}

@@ -67,7 +67,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
     }, [isMenuOpen]);
 
     return (
-        <header className="fixed top-0 left-0 z-[100] w-full flex items-center justify-center bg-transparent transition-all duration-300 pointer-events-none">
+        <header className="fixed top-0 left-0 z-[500] w-full flex items-center justify-center bg-transparent transition-all duration-300 pointer-events-none">
             <div className="flex items-center justify-between w-full backdrop-blur-lg bg-black/20 px-6 py-4 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 {/* Left: Brand Logo */}
                 <div className="flex items-center gap-3">
@@ -232,8 +232,8 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                     >
                         <div className="flex flex-col h-full px-6 py-4">
                             {/* Menu Header */}
-                            <div className="flex items-center justify-between mb-8 backdrop-blur-md bg-black/20 border border-white/10 rounded-full px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-                                <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3">
+                            <div className="flex items-center justify-between mb-8">
+                                <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center">
                                     <Image
                                         src="/icon.webp"
                                         alt="Ore logo"

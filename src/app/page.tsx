@@ -111,8 +111,8 @@ export default function Home() {
   return (
     <div className="flex flex-col bg-black relative overflow-x-clip">
       {/* Background Elements relocated to sit behind sticky header */}
-      <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none" />
-      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent to-black pointer-events-none" />
+      <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none hidden md:block" />
+      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent to-black pointer-events-none hidden md:block" />
 
       <Navbar 
         isAuthed={isAuthed} 
@@ -220,7 +220,7 @@ export default function Home() {
         onGetStarted={() => setIsModalOpen(true)}
       />
 
-      <div className="relative z-[200]">
+      <div className="relative z-10">
         <Footer 
           onTermsClick={() => setIsTermsOpen(true)} 
           onPrivacyClick={() => setIsPrivacyOpen(true)} 

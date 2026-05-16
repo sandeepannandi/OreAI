@@ -30,7 +30,7 @@ export default function HowItWorks() {
                 </div>
 
                 {/* Steps Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-4 md:px-12">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 md:gap-6 px-4 md:px-12">
                     {/* Step 1: Connect & Scan */}
                     <div className="flex flex-col gap-8">
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden flex items-center justify-center group">

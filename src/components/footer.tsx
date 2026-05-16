@@ -95,7 +95,7 @@ function DotMatrix() {
 
 export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
     return (
-        <footer className="font-archivo relative z-[1] flex flex-col bg-[#030303] border-t border-white/10">
+        <footer className="font-archivo relative flex flex-col bg-[#030303] border-t border-white/10">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-16 py-16 px-5 md:px-10 lg:px-20">
                 {/* Left Side: Brand, Copyright, Socials, Legal */}
                 <div className="flex flex-col gap-6">
@@ -126,7 +126,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 </div>
 
                 {/* Right Side: Explore, Compare, Resources, Legal */}
-                <div className="flex flex-wrap items-start justify-end gap-x-16 gap-y-10 flex-1">
+                <div className="flex flex-wrap items-start justify-start md:justify-end gap-x-16 gap-y-10 flex-1">
                     {/* Explore */}
                     <div className="flex flex-col gap-5">
                         <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Explore</h4>
