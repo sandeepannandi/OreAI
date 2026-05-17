@@ -16,6 +16,8 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
     const [inviteRole, setInviteRole] = useState("Member");
     const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
     const [scaleCredits, setScaleCredits] = useState(500);
+    const [teamId, setTeamId] = useState<string | null>(null);
+    const [isCreatingTeam, setIsCreatingTeam] = useState(false);
 
     const creditOptions = [300, 500, 1000, 2000];
     const getPrice = (credits: number) => {
@@ -36,6 +38,8 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
             setInviteRole("Member");
             setIsRoleDropdownOpen(false);
             setScaleCredits(500);
+            setTeamId(null);
+            setIsCreatingTeam(false);
         }
     }, [open]);
 
@@ -176,6 +180,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
                                     <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
                                     <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
                                 </div>
 
                                 <button
@@ -246,6 +251,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <div className="flex justify-center gap-2 mb-8">
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
                                     <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
                                 </div>
 
@@ -384,13 +390,13 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                     <button
                                         type="button"
                                         onClick={() => setStep(4)}
-                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white hover:bg-[#b07d14] transition-colors shadow-[0_8px_30px_rgba(0,0,0,0.2)]"
+                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white hover:bg-[#b07d14] transition-colors shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex items-center gap-2"
                                     >
-                                        {invitedMembers.length > 0 ? "Send invites" : "Skip for now"}
+                                        Continue
                                     </button>
                                 </div>
                             </motion.div>
-                        ) : (
+                        ) : step === 4 ? (
                             <motion.div
                                 key="step4"
                                 initial={{ opacity: 0, x: 20 }}
@@ -404,6 +410,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
                                     <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#e1e1e1]" />
                                 </div>
 
                                 <button
@@ -481,14 +488,113 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                                 Get Scale Plan
                                             </button>
                                             
-                                            <button 
+                                            <button
                                                 type="button"
-                                                className="w-full text-center text-xs text-[#888] hover:text-black transition-colors"
+                                                disabled={isCreatingTeam}
+                                                onClick={async () => {
+                                                    if (invitedMembers.length > 0) {
+                                                        setIsCreatingTeam(true);
+                                                        try {
+                                                            const res = await fetch('/api/team', {
+                                                                method: 'POST',
+                                                                headers: { 'Content-Type': 'application/json' },
+                                                                body: JSON.stringify({ name: teamName, invites: invitedMembers })
+                                                            });
+                                                            if (res.ok) {
+                                                                const data = await res.json();
+                                                                setTeamId(data.teamId);
+                                                                setStep(5);
+                                                            } else {
+                                                                alert("Failed to arrange invites. Please try again.");
+                                                            }
+                                                        } catch (err) {
+                                                            alert("Failed to connect to server. Please try again.");
+                                                        } finally {
+                                                            setIsCreatingTeam(false);
+                                                        }
+                                                    } else {
+                                                        onClose();
+                                                    }
+                                                }}
+                                                className="w-full py-3 rounded-xl border border-[#e1e1e1] text-black bg-white font-semibold text-sm hover:bg-[#f9f9f9] transition-all flex items-center justify-center gap-2"
                                             >
-                                                Contact us for more credits
+                                                {isCreatingTeam ? (
+                                                    <><div className="w-4 h-4 rounded-full border-2 border-black/30 border-t-black animate-spin" /> ...</>
+                                                ) : invitedMembers.length > 0 ? "Skip & Generate Link" : "Skip"}
                                             </button>
                                         </div>
                                     </div>
+                                </div>
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="step5"
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 20 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                {/* Progress Indicator */}
+                                <div className="flex justify-center gap-2 mb-8">
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                    <div className="h-1 w-12 rounded-full bg-[#C68E17]" />
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setStep(4)}
+                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                >
+                                    <ArrowLeft className="w-3.5 h-3.5" />
+                                    Back
+                                </button>
+
+                                <div className="text-left mb-8">
+                                    <h2 className="font-playfair text-2xl font-semibold text-black mb-1">
+                                        Invite Link Ready
+                                    </h2>
+                                    <p className="font-archivo text-sm text-[#888]">
+                                        Share this secure link with your team. Only the <strong className="text-black">{invitedMembers.length}</strong> people you added can join.
+                                    </p>
+                                </div>
+                                
+                                <div className="flex gap-2 items-center bg-[#fcfcfc] border border-[#e1e1e1] rounded-xl p-1 mb-8 shadow-sm">
+                                    <div className="flex-1 overflow-x-auto whitespace-nowrap px-3 text-sm text-[#444] font-medium text-left scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                                        {typeof window !== 'undefined' ? window.location.origin : 'https://ore-ai.com'}/join/{teamId ?? id}
+                                    </div>
+                                    <button 
+                                        type="button"
+                                        onClick={(e) => {
+                                            const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://ore-ai.com';
+                                            navigator.clipboard.writeText(`${baseUrl}/join/${teamId ?? id}`);
+                                            const btn = e.currentTarget;
+                                            btn.innerHTML = 'Copied!';
+                                            btn.classList.replace('bg-white', 'bg-[#C68E17]/5');
+                                            btn.classList.replace('text-black', 'text-[#C68E17]');
+                                            setTimeout(() => {
+                                                if(btn) {
+                                                    btn.innerHTML = 'Copy';
+                                                    btn.classList.replace('bg-[#C68E17]/5', 'bg-white');
+                                                    btn.classList.replace('text-[#C68E17]', 'text-black');
+                                                }
+                                            }, 2000);
+                                        }}
+                                        className="px-4 py-2 bg-white border border-[#e1e1e1] hover:bg-[#f5f5f5] transition-all rounded-lg font-semibold text-xs text-black whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.05)] w-20 text-center"
+                                    >
+                                        Copy
+                                    </button>
+                                </div>
+
+                                <div className="flex justify-end gap-3 font-archivo text-sm">
+                                    <button
+                                        type="button"
+                                        onClick={onClose}
+                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white hover:bg-[#b07d14] transition-colors shadow-[0_8px_30px_rgba(0,0,0,0.2)]"
+                                    >
+                                        Done
+                                    </button>
                                 </div>
                             </motion.div>
                         )}
