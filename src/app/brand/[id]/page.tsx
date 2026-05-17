@@ -21,7 +21,8 @@ import {
     SquarePen,
     LayoutTemplate,
     ImageUpscale,
-    UsersRound
+    UsersRound,
+    ChevronRight
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
@@ -82,6 +83,7 @@ export default function BrandDashboardPage() {
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
     const [isWorkspaceSelectorOpen, setIsWorkspaceSelectorOpen] = useState(false);
+    const [userTeams, setUserTeams] = useState<Array<{ id: string; name: string }>>([]);
     const [brandData, setBrandData] = useState<any | null>(null);
     const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
 
@@ -195,6 +197,7 @@ export default function BrandDashboardPage() {
             if (isMounted) {
                 setAuthChecking(false);
                 fetchAllWorkspaces(profile.id);
+                fetchUserTeams();
                 fetchCredits(profile.id);
                 if (id) {
                     fetchVideos(profile.id, id as string);
@@ -962,7 +965,7 @@ export default function BrandDashboardPage() {
                 .eq("user_id", uid);
 
             if (error) {
-                console.error("Error fetching workspaces:", error);
+                console.error("Error fetching workspaces:", error.message, error.details, error.hint, error);
             } else if (data) {
                 const mappedWorkspaces = data.map(brand => ({
                     id: brand.id,
@@ -980,6 +983,18 @@ export default function BrandDashboardPage() {
             }
         } catch (err) {
             console.error("Unexpected error fetching workspaces:", err);
+        }
+    };
+
+    const fetchUserTeams = async () => {
+        try {
+            console.log("Fetching user teams...");
+            const { data, error } = await supabaseClient.from('teams').select('id, name');
+            if (data && !error) {
+                setUserTeams(data);
+            }
+        } catch (err) {
+            console.error("Error fetching teams:", err);
         }
     };
 
@@ -1662,22 +1677,76 @@ export default function BrandDashboardPage() {
                                             >
                                                 <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
                                             </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsProfileOpen(false);
-                                                    setIsInviteTeamOpen(true);
-                                                }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                                            >
-                                                <div className="flex items-center justify-between w-full">
-                                                    <div className="flex items-center gap-3">
-                                                        <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                            <div className="relative group">
+                                                {userTeams.length > 0 ? (
+                                                    <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-default">
+                                                        <div className="flex items-center gap-3">
+                                                            <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Switch Team
+                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                SCALE
+                                                            </span>
+                                                        </div>
+                                                            
+                                                            <ChevronRight className="w-4 h-4 text-[#cfcfcf]" />
                                                     </div>
-                                                    <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
-                                                        SCALE
-                                                    </span>
-                                                </div>                                            </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIsProfileOpen(false);
+                                                            setIsInviteTeamOpen(true);
+                                                        }}
+                                                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                    >
+                                                        <div className="flex items-center justify-between w-full">
+                                                            <div className="flex items-center gap-3">
+                                                                <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                                            </div>
+                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                SCALE
+                                                            </span>
+                                                        </div>
+                                                    </button>
+                                                )}
+                                                
+                                                {userTeams.length > 0 && (
+                                                    <div className="absolute right-full top-0 mr-1 w-56 rounded-lg border border-[#333] bg-[#111] shadow-[0_0_40px_rgba(0,0,0,0.8)] opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-200 z-50 overflow-hidden">
+                                                        <div className="px-3 py-2 pb-0 bg-[#161616] border-b border-[#222]">
+                                                            <div className="text-[9px] font-semibold text-[#888] font-archivo uppercase tracking-wider mb-1">Your Teams</div>
+                                                        </div>
+                                                        <div className="p-1.5 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                                            {userTeams.map(team => (
+                                                                <button
+                                                                    key={team.id}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        // Future team switch logic
+                                                                    }}
+                                                                    className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
+                                                                >
+                                                                    <div className="flex items-center gap-2 truncate">
+                                                                        <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0">
+                                                                            <UsersRound className="w-4 h-4 text-[#cfcfcf]" />
+                                                                        </div>
+                                                                        <span className="truncate">{team.name}</span>
+                                                                    </div>
+                                                                </button>
+                                                            ))}
+                                                            <div className="h-[1px] bg-[#222] my-2 mx-1" />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setIsProfileOpen(false);
+                                                                    setIsInviteTeamOpen(true);
+                                                                }}
+                                                                className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-[#fff] hover:text-white hover:bg-[#222] hover:border-[#c68e17]/30 transition-colors text-center"
+                                                            >
+                                                                <Plus className="w-3 h-3" /> Create Team
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
                                             <button
                                                 type="button"
                                                 onClick={() => {
