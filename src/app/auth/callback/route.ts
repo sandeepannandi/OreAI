@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
+import { supabaseAdmin } from '@/utils/supabase/admin'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -9,15 +10,25 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) {
-      const isLocalEnv = process.env.NODE_ENV === 'development'
-      if (isLocalEnv) {
-        // we can be more lenient in dev
-        return NextResponse.redirect(`${origin}${next}`)
-      } else {
-        return NextResponse.redirect(`${origin}${next}`)
+    const { error, data } = await supabase.auth.exchangeCodeForSession(code)
+    
+    if (!error && data?.user) {
+      // Crucial: Server-side fail-safe mirroring to public.users table!
+      const user = data.user;
+      const { data: existingUser } = await supabaseAdmin
+        .from('users')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!existingUser && user.email) {
+        await supabaseAdmin.from('users').insert({
+          id: user.id,
+          email: user.email
+        });
       }
+
+      return NextResponse.redirect(`${origin}${next}`)
     }
   }
 

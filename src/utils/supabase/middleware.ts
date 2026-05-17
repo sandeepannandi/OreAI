@@ -50,7 +50,8 @@ export async function updateSession(request: NextRequest) {
     !user &&
     pathname.startsWith('/api') &&
     !pathname.startsWith('/api/auth') && // Allow auth callback
-    !pathname.startsWith('/api/consult') // Assuming consult is public or has its own auth
+    !pathname.startsWith('/api/consult') && // Assuming consult is public or has its own auth
+    !pathname.startsWith('/api/team/verify') // Allow anonymous team invite verification
   ) {
     return NextResponse.json(
       { error: 'Unauthorized' },

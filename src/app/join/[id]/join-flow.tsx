@@ -120,19 +120,17 @@ export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { team
   if (step === 'email_valid') {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6 text-left">
-        <div className="p-5 bg-[#C68E17]/10 border border-[#C68E17]/20 rounded-2xl flex items-start gap-3 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#C68E17]/10 blur-[40px] rounded-full" />
-          <CheckCircle2 className="w-6 h-6 text-[#C68E17] shrink-0 mt-0.5 relative z-10" />
+        <div className="p-5 bg-[#C68E17]/10 border border-[#C68E17]/10 rounded-xl flex items-start relative overflow-hidden">
           <div className="relative z-10">
-            <p className="text-[15px] text-[#C68E17] font-archivo font-bold mb-1">Invite Verified!</p>
-            <p className="text-sm text-[#C68E17]/80 font-archivo leading-relaxed">
+            <p className="text-base text-[#C68E17] font-archivo font-semibold mb-1">Invite Verified!</p>
+            <p className="text-sm text-[#C68E17]/70 font-archivo leading-relaxed">
               You're on the list. Please sign in or create your account using <strong>{email}</strong> to finalize joining.
             </p>
           </div>
         </div>
         <button 
           onClick={() => setIsSignInModalOpen(true)}
-          className="w-full py-3.5 px-4 rounded-2xl bg-white text-black hover:bg-[#f5f5f5] transition-all font-bold text-[15px] font-archivo shadow-[0_0_20px_rgba(255,255,255,0.1)] active:scale-[0.98]"
+          className="w-full py-2.5 px-4 rounded-xl bg-[#C68E17] text-white hover:bg-[#b07d14] transition-all duration-300 font-medium text-sm font-archivo shadow-[0_0_20px_rgba(255,255,255,0.1)]"
         >
           Sign in to Join
         </button>
@@ -144,10 +142,9 @@ export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { team
 
   if (step === 'uninvited') {
     return (
-      <div className="p-5 bg-red-500/10 border border-red-500/20 rounded-2xl text-left flex items-start gap-3">
-         <XCircle className="w-6 h-6 text-red-500 shrink-0 mt-0.5" />
+      <div className="p-5 bg-red-500/10 border border-red-500/10 rounded-xl text-left flex items-start">
          <div>
-            <p className="text-[15px] text-red-400 font-archivo font-bold mb-1">Access Denied</p>
+            <p className="text-base text-red-400 font-archivo font-semibold mb-1">Access Denied</p>
             <p className="text-sm text-red-400/80 font-archivo leading-relaxed">
             The account <strong>{userEmail}</strong> is not listed on the invite list for this team. Please ensure you are signed in with the correct email address.
             </p>
@@ -162,12 +159,12 @@ export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { team
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       onClick={handleJoin}
       disabled={loading}
-      className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-[#C68E17] to-[#b07d14] text-white transition-all shadow-[0_0_30px_rgba(198,142,23,0.4)] hover:shadow-[0_0_40px_rgba(198,142,23,0.6)] active:scale-[0.98] font-bold text-[15px] font-archivo flex items-center justify-center gap-2"
+      className="w-full py-2.5 px-4 rounded-xl bg-[#C68E17] text-white transition-all hover:bg-[#b07d14] font-medium text-sm duration-300 font-archivo flex items-center justify-center gap-2"
     >
       {loading ? (
         <>
-          <div className="w-5 h-5 rounded-full border-[2.5px] border-white/30 border-t-white animate-spin" />
-          Joining Team...
+          <div className="w-4 h-4 rounded-full border-[2.5px] border-white/30 border-t-white animate-spin" />
+          Joining Team
         </>
       ) : (
         "Accept Invitation"

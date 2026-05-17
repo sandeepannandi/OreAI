@@ -11,10 +11,11 @@ type SignInModalProps = {
 
 export default function SignInModal({ id, open, onClose }: SignInModalProps) {
   const handleOAuthSignIn = async (provider: "google" | "discord") => {
+    const nextPath = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/";
     const redirectTo =
       typeof window !== "undefined"
-        ? `${window.location.origin}/auth/callback`
-        : "/auth/callback";
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+        : `/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
     await supabaseClient.auth.signInWithOAuth({
       provider,

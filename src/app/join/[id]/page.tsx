@@ -25,9 +25,9 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
     return (
       <main className="min-h-screen bg-black flex flex-col">
         <div className="flex-1 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-[#111] p-8 rounded-2xl border border-[#333] text-center">
-            <h1 className="font-playfair text-2xl font-bold mb-2 text-white">Invalid Invite Link</h1>
-            <p className="font-archivo text-[#aaa] mb-6">This team invite link is invalid or has been permanently removed.</p>
+          <div className="max-w-md w-full p-8 rounded-2xl text-center">
+            <h1 className="font-playfair text-3xl font-bold mb-3 text-white">Invalid Invite Link</h1>
+            <p className="font-archivo text-[#888] text-sm mb-6">This team invite link is invalid or has been permanently removed.</p>
           </div>
         </div>
       </main>

@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     if (invites && Array.isArray(invites) && invites.length > 0) {
       const inviteRecords = invites.map((inv: any) => ({
         team_id: teamId,
-        email: inv.email,
+        email: inv.email ? inv.email.trim().toLowerCase() : '',
         role: inv.role || 'Member',
         invited_by: user.id
       }));

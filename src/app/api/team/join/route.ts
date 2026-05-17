@@ -17,16 +17,17 @@ export async function POST(req: Request) {
       return new NextResponse('Missing team ID', { status: 400 });
     }
 
-    // Verify if the logged-in user's email exists in the team_invites table
+    // Verify if the logged-in user's email exists in the team_invites table and is pending
     const { data: inviteData, error: inviteError } = await supabaseAdmin
       .from('team_invites')
       .select('id, role')
       .eq('team_id', teamId)
-      .eq('email', user.email)
+      .ilike('email', user.email)
+      .eq('accepted', false)
       .single();
 
     if (inviteError || !inviteData) {
-      return new NextResponse('You are not on the invite list for this team. Please check your email.', { status: 403 });
+      return new NextResponse('You are not on the invite list for this team or have already accepted. Please check your email.', { status: 403 });
     }
 
     // Insert user into team_members granting access
@@ -43,10 +44,10 @@ export async function POST(req: Request) {
       return new NextResponse('Failed to grant team access', { status: 500 });
     }
 
-    // Safely delete the used invite token
+    // Mark the invite token as gracefully accepted
     await supabaseAdmin
       .from('team_invites')
-      .delete()
+      .update({ accepted: true })
       .eq('id', inviteData.id);
 
     return NextResponse.json({ success: true, message: 'Joined team successfully!' });

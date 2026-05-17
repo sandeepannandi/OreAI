@@ -9,11 +9,14 @@ export async function POST(req: Request) {
       return new NextResponse('Missing required fields', { status: 400 });
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+
     const { data: inviteData, error: inviteError } = await supabaseAdmin
       .from('team_invites')
       .select('id')
       .eq('team_id', teamId)
-      .eq('email', email)
+      .ilike('email', cleanEmail)
+      .eq('accepted', false)
       .single();
 
     if (inviteError || !inviteData) {
