@@ -1350,7 +1350,7 @@ export default function BrandDashboardPage() {
             {!isExtracting && (
                 <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
                     {/* Header */}
-                    <div className="flex items-center justify-between pl-4 pt-4 pb-3">
+                    <div className="flex items-center justify-between pl-4 pr-4 pt-4 pb-3">
                         <Link href="/brand" className="flex items-center">
                             <Image
                                 src="/icon.webp"
@@ -1360,6 +1360,11 @@ export default function BrandDashboardPage() {
                                 className=""
                             />
                         </Link>
+                        <div className="flex items-center">
+                            <span className={`px-2 py-1 rounded w-fit text-[9px] font-bold uppercase tracking-wider bg-[#c68e17]/20 text-[#c68e17] border border-[#c68e17]/30`}>
+                                {activeTeamId === null ? "Personal" : "Team"}
+                            </span>
+                        </div>
                     </div>
 
                     <div className="flex-1 flex flex-col overflow-y-auto scroll-hidden px-5 py-8">
