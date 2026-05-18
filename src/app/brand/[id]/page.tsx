@@ -1742,6 +1742,7 @@ export default function BrandDashboardPage() {
                                                                     setActiveTeamId(null);
                                                                     if (userId) fetchAllWorkspaces(userId, null);
                                                                     setIsProfileOpen(false);
+                                                                    router.push("/brand");
                                                                 }}
                                                                 className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
                                                             >
@@ -1762,6 +1763,7 @@ export default function BrandDashboardPage() {
                                                                         setActiveTeamId(team.id);
                                                                         if (userId) fetchAllWorkspaces(userId, team.id);
                                                                         setIsProfileOpen(false);
+                                                                        router.push("/brand");
                                                                     }}
                                                                     className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
                                                                 >
@@ -2860,6 +2862,7 @@ export default function BrandDashboardPage() {
                 userTeams={userTeams}
                 onSuccess={() => {
                     if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                    router.push("/brand");
                 }}
             />
 
