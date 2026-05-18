@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { supabaseClient } from "../../../lib/supabaseClient";
 import AccountSettingsModal from "../../accountsettings";
+import MoveToTeamModal from "../../movetoteammodal";
 import CreateNewModal from "../../createnewmodal";
 import CuratedModal from "../../curatedmodal";
 import ExtractingAssets from "../../extractingassets";
@@ -83,7 +84,9 @@ export default function BrandDashboardPage() {
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
     const [isWorkspaceSelectorOpen, setIsWorkspaceSelectorOpen] = useState(false);
+    const [moveTeamBrandId, setMoveTeamBrandId] = useState<string | null>(null);
     const [userTeams, setUserTeams] = useState<Array<{ id: string; name: string }>>([]);
+    const [activeTeamId, setActiveTeamId] = useState<string | null>(null);
     const [brandData, setBrandData] = useState<any | null>(null);
     const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
 
@@ -196,7 +199,7 @@ export default function BrandDashboardPage() {
 
             if (isMounted) {
                 setAuthChecking(false);
-                fetchAllWorkspaces(profile.id);
+                fetchAllWorkspaces(profile.id, activeTeamId);
                 fetchUserTeams();
                 fetchCredits(profile.id);
                 if (id) {
@@ -312,7 +315,7 @@ export default function BrandDashboardPage() {
                 }
             }
         }
-    }, [authChecking, workspaces]);
+    }, [authChecking, workspaces, activeTeamId]);
 
     useEffect(() => {
         if (!isProfileOpen) return;
@@ -844,7 +847,7 @@ export default function BrandDashboardPage() {
 
         if (userId) {
             // 1. Manually trigger workspace refresh to update the selector list
-            void fetchAllWorkspaces(userId);
+            void fetchAllWorkspaces(userId, activeTeamId);
 
             // 2. Pre-set brandData so the transition into the dashboard is instant and correct
             if (data) {
@@ -954,15 +957,21 @@ export default function BrandDashboardPage() {
         }
     };
 
-    const fetchAllWorkspaces = async (uid: string) => {
+    const fetchAllWorkspaces = async (uid: string, teamId: string | null = null) => {
         if (!uid) return;
 
         try {
-            console.log("Fetching all workspaces from Supabase...");
-            const { data, error } = await supabaseClient
+            let query = supabaseClient
                 .from("brands")
-                .select("id, site_url, logo_url, tagline, site_title")
-                .eq("user_id", uid);
+                .select("id, site_url, logo_url, tagline, site_title");
+
+            if (teamId) {
+                query = query.eq("team_id", teamId);
+            } else {
+                query = query.eq("user_id", uid).is("team_id", null);
+            }
+
+            const { data, error } = await query;
 
             if (error) {
                 console.error("Error fetching workspaces:", error.message, error.details, error.hint, error);
@@ -1588,10 +1597,22 @@ export default function BrandDashboardPage() {
                                                                 <Globe className="w-3.5 h-3.5 text-[#888]" />
                                                             </div>
                                                         )}
-                                                        <div className="flex flex-col min-w-0">
+                                                        <div className="flex-1 flex flex-col min-w-0 pr-4">
                                                             <span className="text-[12px] font-archivo text-white truncate font-medium">{ws.title}</span>
                                                             <span className="text-[10px] font-archivo text-[#666] truncate">{ws.url.replace(/^https?:\/\//, "")}</span>
                                                         </div>
+                                                        {activeTeamId === null && userTeams.length > 0 && ws.id && (
+                                                            <div 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setMoveTeamBrandId(ws.id);
+                                                                    setIsWorkspaceSelectorOpen(false);
+                                                                }}
+                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-[#fff] transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
+                                                            >
+                                                                Move
+                                                            </div>
+                                                        )}
                                                     </button>
                                                 ))}
                                             </div>
@@ -1715,24 +1736,45 @@ export default function BrandDashboardPage() {
                                                             <div className="text-[9px] font-semibold text-[#888] font-archivo uppercase tracking-wider mb-1">Your Teams</div>
                                                         </div>
                                                         <div className="p-1.5 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setActiveTeamId(null);
+                                                                    if (userId) fetchAllWorkspaces(userId, null);
+                                                                    setIsProfileOpen(false);
+                                                                }}
+                                                                className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
+                                                            >
+                                                                <div className="flex items-center gap-3 truncate">
+                                                                    <div className="w-5 h-5 rounded-md bg-[#222] border border-[#333] flex items-center justify-center shrink-0">
+                                                                        <UsersRound className="w-3 h-3 text-[#cfcfcf]" />
+                                                                    </div>
+                                                                    <span className="truncate">Personal Workspace</span>
+                                                                </div>
+                                                                {activeTeamId === null && <Check className="w-4 h-4 text-[#c68e17] shrink-0" />}
+                                                            </button>
+                                                            <div className="h-[1px] bg-[#222] my-1 mx-1" />
                                                             {userTeams.map(team => (
                                                                 <button
                                                                     key={team.id}
                                                                     type="button"
                                                                     onClick={() => {
-                                                                        // Future team switch logic
+                                                                        setActiveTeamId(team.id);
+                                                                        if (userId) fetchAllWorkspaces(userId, team.id);
+                                                                        setIsProfileOpen(false);
                                                                     }}
                                                                     className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
                                                                 >
-                                                                    <div className="flex items-center gap-2 truncate">
-                                                                        <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0">
-                                                                            <UsersRound className="w-4 h-4 text-[#cfcfcf]" />
+                                                                    <div className="flex items-center gap-3 truncate">
+                                                                        <div className="w-5 h-5 rounded-md bg-[#222] border border-[#333] flex items-center justify-center shrink-0">
+                                                                            <UsersRound className="w-3 h-3 text-[#cfcfcf]" />
                                                                         </div>
                                                                         <span className="truncate">{team.name}</span>
                                                                     </div>
+                                                                    {activeTeamId === team.id && <Check className="w-4 h-4 text-[#c68e17] shrink-0" />}
                                                                 </button>
                                                             ))}
-                                                            <div className="h-[1px] bg-[#222] my-2 mx-1" />
+                                                            <div className="h-[1px] bg-[#222] my-1 mx-1" />
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
@@ -2809,6 +2851,16 @@ export default function BrandDashboardPage() {
                 open={isDeleteModalOpen}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDeleteWorkspace}
+            />
+
+            <MoveToTeamModal
+                open={!!moveTeamBrandId}
+                onClose={() => setMoveTeamBrandId(null)}
+                brandId={moveTeamBrandId}
+                userTeams={userTeams}
+                onSuccess={() => {
+                    if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                }}
             />
 
             <PricingModal
