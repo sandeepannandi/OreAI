@@ -44,6 +44,8 @@ import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
+import CreateTeamBrandModal from "./createteambrandmodal";
+import ImportBrandToTeamModal from "./importbrandtoteammodal";
 
 export default function WorkspaceDashboard() {
     const { id, team_id } = useParams();
@@ -106,6 +108,8 @@ export default function WorkspaceDashboard() {
     const [isConsultOpen, setIsConsultOpen] = useState(false);
     const [showWalkthrough, setShowWalkthrough] = useState(false);
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+    const [isCreateTeamBrandOpen, setIsCreateTeamBrandOpen] = useState(false);
+    const [isImportBrandOpen, setIsImportBrandOpen] = useState(false);
     const [isDeleteVideoModalOpen, setIsDeleteVideoModalOpen] = useState(false);
     const [videoToDelete, setVideoToDelete] = useState<string | null>(null);
     const [isInviteTeamOpen, setIsInviteTeamOpen] = useState(false);
@@ -1230,7 +1234,11 @@ export default function WorkspaceDashboard() {
     };
 
     const handleBackToPersonal = () => {
+        setIsSwitching(true);
         setActiveTeamId(null);
+        setWorkspaces([]);
+        setBrandData(null);
+        if (userId) fetchAllWorkspaces(userId, null);
         router.push('/brand');
     };
 
@@ -1393,7 +1401,10 @@ export default function WorkspaceDashboard() {
         sendMessage();
     };
 
-    if (authChecking || (isSwitching && loadingWorkspaces)) {
+    // Determine if we should show the full-screen loader
+    const isLoading = authChecking || isSwitching || (!!id && !brandData) || (!!activeTeamId && !id && loadingWorkspaces);
+
+    if (isLoading) {
         return (
             <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center">
                 <div className="animate-pulse">
@@ -1414,31 +1425,32 @@ export default function WorkspaceDashboard() {
             <div className="h-screen w-full bg-black overflow-hidden relative">
                 <TeamEmptyState 
                     isAdmin={isAdmin}
-                    onCreateNew={() => setIsCreateNewOpen(true)}
-                    onImport={() => setMoveTeamBrandId('import')}
+                    onCreateNew={() => setIsCreateTeamBrandOpen(true)}
+                    onImport={() => setIsImportBrandOpen(true)}
                     onBack={handleBackToPersonal}
                 />
-                {/* Modals needed in empty state */}
-                <CreateNewModal
-                    id={createNewModalId}
-                    open={isCreateNewOpen}
-                    onClose={() => setIsCreateNewOpen(false)}
+                
+                <CreateTeamBrandModal
+                    id="create-team-brand-modal"
+                    open={isCreateTeamBrandOpen}
+                    onClose={() => setIsCreateTeamBrandOpen(false)}
                     onConfirm={(url) => {
                         setExtractionUrl(url);
                         setIsExtracting(true);
-                        setIsCreateNewOpen(false);
+                        setIsCreateTeamBrandOpen(false);
                     }}
                 />
-                <MoveToTeamModal
-                    brandId={moveTeamBrandId === 'import' ? null : moveTeamBrandId}
-                    open={!!moveTeamBrandId}
-                    onClose={() => setMoveTeamBrandId(null)}
-                    userTeams={userTeams}
+
+                <ImportBrandToTeamModal
+                    open={isImportBrandOpen}
+                    onClose={() => setIsImportBrandOpen(false)}
+                    userId={userId}
+                    activeTeamId={activeTeamId}
                     onSuccess={() => {
-                        setMoveTeamBrandId(null);
-                        if (userId) fetchAllWorkspaces(userId, activeTeamId);
+                        if (userId) void fetchAllWorkspaces(userId, activeTeamId);
                     }}
                 />
+
                 {isSwitching && (
                     <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
                         <div className="animate-pulse">
@@ -1863,11 +1875,12 @@ export default function WorkspaceDashboard() {
                                                                 onClick={() => {
                                                                     setIsSwitching(true);
                                                                     setActiveTeamId(null);
+                                                                    setWorkspaces([]);
+                                                                    setBrandData(null);
                                                                     if (userId) fetchAllWorkspaces(userId, null);
                                                                     setIsProfileOpen(false);
                                                                     router.push("/brand");
-                                                                }}
-                                                                className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
+                                                                }}                                                                className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
                                                             >
                                                                 <div className="flex items-center gap-3 truncate">
                                                                     <div className="w-5 h-5 rounded-md bg-[#222] border border-[#333] flex items-center justify-center shrink-0">
@@ -1885,6 +1898,8 @@ export default function WorkspaceDashboard() {
                                                                     onClick={() => {
                                                                         setIsSwitching(true);
                                                                         setActiveTeamId(team.id);
+                                                                        setWorkspaces([]);
+                                                                        setBrandData(null);
                                                                         if (userId) fetchAllWorkspaces(userId, team.id);
                                                                         setIsProfileOpen(false);
                                                                         router.push(`/team/${team.id}`);
