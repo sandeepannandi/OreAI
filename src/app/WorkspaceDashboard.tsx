@@ -27,6 +27,7 @@ import {
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
 import MoveToTeamModal from "./movetoteammodal";
+import MoveToPersonalModal from "./movetopersonalmodal";
 import CreateNewModal from "./createnewmodal";
 import CuratedModal from "./curatedmodal";
 import ExtractingAssets from "./extractingassets";
@@ -88,6 +89,7 @@ export default function WorkspaceDashboard() {
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
     const [isWorkspaceSelectorOpen, setIsWorkspaceSelectorOpen] = useState(false);
     const [moveTeamBrandId, setMoveTeamBrandId] = useState<string | null>(null);
+    const [movePersonalBrandId, setMovePersonalBrandId] = useState<string | null>(null);
     const [userTeams, setUserTeams] = useState<Array<{ id: string; name: string }>>([]);
     const [activeTeamId, setActiveTeamId] = useState<string | null>((team_id as string) || null);
     const [teamRole, setTeamRole] = useState<string | null>(null);
@@ -1734,7 +1736,7 @@ export default function WorkspaceDashboard() {
                                                             <span className="text-[10px] font-archivo text-[#666] truncate">{ws.url.replace(/^https?:\/\//, "")}</span>
                                                         </div>
                                                         {activeTeamId === null && userTeams.length > 0 && ws.id && (
-                                                            <div 
+                                                            <div
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     setMoveTeamBrandId(ws.id);
@@ -1745,7 +1747,18 @@ export default function WorkspaceDashboard() {
                                                                 Move
                                                             </div>
                                                         )}
-                                                    </button>
+                                                        {activeTeamId !== null && ws.id && (
+                                                            <div
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setMovePersonalBrandId(ws.id);
+                                                                    setIsWorkspaceSelectorOpen(false);
+                                                                }}
+                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-[#fff] transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
+                                                            >
+                                                                Move Back
+                                                            </div>
+                                                        )}                                                    </button>
                                                 ))}
                                             </div>
                                         </div>
@@ -1781,7 +1794,7 @@ export default function WorkspaceDashboard() {
                                 className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
                             >
                                 <MessageCircle className="w-3.5 h-3.5" />
-                                <span>Consult</span>
+                                <span>Brand Chat</span>
                             </button>
                             {isAdmin && (
                             <button
@@ -1790,7 +1803,7 @@ export default function WorkspaceDashboard() {
                                 className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
                             >
                                 <Plus className="w-4 h-4" />
-                                <span>Create New</span>
+                                <span>New Brand</span>
                             </button>
                             )}
                             <div className="relative">
@@ -2999,6 +3012,16 @@ export default function WorkspaceDashboard() {
                 onClose={() => setMoveTeamBrandId(null)}
                 brandId={moveTeamBrandId}
                 userTeams={userTeams}
+                onSuccess={() => {
+                    if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                    router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);
+                }}
+            />
+
+            <MoveToPersonalModal
+                open={!!movePersonalBrandId}
+                onClose={() => setMovePersonalBrandId(null)}
+                brandId={movePersonalBrandId}
                 onSuccess={() => {
                     if (userId) void fetchAllWorkspaces(userId, activeTeamId);
                     router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);

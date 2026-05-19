@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, Loader2, Check, Search, Globe } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
-import Image from "next/image";
 
 type ImportBrandToTeamModalProps = {
   open: boolean;
@@ -15,7 +14,7 @@ type ImportBrandToTeamModalProps = {
 
 interface Brand {
     id: string;
-    name: string;
+    site_title: string;
     site_url: string;
     logo_url: string | null;
 }
@@ -47,8 +46,8 @@ export default function ImportBrandToTeamModal({
     setLoading(true);
     try {
       const { data, error } = await supabaseClient
-        .from("brand_data")
-        .select("id, name, site_url, logo_url")
+        .from("brands")
+        .select("id, site_title, site_url, logo_url")
         .eq("user_id", userId)
         .is("team_id", null)
         .order("created_at", { ascending: false });
@@ -75,7 +74,7 @@ export default function ImportBrandToTeamModal({
     setImporting(true);
     try {
       const { error } = await supabaseClient
-        .from("brand_data")
+        .from("brands")
         .update({ team_id: activeTeamId })
         .in("id", selectedIds);
 
@@ -93,7 +92,7 @@ export default function ImportBrandToTeamModal({
   };
 
   const filteredBrands = brands.filter(b => 
-    b.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    b.site_title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     b.site_url?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -152,16 +151,16 @@ export default function ImportBrandToTeamModal({
                         : "bg-white border-[#e1e1e1] hover:border-[#d1d1d1]"
                     }`}
                 >
-                    <div className="w-10 h-10 rounded-md bg-[#f9f9f9] border border-[#eee] overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-md bg-[#f9f9f9] border border-[#eee] overflow-hidden flex items-center justify-center shrink-0">
                         {brand.logo_url ? (
-                            <Image src={brand.logo_url} alt={brand.name} width={40} height={40} className="w-full h-full object-contain" />
+                            <img src={brand.logo_url} alt={brand.site_title} className="w-full h-full object-contain" />
                         ) : (
                             <Globe className="w-5 h-5 text-[#ccc]" />
                         )}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h3 className="font-archivo text-xs font-bold text-[#111] truncate">{brand.name || brand.site_url}</h3>
-                        <p className="font-archivo text-[10px] text-[#888] truncate">{brand.site_url}</p>
+                        <h3 className="font-archivo text-xs font-semibold text-[#111] truncate">{brand.site_title || brand.site_url}</h3>
+                        <p className="font-archivo text-xs text-[#666] truncate">{brand.site_url}</p>
                     </div>
                     <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                         selectedIds.includes(brand.id)
