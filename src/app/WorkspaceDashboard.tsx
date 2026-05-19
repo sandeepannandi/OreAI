@@ -43,6 +43,7 @@ import AdLibraryModal from "./adlibrarymodal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
+import { TeamEmptyState } from "@/components/TeamEmptyState";
 
 export default function WorkspaceDashboard() {
     const { id, team_id } = useParams();
@@ -143,6 +144,10 @@ export default function WorkspaceDashboard() {
     const billingModalId = useId();
     const [fullSubscription, setFullSubscription] = useState<{ plan_id: string; status: string; current_period_end?: string } | null>(null);
     const [isSwitching, setIsSwitching] = useState(false);
+    const [loadingWorkspaces, setLoadingWorkspaces] = useState(true);
+    
+    // Derived state for empty team view
+    const isTeamEmpty = !!activeTeamId && !id && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
     
     const router = useRouter();
 
@@ -224,15 +229,18 @@ export default function WorkspaceDashboard() {
     useEffect(() => {
         if (!isSwitching) return;
         
-        const isDataReady = id ? !!brandData : (workspaces.length > 0 || (authChecking === false && workspaces.length === 0));
+        // Data is ready if:
+        // 1. We are viewing a brand (id present) and have brandData
+        // 2. OR we are in a workspace view and have finished loading workspaces and auth
+        const isDataReady = id ? !!brandData : (!loadingWorkspaces && !authChecking);
         
-        if (isDataReady && !authChecking) {
+        if (isDataReady) {
             const timer = setTimeout(() => {
                 setIsSwitching(false);
             }, 600);
             return () => clearTimeout(timer);
         }
-    }, [isSwitching, id, brandData, workspaces, authChecking]);
+    }, [isSwitching, id, brandData, loadingWorkspaces, authChecking]);
 
     // Walkthrough Trigger
     useEffect(() => {
@@ -981,6 +989,7 @@ export default function WorkspaceDashboard() {
 
     const fetchAllWorkspaces = async (uid: string, teamId: string | null = null) => {
         if (!uid) return;
+        setLoadingWorkspaces(true);
 
         try {
             let query = supabaseClient
@@ -1014,6 +1023,8 @@ export default function WorkspaceDashboard() {
             }
         } catch (err) {
             console.error("Unexpected error fetching workspaces:", err);
+        } finally {
+            setLoadingWorkspaces(false);
         }
     };
 
@@ -1218,6 +1229,11 @@ export default function WorkspaceDashboard() {
         window.location.href = "/";
     };
 
+    const handleBackToPersonal = () => {
+        setActiveTeamId(null);
+        router.push('/brand');
+    };
+
     const indexBrandData = async (brandId: string, payload: any) => {
         console.log("Triggering semantic indexing for brand:", brandId);
         try {
@@ -1377,8 +1393,61 @@ export default function WorkspaceDashboard() {
         sendMessage();
     };
 
-    if (authChecking) {
-        return null;
+    if (authChecking || (isSwitching && loadingWorkspaces)) {
+        return (
+            <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center">
+                <div className="animate-pulse">
+                    <Image
+                        src="/icon.webp"
+                        alt="Ore loader"
+                        width={68}
+                        height={68}
+                        priority
+                    />
+                </div>
+            </div>
+        );
+    }
+
+    if (isTeamEmpty) {
+        return (
+            <div className="h-screen w-full bg-black overflow-hidden relative">
+                <TeamEmptyState 
+                    isAdmin={isAdmin}
+                    onCreateNew={() => setIsCreateNewOpen(true)}
+                    onImport={() => setMoveTeamBrandId('import')}
+                    onBack={handleBackToPersonal}
+                />
+                {/* Modals needed in empty state */}
+                <CreateNewModal
+                    id={createNewModalId}
+                    open={isCreateNewOpen}
+                    onClose={() => setIsCreateNewOpen(false)}
+                    onConfirm={(url) => {
+                        setExtractionUrl(url);
+                        setIsExtracting(true);
+                        setIsCreateNewOpen(false);
+                    }}
+                />
+                <MoveToTeamModal
+                    brandId={moveTeamBrandId === 'import' ? null : moveTeamBrandId}
+                    open={!!moveTeamBrandId}
+                    onClose={() => setMoveTeamBrandId(null)}
+                    userTeams={userTeams}
+                    onSuccess={() => {
+                        setMoveTeamBrandId(null);
+                        if (userId) fetchAllWorkspaces(userId, activeTeamId);
+                    }}
+                />
+                {isSwitching && (
+                    <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
+                        <div className="animate-pulse">
+                            <Image src="/icon.webp" alt="Ore loader" width={68} height={68} />
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
     }
 
     return (
@@ -1570,19 +1639,28 @@ export default function WorkspaceDashboard() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30">
-                                <div className="mb-2">
-                                    <Image
-                                        src="/icon.webp"
-                                        alt="Ore logo"
-                                        width={44}
-                                        height={44}
-                                        className="mx-auto grayscale"
-                                    />
-                                </div>
-                                <p className="font-archivo text-sm text-[#fff]">
-                                    Loading brand assets
-                                </p>
+                            <div className="flex-1 flex-col items-center justify-center p-8 text-center bg-[#050505]/50 flex">
+                                {isTeamEmpty ? (
+                                    <>
+                                        <UsersRound className="w-8 h-8 text-[#222] mb-3" />
+                                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#333]">No Brands Yet</p>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="mb-2 opacity-30">
+                                            <Image
+                                                src="/icon.webp"
+                                                alt="Ore logo"
+                                                width={44}
+                                                height={44}
+                                                className="mx-auto grayscale"
+                                            />
+                                        </div>
+                                        <p className="font-archivo text-xs text-[#999]">
+                                            Loading brand assets
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         )}
                     </div>
@@ -1592,7 +1670,7 @@ export default function WorkspaceDashboard() {
             {/* Right Main Section */}
             <div className="flex-1 flex flex-col bg-[#000] relative">
                 {/* Top Bar */}
-                {!isExtracting && (
+                {!isExtracting && !isTeamEmpty && (
                     <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
                         <div className="flex items-center gap-4" id="workspace-selector">
                             {/* Workspace Selector */}
@@ -1883,42 +1961,7 @@ export default function WorkspaceDashboard() {
 
                 {/* Main Preview Area */}
                 {!isExtracting ? (
-                    <div className="flex-1 relative overflow-hidden h-0">
-                        {/* Team Empty State: shown when in team context with no brands selected */}
-                        {activeTeamId && !id && workspaces.length === 0 && !authChecking && (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="text-center max-w-md mx-auto px-6">
-                                    <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-[#1a1a1a] border border-[#333] flex items-center justify-center">
-                                        <UsersRound className="w-8 h-8 text-[#555]" />
-                                    </div>
-                                    <h2 className="font-playfair text-2xl font-semibold text-white mb-2">Team Workspace</h2>
-                                    <p className="font-archivo text-sm text-[#888] mb-8 leading-relaxed">This team doesn't have any brands yet. Create a new brand or import one from your personal workspace.</p>
-                                    <div className="flex items-center gap-3 justify-center">
-                                        {isAdmin && (
-                                            <button
-                                                onClick={() => setIsCreateNewOpen(true)}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg font-archivo text-sm font-medium transition-colors"
-                                            >
-                                                <Plus className="w-4 h-4" />
-                                                Create New Brand
-                                            </button>
-                                        )}
-                                        {isAdmin && (
-                                            <button
-                                                onClick={() => setMoveTeamBrandId('import')}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-[#1a1a1a] border border-[#333] text-white hover:bg-[#222] rounded-lg font-archivo text-sm font-medium transition-colors"
-                                            >
-                                                <Move className="w-4 h-4" />
-                                                Import from Personal
-                                            </button>
-                                        )}
-                                        {!isAdmin && (
-                                            <p className="font-archivo text-xs text-[#666]">Ask a team admin to add brands to this workspace.</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                    <div className="flex-1 relative overflow-hidden h-full">
                         <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
                             {isVideoMode ? (
                                 <div className="w-full max-w-7xl mx-auto">
@@ -2818,24 +2861,23 @@ export default function WorkspaceDashboard() {
                                                 </div>
                                             )}
                                         </div>
-                                        <button
-                                            type="submit"
-                                            className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15px_rgba(198,142,23,0.3)] group"
-                                            disabled={isThinking}
-                                        >
-                                            {isThinking ? (
-                                                <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                            ) : (
-                                                <ArrowUp className="w-5 h-5" />
-                                            )}
-                                        </button>
                                     </div>
+                                    <button
+                                        type="submit"
+                                        className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15_rgba(198,142,23,0.3)] group"
+                                        disabled={isThinking}
+                                    >
+                                        {isThinking ? (
+                                            <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        ) : (
+                                            <ArrowUp className="w-5 h-5" />
+                                        )}
+                                    </button>
                                 </div>
                             </form>
                         </div>
                     </div>
-                )
-                }
+                )}
 
                 {/* Logo Modal */}
                 <div
@@ -2881,7 +2923,6 @@ export default function WorkspaceDashboard() {
                         </div>
                     )
                 }
-            </div>
 
             <AccountSettingsModal
                 id={accountModalId}
@@ -3036,7 +3077,7 @@ export default function WorkspaceDashboard() {
                 subscription={fullSubscription}
             />
             {/* Workspace Transition Overlay */}
-            {isSwitching && (
+            {isSwitching && !isTeamEmpty && (
                 <div className="fixed inset-0 z-[999] bg-[#000] flex flex-col items-center justify-center animate-in fade-in duration-500">
                     <div className="animate-pulse">
                         <Image
@@ -3049,7 +3090,8 @@ export default function WorkspaceDashboard() {
                 </div>
             )}
         </div>
-    );
+    </div>
+);
 }
 
 function Smartphone({ className = "w-3 h-3" }: { className?: string }) {
@@ -3100,6 +3142,7 @@ function Sparkles({ className = "w-3 h-3" }: { className?: string }) {
         </svg>
     );
 }
+
 
 function CalendarIcon({ className = "w-3 h-3" }: { className?: string }) {
     return (
