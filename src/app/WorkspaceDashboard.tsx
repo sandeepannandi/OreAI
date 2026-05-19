@@ -2658,7 +2658,7 @@ export default function WorkspaceDashboard() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-3">
                                         {isVideoMode && (
                                             <div className="relative" ref={durationRef}>
                                                 <button
@@ -2861,18 +2861,18 @@ export default function WorkspaceDashboard() {
                                                 </div>
                                             )}
                                         </div>
+                                        <button
+                                            type="submit"
+                                            className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15_rgba(198,142,23,0.3)] group"
+                                            disabled={isThinking}
+                                        >
+                                            {isThinking ? (
+                                                <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            ) : (
+                                                <ArrowUp className="w-5 h-5" />
+                                            )}
+                                        </button>
                                     </div>
-                                    <button
-                                        type="submit"
-                                        className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15_rgba(198,142,23,0.3)] group"
-                                        disabled={isThinking}
-                                    >
-                                        {isThinking ? (
-                                            <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        ) : (
-                                            <ArrowUp className="w-5 h-5" />
-                                        )}
-                                    </button>
                                 </div>
                             </form>
                         </div>
