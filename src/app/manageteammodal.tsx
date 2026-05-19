@@ -241,29 +241,27 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                                 {inviteRole}
                                                 <ChevronDown className={`w-4 h-4 text-[#666] transition-transform ${isRoleDropdownOpen ? "rotate-180" : ""}`} />
                                             </button>
-                                            <AnimatePresence>
-                                                {isRoleDropdownOpen && (
-                                                    <>
-                                                        <div className="fixed inset-0 z-10" onClick={() => setIsRoleDropdownOpen(false)} />
-                                                        <div
-                                                            className="absolute top-full left-0 right-0 bg-white border border-[#e1e1e1] rounded-lg shadow-lg z-20 overflow-hidden p-1"
-                                                        >
-                                                            {["Member", "Admin"].map((role) => (
-                                                                <button
-                                                                    key={role}
-                                                                    onClick={() => {
-                                                                        setInviteRole(role);
-                                                                        setIsRoleDropdownOpen(false);
-                                                                    }}
-                                                                    className="w-full px-4 py-1 rounded-lg text-left text-sm font-archivo text-black hover:bg-[#fff6e9] hover:text-[#C68E17] transition-colors"
-                                                                >
-                                                                    {role}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </>
-                                                )}
-                                            </AnimatePresence>
+                                            {isRoleDropdownOpen && (
+                                                <>
+                                                    <div className="fixed inset-0 z-10" onClick={() => setIsRoleDropdownOpen(false)} />
+                                                    <div
+                                                        className="absolute top-full left-0 right-0 bg-white border border-[#e1e1e1] rounded-lg shadow-lg z-20 overflow-hidden p-1"
+                                                    >
+                                                        {["Member", "Admin"].map((role) => (
+                                                            <button
+                                                                key={role}
+                                                                onClick={() => {
+                                                                    setInviteRole(role);
+                                                                    setIsRoleDropdownOpen(false);
+                                                                }}
+                                                                className="w-full px-4 py-1 rounded-lg text-left text-sm font-archivo text-black hover:bg-[#fff6e9] hover:text-[#C68E17] transition-colors"
+                                                            >
+                                                                {role}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </>
+                                            )}
                                         </div>
                                         <button
                                             onClick={handleInvite}
@@ -285,7 +283,7 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                     <h3 className="font-archivo text-xs font-medium text-[#888] flex items-center gap-2">
                                          Current Members
                                     </h3>
-                                    <div className="border border-[#eee] rounded-xl overflow-hidden bg-white">
+                                    <div className="border border-[#eee] rounded-xl bg-white">
                                         {loading ? (
                                             <div className="py-8 flex flex-col items-center justify-center gap-3 text-[#aaa]">
                                                 <Loader2 className="w-6 h-6 animate-spin" />
@@ -298,74 +296,98 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                             </div>
                                         ) : (
                                             <div className="divide-y divide-[#eee]">
-                                                {members.map((member) => (
-                                                    <div key={member.userId} className="flex items-center justify-between p-3 bg-white">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="w-8 h-8 rounded-full bg-[#C68E17]/10 flex items-center justify-center font-archivo font-bold text-[#C68E17] text-xs">
-                                                                {member.email[0].toUpperCase()}
-                                                            </div>
-                                                            <div className="flex flex-col">
-                                                                <span className="font-archivo text-sm font-semibold text-black">{member.email}</span>
-                                                                <span className="font-archivo text-[10px] text-[#aaa] flex items-center gap-2">
-                                                                    {member.userId === currentUserId && (
-                                                                        <span className="text-[#C68E17] font-medium">You</span>
-                                                                    )}
-                                                                    {member.role}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-archivo text-xs font-medium text-[#999] mr-1">Change to:</span>
-                                                            
-                                                            <div className="relative">
-                                                                <button
-                                                                    onClick={() => setOpenRoleDropdownId(openRoleDropdownId === member.userId ? null : member.userId)}
-                                                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#e1e1e1] bg-white font-archivo text-xs font-semibold transition-all ${
-                                                                        member.role === 'Admin' ? 'text-[#C68E17]' : 'text-[#666]'
-                                                                    }`}
-                                                                >
-                                                                    {member.role}
-                                                                    <ChevronDown className={`w-3 h-3 text-[#aaa] transition-transform ${openRoleDropdownId === member.userId ? "rotate-180" : ""}`} />
-                                                                </button>
-                                                                
-                                                                <AnimatePresence>
-                                                                    {openRoleDropdownId === member.userId && (
-                                                                        <>
-                                                                            <div className="fixed inset-0 z-999" onClick={() => setOpenRoleDropdownId(null)} />
-                                                                            <div
-                                                                                className="absolute bottom-full right-0 min-w-[80px] bg-white border border-[#e1e1e1] rounded-lg shadow-xl z-20 overflow-hidden p-1"
-                                                                            >
-                                                                                {["Member", "Admin"].map((role) => (
-                                                                                    <button
-                                                                                        key={role}
-                                                                                        onClick={() => handleUpdateRole(member.userId, role)}
-                                                                                        className={`w-full px-3 py-1.5 rounded-md text-left text-[11px] font-archivo font-bold transition-colors ${
-                                                                                            member.role === role 
-                                                                                                ? 'bg-[#C68E17]/10 text-[#C68E17]' 
-                                                                                                : 'text-black hover:bg-[#fafafa]'
-                                                                                        }`}
-                                                                                    >
-                                                                                        {role}
-                                                                                    </button>
-                                                                                ))}
-                                                                            </div>
-                                                                        </>
-                                                                    )}
-                                                                </AnimatePresence>
-                                                            </div>
+                                                {members.map((member, index) => {
+                                                    const currentUserRole = members.find(m => m.userId === currentUserId)?.role;
+                                                    const isAdmin = currentUserRole === 'Admin';
+                                                    
+                                                    const getMemberImage = (m: Member) => {
+                                                        if (m.role === 'Admin') return '/uploads/pfp.webp';
+                                                        let hash = 0;
+                                                        for (let i = 0; i < m.email.length; i++) {
+                                                            hash = m.email.charCodeAt(i) + ((hash << 5) - hash);
+                                                        }
+                                                        const num = (Math.abs(hash) % 5) + 1;
+                                                        return `/uploads/mem${num}.webp`;
+                                                    };
 
-                                                            {member.userId !== currentUserId && (
-                                                                <button
-                                                                    onClick={() => handleRemoveMember(member.userId)}
-                                                                    className="p-2 text-[#ccc] hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg ml-2"
-                                                                >
-                                                                    <Trash2 className="w-4 h-4" />
-                                                                </button>
-                                                            )}
+                                                    return (
+                                                        <div 
+                                                            key={member.userId} 
+                                                            className={`flex items-center justify-between p-3 bg-white ${
+                                                                index === 0 ? 'rounded-t-xl' : ''
+                                                            } ${
+                                                                index === members.length - 1 ? 'rounded-b-xl' : ''
+                                                            }`}
+                                                        >
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="w-8 h-8 rounded-full overflow-hidden border border-[#eee] flex items-center justify-center">
+                                                                    <img src={getMemberImage(member)} alt="member" className="w-full h-full object-cover" />
+                                                                </div>
+                                                                <div className="flex flex-col">
+                                                                    <span className="font-archivo text-sm font-semibold text-black">{member.email}</span>
+                                                                    <span className="font-archivo text-[10px] text-[#aaa] flex items-center gap-2">
+                                                                        {member.userId === currentUserId && (
+                                                                            <span className="text-[#C68E17] font-medium">You</span>
+                                                                        )}
+                                                                        {member.role}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="flex items-center gap-2">
+                                                                {isAdmin && (
+                                                                    <>
+                                                                        <span className="font-archivo text-xs font-medium text-[#999] mr-1">Change to:</span>
+                                                                        
+                                                                        <div className="relative">
+                                                                            <button
+                                                                                onClick={() => setOpenRoleDropdownId(openRoleDropdownId === member.userId ? null : member.userId)}
+                                                                                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#e1e1e1] bg-white font-archivo text-xs font-semibold transition-all ${
+                                                                                    member.role === 'Admin' ? 'text-[#C68E17]' : 'text-[#666]'
+                                                                                }`}
+                                                                            >
+                                                                                {member.role}
+                                                                                <ChevronDown className={`w-3 h-3 text-[#aaa] transition-transform ${openRoleDropdownId === member.userId ? "rotate-180" : ""}`} />
+                                                                            </button>
+                                                                            
+                                                                            {openRoleDropdownId === member.userId && (
+                                                                                <>
+                                                                                    <div className="fixed inset-0 z-999" onClick={() => setOpenRoleDropdownId(null)} />
+                                                                                    <div
+                                                                                        className="absolute top-full right-0 min-w-[80px] bg-white border border-[#e1e1e1] rounded-lg shadow-xl z-20 overflow-hidden p-1"
+                                                                                    >
+                                                                                        {["Member", "Admin"].map((role) => (
+                                                                                            <button
+                                                                                                key={role}
+                                                                                                onClick={() => handleUpdateRole(member.userId, role)}
+                                                                                                className={`w-full px-3 py-1 rounded-md text-left text-[11px] font-archivo font-semibold transition-colors ${
+                                                                                                    member.role === role 
+                                                                                                        ? 'bg-[#C68E17]/10 text-[#C68E17]' 
+                                                                                                        : 'text-black hover:bg-[#fafafa]'
+                                                                                                }`}
+                                                                                            >
+                                                                                                {role}
+                                                                                            </button>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    </>
+                                                                )}
+
+                                                                {isAdmin && member.userId !== currentUserId && (
+                                                                    <button
+                                                                        onClick={() => handleRemoveMember(member.userId)}
+                                                                        className="p-2 text-[#ccc] hover:text-red-500 hover:bg-red-50 transition-colors rounded-lg ml-2"
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         )}
                                     </div>
