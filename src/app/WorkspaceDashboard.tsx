@@ -3138,6 +3138,7 @@ export default function WorkspaceDashboard() {
                 onClose={() => setIsManageTeamOpen(false)}
                 teamId={activeTeamId || ""}
                 teamName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
+                currentUserId={userId || ""}
             />
 
             <BillingModal 
