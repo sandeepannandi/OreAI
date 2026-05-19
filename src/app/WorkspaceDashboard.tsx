@@ -1475,7 +1475,7 @@ export default function WorkspaceDashboard() {
 
                     <div className="flex-1 flex flex-col overflow-y-auto scroll-hidden px-5 py-8">
                         {brandData ? (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom duration-500">
                                 {/* URL */}
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between gap-2">
