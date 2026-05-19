@@ -170,7 +170,7 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                     } overflow-hidden flex flex-col max-h-[85vh]`}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between pb-4 bg-white shrink-0">
+                <div className="flex items-center justify-between pb-6 bg-white shrink-0">
                     <div className="flex items-center">
                         <div>
                             <h2 className="font-playfair text-xl font-semibold text-black leading-tight">Manage Members</h2>
@@ -188,23 +188,19 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="flex flex-col items-center justify-center py-8 text-center"
                             >
-                                <div className="w-16 h-16 rounded-full bg-[#C68E17]/10 flex items-center justify-center mb-4">
-                                    <Globe className="w-8 h-8 text-[#C68E17]" />
-                                </div>
                                 <h3 className="font-playfair text-2xl font-bold text-black mb-2">Invite Sent!</h3>
                                 <p className="font-archivo text-sm text-[#555] mb-8 max-w-xs">
-                                    Member has been invited. You can also share this direct invite link:
+                                    To invite the member to your team, share this direct invite link:
                                 </p>
                                 
                                 <div className="w-full flex items-center gap-2 p-1.5 pl-4 rounded-xl border border-[#e1e1e1] bg-[#fafafa] mb-6">
-                                    <span className="flex-1 font-archivo text-xs text-[#666] truncate text-left">{generatedLink}</span>
+                                    <span className="flex-1 font-archivo font-semibold text-xs text-[#333333] truncate text-left">{generatedLink}</span>
                                     <button 
                                         onClick={copyToClipboard}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-xs transition-all ${
-                                            copied ? "bg-[#4BB543] text-white" : "bg-black text-white hover:bg-[#222]"
+                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-xs transition-all ${
+                                            copied ? "bg-[#C68E17] text-white" : "bg-[#C68E17] text-white hover:bg-[#bf8716]"
                                         }`}
                                     >
-                                        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                         {copied ? "Copied" : "Copy Link"}
                                     </button>
                                 </div>
@@ -225,7 +221,7 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                 {/* Invite Section */}
                                 <div className="space-y-2">
                                     <h3 className="font-archivo text-xs font-medium text-[#888] flex items-center gap-2">
-                                        <UserPlus className="w-4 h-4 text-[#888]" /> Invite New Member
+                                        Invite New Member
                                     </h3>
                                     <div className="flex flex-col sm:flex-row gap-3">
                                         <div className="flex-1 relative">
