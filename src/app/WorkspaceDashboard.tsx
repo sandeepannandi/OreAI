@@ -22,12 +22,14 @@ import {
     LayoutTemplate,
     ImageUpscale,
     UsersRound,
-    ChevronRight
+    ChevronRight,
+    Kanban
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
 import MoveToTeamModal from "./movetoteammodal";
 import MoveToPersonalModal from "./movetopersonalmodal";
+import ManageTeamModal from "./manageteammodal";
 import CreateNewModal from "./createnewmodal";
 import CuratedModal from "./curatedmodal";
 import ExtractingAssets from "./extractingassets";
@@ -71,6 +73,7 @@ export default function WorkspaceDashboard() {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
+    const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
     const [isIdeasOpen, setIsIdeasOpen] = useState(false);
     const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
     const [isCuratedOpen, setIsCuratedOpen] = useState(false);
@@ -1036,15 +1039,25 @@ export default function WorkspaceDashboard() {
 
     const fetchUserTeams = async (uid?: string) => {
         try {
+            const currentUid = uid || userId;
+            if (!currentUid) return;
+
             console.log("Fetching user teams...");
-            const { data, error } = await supabaseClient.from('teams').select('id, name');
+            const { data, error } = await supabaseClient
+                .from('team_members')
+                .select('teams(id, name)')
+                .eq('user_id', currentUid);
+
             if (data && !error) {
-                setUserTeams(data);
+                // Map nested Supabase response to flat team objects
+                const teams = data
+                    .map((item: any) => item.teams)
+                    .filter((team): team is { id: string; name: string } => team !== null);
+                setUserTeams(teams);
             }
 
             // Fetch role for the active team
-            const currentUid = uid || userId;
-            if (activeTeamId && currentUid) {
+            if (activeTeamId) {
                 const { data: memberData } = await supabaseClient
                     .from('team_members')
                     .select('role')
@@ -1845,6 +1858,18 @@ export default function WorkspaceDashboard() {
                                             >
                                                 <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
                                             </button>
+                                            {activeTeamId && isAdmin && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsManageTeamOpen(true);
+                                                    }}
+                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                >
+                                                    <Kanban className="w-4 h-4 text-[#cfcfcf]" /> Manage Members
+                                                </button>
+                                            )}
                                             <div className="relative group">
                                                 {userTeams.length > 0 ? (
                                                     <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-default">
@@ -3106,6 +3131,13 @@ export default function WorkspaceDashboard() {
                 id={inviteTeamModalId}
                 open={isInviteTeamOpen}
                 onClose={() => setIsInviteTeamOpen(false)}
+            />
+
+            <ManageTeamModal
+                open={isManageTeamOpen}
+                onClose={() => setIsManageTeamOpen(false)}
+                teamId={activeTeamId || ""}
+                teamName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
             />
 
             <BillingModal 
