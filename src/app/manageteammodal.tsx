@@ -335,7 +335,7 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                                             </div>
                                                             
                                                             <div className="flex items-center gap-2">
-                                                                {isAdmin && (
+                                                                {isAdmin && member.userId !== currentUserId && (
                                                                     <>
                                                                         <span className="font-archivo text-xs font-medium text-[#999] mr-1">Change to:</span>
                                                                         
