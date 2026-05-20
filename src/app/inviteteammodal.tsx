@@ -502,7 +502,7 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                                             });
                                                             if (res.ok) {
                                                                 const data = await res.json();
-                                                                setTeamId(data.teamId);
+                                                                setTeamId(data.token || data.teamId);
                                                                 setStep(5);
                                                             } else {
                                                                 alert("Failed to arrange invites. Please try again.");

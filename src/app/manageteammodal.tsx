@@ -79,7 +79,8 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                 body: JSON.stringify({ teamId, email: inviteEmail, role: inviteRole })
             });
             if (res.ok) {
-                const link = `${window.location.origin}/join/${teamId}`;
+                const data = await res.json();
+                const link = `${window.location.origin}/join/${data.token}`;
                 setGeneratedLink(link);
                 setShowInviteSuccess(true);
                 setInviteEmail("");

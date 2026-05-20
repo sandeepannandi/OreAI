@@ -98,6 +98,33 @@ export async function PATCH(req: Request) {
             return new NextResponse('Unauthorized', { status: 403 });
         }
 
+        // Prevent users from changing their own role
+        if (targetUserId === user.id) {
+            return new NextResponse('You cannot change your own role', { status: 400 });
+        }
+
+        // Prevent downgrading the last admin
+        if (newRole !== 'Admin') {
+            const { data: targetMember } = await supabaseAdmin
+                .from('team_members')
+                .select('role')
+                .eq('team_id', teamId)
+                .eq('user_id', targetUserId)
+                .single();
+
+            if (targetMember?.role === 'Admin') {
+                const { count } = await supabaseAdmin
+                    .from('team_members')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('team_id', teamId)
+                    .eq('role', 'Admin');
+
+                if (count && count <= 1) {
+                    return new NextResponse('Cannot downgrade the last admin. Please promote another member to Admin first.', { status: 400 });
+                }
+            }
+        }
+
         // Update member role
         const { error: updateError } = await supabaseAdmin
             .from('team_members')
@@ -234,18 +261,20 @@ export async function POST(req: Request) {
         }
 
         // Create invite
-        const { error: inviteError } = await supabaseAdmin
+        const { data: inviteData, error: inviteError } = await supabaseAdmin
             .from('team_invites')
             .insert({
                 team_id: teamId,
                 email: email.trim().toLowerCase(),
                 role: role,
                 invited_by: user.id
-            });
+            })
+            .select('token')
+            .single();
 
         if (inviteError) throw inviteError;
 
-        return NextResponse.json({ success: true });
+        return NextResponse.json({ success: true, token: inviteData.token });
     } catch (err) {
         console.error('API /api/team/members POST Error:', err);
         return new NextResponse('Internal Server Error', { status: 500 });

@@ -11,14 +11,32 @@ export async function POST(req: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
-    const { teamId } = await req.json();
+    const { token } = await req.json();
 
-    if (!teamId) {
-      return new NextResponse('Missing team ID', { status: 400 });
+    if (!token) {
+      return new NextResponse('Missing token', { status: 400 });
     }
 
-    // Verify if the logged-in user's email exists in the team_invites table and is pending
-    const { data: inviteData, error: inviteError } = await supabaseAdmin
+    // 1. Find the team associated with the token and check token validity
+    const { data: tokenInvite, error: tokenError } = await supabaseAdmin
+      .from('team_invites')
+      .select('team_id, expires_at')
+      .eq('token', token)
+      .single();
+
+    if (tokenError || !tokenInvite) {
+      return new NextResponse('Invalid or expired invite link.', { status: 403 });
+    }
+
+    // 2. Check token expiration
+    if (new Date(tokenInvite.expires_at) < new Date()) {
+      return new NextResponse('This invite link has expired (7 day limit). Please ask for a new invite.', { status: 410 });
+    }
+
+    const teamId = tokenInvite.team_id;
+
+    // 3. Find the specific invite for the logged-in user's email in this team
+    const { data: userInvite, error: inviteError } = await supabaseAdmin
       .from('team_invites')
       .select('id, role')
       .eq('team_id', teamId)
@@ -26,8 +44,8 @@ export async function POST(req: Request) {
       .eq('accepted', false)
       .single();
 
-    if (inviteError || !inviteData) {
-      return new NextResponse('You are not on the invite list for this team or have already accepted. Please check your email.', { status: 403 });
+    if (inviteError || !userInvite) {
+      return new NextResponse('You are not on the invite list for this team or have already accepted.', { status: 403 });
     }
 
     // Insert user into team_members granting access
@@ -36,7 +54,7 @@ export async function POST(req: Request) {
       .insert({
         team_id: teamId,
         user_id: user.id,
-        role: inviteData.role
+        role: userInvite.role
       });
 
     if (memberError && memberError.code !== '23505') { // 23505 is Unique Violation (already in team)
@@ -44,11 +62,11 @@ export async function POST(req: Request) {
       return new NextResponse('Failed to grant team access', { status: 500 });
     }
 
-    // Mark the invite token as gracefully accepted
+    // Mark the user's invite as gracefully accepted
     await supabaseAdmin
       .from('team_invites')
       .update({ accepted: true })
-      .eq('id', inviteData.id);
+      .eq('id', userInvite.id);
 
     return NextResponse.json({ success: true, message: 'Joined team successfully!' });
   } catch (err) {

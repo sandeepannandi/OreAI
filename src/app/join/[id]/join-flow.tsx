@@ -5,7 +5,7 @@ import { supabaseClient } from '@/lib/supabaseClient';
 import { Mail, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { teamId: string, serverStatus: string, userEmail?: string }) {
+export default function JoinTeamFlow({ token, serverStatus, userEmail }: { token: string, serverStatus: string, userEmail?: string }) {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -36,13 +36,13 @@ export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { team
       const res = await fetch('/api/team/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teamId, email })
+        body: JSON.stringify({ token, email })
       });
       const data = await res.json();
       if (data.valid) {
         setStep('email_valid');
       } else {
-        setErrorMsg("This email hasn't been invited to the team.");
+        setErrorMsg(data.message || "This email hasn't been invited to the team.");
       }
     } catch {
       setErrorMsg("Error verifying invite. Please try again.");
@@ -57,7 +57,7 @@ export default function JoinTeamFlow({ teamId, serverStatus, userEmail }: { team
       const res = await fetch('/api/team/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teamId })
+        body: JSON.stringify({ token })
       });
 
       if (res.ok) {

@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Insert pending invites
+    let firstToken = null;
     if (invites && Array.isArray(invites) && invites.length > 0) {
       const inviteRecords = invites.map((inv: any) => ({
         team_id: teamId,
@@ -53,16 +54,19 @@ export async function POST(req: Request) {
         invited_by: user.id
       }));
 
-      const { error: inviteError } = await supabaseAdmin
+      const { data: createdInvites, error: inviteError } = await supabaseAdmin
         .from('team_invites')
-        .insert(inviteRecords);
+        .insert(inviteRecords)
+        .select('token');
 
       if (inviteError) {
         console.error('Error inserting team invites:', inviteError);
+      } else if (createdInvites && createdInvites.length > 0) {
+        firstToken = createdInvites[0].token;
       }
     }
 
-    return NextResponse.json({ teamId });
+    return NextResponse.json({ teamId, token: firstToken });
   } catch (err) {
     console.error('API /api/team Error:', err);
     return new NextResponse('Internal Server Error', { status: 500 });

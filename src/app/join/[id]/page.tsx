@@ -5,14 +5,50 @@ import JoinTeamFlow from './join-flow';
 
 export default async function JoinTeamPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const teamId = resolvedParams.id;
+  const token = resolvedParams.id;
   
-  if (!teamId) {
+  if (!token) {
     redirect('/');
   }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Validate Token exists and get Team ID
+  const { data: inviteInfo, error: inviteError } = await supabaseAdmin
+    .from('team_invites')
+    .select('team_id, expires_at, accepted')
+    .eq('token', token)
+    .single();
+
+  if (inviteError || !inviteInfo) {
+    return (
+      <main className="min-h-screen bg-black flex flex-col">
+        <div className="flex-1 flex items-center justify-center p-4">
+          <div className="max-w-md w-full p-8 rounded-2xl text-center">
+            <h1 className="font-playfair text-3xl font-bold mb-3 text-white">Invalid Invite Link</h1>
+            <p className="font-archivo text-[#888] text-sm mb-6">This team invite link is invalid or has been permanently removed.</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Check expiration
+  if (new Date(inviteInfo.expires_at) < new Date()) {
+    return (
+      <main className="min-h-screen bg-black flex flex-col">
+        <div className="flex-1 flex items-center justify-center p-4">
+          <div className="max-w-md w-full p-8 rounded-2xl text-center">
+            <h1 className="font-playfair text-3xl font-bold mb-3 text-white">Invite Expired</h1>
+            <p className="font-archivo text-[#888] text-sm mb-6">This invite link has expired (7 day limit). Please ask the team admin for a new link.</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const teamId = inviteInfo.team_id;
 
   // Validate Team exists
   const { data: teamData, error: teamError } = await supabaseAdmin
@@ -26,8 +62,8 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
       <main className="min-h-screen bg-black flex flex-col">
         <div className="flex-1 flex items-center justify-center p-4">
           <div className="max-w-md w-full p-8 rounded-2xl text-center">
-            <h1 className="font-playfair text-3xl font-bold mb-3 text-white">Invalid Invite Link</h1>
-            <p className="font-archivo text-[#888] text-sm mb-6">This team invite link is invalid or has been permanently removed.</p>
+            <h1 className="font-playfair text-3xl font-bold mb-3 text-white">Team Not Found</h1>
+            <p className="font-archivo text-[#888] text-sm mb-6">The team associated with this invite no longer exists.</p>
           </div>
         </div>
       </main>
@@ -49,14 +85,15 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
       redirect('/'); // Redirect back if already accepted
     }
 
-    const { data: inviteData } = await supabaseAdmin
+    const { data: userInviteData } = await supabaseAdmin
       .from('team_invites')
       .select('id')
       .eq('team_id', teamId)
-      .eq('email', user.email)
+      .ilike('email', user.email)
+      .eq('accepted', false)
       .maybeSingle();
 
-    if (inviteData) {
+    if (userInviteData) {
       status = 'invited';
     } else {
       status = 'uninvited';
@@ -83,7 +120,7 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
              You've been invited to collaborate with <span className="font-semibold text-white">{teamData.name}</span> on Ore AI.
           </p>
 
-          <JoinTeamFlow teamId={teamId} serverStatus={status} userEmail={user?.email} />
+          <JoinTeamFlow token={token} serverStatus={status} userEmail={user?.email} />
         </div>
       </div>
     </main>
