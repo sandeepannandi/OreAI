@@ -144,6 +144,9 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
         setTimeout(() => setCopied(false), 2000);
     };
 
+    const currentUserRole = members.find(m => m.userId === currentUserId)?.role;
+    const isAdmin = currentUserRole === 'Admin';
+
     return (
         <div
             className={`fixed inset-0 z-[110] flex items-center justify-center px-4 transition-all duration-200 ${open
@@ -219,64 +222,66 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                 className="space-y-6"
                             >
                                 {/* Invite Section */}
-                                <div className="space-y-2">
-                                    <h3 className="font-archivo text-xs font-medium text-[#888] flex items-center gap-2">
-                                        Invite New Member
-                                    </h3>
-                                    <div className="flex flex-col sm:flex-row gap-3">
-                                        <div className="flex-1 relative">
-                                            <input
-                                                type="email"
-                                                placeholder="colleague@company.com"
-                                                value={inviteEmail}
-                                                onChange={(e) => setInviteEmail(e.target.value)}
-                                                className="w-full pl-4 pr-4 py-2 rounded-lg border border-[#e1e1e1] text-black font-archivo text-sm focus:outline-none focus:border-[#C68E17] transition-all bg-[#fafafa]"
-                                            />
-                                        </div>
-                                        <div className="relative min-w-[100px]">
+                                {isAdmin && (
+                                    <div className="space-y-2">
+                                        <h3 className="font-archivo text-xs font-medium text-[#888] flex items-center gap-2">
+                                            Invite New Member
+                                        </h3>
+                                        <div className="flex flex-col sm:flex-row gap-3">
+                                            <div className="flex-1 relative">
+                                                <input
+                                                    type="email"
+                                                    placeholder="colleague@company.com"
+                                                    value={inviteEmail}
+                                                    onChange={(e) => setInviteEmail(e.target.value)}
+                                                    className="w-full pl-4 pr-4 py-2 rounded-lg border border-[#e1e1e1] text-black font-archivo text-sm focus:outline-none focus:border-[#C68E17] transition-all bg-[#fafafa]"
+                                                />
+                                            </div>
+                                            <div className="relative min-w-[100px]">
+                                                <button
+                                                    onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
+                                                    className="w-full h-full flex items-center justify-between px-4 py-2 rounded-lg border border-[#e1e1e1] bg-[#fafafa] text-black font-archivo text-sm focus:outline-none focus:border-[#C68E17] transition-all"
+                                                >
+                                                    {inviteRole}
+                                                    <ChevronDown className={`w-4 h-4 text-[#666] transition-transform ${isRoleDropdownOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {isRoleDropdownOpen && (
+                                                    <>
+                                                        <div className="fixed inset-0 z-10" onClick={() => setIsRoleDropdownOpen(false)} />
+                                                        <div
+                                                            className="absolute top-full left-0 right-0 bg-white border border-[#e1e1e1] rounded-lg shadow-lg z-20 overflow-hidden p-1"
+                                                        >
+                                                            {["Member", "Admin"].map((role) => (
+                                                                <button
+                                                                    key={role}
+                                                                    onClick={() => {
+                                                                        setInviteRole(role);
+                                                                        setIsRoleDropdownOpen(false);
+                                                                    }}
+                                                                    className="w-full px-4 py-1 rounded-lg text-left text-sm font-archivo text-black hover:bg-[#fff6e9] hover:text-[#C68E17] transition-colors"
+                                                                >
+                                                                    {role}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
                                             <button
-                                                onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                                                className="w-full h-full flex items-center justify-between px-4 py-2 rounded-lg border border-[#e1e1e1] bg-[#fafafa] text-black font-archivo text-sm focus:outline-none focus:border-[#C68E17] transition-all"
+                                                onClick={handleInvite}
+                                                disabled={isSubmitting || !inviteEmail.trim()}
+                                                className={`px-5 py-2 rounded-lg font-medium text-sm transition-all ${
+                                                    isSubmitting || !inviteEmail.trim()
+                                                        ? "bg-[#f0f0f0] text-[#aaa] cursor-not-allowed"
+                                                        : "bg-[#C68E17] text-white hover:bg-[#b07d14]"
+                                                } flex items-center justify-center gap-2`}
                                             >
-                                                {inviteRole}
-                                                <ChevronDown className={`w-4 h-4 text-[#666] transition-transform ${isRoleDropdownOpen ? "rotate-180" : ""}`} />
+                                                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Invite"}
                                             </button>
-                                            {isRoleDropdownOpen && (
-                                                <>
-                                                    <div className="fixed inset-0 z-10" onClick={() => setIsRoleDropdownOpen(false)} />
-                                                    <div
-                                                        className="absolute top-full left-0 right-0 bg-white border border-[#e1e1e1] rounded-lg shadow-lg z-20 overflow-hidden p-1"
-                                                    >
-                                                        {["Member", "Admin"].map((role) => (
-                                                            <button
-                                                                key={role}
-                                                                onClick={() => {
-                                                                    setInviteRole(role);
-                                                                    setIsRoleDropdownOpen(false);
-                                                                }}
-                                                                className="w-full px-4 py-1 rounded-lg text-left text-sm font-archivo text-black hover:bg-[#fff6e9] hover:text-[#C68E17] transition-colors"
-                                                            >
-                                                                {role}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </>
-                                            )}
                                         </div>
-                                        <button
-                                            onClick={handleInvite}
-                                            disabled={isSubmitting || !inviteEmail.trim()}
-                                            className={`px-5 py-2 rounded-lg font-medium text-sm transition-all ${
-                                                isSubmitting || !inviteEmail.trim()
-                                                    ? "bg-[#f0f0f0] text-[#aaa] cursor-not-allowed"
-                                                    : "bg-[#C68E17] text-white hover:bg-[#b07d14]"
-                                            } flex items-center justify-center gap-2`}
-                                        >
-                                            {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Invite"}
-                                        </button>
+                                        {error && <p className="text-red-500 text-xs font-archivo pl-1">{error}</p>}
                                     </div>
-                                    {error && <p className="text-red-500 text-xs font-archivo pl-1">{error}</p>}
-                                </div>
+                                )}
 
                                 {/* Members List */}
                                 <div className="space-y-2">
@@ -297,9 +302,6 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                         ) : (
                                             <div className="divide-y divide-[#eee]">
                                                 {members.map((member, index) => {
-                                                    const currentUserRole = members.find(m => m.userId === currentUserId)?.role;
-                                                    const isAdmin = currentUserRole === 'Admin';
-                                                    
                                                     const getMemberImage = (m: Member) => {
                                                         if (m.role === 'Admin') return '/uploads/pfp.webp';
                                                         let hash = 0;
@@ -394,7 +396,7 @@ export default function ManageTeamModal({ open, onClose, teamId, teamName, curre
                                 </div>
 
                                 {/* Pending Invites */}
-                                {invites.length > 0 && (
+                                {isAdmin && invites.length > 0 && (
                                     <div className="space-y-2">
                                         <h3 className="font-archivo text-xs font-medium text-[#888] flex items-center gap-2">
                                             Pending Invites
