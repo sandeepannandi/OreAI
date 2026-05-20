@@ -162,6 +162,7 @@ export async function POST(req: Request) {
             .from("brand_images")
             .insert({
                 brand_id: brandData?.id,
+                team_id: body.teamId || null,
                 prompt: prompt,
                 storage_path: fileName,
                 public_url: publicUrl,

@@ -23,7 +23,8 @@ import {
     ImageUpscale,
     UsersRound,
     ChevronRight,
-    Kanban
+    Kanban,
+    Building2
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -46,6 +47,7 @@ import AdLibraryModal from "./adlibrarymodal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
+import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
@@ -118,6 +120,7 @@ export default function WorkspaceDashboard() {
     const [isDeleteVideoModalOpen, setIsDeleteVideoModalOpen] = useState(false);
     const [videoToDelete, setVideoToDelete] = useState<string | null>(null);
     const [isInviteTeamOpen, setIsInviteTeamOpen] = useState(false);
+    const [isTeamSettingsOpen, setIsTeamSettingsOpen] = useState(false);
     const inviteTeamModalId = useId();
     const searchParams = useSearchParams();
     const profileRef = useRef<HTMLDivElement | null>(null);
@@ -695,6 +698,7 @@ export default function WorkspaceDashboard() {
                                             const { data: newVid } = await supabaseClient.from('brand_videos').insert({
                                                 user_id: currentUid,
                                                 brand_id: currentBrandId,
+                                                team_id: activeTeamId || null,
                                                 prompt_used: userPrompt,
                                                 component_code: finalCode,
                                                 duration: finalDuration,
@@ -931,14 +935,20 @@ export default function WorkspaceDashboard() {
         setIsExtracting(false);
     };
 
-    const fetchVideos = async (uid: string, brandId?: string) => {
+    const fetchVideos = async (uid: string, brandId?: string, teamId?: string | null) => {
         if (!uid) return;
         try {
             console.log("Fetching brand videos from Supabase...");
             let query = supabaseClient
                 .from("brand_videos")
-                .select("*")
-                .eq("user_id", uid);
+                .select("*");
+            
+            // Scope to personal or team
+            if (teamId) {
+                query = query.eq("team_id", teamId);
+            } else {
+                query = query.eq("user_id", uid);
+            }
             
             if (brandId) {
                 query = query.eq("brand_id", brandId);
@@ -963,15 +973,21 @@ export default function WorkspaceDashboard() {
         }
     };
 
-    const fetchImages = async (uid: string, brandId?: string) => {
+    const fetchImages = async (uid: string, brandId?: string, teamId?: string | null) => {
         if (!uid) return;
         try {
             console.log("Fetching brand images from Supabase...");
             let query = supabaseClient
                 .from("brand_images")
-                .select("*")
-                .eq("user_id", uid);
+                .select("*");
             
+            // Scope to personal or team
+            if (teamId) {
+                query = query.eq("team_id", teamId);
+            } else {
+                query = query.eq("user_id", uid);
+            }
+
             if (brandId) {
                 query = query.eq("brand_id", brandId);
             }
@@ -1495,7 +1511,7 @@ export default function WorkspaceDashboard() {
                         </Link>
                         <div className="flex items-center">
                             <span className={`px-2 py-1 rounded w-fit text-[9px] font-bold uppercase tracking-wider bg-[#c68e17]/20 text-[#c68e17] border border-[#c68e17]/30`}>
-                                {activeTeamId === null ? "Personal" : "Team"}
+                                {activeTeamId === null ? "Personal" : `Team ${userTeams.find(t => t.id === activeTeamId)?.name || ""}`}
                             </span>
                         </div>
                     </div>
@@ -1848,28 +1864,32 @@ export default function WorkspaceDashboard() {
                                             <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
                                         </div>
                                         <div className="py-1 px-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsProfileOpen(false);
-                                                    setIsAccountOpen(true);
-                                                }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                                            >
-                                                <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
-                                            </button>
-                                            {activeTeamId && isAdmin && (
+                                             {activeTeamId ? (
+                                                isAdmin && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIsProfileOpen(false);
+                                                            setIsTeamSettingsOpen(true);
+                                                        }}
+                                                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                    >
+                                                        <Cog className="w-4 h-4 text-[#cfcfcf]" /> Team Settings
+                                                    </button>
+                                                )
+                                            ) : (
                                                 <button
                                                     type="button"
                                                     onClick={() => {
                                                         setIsProfileOpen(false);
-                                                        setIsManageTeamOpen(true);
+                                                        setIsAccountOpen(true);
                                                     }}
                                                     className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                                 >
-                                                    <Kanban className="w-4 h-4 text-[#cfcfcf]" /> Manage Members
+                                                    <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
                                                 </button>
                                             )}
+                                            
                                             <div className="relative group">
                                                 {userTeams.length > 0 ? (
                                                     <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-default">
@@ -3146,6 +3166,15 @@ export default function WorkspaceDashboard() {
                 open={isBillingOpen}
                 onClose={() => setIsBillingOpen(false)}
                 subscription={fullSubscription}
+            />
+            <TeamSettingsModal
+                open={isTeamSettingsOpen}
+                onClose={() => setIsTeamSettingsOpen(false)}
+                teamId={activeTeamId}
+                initialName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
+                onUpdate={(newName) => {
+                    setUserTeams(prev => prev.map(t => t.id === activeTeamId ? { ...t, name: newName } : t));
+                }}
             />
             {/* Workspace Transition Overlay */}
             {isSwitching && !isTeamEmpty && (
