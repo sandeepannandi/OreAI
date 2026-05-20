@@ -160,6 +160,7 @@ export default function WorkspaceDashboard() {
     
     // Derived state for empty team view
     const isTeamEmpty = !!activeTeamId && !id && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
+    const isPersonalEmpty = !activeTeamId && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
     
     const router = useRouter();
 
@@ -494,7 +495,8 @@ export default function WorkspaceDashboard() {
                     dimensions: img.dimensions,
                     resolution: img.quality === 'high' ? '4K' : '2K',
                     assets: img.reference_assets || [],
-                    isRegeneration: true
+                    isRegeneration: true,
+                    teamId: activeTeamId || null
                 }),
             });
 
@@ -641,7 +643,8 @@ export default function WorkspaceDashboard() {
                         referenceCode: editingVideo?.code,
                         referencePrompt: editingVideo?.prompt,
                         duration: selectedDuration,
-                        dimensions: selectedDimension
+                        dimensions: selectedDimension,
+                        teamId: activeTeamId || null
                     }),
                 });
 
@@ -781,7 +784,8 @@ export default function WorkspaceDashboard() {
                     brandData,
                     dimensions: selectedDimension,
                     resolution: selectedResolution,
-                    assets: selectedImages
+                    assets: selectedImages,
+                    teamId: activeTeamId || null
                 }),
             });
 
@@ -1093,31 +1097,38 @@ export default function WorkspaceDashboard() {
         if (!uid) return;
         try {
             console.log("Fetching credit balance and plan details from Supabase...");
-            
-            // 1. Fetch balance
-            const { data: balanceData, error: balanceError } = await supabaseClient
-                .from("credit_balances")
-                .select("balance, period_end")
-                .eq("user_id", uid)
-                .single();
+        
+        // 1. Fetch balance
+        let query = supabaseClient.from("credit_balances").select("balance, period_end, total_credits");
+        if (activeTeamId) {
+            query = query.eq("team_id", activeTeamId);
+        } else {
+            query = query.eq("user_id", uid);
+        }
+        
+        const { data: balanceData, error: balanceError } = await query.single();
 
-            if (balanceError) {
-                if (balanceError.code !== 'PGRST116') {
-                    console.error("Error fetching balance:", balanceError);
-                }
-                setCredits(2); 
-                
-                const nextMonth = new Date();
-                nextMonth.setMonth(nextMonth.getMonth() + 1);
-                nextMonth.setDate(1);
-                setResetDate(nextMonth.toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                }));
-            } else if (balanceData) {
-                setCredits(balanceData.balance);
-                if (balanceData.period_end) {
+        if (balanceError) {
+            if (balanceError.code !== 'PGRST116') {
+                console.error("Error fetching balance:", balanceError);
+            }
+            setCredits(2); 
+            
+            const nextMonth = new Date();
+            nextMonth.setMonth(nextMonth.getMonth() + 1);
+            nextMonth.setDate(1);
+            setResetDate(nextMonth.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            }));
+        } else if (balanceData) {
+            setCredits(balanceData.balance);
+            if (activeTeamId && balanceData.total_credits) {
+                setMaxCredits(balanceData.total_credits);
+                setMaxAssets(balanceData.total_credits);
+            }
+            if (balanceData.period_end) {
                     setResetDate(new Date(balanceData.period_end).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -1776,7 +1787,7 @@ export default function WorkspaceDashboard() {
                                                                 Move
                                                             </div>
                                                         )}
-                                                        {activeTeamId !== null && ws.id && (
+                                                        {activeTeamId !== null && isAdmin && ws.id && (
                                                             <div
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
@@ -1889,6 +1900,18 @@ export default function WorkspaceDashboard() {
                                                     <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
                                                 </button>
                                             )}
+                                            {activeTeamId && isAdmin && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsManageTeamOpen(true);
+                                                    }}
+                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                >
+                                                    <Kanban className="w-4 h-4 text-[#cfcfcf]" /> Manage Members
+                                                </button>
+                                            )}
                                             
                                             <div className="relative group">
                                                 {userTeams.length > 0 ? (
@@ -1903,23 +1926,25 @@ export default function WorkspaceDashboard() {
                                                             <ChevronRight className="w-4 h-4 text-[#cfcfcf]" />
                                                     </div>
                                                 ) : (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setIsProfileOpen(false);
-                                                            setIsInviteTeamOpen(true);
-                                                        }}
-                                                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                                                    >
-                                                        <div className="flex items-center justify-between w-full">
-                                                            <div className="flex items-center gap-3">
-                                                                <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                                    isAdmin && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setIsProfileOpen(false);
+                                                                setIsInviteTeamOpen(true);
+                                                            }}
+                                                            className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                        >
+                                                            <div className="flex items-center justify-between w-full">
+                                                                <div className="flex items-center gap-3">
+                                                                    <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                                                </div>
+                                                                <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                    SCALE
+                                                                </span>
                                                             </div>
-                                                            <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
-                                                                SCALE
-                                                            </span>
-                                                        </div>
-                                                    </button>
+                                                        </button>
+                                                    )
                                                 )}
                                                 
                                                 {userTeams.length > 0 && (
@@ -1973,17 +1998,21 @@ export default function WorkspaceDashboard() {
                                                                     {activeTeamId === team.id && <Check className="w-4 h-4 text-[#c68e17] shrink-0" />}
                                                                 </button>
                                                             ))}
-                                                            <div className="h-[1px] bg-[#222] my-1 mx-1" />
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setIsProfileOpen(false);
-                                                                    setIsInviteTeamOpen(true);
-                                                                }}
-                                                                className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-[#fff] hover:text-white hover:bg-[#222] hover:border-[#c68e17]/30 transition-colors text-center"
-                                                            >
-                                                                <Plus className="w-3 h-3" /> Create Team
-                                                            </button>
+                                                            {isAdmin && (
+                                                                <>
+                                                                    <div className="h-[1px] bg-[#222] my-1 mx-1" />
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setIsProfileOpen(false);
+                                                                            setIsInviteTeamOpen(true);
+                                                                        }}
+                                                                        className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-[#fff] hover:text-white hover:bg-[#222] hover:border-[#c68e17]/30 transition-colors text-center"
+                                                                    >
+                                                                        <Plus className="w-3 h-3" /> Create Team
+                                                                    </button>
+                                                                </>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 )}
@@ -2007,6 +2036,7 @@ export default function WorkspaceDashboard() {
                                             >
                                                 <DiscordIcon className="w-4 h-4 text-[#cfcfcf]" /> Contact on Discord
                                             </button>
+                                            
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -2997,6 +3027,15 @@ export default function WorkspaceDashboard() {
                     )
                 }
 
+                <NewUserCreateNew
+                    id="new-user-onboarding"
+                    open={isPersonalEmpty && !isExtracting}
+                    onConfirm={(url) => {
+                        setExtractionUrl(url);
+                        setIsExtracting(true);
+                    }}
+                />
+
             <AccountSettingsModal
                 id={accountModalId}
                 open={isAccountOpen}
@@ -3013,6 +3052,8 @@ export default function WorkspaceDashboard() {
                 assetsCount={images.length + videos.length}
                 maxAssets={maxAssets}
                 resetDate={resetDate}
+                teamId={activeTeamId || null}
+                isAdmin={isAdmin}
             />
             
             <CreateNewModal
@@ -3102,6 +3143,7 @@ export default function WorkspaceDashboard() {
                 brandData={brandData}
                 workspaceUrl={selectedWorkspace?.url}
                 onCreditUpdate={() => userId && fetchCredits(userId)}
+                teamId={activeTeamId || null}
             />
 
             {

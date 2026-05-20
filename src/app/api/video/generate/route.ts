@@ -14,7 +14,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration, dimensions } = body;
+        const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration, dimensions, teamId } = body;
         const finalDuration = duration || 300;
         const targetDimension = dimensions || "Widescreen (16:9)";
 
@@ -30,6 +30,7 @@ export async function POST(req: Request) {
         // Atomic deduction via Supabase RPC
         const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
             p_user_id: user.id,
+            p_team_id: teamId || null,
             p_brand_id: brandData?.id,
             p_action: referenceCode ? 'video_refine' : 'video_generate',
             p_quality_credits: timeCredits,

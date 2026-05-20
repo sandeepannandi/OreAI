@@ -10,9 +10,10 @@ type ConsultSidePanelProps = {
     brandData: any;
     workspaceUrl?: string;
     onCreditUpdate?: () => void;
+    teamId?: string | null;
 };
 
-export default function ConsultSidePanel({ open, onClose, brandData, workspaceUrl, onCreditUpdate }: ConsultSidePanelProps) {
+export default function ConsultSidePanel({ open, onClose, brandData, workspaceUrl, onCreditUpdate, teamId }: ConsultSidePanelProps) {
     const [input, setInput] = useState("");
     const [processingStep, setProcessingStep] = useState<"idle" | "thinking" | "attributing" | "analyzing">("idle");
 
@@ -84,7 +85,8 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                 },
                 body: JSON.stringify({
                     messages: [...messages, { role: "user", content: userMsg }],
-                    brand_id: brandData?.id
+                    brand_id: brandData?.id,
+                    team_id: teamId || null
                 })
             });
 

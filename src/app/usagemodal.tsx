@@ -11,6 +11,8 @@ interface UsageModalProps {
     assetsCount?: number;
     maxAssets?: number;
     resetDate?: string;
+    teamId?: string | null;
+    isAdmin?: boolean;
 }
 
 export default function UsageModal({ 
@@ -20,10 +22,14 @@ export default function UsageModal({
     maxCredits = 100,
     assetsCount = 0,
     maxAssets = 100,
-    resetDate = "Oct 1, 2024"
+    resetDate = "Oct 1, 2024",
+    teamId = null,
+    isAdmin = false
 }: UsageModalProps) {
     const [isRendered, setIsRendered] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
+    const [memberUsage, setMemberUsage] = useState<Array<{ user_id: string; name: string; credits_spent: number }>>([]);
+    const [isLoadingUsage, setIsLoadingUsage] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
@@ -36,11 +42,30 @@ export default function UsageModal({
         }
     }, [isOpen]);
 
+    useEffect(() => {
+        if (isOpen && teamId && isAdmin) {
+            const fetchMemberUsage = async () => {
+                try {
+                    setIsLoadingUsage(true);
+                    const response = await fetch(`/api/team/usage/${teamId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setMemberUsage(data);
+                    }
+                } catch (error) {
+                    console.error("Error fetching team usage:", error);
+                } finally {
+                    setIsLoadingUsage(false);
+                }
+            };
+            fetchMemberUsage();
+        }
+    }, [isOpen, teamId, isAdmin]);
+
     if (!isRendered) return null;
 
     const usedCredits = Math.max(0, maxCredits - credits);
     const creditUsagePercentage = Math.min(100, Math.max(0, (usedCredits / maxCredits) * 100));
-    
     const assetUsagePercentage = Math.min(100, Math.max(0, (assetsCount / maxAssets) * 100));
 
     return (
@@ -151,6 +176,50 @@ export default function UsageModal({
                             <span className="text-black text-sm font-semibold">{resetDate || "End of Month"}</span>
                         </div>
                     </div>
+
+                    {/* Team Member Breakdown (Admin Only) */}
+                    {teamId && isAdmin && (
+                        <div className="mt-8 space-y-4">
+                            <h3 className="font-playfair text-lg font-semibold text-black">Member Activity</h3>
+                            {isLoadingUsage ? (
+                                <div className="flex items-center justify-center py-8">
+                                    <div className="w-6 h-6 border-2 border-[#C68E17] border-t-transparent rounded-full animate-spin" />
+                                </div>
+                            ) : memberUsage.length > 0 ? (
+                                <div className="grid gap-4">
+                                    {memberUsage.map((m) => (
+                                        <div key={m.user_id} className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                                            <div className="flex items-center justify-between mb-3">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-[#C68E17]">
+                                                        {m.name.charAt(0)}
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-sm font-semibold text-black">{m.name}</div>
+                                                        <div className="text-[10px] text-gray-400 font-archivo">Team Contributor</div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <div className="text-sm font-bold text-black">{m.credits_spent}</div>
+                                                    <div className="text-[10px] text-gray-400 font-archivo">credits used</div>
+                                                </div>
+                                            </div>
+                                            <div className="w-full h-1.5 bg-gray-50 rounded-full overflow-hidden">
+                                                <div 
+                                                    className="h-full bg-[#C68E17] rounded-full"
+                                                    style={{ width: `${Math.min(100, (m.credits_spent / (maxCredits - credits || 1)) * 100)}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-6 border border-dashed border-gray-200 rounded-xl">
+                                    <p className="text-sm text-gray-400 font-archivo">No team usage recorded this cycle.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

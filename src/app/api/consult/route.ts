@@ -13,7 +13,7 @@ const groq = new Groq({
 
 export async function POST(req: NextRequest) {
     try {
-        const { messages, brand_id } = await req.json();
+        const { messages, brand_id, team_id } = await req.json();
 
         // 0. AUTH & CREDITS
         const { createClient: createServerClient } = await import("@/utils/supabase/server");
@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
         // This increments the counter and deducts 1 credit every 30 messages
         const { data: creditResult, error: creditError } = await supabaseServer.rpc('deduct_chat_credit', {
             p_user_id: user.id,
+            p_team_id: team_id || null,
             p_brand_id: brand_id
         });
 

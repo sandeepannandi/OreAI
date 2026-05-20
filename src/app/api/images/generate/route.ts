@@ -14,7 +14,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { prompt, brandData, dimensions, resolution, assets, isRegeneration } = body;
+        const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId } = body;
 
         // 1. Brand Context Injection
         const brandTitle = brandData?.title || brandData?.site_title || "Modern Brand";
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
         // Atomic deduction via Supabase RPC
         const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
             p_user_id: user.id,
+            p_team_id: teamId || null,
             p_brand_id: brandData?.id,
             p_action: isEditing ? 'image_edit' : 'image_generate',
             p_quality_credits: qualityCredits,
@@ -162,7 +163,7 @@ export async function POST(req: Request) {
             .from("brand_images")
             .insert({
                 brand_id: brandData?.id,
-                team_id: body.teamId || null,
+                team_id: teamId || null,
                 prompt: prompt,
                 storage_path: fileName,
                 public_url: publicUrl,

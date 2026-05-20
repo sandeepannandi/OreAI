@@ -66,6 +66,48 @@ export async function POST(req: Request) {
       }
     }
 
+    // 4. Initialize shared credit balance for the team
+    try {
+      // Get owner's current plan to set initial team credits
+      const { data: userData } = await supabaseAdmin
+        .from('users')
+        .select('plan')
+        .eq('id', user.id)
+        .single();
+
+      const { data: planData } = await supabaseAdmin
+        .from('pricing_plans')
+        .select('credits_monthly')
+        .eq('id', userData?.plan || 'free')
+        .single();
+
+      const initialCredits = planData?.credits_monthly || 2;
+
+      await supabaseAdmin
+        .from('credit_balances')
+        .insert({
+          team_id: teamId,
+          balance: initialCredits,
+          total_credits: initialCredits,
+          used_credits: 0,
+          updated_at: new Date().toISOString()
+        });
+
+      await supabaseAdmin.from('credit_transactions').insert({
+        team_id: teamId,
+        user_id: user.id,
+        type: 'grant',
+        amount: initialCredits,
+        balance_after: initialCredits,
+        description: 'Initial team credit allocation',
+        reference_type: 'team_creation',
+        reference_id: teamId
+      });
+    } catch (err) {
+      console.error('Error initializing team credits:', err);
+      // Non-blocking for team creation, but logged
+    }
+
     return NextResponse.json({ teamId, token: firstToken });
   } catch (err) {
     console.error('API /api/team Error:', err);
