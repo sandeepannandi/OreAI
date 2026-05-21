@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       .update({ accepted: true })
       .eq('id', userInvite.id);
 
-    return NextResponse.json({ success: true, message: 'Joined team successfully!' });
+    return NextResponse.json({ success: true, message: 'Joined team successfully!', teamId });
   } catch (err) {
     console.error('API /api/team/join Error:', err);
     return new NextResponse('Internal Server Error', { status: 500 });
