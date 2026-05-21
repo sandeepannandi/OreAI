@@ -1495,7 +1495,7 @@ export default function WorkspaceDashboard() {
                     userId={userId}
                     activeTeamId={activeTeamId}
                     onSuccess={() => {
-                        if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                        window.location.href = `/team/${activeTeamId}/brand`;
                     }}
                 />
 
