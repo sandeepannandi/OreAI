@@ -114,7 +114,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                         <Link href="https://x.com/SandeepanNandi" className="text-white/40! hover:text-white! transition-colors">
                             <XIcon />
                         </Link>
-                        <Link href="https://www.instagram.com/tryore.ai" className="text-white/40! hover:text-white! transition-colors">
+                        <Link href="https://www.instagram.com/itsore.ai" className="text-white/40! hover:text-white! transition-colors">
                             <InstagramIcon />
                         </Link>
                         <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/40! hover:text-white! transition-colors">

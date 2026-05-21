@@ -118,7 +118,7 @@ export default function RootLayout({
               },
               "sameAs": [
                 "https://x.com/SandeepanNandi",
-                "https://www.instagram.com/tryore.ai",
+                "https://www.instagram.com/itsore.ai",
                 "https://discord.gg/MdKNgxwMHg"
               ]
             })
