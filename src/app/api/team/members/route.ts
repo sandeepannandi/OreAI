@@ -44,11 +44,12 @@ export async function GET(req: Request) {
 
         if (membersError) throw membersError;
 
-        // 2. Fetch pending invites
+        // 2. Fetch pending invites (only unaccepted)
         const { data: invites, error: invitesError } = await supabaseAdmin
             .from('team_invites')
             .select('*')
-            .eq('team_id', teamId);
+            .eq('team_id', teamId)
+            .eq('accepted', false);
 
         if (invitesError) throw invitesError;
 

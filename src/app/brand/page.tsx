@@ -34,6 +34,7 @@ export default function BrandOnboardingRedirector() {
         .from("brands")
         .select("id")
         .eq("user_id", profile.id)
+        .is("team_id", null)
         .order('created_at', { ascending: false });
 
       if (isMounted) {

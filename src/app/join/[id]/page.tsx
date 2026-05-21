@@ -37,11 +37,11 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
   // Fetch inviter info
   const { data: inviterData } = await supabaseAdmin
     .from('users')
-    .select('full_name')
+    .select('email')
     .eq('id', inviteInfo.invited_by)
     .single();
 
-  const inviterName = inviterData?.full_name || "Someone";
+  const inviterName = inviterData?.email?.split('@')[0] || "Someone";
 
   // Check expiration
   if (new Date(inviteInfo.expires_at) < new Date()) {
@@ -126,7 +126,7 @@ export default async function JoinTeamPage({ params }: { params: Promise<{ id: s
           </h1>
           
           <p className="font-archivo text-sm text-[#a0a0a0] mb-8 leading-relaxed px-2">
-             <span className="text-[#C68E17] font-medium">{inviterName}</span> has invited you to collaborate with <span className="font-semibold text-white">{teamData.name}</span> on Ore AI.
+             You've been invited to collaborate with <span className="font-semibold text-white">{teamData.name}</span> on Ore AI.
           </p>
 
           <JoinTeamFlow 

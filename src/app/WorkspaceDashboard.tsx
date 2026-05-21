@@ -224,9 +224,9 @@ export default function WorkspaceDashboard() {
                 fetchUserTeams(profile.id);
                 fetchCredits(profile.id);
                 if (id) {
-                    fetchVideos(profile.id, id as string);
-                    fetchImages(profile.id, id as string);
-                    fetchBrandData(id as string, profile.id);
+                    fetchVideos(profile.id, id as string, activeTeamId);
+                    fetchImages(profile.id, id as string, activeTeamId);
+                    fetchBrandData(id as string, profile.id, activeTeamId);
                 }
             }
         };
@@ -947,15 +947,13 @@ export default function WorkspaceDashboard() {
                 .from("brand_videos")
                 .select("*");
             
-            // Scope to personal or team
-            if (teamId) {
+            // Scope to brand, personal or team
+            if (brandId) {
+                query = query.eq("brand_id", brandId);
+            } else if (teamId) {
                 query = query.eq("team_id", teamId);
             } else {
                 query = query.eq("user_id", uid);
-            }
-            
-            if (brandId) {
-                query = query.eq("brand_id", brandId);
             }
 
             const { data, error } = await query.order('created_at', { ascending: false });
@@ -985,15 +983,13 @@ export default function WorkspaceDashboard() {
                 .from("brand_images")
                 .select("*");
             
-            // Scope to personal or team
-            if (teamId) {
+            // Scope to brand, personal or team
+            if (brandId) {
+                query = query.eq("brand_id", brandId);
+            } else if (teamId) {
                 query = query.eq("team_id", teamId);
             } else {
                 query = query.eq("user_id", uid);
-            }
-
-            if (brandId) {
-                query = query.eq("brand_id", brandId);
             }
 
             const { data, error } = await query.order('created_at', { ascending: false });
@@ -1239,20 +1235,30 @@ export default function WorkspaceDashboard() {
         }
     };
 
-    const fetchBrandData = async (brandId: string, uid: string) => {
+    const fetchBrandData = async (brandId: string, uid: string, teamId: string | null = null) => {
         if (!uid || !brandId) return;
 
         try {
-            console.log(`Fetching brand data for ID ${brandId}...`);
-            const { data, error } = await supabaseClient
+            console.log(`Fetching brand data for ID ${brandId} (Team: ${teamId || 'Personal'})...`);
+            let query = supabaseClient
                 .from("brands")
                 .select("*")
-                .eq("user_id", uid)
-                .eq("id", brandId)
-                .single();
+                .eq("id", brandId);
+
+            if (teamId) {
+                query = query.eq("team_id", teamId);
+            } else {
+                query = query.eq("user_id", uid).is("team_id", null);
+            }
+
+            const { data, error } = await query.single();
 
             if (error) {
                 console.error("Error fetching brand data:", error);
+                // Brand not found in this context (e.g. moved to team) — redirect to workspace list
+                const prefix = teamId ? `/team/${teamId}` : '';
+                window.location.href = `${prefix}/brand`;
+                return;
             } else if (data) {
                 setBrandData({
                     ...data,
@@ -1827,6 +1833,7 @@ export default function WorkspaceDashboard() {
                                     <span className="text-[#888]">credits</span>
                                 </div>
                             </button>
+                            {isAdmin && (
                             <button
                                 id="walkthrough-consult"
                                 type="button"
@@ -1836,6 +1843,7 @@ export default function WorkspaceDashboard() {
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 <span>Brand Chat</span>
                             </button>
+                            )}
                             {isAdmin && (
                             <button
                                 type="button"
@@ -1985,7 +1993,7 @@ export default function WorkspaceDashboard() {
                                                                         setBrandData(null);
                                                                         if (userId) fetchAllWorkspaces(userId, team.id);
                                                                         setIsProfileOpen(false);
-                                                                        router.push(`/team/${team.id}`);
+                                                                        router.push(`/team/${team.id}/brand`);
                                                                     }}
                                                                     className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
                                                                 >
