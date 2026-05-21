@@ -71,12 +71,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
             <div className="flex items-center justify-between w-full backdrop-blur-lg bg-black/20 px-6 py-4 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
                 {/* Left: Brand Logo */}
                 <div className="flex items-center gap-3">
-                    <Link href="/" className="flex items-center">
+                    <Link href="/" className="flex items-center gap-1">
                         <Image
                             src="/icon.webp"
                             alt="Ore logo"
-                            width={44}
-                            height={44}
+                            width={28}
+                            height={28}
                             priority
                         />
                         <span className="font-archivo text-xl font-medium text-[#fff]">
@@ -233,12 +233,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         <div className="flex flex-col h-full px-6 py-4">
                             {/* Menu Header */}
                             <div className="flex items-center justify-between mb-8">
-                                <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center">
+                                <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-1">
                                     <Image
                                         src="/icon.webp"
                                         alt="Ore logo"
-                                        width={44}
-                                        height={44}
+                                        width={28}
+                                        height={28}
                                     />
                                     <span className="font-archivo text-xl font-medium text-white">
                                         Ore

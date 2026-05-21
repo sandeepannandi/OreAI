@@ -113,7 +113,7 @@ export default function BrandOnboardingRedirector() {
     return (
       <div className="flex h-screen bg-[#000] items-center justify-center">
         <div className="animate-pulse">
-          <Image src="/icon.webp" alt="Ore Loader" width={68} height={68} />
+          <Image src="/icon.webp" alt="Ore Loader" width={44} height={44} />
         </div>
       </div>
     );

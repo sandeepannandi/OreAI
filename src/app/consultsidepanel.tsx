@@ -198,7 +198,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                 >
                                     <div className="w-16 h-16 flex items-center justify-center relative overflow-hidden group">
                                         <div className="absolute inset-0 transition-opacity" />
-                                        <Image src="/icon.webp" alt="Ore" width={50} height={50} style={{ opacity: 0.8 }} />
+                                        <Image src="/icon.webp" alt="Ore" width={36} height={36} style={{ opacity: 0.8 }} />
                                     </div>
                                 </motion.div>
                                 <motion.div
@@ -223,7 +223,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                 >
                                     {msg.role === "assistant" && (
                                         <div className="rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
-                                            <Image src="/icon.webp" alt="Ore" width={36} height={36} className="object-cover" />
+                                            <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
                                         </div>
                                     )}
 
@@ -284,7 +284,7 @@ export default function ConsultSidePanel({ open, onClose, brandData, workspaceUr
                                     className="flex items-center gap-3"
                                 >
                                     <div className="rounded-md overflow-hidden flex-shrink-0 relative">
-                                        <Image src="/icon.webp" alt="Ore" width={36} height={36} className="object-cover" />
+                                        <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
                                     </div>
                                     <motion.span
                                         key={processingStep} // Triggers animation on text change

@@ -1453,8 +1453,8 @@ export default function WorkspaceDashboard() {
                     <Image
                         src="/icon.webp"
                         alt="Ore loader"
-                        width={68}
-                        height={68}
+                        width={44}
+                        height={44}
                         priority
                     />
                 </div>
@@ -1496,7 +1496,7 @@ export default function WorkspaceDashboard() {
                 {isSwitching && (
                     <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
                         <div className="animate-pulse">
-                            <Image src="/icon.webp" alt="Ore loader" width={68} height={68} />
+                            <Image src="/icon.webp" alt="Ore loader" width={44} height={44} />
                         </div>
                     </div>
                 )}
@@ -1515,8 +1515,8 @@ export default function WorkspaceDashboard() {
                             <Image
                                 src="/icon.webp"
                                 alt="Ore logo"
-                                width={44}
-                                height={44}
+                                width={26}
+                                height={26}
                                 className=""
                             />
                         </Link>
@@ -1705,8 +1705,8 @@ export default function WorkspaceDashboard() {
                                             <Image
                                                 src="/icon.webp"
                                                 alt="Ore logo"
-                                                width={44}
-                                                height={44}
+                                                width={26}
+                                                height={26}
                                                 className="mx-auto grayscale"
                                             />
                                         </div>
@@ -3225,8 +3225,8 @@ export default function WorkspaceDashboard() {
                         <Image
                             src="/icon.webp"
                             alt="Ore loader"
-                            width={68}
-                            height={68}
+                            width={44}
+                            height={44}
                         />
                     </div>
                 </div>

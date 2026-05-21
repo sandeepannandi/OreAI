@@ -101,7 +101,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 <div className="flex flex-col gap-6">
                     {/* Brand/Logo */}
                     <div className="flex items-center">
-                        <Image src="/icon.webp" alt="Ore AI" width={44} height={44} />
+                        <Image src="/icon.webp" alt="Ore AI" width={30} height={30} />
                     </div>
 
                     {/* Copyright */}
