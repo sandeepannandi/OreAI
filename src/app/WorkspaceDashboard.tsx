@@ -119,6 +119,8 @@ export default function WorkspaceDashboard() {
     const [isImportBrandOpen, setIsImportBrandOpen] = useState(false);
     const [isDeleteVideoModalOpen, setIsDeleteVideoModalOpen] = useState(false);
     const [videoToDelete, setVideoToDelete] = useState<string | null>(null);
+    const [isRenderingVideoId, setIsRenderingVideoId] = useState<string | null>(null);
+    const [renderingStep, setRenderingStep] = useState<string>("");
     const [isInviteTeamOpen, setIsInviteTeamOpen] = useState(false);
     const [isTeamSettingsOpen, setIsTeamSettingsOpen] = useState(false);
     const inviteTeamModalId = useId();
@@ -1510,6 +1512,60 @@ export default function WorkspaceDashboard() {
         );
     }
 
+    const handleDownloadMP4 = async (vid: any) => {
+        if (isRenderingVideoId) return;
+        
+        try {
+            setIsRenderingVideoId(vid.id);
+            setRenderingStep("Initializing...");
+            
+            const response = await fetch('/api/video/render', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    code: vid.code,
+                    assets: {
+                        logoUrl: brandData?.logo_url,
+                        userImages: vid.assets || []
+                    },
+                    duration: vid.duration || 300,
+                    width: vid.dimensions?.includes("(9:16)") ? 1080 : vid.dimensions?.includes("(1:1)") ? 1080 : 1920,
+                    height: vid.dimensions?.includes("(9:16)") ? 1920 : vid.dimensions?.includes("(1:1)") ? 1080 : 1080
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json();
+                throw new Error(err.details || "Failed to render video");
+            }
+
+            setRenderingStep("Rendering...");
+            
+            // Note: The above setRenderingStep might be too fast since the response 
+            // is already starting to come back, but actually since we're using blob(), 
+            // the full download happens in the next line.
+            
+            const blob = await response.blob();
+            setRenderingStep("Downloading...");
+            
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ore-remotion-video.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+        } catch (error: any) {
+            console.error("Download Error:", error);
+            alert(error.message || "An error occurred while rendering the video.");
+        } finally {
+            setIsRenderingVideoId(null);
+            setRenderingStep("");
+        }
+    };
+
     return (
         <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
             {/* Left Chat Section */}
@@ -2138,15 +2194,18 @@ export default function WorkspaceDashboard() {
                                                         <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
                                                             <div className="relative group/tooltip">
                                                                 <button
-                                                                    onClick={() => {
-                                                                        alert("MP4 Export coming soon! This will trigger a Remotion Lambda render.");
-                                                                    }}
-                                                                    className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-md transition-colors"
+                                                                    onClick={() => handleDownloadMP4(vid)}
+                                                                    disabled={isRenderingVideoId === vid.id}
+                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-blue-500/50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'} text-white p-1.5 rounded-md transition-colors`}
                                                                 >
-                                                                    <Download className="w-3.5 h-3.5" />
+                                                                    {isRenderingVideoId === vid.id ? (
+                                                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                                    ) : (
+                                                                        <Download className="w-3.5 h-3.5" />
+                                                                    )}
                                                                 </button>
                                                                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
-                                                                    download MP4
+                                                                    {isRenderingVideoId === vid.id ? (renderingStep || 'Rendering...') : 'download MP4'}
                                                                 </div>
                                                             </div>
 

@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ["@neplex/vectorizer"],
+  serverExternalPackages: ["@neplex/vectorizer", "@remotion/renderer", "@remotion/bundler"],
 };
 
 export default nextConfig;
