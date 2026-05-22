@@ -97,11 +97,8 @@ export default function JoinTeamFlow({
         animate={{ opacity: 1, scale: 1 }}
         className="flex flex-col items-center justify-center p-8 bg-black/40 border border-[#C68E17]/20 rounded-2xl"
       >
-        <div className="w-16 h-16 bg-[#C68E17]/10 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle2 className="w-8 h-8 text-[#C68E17]" />
-        </div>
-        <h3 className="text-xl font-bold text-white mb-2">Welcome to {teamName}!</h3>
-        <p className="text-sm text-[#888] mb-6">You've successfully joined the team. Redirecting you to your new workspace...</p>
+        <h3 className="text-xl font-semibold text-white mb-2">Welcome to {teamName}!</h3>
+        <p className="text-sm text-[#888] mb-6">You've successfully joined the team. Redirecting you to your new workspace.</p>
         <div className="w-48 h-1 bg-white/5 rounded-full overflow-hidden">
           <motion.div 
             initial={{ x: "-100%" }}
