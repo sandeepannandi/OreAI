@@ -1519,6 +1519,9 @@ export default function WorkspaceDashboard() {
             setIsRenderingVideoId(vid.id);
             setRenderingStep("Initializing...");
             
+            // Move to rendering quickly since the server will spend most time there
+            setTimeout(() => setRenderingStep("Rendering..."), 3000);
+
             const response = await fetch('/api/video/render', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1539,14 +1542,8 @@ export default function WorkspaceDashboard() {
                 throw new Error(err.details || "Failed to render video");
             }
 
-            setRenderingStep("Rendering...");
-            
-            // Note: The above setRenderingStep might be too fast since the response 
-            // is already starting to come back, but actually since we're using blob(), 
-            // the full download happens in the next line.
-            
-            const blob = await response.blob();
             setRenderingStep("Downloading...");
+            const blob = await response.blob();
             
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2216,7 +2213,8 @@ export default function WorkspaceDashboard() {
                                                                         setSelectedDuration(vid.duration || 300);
                                                                         setInput(vid.prompt);
                                                                     }}
-                                                                    className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-1.5 rounded-md transition-all"
+                                                                    disabled={isRenderingVideoId === vid.id}
+                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-[#C68E17]/50 cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'} text-white p-1.5 rounded-md transition-all`}
                                                                 >
                                                                     <Sparkles className="w-3.5 h-3.5" />
                                                                 </button>
@@ -2231,7 +2229,8 @@ export default function WorkspaceDashboard() {
                                                                         setVideoToDelete(vid.id);
                                                                         setIsDeleteVideoModalOpen(true);
                                                                     }}
-                                                                    className="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-md transition-colors"
+                                                                    disabled={isRenderingVideoId === vid.id}
+                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-red-500/50 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white p-1.5 rounded-md transition-colors`}
                                                                 >
                                                                     <Trash2 className="w-3.5 h-3.5" />
                                                                 </button>
