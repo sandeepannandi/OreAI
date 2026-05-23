@@ -11,10 +11,22 @@ export async function POST(req: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
-    const { name, invites } = await req.json();
+    const body = await req.json();
+    const { name, invites } = body;
 
     if (!name || typeof name !== 'string') {
       return new NextResponse('Team name is required', { status: 400 });
+    }
+
+    // Check if user is on the Scale plan
+    const { data: userData } = await supabaseAdmin
+      .from('users')
+      .select('plan')
+      .eq('id', user.id)
+      .single();
+
+    if (!userData?.plan || !userData.plan.toLowerCase().startsWith('scale')) {
+      return new NextResponse('Team creation is only available on the Scale plan. Please upgrade to continue.', { status: 403 });
     }
 
     // 1. Create the team

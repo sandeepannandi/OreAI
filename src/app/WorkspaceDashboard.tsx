@@ -1992,7 +1992,11 @@ export default function WorkspaceDashboard() {
                                                             type="button"
                                                             onClick={() => {
                                                                 setIsProfileOpen(false);
-                                                                setIsInviteTeamOpen(true);
+                                                                            if (currentPlanId.toLowerCase().startsWith('scale')) {
+                                                                                setIsInviteTeamOpen(true);
+                                                                            } else {
+                                                                                setIsPricingOpen(true);
+                                                                            }
                                                             }}
                                                             className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
                                                         >
@@ -2066,7 +2070,11 @@ export default function WorkspaceDashboard() {
                                                                         type="button"
                                                                         onClick={() => {
                                                                             setIsProfileOpen(false);
-                                                                            setIsInviteTeamOpen(true);
+                                                                            if (currentPlanId.toLowerCase().startsWith('scale')) {
+                                                                                setIsInviteTeamOpen(true);
+                                                                            } else {
+                                                                                setIsPricingOpen(true);
+                                                                            }
                                                                         }}
                                                                         className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-[#fff] hover:text-white hover:bg-[#222] hover:border-[#c68e17]/30 transition-colors text-center"
                                                                     >
