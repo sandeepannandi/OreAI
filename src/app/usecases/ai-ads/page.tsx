@@ -5,8 +5,6 @@ import { Check, X, TrendingUp, Target, PenTool, MousePointerClick } from "lucide
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
-import TermsModal from "../../termsmodal";
-import PrivacyModal from "../../privacymodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
 
 const ComparisonRow = ({ feature, manual, ore }: { feature: string; manual: string | boolean; ore: string | boolean }) => (
@@ -25,8 +23,6 @@ export default function AIAdsUsecasePage() {
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
     const [isAuthed, setIsAuthed] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isTermsOpen, setIsTermsOpen] = useState(false);
-    const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
     useEffect(() => {
         const fetchSession = async () => {
@@ -203,14 +199,8 @@ export default function AIAdsUsecasePage() {
                 </div>
             </main>
 
-            <Footer 
-                onTermsClick={() => setIsTermsOpen(true)} 
-                onPrivacyClick={() => setIsPrivacyOpen(true)} 
-            />
-
+            <Footer />
             <SignInModal id="signin-modal" open={isModalOpen} onClose={() => setIsModalOpen(false)} />
-            <TermsModal id="terms-modal" open={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
-            <PrivacyModal id="privacy-modal" open={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
         </div>
     );
 }

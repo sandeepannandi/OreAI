@@ -14,8 +14,6 @@ import Showcase from "./showcase";
 import TeamsSection from "./teams-section";
 import Pricing from "./pricing";
 import HowItWorks from "./how-it-works";
-import TermsModal from "./termsmodal";
-import PrivacyModal from "./privacymodal";
 import PricingModal from "./pricingmodal";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
@@ -26,13 +24,9 @@ export default function Home() {
 
   const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
-  const [isTermsOpen, setIsTermsOpen] = useState(false);
-  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [isAuthed, setIsAuthed] = useState(false);
   const modalId = useId();
-  const termsModalId = useId();
-  const privacyModalId = useId();
   const [placeholder, setPlaceholder] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -221,16 +215,11 @@ export default function Home() {
       />
 
       <div className="relative z-10">
-        <Footer 
-          onTermsClick={() => setIsTermsOpen(true)} 
-          onPrivacyClick={() => setIsPrivacyOpen(true)} 
-        />
+        <Footer />
       </div>
       {/* Modals */}
       <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <PricingModal id={"pricing-modal"} open={false} onClose={() => { }} />
-      <TermsModal id={termsModalId} open={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
-      <PrivacyModal id={privacyModalId} open={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
     </div>
   );
 }

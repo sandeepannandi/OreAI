@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 
 interface FooterProps {
-    onTermsClick: () => void;
-    onPrivacyClick: () => void;
+    onTermsClick?: () => void;
+    onPrivacyClick?: () => void;
 }
 
 function DotMatrix() {
@@ -106,7 +106,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
 
                     {/* Copyright */}
                     <div className="text-white/40 text-[13px]">
-                        <p>© 2026 Ore AI Inc. All rights reserved.</p>
+                        <p>© 2026 Ore AI. All rights reserved.</p>
                     </div>
 
                     {/* Socials */}
@@ -162,8 +162,8 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                     <div className="flex flex-col gap-5">
                         <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Legal</h4>
                         <nav className="flex flex-col gap-2">
-                            <button onClick={onTermsClick} className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Terms of Service</button>
-                            <button onClick={onPrivacyClick} className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Privacy Policy</button>
+                            <Link href="/terms" className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Terms of Service</Link>
+                            <Link href="/privacy" className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Privacy Policy</Link>
                         </nav>
                     </div>
                 </div>
