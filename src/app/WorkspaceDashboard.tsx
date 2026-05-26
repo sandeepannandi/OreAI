@@ -24,7 +24,8 @@ import {
     UsersRound,
     ChevronRight,
     Kanban,
-    Building2
+    Building2,
+    Wand2
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -44,6 +45,7 @@ import DeleteVideoModal from "./deletevideomodal";
 import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "./usagemodal";
 import AdLibraryModal from "./adlibrarymodal";
+import SkillsModal from "./SkillsModal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
@@ -74,6 +76,11 @@ export default function WorkspaceDashboard() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
+    const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
+    const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
+    const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
+    const [customSkillInstructions, setCustomSkillInstructions] = useState("");
+    const [isPricingOpen, setIsPricingOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
     const [isIdeasOpen, setIsIdeasOpen] = useState(false);
@@ -110,7 +117,6 @@ export default function WorkspaceDashboard() {
     const createNewModalId = useId();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const deleteModalId = useId();
-    const [isPricingOpen, setIsPricingOpen] = useState(false);
     const pricingModalId = useId();
     const [isConsultOpen, setIsConsultOpen] = useState(false);
     const [showWalkthrough, setShowWalkthrough] = useState(false);
@@ -143,7 +149,6 @@ export default function WorkspaceDashboard() {
     const [vectorizingStages, setVectorizingStages] = useState<Record<string, string>>({});
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
-    const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
     const [activeResizeId, setActiveResizeId] = useState<string | null>(null);
     const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
@@ -589,7 +594,7 @@ export default function WorkspaceDashboard() {
         }
 
         setResizingImages(prev => [...prev, img.id]);
-        setActiveResizeId(null);
+        // setActiveResizeId(null);
 
         try {
             // Cloudinary Fetch URL Pattern:
@@ -646,7 +651,11 @@ export default function WorkspaceDashboard() {
                         referencePrompt: editingVideo?.prompt,
                         duration: selectedDuration,
                         dimensions: selectedDimension,
-                        teamId: activeTeamId || null
+                        teamId: activeTeamId || null,
+                        skill: {
+                            id: selectedSkillId,
+                            customInstructions: customSkillInstructions
+                        }
                     }),
                 });
 
@@ -2834,6 +2843,21 @@ export default function WorkspaceDashboard() {
                                                 Ad Library
                                             </div>
                                         </div>
+                                        {isVideoMode && (
+                                            <div className="relative group" id="walkthrough-skills">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsSkillsModalOpen(true)}
+                                                    className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${isSkillsModalOpen ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                    aria-label="AI Skills"
+                                                >
+                                                    <Wand2 className="w-4 h-4" strokeWidth={2} />
+                                                </button>
+                                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                    Skills
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-3">
                                         {isVideoMode && (
@@ -3156,6 +3180,19 @@ export default function WorkspaceDashboard() {
                     setSelectedImages([imageUrl]);
                     setRecreateImages(prev => [...prev, imageUrl]);
                     setIsAdLibraryOpen(false);
+                }}
+            />
+
+            <SkillsModal
+                open={isSkillsModalOpen}
+                onClose={() => setIsSkillsModalOpen(false)}
+                selectedSkillId={selectedSkillId}
+                customInstructions={customSkillInstructions}
+                onSelectSkill={(skillId, customText) => {
+                    setSelectedSkillId(skillId);
+                    if (customText !== undefined) {
+                        setCustomSkillInstructions(customText);
+                    }
                 }}
             />
 

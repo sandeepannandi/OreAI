@@ -117,12 +117,36 @@ ${selectedImages.map((img: string, i: number) => {
 }).join('\n\n')}
 ` : "";
 
+    const skill = body.skill;
+    const skillInstructionsMap: Record<string, string> = {
+        cinematic: "Always use cinematic camera movements like slow pans and dollies. Focus on high-end lighting with soft shadows. Ensure depth of field is used to emphasize key elements. Aesthetics should feel like high-budget film production.",
+        direct_response: "Prioritize a strong visual hook in the first 2 seconds. Use fast cuts and dynamic text overlays. Ensure the Call to Action is highly visible. Optimized for performance marketing and social ads.",
+        viral_energy: "Use fast-paced, rhythmic editing styles common on TikTok and Reels. Incorporate dynamic typography transitions. High energy and vibrant motion patterns should be prioritized.",
+        minimalist: "Keep layouts extremely clean and uncluttered. Use subtle, slow micro-animations. Emphasize negative space and premium typography. Avoid fast cuts or overwhelming motion.",
+        product_spotlight: "Center the product perfectly in every frame. Use macro-style closeups. Lighting should highlight textures and materials. Backgrounds should be clean and non-distracting.",
+        documentary: "Use natural, unpolished lighting. Incorporate subtle handheld camera movement for an organic feel. Avoid overly stylized transitions or effects. Focus on authentic storytelling.",
+        future_tech: "Use high-contrast lighting with neon accents. Incorporate glitch-style transitions and high-tech digital overlays. Motion should be sharp and calculated.",
+        fashion: "Prioritize bold, stylized camera movements. High-contrast black and white or vibrant color grades. Focus on silhouettes and fast, artistic cutting patterns."
+    };
+
+    let activeSkillInstruction = "";
+    if (skill) {
+        if (skill.id === "custom") {
+            activeSkillInstruction = skill.customInstructions || "";
+        } else {
+            activeSkillInstruction = skillInstructionsMap[skill.id] || "";
+        }
+    }
+
     const systemPrompt = `
 You are a Remotion Video Engine. Output ONLY high-fidelity React code.
 ## STRICT RULES
 - NO CONVERSATION. NO MARKDOWN FENCES in final payload. START with imports.
 - USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
 - FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
+
+## EXPERT SKILL INSTRUCTIONS
+${activeSkillInstruction ? `Applying Skill [${skill?.id}]: ${activeSkillInstruction}` : "Apply general premium video production standards."}
 
 ## TARGET DIMENSIONS
 - Aspect Ratio: ${targetDimension}
