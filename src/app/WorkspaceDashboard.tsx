@@ -1,5 +1,7 @@
 "use client";
 
+import React from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -95,7 +97,7 @@ export default function WorkspaceDashboard() {
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; dimensions?: string; assets?: string[] } | null>(null);
-    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[] }>>([]);
+    const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
@@ -980,7 +982,8 @@ export default function WorkspaceDashboard() {
                     prompt: v.prompt_used || '',
                     duration: v.duration || 300,
                     dimensions: v.dimensions || 'Widescreen (16:9)',
-                    assets: v.image_assets || []
+                    assets: v.image_assets || [],
+                    created_at: v.created_at
                 })));
             }
         } catch (err) {
@@ -2184,85 +2187,117 @@ export default function WorkspaceDashboard() {
                                             )}
                                             
                                             {/* Video History Grid */}
-                                            {videos.map((vid) => {
-                                                const vidDim = vid.dimensions || 'Widescreen (16:9)';
-                                                return (
-                                                    <div key={vid.id} className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
-                                                        <VideoPreview 
-                                                            code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
-                                                            isGenerating={isThinking && editingVideo?.id === vid.id}
-                                                            width={
-                                                                vidDim.includes("(9:16)") ? 1080 : 
-                                                                vidDim.includes("(1:1)") ? 1080 : 1920
-                                                            }
-                                                            height={
-                                                                vidDim.includes("(9:16)") ? 1920 : 
-                                                                vidDim.includes("(1:1)") ? 1080 : 1080
-                                                            }
-                                                            duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
-                                                            assets={{
-                                                                logoUrl: brandData?.logo_url,
-                                                                userImages: vid.assets || []
-                                                            }}
-                                                        />
-                                                        <div className="absolute top-2 left-2 max-w-[calc(100%-140px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
-                                                            {vid.prompt}
-                                                        </div>
-                                                        
-                                                        <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
-                                                            <div className="relative group/tooltip">
-                                                                <button
-                                                                    onClick={() => handleDownloadMP4(vid)}
-                                                                    disabled={isRenderingVideoId === vid.id}
-                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-blue-500/50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'} text-white p-1.5 rounded-md transition-colors`}
-                                                                >
-                                                                    {isRenderingVideoId === vid.id ? (
-                                                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                                                    ) : (
-                                                                        <Download className="w-3.5 h-3.5" />
-                                                                    )}
-                                                                </button>
-                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
-                                                                    {isRenderingVideoId === vid.id ? (renderingStep || 'Rendering...') : 'download MP4'}
+                                            {(() => {
+                                                let lastMonthLabel = '';
+                                                return videos.map((vid) => {
+                                                    const date = vid.created_at ? new Date(vid.created_at) : new Date();
+                                                    const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                    const showHeader = monthLabel !== lastMonthLabel;
+                                                    if (showHeader) lastMonthLabel = monthLabel;
+                                                    const vidDim = vid.dimensions || 'Widescreen (16:9)';
+                                                    return (
+                                                        <React.Fragment key={vid.id}>
+                                                            {showHeader && (
+                                                                <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
+                                                                    <div className="flex items-center">
+                                                                        <h3 className="font-archivo text-sm font-semibold text-[#888]">{monthLabel}</h3>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-
-                                                            <div className="relative group/tooltip">
-                                                                <button
-                                                                    onClick={() => {
-                                                                        setEditingVideo(vid);
-                                                                        setSelectedDuration(vid.duration || 300);
-                                                                        setInput(vid.prompt);
+                                                            )}
+                                                            <div className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                                <VideoPreview 
+                                                                    code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
+                                                                    isGenerating={isThinking && editingVideo?.id === vid.id}
+                                                                    width={
+                                                                        vidDim.includes("(9:16)") ? 1080 : 
+                                                                        vidDim.includes("(1:1)") ? 1080 : 1920
+                                                                    }
+                                                                    height={
+                                                                        vidDim.includes("(9:16)") ? 1920 : 
+                                                                        vidDim.includes("(1:1)") ? 1080 : 1080
+                                                                    }
+                                                                    duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
+                                                                    assets={{
+                                                                        logoUrl: brandData?.logo_url,
+                                                                        userImages: vid.assets || []
                                                                     }}
-                                                                    disabled={isRenderingVideoId === vid.id}
-                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-[#C68E17]/50 cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'} text-white p-1.5 rounded-md transition-all`}
-                                                                >
-                                                                    <Sparkles className="w-3.5 h-3.5" />
-                                                                </button>
-                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
-                                                                    refine video
+                                                                />
+                                                                <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
+                                                                    {vid.prompt}
                                                                 </div>
-                                                            </div>
+                                                                
+                                                                <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                                    <div className="relative group/tooltip">
+                                                                        <button 
+                                                                            onClick={() => {
+                                                                                navigator.clipboard.writeText(vid.prompt);
+                                                                                setCopiedPromptId(vid.id);
+                                                                                setTimeout(() => setCopiedPromptId(null), 2000);
+                                                                            }}
+                                                                            className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
+                                                                        >
+                                                                            {copiedPromptId === vid.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                                        </button>
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                            {copiedPromptId === vid.id ? 'Copied' : 'Copy Prompt'}
+                                                                        </div>
+                                                                    </div>
 
-                                                            <div className="relative group/tooltip">
-                                                                <button
-                                                                    onClick={() => {
-                                                                        setVideoToDelete(vid.id);
-                                                                        setIsDeleteVideoModalOpen(true);
-                                                                    }}
-                                                                    disabled={isRenderingVideoId === vid.id}
-                                                                    className={`${isRenderingVideoId === vid.id ? 'bg-red-500/50 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white p-1.5 rounded-md transition-colors`}
-                                                                >
-                                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                                </button>
-                                                                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize tracking-wider">
-                                                                    delete
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => handleDownloadMP4(vid)}
+                                                                            disabled={isRenderingVideoId === vid.id}
+                                                                            className={`${isRenderingVideoId === vid.id ? 'bg-blue-500/50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'} text-white p-1.5 rounded-md transition-colors`}
+                                                                        >
+                                                                            {isRenderingVideoId === vid.id ? (
+                                                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                                            ) : (
+                                                                                <Download className="w-3.5 h-3.5" />
+                                                                            )}
+                                                                        </button>
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                            {isRenderingVideoId === vid.id ? (renderingStep || 'Rendering...') : 'download MP4'}
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setEditingVideo(vid);
+                                                                                setSelectedDuration(vid.duration || 300);
+                                                                                setInput(vid.prompt);
+                                                                            }}
+                                                                            disabled={isRenderingVideoId === vid.id}
+                                                                            className={`${isRenderingVideoId === vid.id ? 'bg-[#C68E17]/50 cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'} text-white p-1.5 rounded-md transition-all`}
+                                                                        >
+                                                                            <Sparkles className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                            refine video
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setVideoToDelete(vid.id);
+                                                                                setIsDeleteVideoModalOpen(true);
+                                                                            }}
+                                                                            disabled={isRenderingVideoId === vid.id}
+                                                                            className={`${isRenderingVideoId === vid.id ? 'bg-red-500/50 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white p-1.5 rounded-md transition-colors`}
+                                                                        >
+                                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize tracking-wider">
+                                                                            delete
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
+                                                        </React.Fragment>
+                                                    );
+                                                });
+                                            })()}
                                         </div>
                                     )}
                                     {(videos.length > 0 || isThinking) && (
@@ -2276,178 +2311,197 @@ export default function WorkspaceDashboard() {
                                              {isGenerating && (
                                                  <GridLoadingArea dimension={selectedDimension} />
                                              )}
-                                             {images.map((img) => (
-                                                 <div key={img.id} className={`break-inside-avoid group relative rounded-lg bg-[#111] transition-all duration-300 mb-4 border-none ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
-                                                     <img 
-                                                         src={img.url} 
-                                                         alt={img.prompt} 
-                                                         onLoad={() => handleImageLoad(img.id)}
-                                                         className="w-full h-auto object-cover transition-transform duration-500" 
-                                                     />
+                                             {(() => {
+                                                 let lastMonthLabel = '';
+                                                 return images.map((img) => {
+                                                     const date = img.created_at ? new Date(img.created_at) : new Date();
+                                                     const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                     const showHeader = monthLabel !== lastMonthLabel;
+                                                     if (showHeader) lastMonthLabel = monthLabel;
                                                      
-                                                     {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id)) && (
-                                                         <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
-                                                     )}
-                                                     
-                                                     {/* Top Prompt Info */}
-                                                     <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
-                                                         {img.prompt}
-                                                     </div>
-
-                                                     {/* Top Right Quality Show */}
-                                                     <div className="absolute top-2 right-2 px-2 py-1.5 bg-black/60 backdrop-blur-md rounded-md border border-white/10 text-[9px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
-                                                         {img.quality === 'high' ? '4K' : '2K'}
-                                                     </div>
-
-                                                     {/* Bottom Right Actions */}
-                                                     <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
-                                                         <div className="relative group/tooltip">
-                                                             <button 
-                                                                 onClick={() => {
-                                                                     navigator.clipboard.writeText(img.prompt);
-                                                                     setCopiedPromptId(img.id);
-                                                                     setTimeout(() => setCopiedPromptId(null), 2000);
-                                                                 }}
-                                                                 className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
-                                                             >
-                                                                 {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                                                             </button>
-                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                 {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
-                                                             </div>
-                                                         </div>
-
-                                                         <div className="relative">
-                                                             <div className="relative group/tooltip">
-                                                                 <button 
-                                                                     onClick={() => setActiveResizeId(activeResizeId === img.id ? null : img.id)}
-                                                                     className="p-1.5 rounded-md text-white transition-colors bg-pink-500 hover:bg-pink-600"
-                                                                 >
-                                                                     <ImageUpscale className="w-3.5 h-3.5" />
-                                                                 </button>
-                                                                 {!activeResizeId && (
-                                                                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                         Resize
-                                                                     </div>
-                                                                 )}
-                                                             </div>
-                                                         </div>
-
-                                                         <div className="relative group/tooltip">
-                                                             <button 
-                                                                 onClick={() => setSelectedImageForExpand(img.url)}
-                                                                 className="p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-md text-white transition-colors"
-                                                             >
-                                                                 <Expand className="w-3.5 h-3.5" />
-                                                             </button>
-                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                 Expand
-                                                             </div>
-                                                         </div>
-
-                                                         <div className="relative group/tooltip">
-                                                             <button 
-                                                                 onClick={() => handleRegenerateImage(img)}
-                                                                 className="p-1.5 bg-indigo-500 hover:bg-indigo-600 rounded-md text-white transition-colors"
-                                                                 disabled={regeneratingImages.includes(img.id)}
-                                                             >
-                                                                 <RefreshCw className={`w-3.5 h-3.5 ${regeneratingImages.includes(img.id) ? 'animate-spin' : ''}`} />
-                                                             </button>
-                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                 Regenerate
-                                                             </div>
-                                                         </div>
-
-                                                         <div className="relative group/tooltip">
-                                                             <button 
-                                                                 onClick={() => {
-                                                                     setEditingImage(img);
-                                                                     setSelectedImages([img.url]);
-                                                                     setInput(img.prompt);
-                                                                 }}
-                                                                 className="p-1.5 bg-[#C68E17] hover:bg-[#b07d14] rounded-md text-white transition-colors"
-                                                             >
-                                                                 <SquarePen className="w-3.5 h-3.5" />
-                                                             </button>
-                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                 Edit
-                                                             </div>
-                                                         </div>
-
-                                                         <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
-                                                             <div className="relative group/tooltip">
-                                                                 <button 
-                                                                     onClick={() => setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id)}
-                                                                     className={`p-1.5 rounded-md text-white transition-colors ${activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
-                                                                 >
-                                                                     <Download className="w-3.5 h-3.5" />
-                                                                 </button>
-                                                                 {!activeDownloadDropdown && (
-                                                                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                         Download
-                                                                     </div>
-                                                                 )}
-                                                             </div>
-                                                             
-                                                             {activeDownloadDropdown === img.id && (
-                                                                 <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
-                                                                     <div className="py-1 px-1">
-                                                                         <button
-                                                                             onClick={() => handleDownloadImage(img.url, 'png', img.id)}
-                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
-                                                                         >
-                                                                             Download PNG
-                                                                         </button>
-                                                                         <button
-                                                                             onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
-                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
-                                                                         >
-                                                                             Download JPG
-                                                                         </button>
-                                                                         <button
-                                                                             onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
-                                                                             disabled={isVectorizing.includes(img.id)}
-                                                                             className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                         >
-                                                                             {isVectorizing.includes(img.id) ? (
-                                                                                 <div className="flex items-center gap-1.5">
-                                                                                     <Loader2 className="w-3 h-3 animate-spin" />
-                                                                                     <span>{vectorizingStages[img.id] || 'Vectorizing...'}</span>
-                                                                                 </div>
-                                                                             ) : 'Download SVG'}
-                                                                         </button>
+                                                     return (
+                                                         <React.Fragment key={img.id}>
+                                                             {showHeader && (
+                                                                 <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
+                                                                     <div className="flex items-center">
+                                                                         <h3 className="font-archivo text-sm font-semibold text-[#888]">{monthLabel}</h3>
                                                                      </div>
                                                                  </div>
                                                              )}
-                                                         </div>
+                                                             <div className={`break-inside-avoid group relative rounded-lg bg-[#111] transition-all duration-300 mb-4 border-none ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                                 <img 
+                                                                     src={img.url} 
+                                                                     alt={img.prompt} 
+                                                                     onLoad={() => handleImageLoad(img.id)}
+                                                                     className="w-full h-auto object-cover transition-transform duration-500" 
+                                                                 />
+                                                                 
+                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id)) && (
+                                                                     <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
+                                                                 )}
+                                                                 
+                                                                 {/* Top Prompt Info */}
+                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
+                                                                     {img.prompt}
+                                                                 </div>
 
-                                                         <div className="relative group/tooltip">
-                                                             <button 
-                                                                 onClick={async () => {
-                                                                     setImages(prev => prev.filter(i => i.id !== img.id));
-                                                                     await supabaseClient.from('brand_images').delete().eq('id', img.id);
-                                                                 }}
-                                                                 className="p-1.5 bg-red-500 hover:bg-red-600 rounded-md text-white transition-colors"
-                                                             >
-                                                                 <Trash2 className="w-3.5 h-3.5" />
-                                                             </button>
-                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
-                                                                 Delete
+                                                                 {/* Top Right Quality Show */}
+                                                                 <div className="absolute top-2 right-2 px-2 py-1.5 bg-black/60 backdrop-blur-md rounded-md border border-white/10 text-[9px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
+                                                                     {img.quality === 'high' ? '4K' : '2K'}
+                                                                 </div>
+
+                                                                 {/* Bottom Right Actions */}
+                                                                 <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                                     <div className="relative group/tooltip">
+                                                                         <button 
+                                                                             onClick={() => {
+                                                                                 navigator.clipboard.writeText(img.prompt);
+                                                                                 setCopiedPromptId(img.id);
+                                                                                 setTimeout(() => setCopiedPromptId(null), 2000);
+                                                                             }}
+                                                                             className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
+                                                                         >
+                                                                             {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                                         </button>
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                             {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="relative">
+                                                                         <div className="relative group/tooltip">
+                                                                             <button 
+                                                                                 onClick={() => setActiveResizeId(activeResizeId === img.id ? null : img.id)}
+                                                                                 className="p-1.5 rounded-md text-white transition-colors bg-pink-500 hover:bg-pink-600"
+                                                                             >
+                                                                                 <ImageUpscale className="w-3.5 h-3.5" />
+                                                                             </button>
+                                                                             {!activeResizeId && (
+                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                                     Resize
+                                                                                 </div>
+                                                                             )}
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="relative group/tooltip">
+                                                                         <button 
+                                                                             onClick={() => setSelectedImageForExpand(img.url)}
+                                                                             className="p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-md text-white transition-colors"
+                                                                         >
+                                                                             <Expand className="w-3.5 h-3.5" />
+                                                                         </button>
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                             Expand
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="relative group/tooltip">
+                                                                         <button 
+                                                                             onClick={() => handleRegenerateImage(img)}
+                                                                             className="p-1.5 bg-indigo-500 hover:bg-indigo-600 rounded-md text-white transition-colors"
+                                                                             disabled={regeneratingImages.includes(img.id)}
+                                                                         >
+                                                                             <RefreshCw className={`w-3.5 h-3.5 ${regeneratingImages.includes(img.id) ? 'animate-spin' : ''}`} />
+                                                                         </button>
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                             Regenerate
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="relative group/tooltip">
+                                                                         <button 
+                                                                             onClick={() => {
+                                                                                 setEditingImage(img);
+                                                                                 setSelectedImages([img.url]);
+                                                                                 setInput(img.prompt);
+                                                                             }}
+                                                                             className="p-1.5 bg-[#C68E17] hover:bg-[#b07d14] rounded-md text-white transition-colors"
+                                                                         >
+                                                                             <SquarePen className="w-3.5 h-3.5" />
+                                                                         </button>
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                             Edit
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
+                                                                         <div className="relative group/tooltip">
+                                                                             <button 
+                                                                                 onClick={() => setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id)}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+                                                                             >
+                                                                                 <Download className="w-3.5 h-3.5" />
+                                                                             </button>
+                                                                             {!activeDownloadDropdown && (
+                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                                     Download
+                                                                                 </div>
+                                                                             )}
+                                                                         </div>
+                                                                         
+                                                                         {activeDownloadDropdown === img.id && (
+                                                                             <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
+                                                                                 <div className="py-1 px-1">
+                                                                                     <button
+                                                                                         onClick={() => handleDownloadImage(img.url, 'png', img.id)}
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                                     >
+                                                                                         Download PNG
+                                                                                     </button>
+                                                                                     <button
+                                                                                         onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                                     >
+                                                                                         Download JPG
+                                                                                     </button>
+                                                                                     <button
+                                                                                         onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
+                                                                                         disabled={isVectorizing.includes(img.id)}
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                                     >
+                                                                                         {isVectorizing.includes(img.id) ? (
+                                                                                             <div className="flex items-center gap-1.5">
+                                                                                                 <Loader2 className="w-3 h-3 animate-spin" />
+                                                                                                 <span>{vectorizingStages[img.id] || 'Vectorizing...'}</span>
+                                                                                             </div>
+                                                                                         ) : 'Download SVG'}
+                                                                                     </button>
+                                                                                 </div>
+                                                                             </div>
+                                                                         )}
+                                                                     </div>
+
+                                                                     <div className="relative group/tooltip">
+                                                                         <button 
+                                                                             onClick={async () => {
+                                                                                 setImages(prev => prev.filter(i => i.id !== img.id));
+                                                                                 await supabaseClient.from('brand_images').delete().eq('id', img.id);
+                                                                             }}
+                                                                             className="p-1.5 bg-red-500 hover:bg-red-600 rounded-md text-white transition-colors"
+                                                                         >
+                                                                             <Trash2 className="w-3.5 h-3.5" />
+                                                                         </button>
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                             Delete
+                                                                         </div>
+                                                                     </div>
+                                                                 </div>
+
+                                                                 {activeResizeId === img.id && (
+                                                                     <ResizeModal 
+                                                                         isOpen={true}
+                                                                         onClose={() => setActiveResizeId(null)}
+                                                                         onResize={(ratio) => handleGenerativeResize(img, ratio)}
+                                                                         imageUrl={img.url}
+                                                                         currentRatio={getAspectRatioFromDimensions(img.dimensions || selectedDimension)}
+                                                                     />
+                                                                 )}
                                                              </div>
-                                                         </div>
-                                                     </div>
-
-                                                     {activeResizeId === img.id && (
-                                                         <ResizeModal 
-                                                             isOpen={true}
-                                                             onClose={() => setActiveResizeId(null)}
-                                                             onResize={(ratio) => handleGenerativeResize(img, ratio)}
-                                                             imageUrl={img.url}
-                                                             currentRatio={getAspectRatioFromDimensions(img.dimensions || selectedDimension)}
-                                                         />
-                                                     )}
-                                                 </div>
-                                             ))}
+                                                         </React.Fragment>
+                                                     );
+                                                 });
+                                             })()}
                                          </div>
                                     ) : (
                                         <div className="flex flex-col items-center justify-center py-12">
