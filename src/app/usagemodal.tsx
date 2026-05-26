@@ -98,7 +98,7 @@ export default function UsageModal({
                             </h2>
                         </div>
                         <p className="font-archivo text-sm text-[#888]">
-                            Monitor your consumption across credits and assets.
+                            Monitor your credit consumption and asset generation.
                         </p>
                     </div>
                 </div>
@@ -125,23 +125,13 @@ export default function UsageModal({
                         </div>
                     </div>
 
-                    {/* Assets Progress */}
+                    {/* Assets Count (Statistical) */}
                     <div>
                         <div className="flex items-end justify-between mb-3">
                             <div>
-                                <span className="text-3xl font-archivo font-bold text-black">{Math.max(0, maxAssets - assetsCount)}</span>
-                                <span className="text-sm font-archivo text-[#666] ml-2">assets remaining</span>
+                                <span className="text-3xl font-archivo font-bold text-black">{assetsCount}</span>
+                                <span className="text-sm font-archivo text-[#666] ml-2">assets generated</span>
                             </div>
-                            <div className="text-sm font-archivo font-medium text-[#444]">
-                                {assetsCount} / {maxAssets} generated
-                            </div>
-                        </div>
-                        
-                        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                            <div 
-                                className="h-full bg-[#C68E17] transition-all duration-1000 delay-300 ease-out rounded-full"
-                                style={{ width: `${assetUsagePercentage}%` }}
-                            />
                         </div>
                     </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Images } from "lucide-react";
+import { Coins } from "lucide-react";
 import DowngradeModal from "./downgrademodal";
 
 type PricingModalProps = {
@@ -39,8 +39,8 @@ const monthlyTiers: Tier[] = [
         description: "Get started with Ore",
         price: "$0",
         cadenceSuffix: "",
-        credits: "2 assets/month",
-        features: ["2 assets per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
+        credits: "2 credits/month",
+        features: ["2 credits per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
     },
     {
         id: "starter",
@@ -48,8 +48,8 @@ const monthlyTiers: Tier[] = [
         description: "For growing brands",
         price: "$29",
         cadenceSuffix: "/mo",
-        credits: "100 assets/month",
-        features: ["100 assets per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
+        credits: "100 credits/month",
+        features: ["100 credits per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
         id: "plus",
@@ -57,9 +57,9 @@ const monthlyTiers: Tier[] = [
         description: "For high volume creators",
         price: "$49",
         cadenceSuffix: "/mo",
-        credits: "200 assets/month",
+        credits: "200 credits/month",
         badge: "Recommended",
-        features: ["200 assets per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "PNG + JPG + SVG support", "Unlimited brand chat"],
+        features: ["200 credits per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "PNG + JPG + SVG support", "Unlimited brand chat"],
     },
 ];
 
@@ -232,7 +232,7 @@ export default function PricingModal({ id, open, onClose, currentPlanId = "free"
                             </div>
                             <div className="mt-0 mb-6">
                                 <div className="font-archivo mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#fff6e9] px-4 py-2 text-sm font-semibold text-[#c68e17]">
-                                    <Images className="w-4 h-4" />
+                                    <Coins className="w-5 h-5" />
                                     {tier.credits}
                                 </div>
                                 <ul className="font-archivo mt-4 space-y-2 text-sm text-[#2f2f2f]">

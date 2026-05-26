@@ -155,7 +155,7 @@ export default function WorkspaceDashboard() {
     const [resizingImages, setResizingImages] = useState<string[]>([]);
     
     const [maxCredits, setMaxCredits] = useState(2);
-    const [maxAssets, setMaxAssets] = useState(2);
+    const [maxAssets, setMaxAssets] = useState(2000); // Set high so it doesn't block, credits are the real limit
     const [planName, setPlanName] = useState("Free");
     const [currentPlanId, setCurrentPlanId] = useState("free");
     const [resetDate, setResetDate] = useState<string>("");
@@ -1120,6 +1120,8 @@ export default function WorkspaceDashboard() {
                 console.error("Error fetching balance:", balanceError);
             }
             setCredits(2); 
+            setMaxCredits(2);
+            setMaxAssets(1000); // Historical count, high limit
             
             const nextMonth = new Date();
             nextMonth.setMonth(nextMonth.getMonth() + 1);
@@ -1206,7 +1208,7 @@ export default function WorkspaceDashboard() {
                     setPlanName(plans.name || "Starter");
                     setCurrentPlanId(subData.plan_id || "starter");
                     setMaxCredits(plans.credits_monthly || 2);
-                    setMaxAssets(plans.credits_monthly || 2); 
+                    setMaxAssets(1000); 
                     setFullSubscription({
                         plan_id: subData.plan_id,
                         status: subData.status,

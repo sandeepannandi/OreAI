@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Images } from "lucide-react";
+import { Coins } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabaseClient } from "../lib/supabaseClient";
 import DowngradeModal from "./downgrademodal";
@@ -29,8 +29,8 @@ const monthlyTiers: Tier[] = [
         description: "Get started with Ore",
         price: "$0",
         cadenceSuffix: "",
-        credits: "2 assets/month",
-        features: ["2 assets per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
+        credits: "2 credits/month",
+        features: ["2 credits per month", "Credits reset monthly", "2K image generation", "PNG + JPG support"],
     },
     {
         id: "starter",
@@ -38,8 +38,8 @@ const monthlyTiers: Tier[] = [
         description: "For growing brands",
         price: "$29",
         cadenceSuffix: "/mo",
-        credits: "100 assets/month",
-        features: ["100 assets per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
+        credits: "100 credits/month",
+        features: ["100 credits per month", "Credits reset monthly", "2K-4K image generation", "Limited Video Generation", "PNG + JPG support", "Limited brand chat"],
     },
     {
         id: "plus",
@@ -47,9 +47,9 @@ const monthlyTiers: Tier[] = [
         description: "For high volume creators",
         price: "$49",
         cadenceSuffix: "/mo",
-        credits: "200 assets/month",
+        credits: "200 credits/month",
         badge: "Recommended",
-        features: ["200 assets per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "PNG + JPG + SVG support", "Unlimited brand chat"],
+        features: ["200 credits per month", "Credits reset monthly", "4K image generation", "Unlimited Video Generation", "PNG + JPG + SVG support", "Unlimited brand chat"],
     },
 ];
 
@@ -275,7 +275,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
 
                             <div className="mb-10 flex-grow">
                                 <div className="font-archivo mb-6 inline-flex items-center gap-1.5 rounded-lg bg-[#C68E17]/20 px-4 py-2 text-sm font-semibold text-[#c68e17]">
-                                    <Images className="w-4 h-4" /> {tier.credits}
+                                    <Coins className="w-5 h-5" /> {tier.credits}
                                 </div>
 
                                 <ul className="font-archivo space-y-3.5 text-sm text-white/50">
