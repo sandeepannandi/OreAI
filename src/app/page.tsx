@@ -17,6 +17,102 @@ import HowItWorks from "./how-it-works";
 import PricingModal from "./pricingmodal";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { cn } from "@/lib/utils";
+
+type MotionElement =
+  | typeof motion.p
+  | typeof motion.span
+  | typeof motion.code
+  | typeof motion.h1
+  | typeof motion.h2
+  | typeof motion.h3;
+
+export type BlurShimmerTextProps = {
+  /** Element to render as.
+   * @defaultValue motion.p */
+  as?: MotionElement;
+  /** Additional class names. */
+  className?: string;
+  /** Seconds each text is visible before switching.
+   * @defaultValue 2 */
+  interval?: number;
+  /** Blur radius in pixels at the peak of the shimmer effect.
+   * @defaultValue 6 */
+  blur?: number;
+  /** Motion transition for the blur sweep. */
+  transition?: any;
+  /** Motion variants for each character. Overrides the blur prop. */
+  variants?: any;
+  /** List of phrases to loop through. */
+  texts: string[];
+};
+
+export function BlurShimmerText({
+  as = motion.p,
+  className,
+  interval = 2,
+  blur = 6,
+  transition = { duration: 0.5 },
+  variants,
+  texts,
+}: BlurShimmerTextProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const Component = as as typeof motion.p;
+
+  const resolvedVariants = variants ?? {
+    initial: { filter: `blur(${blur}px)`, opacity: 0 },
+    animate: { filter: "blur(0px)", opacity: 1 },
+    exit: { filter: `blur(${blur}px)`, opacity: 0 },
+  };
+
+  useEffect(() => {
+    if (!texts || texts.length === 0) return;
+
+    const timeout = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % texts.length);
+    }, interval * 1000);
+
+    return () => clearInterval(timeout);
+  }, [texts, interval]);
+
+  if (!texts || texts.length === 0) return null;
+
+  const duration = (transition.duration as number) || 0.6;
+
+  return (
+    <div className={cn("relative inline-block", className)}>
+      <AnimatePresence mode="wait">
+        <Component
+          key={currentIndex}
+          className="block whitespace-nowrap"
+          initial="initial"
+          animate="animate"
+          exit="exit"
+        >
+          {texts[currentIndex].split("").map((char, i) => {
+            const staggerDelay = (i * duration) / texts[currentIndex].length;
+
+            return (
+              <motion.span
+                key={i}
+                variants={resolvedVariants}
+                transition={{
+                  ...transition,
+                  delay: staggerDelay,
+                }}
+                className="inline-block whitespace-pre"
+              >
+                {char}
+              </motion.span>
+            );
+          })}
+        </Component>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const words = ["Product Shots", "Instagram Stories", "Social Images", "Meta Ads", "Ads", "Posts", "Brand Videos", "Merchandise"];
 
 export default function Home() {
   const searchParams = useSearchParams();
@@ -30,16 +126,6 @@ export default function Home() {
   const [placeholder, setPlaceholder] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const words = ["Brand Assets", "Product Shots", "Social Images", "Meta Ads", "Instagram Stories", "Ads", "Posts", "Brand Videos", "Merchandise"];
-  const [wordIndex, setWordIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % words.length);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [words.length]);
 
   const websites = [
     "https://yourwebsite.com",
@@ -121,20 +207,14 @@ export default function Home() {
             <div className="flex flex-col items-center">
               <h1 className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight md:leading-none text-[#fff] flex flex-col md:flex-row items-center justify-center md:gap-x-4">
                 <span className="opacity-100">Creating</span>
-                <div className="relative h-[1.18em] flex items-center overflow-hidden px-1">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={words[wordIndex]}
-                      initial={{ y: "100%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      exit={{ y: "-100%", opacity: 0 }}
-                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                      className="text-[#C68E17] italic md:whitespace-nowrap"
-                    >
-                      {words[wordIndex]}
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
+                <BlurShimmerText
+                  texts={words}
+                  as={motion.span}
+                  className="text-[#C68E17] italic md:whitespace-nowrap"
+                  interval={3}
+                  transition={{ duration: 0.4 }}
+                  blur={4}
+                />
               </h1>
               <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight text-[#fff] mt-1 md:mt-2">
                 made effortless
