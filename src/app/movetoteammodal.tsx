@@ -22,12 +22,18 @@ export default function MoveToTeamModal({ open, onClose, brandId, userTeams, onS
 
         try {
             setIsMoving(true);
-            const { error } = await supabaseClient
+            const { error: brandError } = await supabaseClient
                 .from("brands")
                 .update({ team_id: selectedTeamId })
                 .eq("id", brandId);
 
-            if (error) throw error;
+            if (brandError) throw brandError;
+
+            // Also set team_id for associated assets
+            await Promise.all([
+                supabaseClient.from("brand_videos").update({ team_id: selectedTeamId }).eq("brand_id", brandId),
+                supabaseClient.from("brand_images").update({ team_id: selectedTeamId }).eq("brand_id", brandId)
+            ]);
             
             onSuccess();
             onClose();
