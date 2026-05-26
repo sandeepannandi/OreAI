@@ -2879,11 +2879,8 @@ export default function WorkspaceDashboard() {
                                                             {[
                                                                 { label: "5s", value: 150, credits: "1 credit" },
                                                                 { label: "10s", value: 300, credits: "1 credit" },
-                                                                { label: "30s", value: 900, credits: "2 credits" },
-                                                                { label: "1m", value: 1800, credits: "4 credits", plan: "Starter" },
-                                                                { label: "2m", value: 3600, credits: "8 credits", plan: "Starter" },
-                                                                { label: "3m", value: 5400, credits: "10 credits", plan: "Starter" },
-                                                                { label: "4m", value: 7200, credits: "14 credits", plan: "Plus" },
+                                                                { label: "30s", value: 900, credits: "2 credits", plan: "Starter" },
+                                                                { label: "1m", value: 1800, credits: "3 credits", plan: "Plus" },
                                                             ].map((item) => (
                                                                 <button
                                                                     key={item.value}

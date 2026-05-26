@@ -20,12 +20,9 @@ export async function POST(req: Request) {
 
         // --- CREDIT CALCULATION & DEDUCTION ---
         let timeCredits = 1;
-        if (finalDuration >= 7200) timeCredits = 14;      // 4m
-        else if (finalDuration >= 5400) timeCredits = 10; // 3m
-        else if (finalDuration >= 3600) timeCredits = 8;  // 2m
-        else if (finalDuration >= 1800) timeCredits = 4;  // 1m
-        else if (finalDuration >= 900) timeCredits = 2;   // 30s
-        else timeCredits = 1;                             // 5s/10s
+        if (finalDuration >= 1800) timeCredits = 3;       // 1m (Plus)
+        else if (finalDuration >= 900) timeCredits = 2;    // 30s (Starter)
+        else timeCredits = 1;                              // 5s/10s/15s
 
         // Atomic deduction via Supabase RPC
         const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
@@ -141,7 +138,8 @@ ${selectedImages.map((img: string, i: number) => {
     const systemPrompt = `
 You are a Remotion Video Engine. Output ONLY high-fidelity React code.
 ## STRICT RULES
-- NO CONVERSATION. NO MARKDOWN FENCES in final payload. START with imports.
+- NO CONVERSATION. NO MARKDOWN FENCES. Dont think or reasoning.
+- START with imports immediately. Return ONLY pure code.
 - USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
 - FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
 
