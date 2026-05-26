@@ -25,7 +25,8 @@ import {
     ChevronRight,
     Kanban,
     Building2,
-    Wand2
+    Wand2,
+    Copy
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -153,6 +154,7 @@ export default function WorkspaceDashboard() {
     const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
     const [resizingImages, setResizingImages] = useState<string[]>([]);
+    const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
     
     const [maxCredits, setMaxCredits] = useState(2);
     const [maxAssets, setMaxAssets] = useState(2000); // Set high so it doesn't block, credits are the real limit
@@ -2299,6 +2301,22 @@ export default function WorkspaceDashboard() {
 
                                                      {/* Bottom Right Actions */}
                                                      <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                         <div className="relative group/tooltip">
+                                                             <button 
+                                                                 onClick={() => {
+                                                                     navigator.clipboard.writeText(img.prompt);
+                                                                     setCopiedPromptId(img.id);
+                                                                     setTimeout(() => setCopiedPromptId(null), 2000);
+                                                                 }}
+                                                                 className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
+                                                             >
+                                                                 {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                             </button>
+                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                 {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
+                                                             </div>
+                                                         </div>
+
                                                          <div className="relative">
                                                              <div className="relative group/tooltip">
                                                                  <button 
