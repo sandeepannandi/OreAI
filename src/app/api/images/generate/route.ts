@@ -31,26 +31,27 @@ export async function POST(req: Request) {
         // Match UI dimension costs
         const dim2CreditPatterns = ["4:5", "5:4", "21:9"];
         const dimensionCredits = dim2CreditPatterns.some(p => dimensions?.includes(p)) ? 2 : 1;
+        const requiredCredits = qualityCredits + dimensionCredits;
 
-        // Atomic deduction via Supabase RPC
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
-            p_user_id: user.id,
-            p_team_id: teamId || null,
-            p_brand_id: brandData?.id,
-            p_action: isEditing ? 'image_edit' : 'image_generate',
-            p_quality_credits: qualityCredits,
-            p_dimension_credits: dimensionCredits,
-            p_request_meta: { prompt, dimensions, resolution, isEditing }
-        });
+        // Upfront credit balance check
+        let balanceQuery = supabase.from("credit_balances").select("balance");
+        if (teamId) {
+            balanceQuery = balanceQuery.eq("team_id", teamId);
+        } else {
+            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
+        }
 
-        if (creditError || !creditResult?.success) {
-            console.error("Credit Deduction failed:", creditError || creditResult?.error);
+        const { data: balanceData, error: balanceError } = await balanceQuery.single();
+        const currentBalance = balanceData?.balance ?? 0;
+
+        if (balanceError || currentBalance < requiredCredits) {
+            console.error("Upfront credit check failed:", balanceError || `Balance ${currentBalance} is less than required ${requiredCredits}`);
             return NextResponse.json({ 
                 error: "Insufficient credits", 
-                details: creditResult?.error || "Unable to verify balance" 
+                details: "You do not have enough credits to generate this image." 
             }, { status: 402 });
         }
-        // --- END CREDIT LOGIC ---
+        // --- END CREDIT CHECK ---
 
         let apiUrl = "https://api.openai.com/v1/images/generations";
         let apiHeaders: Record<string, string> = {
@@ -176,6 +177,22 @@ export async function POST(req: Request) {
             .single();
 
         if (dbError) throw new Error(`Database save failed: ${dbError.message}`);
+
+        // --- PERFORM DEFERRED CREDIT DEDUCTION ---
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+            p_user_id: user.id,
+            p_team_id: teamId || null,
+            p_brand_id: brandData?.id,
+            p_action: isEditing ? 'image_edit' : 'image_generate',
+            p_quality_credits: qualityCredits,
+            p_dimension_credits: dimensionCredits,
+            p_request_meta: { prompt, dimensions, resolution, isEditing }
+        });
+
+        if (creditError || !creditResult?.success) {
+            console.error("Deferred Credit Deduction failed:", creditError || creditResult?.error);
+        }
+        // --- END DEFERRED CREDIT DEDUCTION ---
 
         return NextResponse.json(dbData);
 

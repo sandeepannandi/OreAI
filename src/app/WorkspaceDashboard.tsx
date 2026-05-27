@@ -56,6 +56,21 @@ import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
 
+const PLAN_LEVELS: Record<string, number> = {
+    'free': 0,
+    'starter': 1,
+    'plus': 2,
+    'scale': 3
+};
+
+const getPlanLevel = (planId: string) => {
+    const id = (planId || 'free').toLowerCase();
+    if (id.startsWith('scale')) return 3;
+    if (id.startsWith('plus')) return 2;
+    if (id.startsWith('starter')) return 1;
+    return 0;
+};
+
 export default function WorkspaceDashboard() {
     const { id, team_id } = useParams();
     const [messages, setMessages] = useState<
@@ -1906,14 +1921,26 @@ export default function WorkspaceDashboard() {
                             <button
                                 id="walkthrough-consult"
                                 type="button"
-                                onClick={() => setIsConsultOpen(true)}
-                                className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
+                                onClick={() => {
+                                    if (currentPlanId === 'free') {
+                                        setIsPricingOpen(true);
+                                        return;
+                                    }
+                                    setIsConsultOpen(true);
+                                }}
+                                className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors relative"
                             >
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 <span>Brand Chat</span>
+                                {currentPlanId === 'free' && (
+                                    <div className="absolute -top-1 -right-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
+                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
+                                        </svg>
+                                    </div>
+                                )}
                             </button>
-                            )}
-                            {isAdmin && (
+                            )}                            {isAdmin && (
                             <button
                                 type="button"
                                 onClick={() => setIsCreateNewOpen(true)}
@@ -2060,6 +2087,10 @@ export default function WorkspaceDashboard() {
                                                                     key={team.id}
                                                                     type="button"
                                                                     onClick={() => {
+                                                                        if (getPlanLevel(currentPlanId) < 3) {
+                                                                            setIsPricingOpen(true);
+                                                                            return;
+                                                                        }
                                                                         setIsSwitching(true);
                                                                         setActiveTeamId(team.id);
                                                                         setWorkspaces([]);
@@ -2970,6 +3001,14 @@ export default function WorkspaceDashboard() {
                                                                     key={item.value}
                                                                     type="button"
                                                                     onClick={() => {
+                                                                        if (item.plan) {
+                                                                            const currentLevel = getPlanLevel(currentPlanId);
+                                                                            const requiredLevel = PLAN_LEVELS[item.plan.toLowerCase()] || 0;
+                                                                            if (currentLevel < requiredLevel) {
+                                                                                setIsPricingOpen(true);
+                                                                                return;
+                                                                            }
+                                                                        }
                                                                         setSelectedDuration(item.value);
                                                                         setDurationOpen(false);
                                                                     }}
@@ -2999,6 +3038,10 @@ export default function WorkspaceDashboard() {
                                             id="walkthrough-video-mode"
                                             type="button"
                                             onClick={() => {
+                                                if (currentPlanId === 'free') {
+                                                    setIsPricingOpen(true);
+                                                    return;
+                                                }
                                                 const nextMode = !isVideoMode;
                                                 setIsVideoMode(nextMode);
                                                 if (nextMode) {
@@ -3008,10 +3051,17 @@ export default function WorkspaceDashboard() {
                                                     }
                                                 }
                                             }}
-                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${isVideoMode ? "text-[#C68E17] bg-[#1a1a1a]" : "text-[#aaa] hover:bg-[#1a1a1a]"}`}
+                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isVideoMode ? "text-[#C68E17] bg-[#1a1a1a]" : "text-[#aaa] hover:bg-[#1a1a1a]"}`}
                                         >
                                             <Video className="w-3.5 h-3.5" />
                                             <span>Video Mode</span>
+                                            {currentPlanId === 'free' && (
+                                                <div className="absolute -top-1 -right-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
+                                                        <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
+                                                    </svg>
+                                                </div>
+                                            )}
                                         </button>
 
                                         {/* Resolution Selector */}
@@ -3039,6 +3089,13 @@ export default function WorkspaceDashboard() {
                                                                     key={item.label}
                                                                     type="button"
                                                                     onClick={() => {
+                                                                        if (item.plus) {
+                                                                            const currentLevel = getPlanLevel(currentPlanId);
+                                                                            if (currentLevel < 1) {
+                                                                                setIsPricingOpen(true);
+                                                                                return;
+                                                                            }
+                                                                        }
                                                                         setSelectedResolution(item.label);
                                                                         setResolutionOpen(false);
                                                                     }}

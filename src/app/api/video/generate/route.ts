@@ -24,25 +24,27 @@ export async function POST(req: Request) {
         else if (finalDuration >= 900) timeCredits = 2;    // 30s (Starter)
         else timeCredits = 1;                              // 5s/10s/15s
 
-        // Atomic deduction via Supabase RPC
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
-            p_user_id: user.id,
-            p_team_id: teamId || null,
-            p_brand_id: brandData?.id,
-            p_action: referenceCode ? 'video_refine' : 'video_generate',
-            p_quality_credits: timeCredits,
-            p_dimension_credits: 1, // All video formats are 1 dimension credit
-            p_request_meta: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode }
-        });
+        const requiredCredits = timeCredits + 1; // 1 dimension credit
 
-        if (creditError || !creditResult?.success) {
-            console.error("Credit Deduction failed:", creditError || creditResult?.error);
+        // Upfront credit balance check
+        let balanceQuery = supabase.from("credit_balances").select("balance");
+        if (teamId) {
+            balanceQuery = balanceQuery.eq("team_id", teamId);
+        } else {
+            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
+        }
+
+        const { data: balanceData, error: balanceError } = await balanceQuery.single();
+        const currentBalance = balanceData?.balance ?? 0;
+
+        if (balanceError || currentBalance < requiredCredits) {
+            console.error("Upfront credit check failed:", balanceError || `Balance ${currentBalance} is less than required ${requiredCredits}`);
             return NextResponse.json({ 
                 error: "Insufficient credits", 
-                details: creditResult?.error || "Unable to verify balance" 
+                details: "You do not have enough credits to generate this video." 
             }, { status: 402 });
         }
-        // --- END CREDIT LOGIC ---
+        // --- END CREDIT CHECK ---
 
         if (!process.env.GROQ_API_KEY) {
             console.error("GROQ_API_KEY is not defined");
@@ -205,6 +207,24 @@ export default function Scene() {
                                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content })}\n\n`));
                             }
                         }
+
+                        // Stream finished successfully! Deduct credits here.
+                        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+                            p_user_id: user.id,
+                            p_team_id: teamId || null,
+                            p_brand_id: brandData?.id,
+                            p_action: referenceCode ? 'video_refine' : 'video_generate',
+                            p_quality_credits: timeCredits,
+                            p_dimension_credits: 1, // All video formats are 1 dimension credit
+                            p_request_meta: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode }
+                        });
+
+                        if (creditError || !creditResult?.success) {
+                            console.error("Deferred Video Credit Deduction failed:", creditError || creditResult?.error);
+                        } else {
+                            console.log("Deferred Video Credit Deduction succeeded.");
+                        }
+
                         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
                         controller.close();
                     } catch (streamError: any) {
