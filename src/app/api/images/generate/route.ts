@@ -4,6 +4,26 @@ import { supabaseClient } from "@/lib/supabaseClient";
 
 export const dynamic = "force-dynamic";
 
+function mapDimensionsToSize(dim: string): string {
+    if (!dim) return "auto";
+    if (/^\d+x\d+$/.test(dim)) return dim;
+
+    const lower = dim.toLowerCase();
+    if (lower.includes("auto")) return "auto";
+    if (lower.includes("1:1") || lower.includes("square")) return "1024x1024";
+    if (lower.includes("9:16") || lower.includes("mobile")) return "1024x1792";
+    if (lower.includes("16:9") || lower.includes("widescreen")) return "1792x1024";
+    if (lower.includes("2:3")) return "1024x1536";
+    if (lower.includes("3:4")) return "768x1024";
+    if (lower.includes("4:5") || lower.includes("social")) return "1024x1280";
+    if (lower.includes("3:2")) return "1536x1024";
+    if (lower.includes("4:3")) return "1024x768";
+    if (lower.includes("5:4") || lower.includes("classic")) return "1280x1024";
+    if (lower.includes("21:9") || lower.includes("cinematic")) return "1792x1024";
+
+    return "1024x1024";
+}
+
 export async function POST(req: Request) {
     try {
         const supabase = await createClient();
@@ -15,6 +35,7 @@ export async function POST(req: Request) {
 
         const body = await req.json();
         const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId } = body;
+        const mappedSize = mapDimensionsToSize(dimensions);
 
         // 1. Brand Context Injection
         const brandTitle = brandData?.title || brandData?.site_title || "Modern Brand";
@@ -65,8 +86,7 @@ export async function POST(req: Request) {
             const formData = new FormData();
             formData.append("model", "gpt-image-2");
             formData.append("prompt", finalPrompt);
-            formData.append("size", dimensions);
-            formData.append("response_format", "b64_json");
+            formData.append("size", mappedSize);
 
             // Add brand logo as first reference if exists
             if (brandData?.logo && !isRegeneration) {
@@ -99,10 +119,9 @@ export async function POST(req: Request) {
             apiBody = JSON.stringify({
                 model: "gpt-image-2",
                 prompt: finalPrompt,
-                size: dimensions,
+                size: mappedSize,
                 quality: qualityMapping,
                 n: 1,
-                response_format: "b64_json",
             });
         }
 
