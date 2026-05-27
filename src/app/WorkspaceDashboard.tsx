@@ -3238,6 +3238,9 @@ export default function WorkspaceDashboard() {
             <FeedbackModal
                 isOpen={isFeedbackOpen}
                 onClose={() => setIsFeedbackOpen(false)}
+                userId={userId}
+                userEmail={userEmail}
+                userName={userName}
             />
             
             <CreateNewModal

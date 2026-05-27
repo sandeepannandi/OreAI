@@ -2,15 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { Loader2, MessageSquare } from "lucide-react";
+import { supabaseClient } from "../lib/supabaseClient";
 
 type FeedbackModalProps = {
   isOpen: boolean;
   onClose: () => void;
+  userId: string | null;
+  userEmail: string;
+  userName: string;
 };
 
 export default function FeedbackModal({
   isOpen,
   onClose,
+  userId,
+  userEmail,
+  userName,
 }: FeedbackModalProps) {
   const [feedback, setFeedback] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -30,17 +37,23 @@ export default function FeedbackModal({
 
     setIsLoading(true);
     
-    // Simulate API call
     try {
-      // You can replace this with an actual API call later
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      console.log("Feedback submitted:", feedback);
+      const { error } = await supabaseClient.from("feedbacks").insert({
+        user_id: userId,
+        user_email: userEmail,
+        user_name: userName,
+        content: feedback.trim(),
+      });
+
+      if (error) throw error;
+
       setIsSuccess(true);
       setTimeout(() => {
         onClose();
-      }, 1500);
+      }, 2000);
     } catch (error) {
       console.error("Failed to submit feedback:", error);
+      alert("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
