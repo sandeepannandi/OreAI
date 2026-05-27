@@ -3240,7 +3240,6 @@ export default function WorkspaceDashboard() {
                 onClose={() => setIsFeedbackOpen(false)}
                 userId={userId}
                 userEmail={userEmail}
-                userName={userName}
             />
             
             <CreateNewModal

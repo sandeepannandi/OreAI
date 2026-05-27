@@ -9,7 +9,6 @@ type FeedbackModalProps = {
   onClose: () => void;
   userId: string | null;
   userEmail: string;
-  userName: string;
 };
 
 export default function FeedbackModal({
@@ -17,7 +16,6 @@ export default function FeedbackModal({
   onClose,
   userId,
   userEmail,
-  userName,
 }: FeedbackModalProps) {
   const [feedback, setFeedback] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -41,7 +39,6 @@ export default function FeedbackModal({
       const { error } = await supabaseClient.from("feedbacks").insert({
         user_id: userId,
         user_email: userEmail,
-        user_name: userName,
         content: feedback.trim(),
       });
 
