@@ -12,13 +12,12 @@ import "driver.js/dist/driver.css";
 import { 
     Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, 
     Lightbulb, BarChart3, Hash, FileText, Megaphone, 
-    Layout, Package, Bell, BookOpen, ChevronDown, 
+    Layout, Package, Bell, ChevronDown, 
     Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
-    Monitor, Check, X, Coins, MessageCircle, 
-    Loader2, Folders, Video, Clock, Send, ArrowLeft, 
-    Settings, ExternalLink, RefreshCw, Layers, Palette, 
-    Briefcase, Info, Star, Shirt, Quote, Download,
-    Edit3,
+    Monitor, Check, X, Coins, MessageCircle,
+    Loader2, Folders, Video, Clock, 
+    RefreshCw, 
+    Star, Shirt, Quote, Download,
     Expand,
     SquarePen,
     LayoutTemplate,
@@ -26,9 +25,8 @@ import {
     UsersRound,
     ChevronRight,
     Kanban,
-    Building2,
     Wand2,
-    Copy
+    Copy, MessageSquareQuote
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -47,6 +45,7 @@ import Library from "./library";
 import DeleteVideoModal from "./deletevideomodal";
 import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "./usagemodal";
+import FeedbackModal from "./feedbackmodal";
 import AdLibraryModal from "./adlibrarymodal";
 import SkillsModal from "./SkillsModal";
 import ResizeModal from "./resizemodal";
@@ -85,6 +84,7 @@ export default function WorkspaceDashboard() {
     const [customSkillInstructions, setCustomSkillInstructions] = useState("");
     const [isPricingOpen, setIsPricingOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
+    const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
     const [isIdeasOpen, setIsIdeasOpen] = useState(false);
     const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
@@ -2134,6 +2134,16 @@ export default function WorkspaceDashboard() {
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => {
+                                                    setIsProfileOpen(false);
+                                                    setIsFeedbackOpen(true);
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                            >
+                                                <MessageSquareQuote className="w-4 h-4 text-[#cfcfcf]" /> Share Feedback
+                                            </button>
+                                            <button
+                                                type="button"
                                                 onClick={handleSignOut}
                                                 className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
                                             >
@@ -3223,6 +3233,11 @@ export default function WorkspaceDashboard() {
                 resetDate={resetDate}
                 teamId={activeTeamId || null}
                 isAdmin={isAdmin}
+            />
+
+            <FeedbackModal
+                isOpen={isFeedbackOpen}
+                onClose={() => setIsFeedbackOpen(false)}
             />
             
             <CreateNewModal
