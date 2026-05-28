@@ -1608,17 +1608,17 @@ export default function WorkspaceDashboard() {
             {/* Left Sidebar Section */}
             {!isExtracting && (
                 <div 
-                    className={`flex flex-col bg-[#050505] h-full transition-all duration-300 ease-in-out ${
+                    className={`flex flex-col bg-[#050505] h-full transition-all duration-200 ease-in-out ${
                         isSidebarOpen ? "w-[240px]" : "w-[66px]"
                     }`}
                 >
                     {/* Header */}
-                    <div className={`flex items-center gap-2 px-4 py-3 ${!isSidebarOpen && "justify-center"}`}>
+                    <div className={`flex items-center gap-2 px-4 h-[56px] flex-shrink-0 ${!isSidebarOpen && "justify-center"}`}>
                         {isSidebarOpen ? (
                             <>
                                 <button 
                                     onClick={handleBackToPersonal}
-                                    className="p-1 hover:bg-white/5 rounded-md transition-all"
+                                    className="p-0"
                                 >
                                     <Image
                                         src="/icon.webp"
@@ -1795,7 +1795,7 @@ export default function WorkspaceDashboard() {
             )}
 
             {/* Right Main Section */}
-            <div className={`flex-1 flex flex-col bg-[#050505] relative transition-all duration-300 ${!isSidebarOpen ? "pl-2" : ""}`}>
+            <div className={`flex-1 flex flex-col bg-[#050505] relative transition-all duration-200 ease-in-out ${!isSidebarOpen ? "pl-2" : ""}`}>
                 {/* Header/Top Bar */}
                 {!isExtracting && !isTeamEmpty && (
                     <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#050505]">
@@ -3785,18 +3785,22 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
         <div className="relative group/tooltip">
             <button
                 onClick={onClick}
-                className={`flex items-center transition-all duration-300 group transition-all duration-200 ${
-                    isExpanded ? "w-full px-5 py-[8px] rounded-md gap-3" : "w-9 h-9 rounded-md justify-center mx-auto"
+                className={`flex items-center group rounded-md justify-center transition-all duration-200 ${
+                    isExpanded 
+                    ? "w-full px-4 py-2 gap-1 justify-start" 
+                    : "w-9 h-9 px-0 justify-center mx-auto gap-0"
                 } ${
                     isActive 
                     ? "bg-white/10 text-white" 
                     : "text-[#888] hover:bg-white/5 hover:text-white"
                 }`}
             >
-                <div className={`${isActive ? "text-white" : "text-[#888] group-hover:text-white"} transition-transform duration-300`}>
+                <div className={`${isActive ? "text-white" : "text-[#888] group-hover:text-white"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
                     {icon}
                 </div>
-                {isExpanded && <span className="text-[14px] font-medium font-archivo truncate">{label}</span>}
+                <div className={`overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto ml-1" : "opacity-0 w-0 ml-0"}`}>
+                    <span className="text-[14px] font-medium font-archivo whitespace-nowrap">{label}</span>
+                </div>
             </button>
             {!isExpanded && (
                 <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0a0a0a] border border-white/10 text-white text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo">
