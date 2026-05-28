@@ -10,11 +10,13 @@ import { VideoPreview } from '@/components/video-preview';
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { 
+    Check,
+    Pencil,
     Move, Plus, Cog, CreditCard, Mail, LogOut, Trash2, 
     Lightbulb, BarChart3, Hash, FileText, Megaphone, 
     Layout, Package, Bell, ChevronDown, 
     Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
-    Monitor, Check, X, Coins, MessageCircle,
+    Monitor, X, Coins, MessageCircle,
     Loader2, Folders, Video, Clock, 
     RefreshCw, 
     Star, Shirt, Quote, Download,
@@ -54,7 +56,7 @@ import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "./usagemodal";
 import FeedbackModal from "./feedbackmodal";
 import AdLibraryModal from "./adlibrarymodal";
-import SkillsModal from "./SkillsModal";
+import SkillsModal, { PREDEFINED_SKILLS, IMAGE_SKILLS, type Skill } from "./SkillsModal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
@@ -101,9 +103,20 @@ export default function WorkspaceDashboard() {
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
     const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
-    const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
+    const [isVideoMode, setIsVideoMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
     const [customSkillInstructions, setCustomSkillInstructions] = useState("");
+    const [selectedImageSkillId, setSelectedImageSkillId] = useState("");
+    const [customImageSkillInstructions, setCustomImageSkillInstructions] = useState("");
+    const [skillTab, setSkillTab] = useState<"video" | "image">("video");
+    const [isEditingCustomSkill, setIsEditingCustomSkill] = useState(false);
+    const [tempCustomSkillText, setTempCustomSkillText] = useState("");
+    const [skillsError, setSkillsError] = useState<string | null>(null);
+
+    useEffect(() => {
+        setSkillTab(isVideoMode ? "video" : "image");
+    }, [isVideoMode]);
+
     const [isPricingOpen, setIsPricingOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
@@ -116,7 +129,6 @@ export default function WorkspaceDashboard() {
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
     const [credits, setCredits] = useState(2);
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
-    const [isVideoMode, setIsVideoMode] = useState(false);
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; dimensions?: string; assets?: string[] } | null>(null);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
@@ -400,6 +412,16 @@ export default function WorkspaceDashboard() {
         document.addEventListener("mousedown", handler);
         return () => document.removeEventListener("mousedown", handler);
     }, [isProfileOpen]);
+    
+    useEffect(() => {
+        const view = searchParams?.get("view");
+        if (view === "brand_details") {
+            setActiveSidebarTab("brand");
+        } else if (view === "uploads") {
+            setActiveSidebarTab("uploads");
+        }
+    }, [searchParams]);
+
 
     useEffect(() => {
         if (!isLibraryOpen) return;
@@ -531,7 +553,11 @@ export default function WorkspaceDashboard() {
                     resolution: img.quality === 'high' ? '4K' : '2K',
                     assets: img.reference_assets || [],
                     isRegeneration: true,
-                    teamId: activeTeamId || null
+                    teamId: activeTeamId || null,
+                    skill: {
+                        id: selectedImageSkillId,
+                        customInstructions: customImageSkillInstructions
+                    }
                 }),
             });
 
@@ -824,7 +850,11 @@ export default function WorkspaceDashboard() {
                     dimensions: selectedDimension,
                     resolution: selectedResolution,
                     assets: selectedImages,
-                    teamId: activeTeamId || null
+                    teamId: activeTeamId || null,
+                    skill: {
+                        id: selectedImageSkillId,
+                        customInstructions: customImageSkillInstructions
+                    }
                 }),
             });
 
@@ -1744,7 +1774,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("uploads");
-                                    setIsLibraryOpen(true);
+                                    const brandId = id || "be64e454-89c2-4e80-8da4-93dbd3fb9c17";
+                                    router.push(`/brand/${brandId}?view=uploads`, { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1769,11 +1800,8 @@ export default function WorkspaceDashboard() {
                             icon={<MessageSquareQuote className="w-[16px] h-[16px]" />} 
                             label="Feedback" 
                             isExpanded={isSidebarOpen} 
-                            activeTab={activeSidebarTab} 
-                            onClick={() => {
-                                setActiveSidebarTab("feedback");
-                                setIsFeedbackOpen(true);
-                            }} 
+                            activeTab="" 
+                            onClick={() => setIsFeedbackOpen(true)} 
                         />
                         <div className="relative group/tooltip">
                             <button
@@ -2187,7 +2215,57 @@ export default function WorkspaceDashboard() {
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-full bg-[#050505]">
                         <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-[#0f0f0f] rounded-tl-[24px]">
-                            {activeSidebarTab === "brand" ? (
+                            {activeSidebarTab === "uploads" ? (() => {
+                                // Collect all unique uploaded/reference images
+                                const uploadedImages = Array.from(new Set(
+                                    images.flatMap(img => img.reference_assets || []).filter(Boolean)
+                                ));
+                                const totalCount = uploadedImages.length;
+                                const estimatedSizeMB = (totalCount * 0.15).toFixed(1);
+                                
+                                return (
+                                    <div className="w-full max-w-5xl mx-auto p-4 md:p-4 space-y-6">
+                                        {/* Header */}
+                                        <div className="flex items-center justify-end">
+                                            <div className="flex items-center gap-4">
+                                                <div className="flex items-center gap-3 text-[#888] font-archivo text-xs">
+                                                    <span>{totalCount} image{totalCount !== 1 ? 's' : ''}</span>
+                                                    <span className="w-[3px] h-[3px] rounded-full bg-[#888]" />
+                                                    <span>~{estimatedSizeMB} MB</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {totalCount === 0 ? (
+                                            <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
+                                                <div className="w-20 h-20 flex items-center justify-center">
+                                                    <Upload className="w-10 h-10 text-[#888]" />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <h3 className="text-lg font-archivo font-medium text-[#888]">No uploads yet</h3>
+                                                    <p className="text-sm text-[#555] max-w-xs">Images you upload as references for generation will appear here.</p>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="columns-2 sm:columns-3 md:columns-4 gap-3 space-y-3">
+                                                {uploadedImages.map((img, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className="break-inside-avoid rounded-lg overflow-hidden border border-white/5 bg-[#121212] group cursor-pointer transition-all hover:border-white/10"
+                                                        onClick={() => setSelectedImageForExpand(img)}
+                                                    >
+                                                        <img
+                                                            src={img}
+                                                            alt={`Upload ${i + 1}`}
+                                                            className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })() : activeSidebarTab === "brand" ? (
                                 <div className="w-full max-w-3xl mx-auto p-4 md:p-6 space-y-6">
                                     {brandData ? (
                                         <div className="space-y-16">
@@ -2320,6 +2398,184 @@ export default function WorkspaceDashboard() {
                                             >
                                                 Extract Brand Details
                                             </button>
+                                        </div>
+                                    )}
+                                </div>
+                             ) : activeSidebarTab === "skills" ? (
+                                <div className="w-full max-w-4xl mx-auto p-4 md:p-8 space-y-8">
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                        <div className="space-y-2">
+                                            <h2 className="text-2xl font-playfair font-medium text-white">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
+                                            <p className="text-sm text-[#888] font-archivo">
+                                                {skillTab === "video" 
+                                                    ? "Select a specialized creative director to guide your video generation." 
+                                                    : "Select a unique artistic style to guide your image generation."
+                                                }
+                                            </p>
+                                        </div>
+                                        
+                                        {/* Skill Type Toggle */}
+                                        <div className="flex p-1 bg-[#121212] rounded-lg border border-white/10 w-fit">
+                                            <button
+                                                onClick={() => {
+                                                    setSkillTab("video");
+                                                    setIsEditingCustomSkill(false);
+                                                }}
+                                                className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
+                                                    skillTab === "video" 
+                                                        ? "bg-[#C68E17] text-white" 
+                                                        : "text-[#666] hover:text-white"
+                                                }`}
+                                            >
+                                                Video Skills
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    setSkillTab("image");
+                                                    setIsEditingCustomSkill(false);
+                                                }}
+                                                className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
+                                                    skillTab === "image" 
+                                                        ? "bg-[#C68E17] text-white" 
+                                                        : "text-[#666] hover:text-white"
+                                                }`}
+                                            >
+                                                Image Skills
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {(skillTab === "video" ? PREDEFINED_SKILLS : IMAGE_SKILLS).map((skill) => {
+                                            const isSelected = skillTab === "video" 
+                                                ? selectedSkillId === skill.id 
+                                                : selectedImageSkillId === skill.id;
+                                            return (
+                                                <div 
+                                                    key={skill.id}
+                                                    onClick={() => {
+                                                        if (skillTab === "video") {
+                                                            setSelectedSkillId(skill.id);
+                                                        } else {
+                                                            setSelectedImageSkillId(skill.id);
+                                                        }
+                                                        setIsEditingCustomSkill(false);
+                                                        setSkillsError(null);
+                                                    }}
+                                                    className={`group relative rounded-lg border p-4 pl-5 transition-all duration-300 cursor-pointer ${
+                                                        isSelected 
+                                                            ? "bg-[#C68E17]/5 border-[#C68E17]/40 ring-1 ring-[#C68E17]/0" 
+                                                            : "border-white/5 hover:border-[#C68E17]/20 hover:bg-[#121212]"
+                                                    }`}
+                                                >
+                                                    <div className="flex-1 min-w-0 pr-8">
+                                                        <h3 className={`text-sm font-medium font-archivo mb-1 ${isSelected ? 'text-[#C68E17]' : 'text-white'}`}>
+                                                            {skill.name}
+                                                        </h3>
+                                                        <p className="text-[12px] leading-relaxed text-[#666] group-hover:text-[#888] transition-colors">
+                                                            {skill.description}
+                                                        </p>
+                                                    </div>
+                                                    {isSelected && (
+                                                        <div className="absolute top-5 right-5">
+                                                            <div className="w-5 h-5 rounded-full bg-[#C68E17] flex items-center justify-center">
+                                                                <Check className="w-3 h-3 text-black" strokeWidth={3} />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {/* Custom Instructions */}
+                                    <div className="space-y-4 pt-4">
+                                        <div className="flex items-center justify-between border-t border-white/5 pt-8">
+                                            <span className="text-[10px] font-bold text-[#444] uppercase tracking-[0.2em]">Custom {skillTab === "video" ? "Director" : "Artist"}</span>
+                                        </div>
+                                        
+                                        {isEditingCustomSkill ? (
+                                            <div className="space-y-4 bg-[#0a0a0a] border border-white/5 rounded-xl p-6">
+                                                <textarea
+                                                    value={tempCustomSkillText}
+                                                    onChange={(e) => setTempCustomSkillText(e.target.value)}
+                                                    placeholder={skillTab === "video" 
+                                                        ? "Example: Use extremely dark backgrounds with neon pink accents, slow cinematic pans, and deep shadows..."
+                                                        : "Example: Use vibrant oil painting textures, golden hour lighting, and surreal double exposure effects..."
+                                                    }
+                                                    className="w-full h-32 font-archivo bg-[#121212] border border-white/5 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C68E17]/50 focus:ring-1 focus:ring-[#C68E17]/20 transition-all resize-none"
+                                                />
+                                                <div className="flex justify-end gap-3 font-archivo">
+                                                    <button
+                                                        onClick={() => {
+                                                            setIsEditingCustomSkill(false);
+                                                            setTempCustomSkillText(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions);
+                                                        }}
+                                                        className="px-5 py-2 text-sm text-[#666] hover:text-white transition-colors"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                    <button
+                                                        onClick={() => {
+                                                            if (skillTab === "video") {
+                                                                setCustomSkillInstructions(tempCustomSkillText);
+                                                                setSelectedSkillId("custom");
+                                                            } else {
+                                                                setCustomImageSkillInstructions(tempCustomSkillText);
+                                                                setSelectedImageSkillId("custom");
+                                                            }
+                                                            setIsEditingCustomSkill(false);
+                                                        }}
+                                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white font-archivo text-sm font-medium hover:bg-[#b07d14] transition-all shadow-[0_8px_30px_rgba(198,142,23,0.2)]"
+                                                    >
+                                                        Save Custom {skillTab === "video" ? "Director" : "Artist"}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div
+                                                onClick={() => {
+                                                    setIsEditingCustomSkill(true);
+                                                    setTempCustomSkillText(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions);
+                                                    if (skillTab === "video") setSelectedSkillId("custom");
+                                                    else setSelectedImageSkillId("custom");
+                                                }}
+                                                className={`group relative rounded-xl border p-6 transition-all duration-300 cursor-pointer flex items-center justify-between ${
+                                                    (skillTab === "video" ? selectedSkillId : selectedImageSkillId) === "custom" 
+                                                        ? "bg-[#C68E17]/10 border-[#C68E17]/50 ring-1 ring-[#C68E17]/20" 
+                                                        : "bg-[#0a0a0a] border-white/5 hover:border-[#C68E17]/30 hover:bg-[#121212]"
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-6">
+                                                    <div className={`p-2.5 rounded-lg ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'bg-[#C68E17] text-black' : 'bg-[#121212] text-[#666] group-hover:text-white transition-colors'}`}>
+                                                        <PenTool className="w-5 h-5" />
+                                                    </div>
+                                                    <div>
+                                                        <h3 className={`text-sm font-bold font-archivo ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'text-[#C68E17]' : 'text-white'}`}>
+                                                            Custom Expert Instructions
+                                                        </h3>
+                                                        <p className="text-[12px] text-[#666] mt-0.5 line-clamp-1 max-w-[400px]">
+                                                            {(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions) || "Define your unique creative vision..."}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-3">
+                                                    {(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' && (
+                                                        <div className="w-5 h-5 rounded-full bg-[#C68E17] flex items-center justify-center">
+                                                            <Check className="w-3 h-3 text-black" strokeWidth={3} />
+                                                        </div>
+                                                    )}
+                                                    <Pencil className="w-4 h-4 text-[#444] group-hover:text-[#C68E17] transition-all" />
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {skillsError && (
+                                        <div className="animate-in slide-in-from-top-2 duration-300">
+                                            <p className="text-xs text-red-500 font-archivo bg-red-500/10 border border-red-500/20 p-3 rounded-lg text-center">
+                                                {skillsError}
+                                            </p>
                                         </div>
                                     )}
                                 </div>
@@ -3089,21 +3345,19 @@ export default function WorkspaceDashboard() {
                                                 Ad Library
                                             </div>
                                         </div>
-                                        {isVideoMode && (
-                                            <div className="relative group" id="walkthrough-skills">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setIsSkillsModalOpen(true)}
-                                                    className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${isSkillsModalOpen ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
-                                                    aria-label="AI Skills"
-                                                >
-                                                    <Wand2 className="w-4 h-4" strokeWidth={2} />
-                                                </button>
-                                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
-                                                    Skills
-                                                </div>
+                                        <div className="relative group" id="walkthrough-skills">
+                                            <button
+                                                type="button"
+                                                onClick={() => setActiveSidebarTab("skills")}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "skills" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                aria-label="AI Skills"
+                                            >
+                                                <Wand2 className="w-4 h-4" strokeWidth={2} />
+                                            </button>
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                Skills
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
                                     <div className="flex items-center gap-3">
                                         {isVideoMode && (
@@ -3459,18 +3713,6 @@ export default function WorkspaceDashboard() {
                 }}
             />
 
-            <SkillsModal
-                open={isSkillsModalOpen}
-                onClose={() => setIsSkillsModalOpen(false)}
-                selectedSkillId={selectedSkillId}
-                customInstructions={customSkillInstructions}
-                onSelectSkill={(skillId, customText) => {
-                    setSelectedSkillId(skillId);
-                    if (customText !== undefined) {
-                        setCustomSkillInstructions(customText);
-                    }
-                }}
-            />
 
 
             <DeleteWorkspaceModal

@@ -6,14 +6,14 @@ import {
     Pencil
 } from "lucide-react";
 
-type Skill = {
+export type Skill = {
     id: string;
     name: string;
     description: string;
     instructions: string;
 };
 
-const PREDEFINED_SKILLS: Skill[] = [
+export const PREDEFINED_SKILLS: Skill[] = [
     {
         id: "cinematic",
         name: "Cinematic Vision",
@@ -61,6 +61,57 @@ const PREDEFINED_SKILLS: Skill[] = [
         name: "Fashion Editorial",
         description: "Stylized high-contrast shots, bold movements, and avant-garde aesthetic.",
         instructions: "Prioritize bold, stylized camera movements. High-contrast black and white or vibrant color grades. Focus on silhouettes and fast, artistic cutting patterns."
+    }
+];
+
+export const IMAGE_SKILLS: Skill[] = [
+    {
+        id: "liquid_chrome",
+        name: "Liquid Chrome",
+        description: "Surreal, high-shine metallic surfaces with distorted organic reflections.",
+        instructions: "Surround the subject with highly reflective, fluid-like chrome textures. Use high-contrast studio lighting to create sharp specular highlights and deep, warped reflections. The aesthetic should feel futuristic and premium."
+    },
+    {
+        id: "infrared_dreams",
+        name: "Infrared Dreams",
+        description: "Surreal false-color aesthetic with vibrant magentas and electric teals.",
+        instructions: "Apply a false-color infrared look. Natural foliage should become vibrant magenta or pink, while water and skies become deep teals or electric blues. High contrast and ethereal atmospheric glow."
+    },
+    {
+        id: "risograph_indie",
+        name: "Risograph Indie",
+        description: "Authentic indie zine style with grainy textures and ink-bleed artifacts.",
+        instructions: "Simulate risograph printing with distinct grain textures, organic ink-bleed at edges, and slight color misregistration. Use a limited, vibrant color palette typical of indie print culture."
+    },
+    {
+        id: "vaporwave_glow",
+        name: "Vaporwave Glow",
+        description: "80s retro-futurism with neon grids, pastels, and hazy gradients.",
+        instructions: "Incorporate 80s synthwave elements: neon wireframe grids, low-poly geometry, and hazy sunset gradients of pink, cyan, and purple. The overall mood should be nostalgic and digital."
+    },
+    {
+        id: "double_exposure",
+        name: "Double Exposure",
+        description: "Artistic blending of two subjects into one cinematic silhouette.",
+        instructions: "Create a double exposure effect where a primary silhouette acts as a window into a secondary environment or texture. Use soft transparencies and high-contrast edges to separate the subjects artistically."
+    },
+    {
+        id: "ukiyo_pop",
+        name: "Ukiyo-e Pop",
+        description: "Traditional Japanese woodblock style mixed with modern pop-art colors.",
+        instructions: "Use the flat perspective and bold linework of traditional Japanese Ukiyo-e prints. Mix this with hyper-vibrant pop-art colors and modern subjects for a unique cultural fusion."
+    },
+    {
+        id: "macro_abstract",
+        name: "Macro Abstract",
+        description: "Extreme focus on micro-textures—fiber, glass, metal—as organic patterns.",
+        instructions: "Simulate a macro lens with extremely shallow depth of field. Focus on the raw texture of materials like woven fabric, liquid droplets, or brushed metal, turning them into organic abstract compositions."
+    },
+    {
+        id: "claymation_3d",
+        name: "Claymation 3D",
+        description: "Whimsical, hand-crafted clay aesthetic with tactile surface imperfections.",
+        instructions: "Model everything with a tactile, hand-molded clay texture. Include subtle fingerprints, uneven surfaces, and soft rounded shapes to simulate traditional stop-motion claymation."
     }
 ];
 
