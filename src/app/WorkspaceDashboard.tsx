@@ -1753,7 +1753,11 @@ export default function WorkspaceDashboard() {
                                 label="Brand" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("brand")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("brand");
+                                    const brandId = id || "be64e454-89c2-4e80-8da4-93dbd3fb9c17";
+                                    router.push(`/brand/${brandId}?view=brand_details`, { scroll: false });
+                                }} 
                             />
                         </div>
                     </div>
@@ -2182,8 +2186,133 @@ export default function WorkspaceDashboard() {
                 {/* Main Preview Area */}
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-full bg-[#050505]">
-                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-6 pb-48 bg-[#0f0f0f] rounded-tl-[24px]">
-                            {isVideoMode ? (
+                        <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-[#0f0f0f] rounded-tl-[24px]">
+                            {activeSidebarTab === "brand" ? (
+                                <div className="w-full max-w-3xl mx-auto p-4 md:p-6 space-y-6">
+                                    {brandData ? (
+                                        <div className="space-y-16">
+                                            {/* Identity Section */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center justify-between">
+                                                    <h2 className="text-2xl font-playfair font-medium text-white">Brand Identity</h2>
+                                                </div>
+                                                <div className="flex flex-col md:flex-row gap-8 items-start">
+                                                    <div className="w-full md:w-[200px] rounded-lg flex items-center justify-center p-2 border border-white/5 group relative overflow-hidden">
+                                                        {brandData.logo_url ? (
+                                                            <img src={brandData.logo_url} alt="Logo" className="max-w-full max-h-full object-contain relative z-10" />
+                                                        ) : (
+                                                            <div className="text-[#333] font-archivo text-xs uppercase tracking-widest relative z-10">Asset Missing</div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex-1 space-y-6">
+                                                        <div className="space-y-2">
+                                                            <a 
+                                                                href={brandData.site_url?.startsWith('https') ? brandData.site_url : `https://${brandData.site_url}`} 
+                                                                target="_blank" 
+                                                                rel="noopener noreferrer"
+                                                                className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-white hover:text-[#C68E17] transition-all tracking-tight"
+                                                            >
+                                                                {brandData.site_url}
+                                                                <ArrowUpRight className="w-4 h-4 text-[#444] group-hover transition-all" />
+                                                            </a>
+                                                            <p className="text-sm font-medium text-[#aaa] max-w-lg font-archivo">
+                                                                {brandData.summary || "No description available."}
+                                                            </p>
+                                                        </div>
+                                                        {brandData.tagline && (
+                                                            <div className="space-y-2">
+                                                                <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Tagline</div>
+                                                                <div className="text-sm text-[#aaa] font-archivo font-medium">"{brandData.tagline}"</div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Design Language Section */}
+                                            <div className="space-y-8">
+                                                <div className="flex items-center justify-between">
+                                                    <h2 className="text-2xl font-playfair font-medium text-white">Design Language</h2>
+                                                </div>
+                                                
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                                                    {/* LEFT COLUMN: Colors & Fonts */}
+                                                    <div className="space-y-8">
+                                                        <div className="space-y-4">
+                                                            <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Brand Colors</div>
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {brandData.colors?.map((color: string, idx: number) => (
+                                                                    <div key={idx} className="group relative">
+                                                                        <div 
+                                                                            className="w-12 h-12 rounded-md border border-white/5" 
+                                                                            style={{ backgroundColor: color }}
+                                                                        />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="space-y-4">
+                                                            <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Typography</div>
+                                                            <div className="flex flex-wrap gap-2">
+                                                                {brandData.fonts?.map((font: string, idx: number) => (
+                                                                    <div key={idx} className="border border-white/10 rounded-lg px-3 py-1.5 flex items-center gap-1">
+                                                                        <span className="text-[13px] font-archivo text-white">{font}</span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* RIGHT COLUMN: Tone & Aesthetic */}
+                                                    <div className="space-y-8">
+                                                        <div className="space-y-4">
+                                                            <div className="text-[11px] font-semibold text-[#444] uppercase font-archivo">Brand Tone</div>
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {brandData.tone?.map((t: string, idx: number) => (
+                                                                    <span key={idx} className="px-3 py-1.5 border border-white/10 rounded-lg text-[13px] font-archivo text-white capitalize">
+                                                                        {t}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="space-y-4">
+                                                            <div className="text-[11px] font-semibold text-[#444] uppercase font-archivo">Visual Aesthetic</div>
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {(Array.isArray(brandData.aesthetic) ? brandData.aesthetic : []).map((a: string, idx: number) => (
+                                                                    <span key={idx} className="px-3 py-1.5 border border-white/10 rounded-lg text-[13px] font-archivo text-white capitalize">
+                                                                        {a}
+                                                                    </span>
+                                                                ))}
+                                                                {(!brandData.aesthetic || brandData.aesthetic.length === 0) && (
+                                                                    <p className="text-[13px] text-[#555] font-archivo italic">No aesthetic tags defined.</p>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center py-32 text-center space-y-6">
+                                            <div className="w-20 h-20 bg-[#121212] rounded-full flex items-center justify-center border border-white/5">
+                                                <SwatchBook className="w-10 h-10 text-[#333]" />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <h3 className="text-xl font-archivo font-medium text-white/90 tracking-tight">No Brand Strategy Loaded</h3>
+                                                <p className="text-sm text-[#555] max-w-sm">Connect a website or upload a brand guide to generate on-brand assets.</p>
+                                            </div>
+                                            <button 
+                                                onClick={() => setIsLibraryOpen(true)}
+                                                className="px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all"
+                                            >
+                                                Extract Brand Details
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : isVideoMode ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
                                         <div className="flex flex-col items-center justify-center py-12 w-full">
