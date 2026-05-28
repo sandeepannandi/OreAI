@@ -65,6 +65,7 @@ import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
+import adLibraryRawData from "@/data/ad-library.json";
 
 const PLAN_LEVELS: Record<string, number> = {
     'free': 0,
@@ -73,12 +74,42 @@ const PLAN_LEVELS: Record<string, number> = {
     'scale': 3
 };
 
+type CategoryInfo = {
+    label: string;
+    prompt: string;
+    images: string[];
+};
+
+type AdLibraryData = {
+    mainCategories: string[];
+    moreCategories: string[];
+    categoriesData: Record<string, CategoryInfo>;
+};
+
+type MixedImage = {
+    name: string;
+    category: string;
+};
+
 const getPlanLevel = (planId: string) => {
     const id = (planId || 'free').toLowerCase();
     if (id.startsWith('scale')) return 3;
     if (id.startsWith('plus')) return 2;
     if (id.startsWith('starter')) return 1;
     return 0;
+};
+
+const getAdLibraryPrompt = (categoryLabel: string, categoryKey?: string, brandName?: string) => {
+    let base = "";
+    if (categoryKey && adLibraryRawData.categoriesData[categoryKey as keyof typeof adLibraryRawData.categoriesData]) {
+        base = (adLibraryRawData.categoriesData as any)[categoryKey].prompt;
+    } else {
+        const found = Object.values(adLibraryRawData.categoriesData).find(c => c.label === categoryLabel);
+        base = found ? found.prompt : `A premium ${categoryLabel} advertisement featuring clean UI elements and bold typography.`;
+    }
+
+    const name = brandName || "my brand";
+    return `${base} but using the brand details and aesthetic of ${name}.`;
 };
 
 export default function WorkspaceDashboard() {
@@ -113,10 +144,38 @@ export default function WorkspaceDashboard() {
     const [isEditingCustomSkill, setIsEditingCustomSkill] = useState(false);
     const [tempCustomSkillText, setTempCustomSkillText] = useState("");
     const [skillsError, setSkillsError] = useState<string | null>(null);
+    const [adLibraryActiveCategory, setAdLibraryActiveCategory] = useState("All");
+    const [isAdLibraryMoreOpen, setIsAdLibraryMoreOpen] = useState(false);
+    const [adLibraryData, setAdLibraryData] = useState<AdLibraryData>(adLibraryRawData as AdLibraryData);
+    const [adLibraryMixedImages, setAdLibraryMixedImages] = useState<MixedImage[]>([]);
+
+    useEffect(() => {
+        if (adLibraryData && adLibraryMixedImages.length === 0) {
+            const mixed = Object.entries(adLibraryData.categoriesData).flatMap(([key, cat]) => 
+                cat.images.map(img => ({ name: img, category: key }))
+            ).sort(() => 0.5 - Math.random());
+            setAdLibraryMixedImages(mixed);
+        }
+    }, [adLibraryData, adLibraryMixedImages.length]);
 
     useEffect(() => {
         setSkillTab(isVideoMode ? "video" : "image");
     }, [isVideoMode]);
+
+    const getAdLibraryPrompt = (categoryLabel: string, categoryKey?: string) => {
+        if (!adLibraryData) return "";
+        
+        let base = "";
+        if (categoryKey && adLibraryData.categoriesData[categoryKey]) {
+            base = adLibraryData.categoriesData[categoryKey].prompt;
+        } else {
+            const found = Object.values(adLibraryData.categoriesData).find(c => c.label === categoryLabel);
+            base = found ? found.prompt : `A premium ${categoryLabel} advertisement featuring clean UI elements and bold typography.`;
+        }
+
+        const name = brandData?.site_title || selectedWorkspace?.title || "my brand";
+        return `${base} but using the brand details and aesthetic of ${name}.`;
+    };
 
     const [isPricingOpen, setIsPricingOpen] = useState(false);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
@@ -1750,7 +1809,6 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("ad-library");
-                                    setIsAdLibraryOpen(true);
                                 }} 
                             />
                             <SidebarTab 
@@ -2402,8 +2460,134 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     )}
                                 </div>
-                             ) : activeSidebarTab === "skills" ? (
-                                <div className="w-full max-w-4xl mx-auto p-4 md:pt-4 md:px-8 md:pb-8 space-y-6">
+                              ) : activeSidebarTab === "ad-library" ? (
+                                <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
+                                        {/* Header */}
+                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                            <div className="space-y-1">
+                                                <h2 className="text-2xl font-playfair font-medium text-white">Ad Library</h2>
+                                                <p className="text-sm text-[#888] font-archivo">
+                                                    Browse ads from top brands and recreate them for your own. Click any ad to instantly set the prompt.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {!adLibraryData ? (
+                                            <div className="flex items-center justify-center py-32">
+                                                <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-8">
+                                                {/* Toolbar */}
+                                                <div className="flex items-center flex-wrap w-full justify-start gap-4 mb-8">
+                                                    {adLibraryData.mainCategories.map((cat) => (
+                                                        <div key={cat} className="relative">
+                                                            <button
+                                                                onClick={() => {
+                                                                    if (cat === "More") {
+                                                                        setIsAdLibraryMoreOpen(!isAdLibraryMoreOpen);
+                                                                    } else {
+                                                                        setAdLibraryActiveCategory(cat);
+                                                                        setIsAdLibraryMoreOpen(false);
+                                                                    }
+                                                                }}
+                                                                className={`px-4 py-1.5 rounded-md text-sm font-archivo transition-colors flex items-center gap-1 ${
+                                                                    adLibraryActiveCategory === cat || (cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory))
+                                                                        ? "bg-white/10 text-white"
+                                                                        : "text-white/50 hover:text-white hover:bg-white/5"
+                                                                }`}
+                                                            >
+                                                                {cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory) ? adLibraryActiveCategory : cat}
+                                                                {cat === "More" && <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
+                                                            </button>
+
+                                                            {cat === "More" && isAdLibraryMoreOpen && (
+                                                                <>
+                                                                    <div 
+                                                                        className="fixed inset-0 z-40" 
+                                                                        onClick={() => setIsAdLibraryMoreOpen(false)}
+                                                                    />
+                                                                    <div className="absolute top-full right-0 mt-2 w-42 bg-[#1a1a1a] rounded-lg shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-[#333] z-50 overflow-hidden py-1 px-1 flex flex-col max-h-[220px] overflow-y-auto scroll-hidden">
+                                                                        {adLibraryData.moreCategories.map((moreCat) => (
+                                                                            <button
+                                                                                key={moreCat}
+                                                                                onClick={() => {
+                                                                                    setAdLibraryActiveCategory(moreCat);
+                                                                                    setIsAdLibraryMoreOpen(false);
+                                                                                }}
+                                                                                className="w-full text-left px-4 py-1.5 text-sm font-archivo text-white/80 hover:bg-white/5 rounded-lg transition-colors"
+                                                                            >
+                                                                                {moreCat}
+                                                                            </button>
+                                                                        ))}
+                                                                    </div>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                {/* Grid Content */}
+                                                <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 space-y-3">
+                                                    {adLibraryActiveCategory === "All" ? (
+                                                        adLibraryMixedImages.map((img, index) => (
+                                                            <div 
+                                                                key={`all-${index}`}
+                                                                onClick={() => {
+                                                                    setInput(getAdLibraryPrompt(adLibraryData.categoriesData[img.category].label, img.category, brandData?.name));
+                                                                    setSelectedImages([`/uploads/${img.category}/${img.name}`]);
+                                                                    setIsVideoMode(false);
+                                                                    setActiveSidebarTab("images");
+                                                                }}
+                                                                className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
+                                                            >
+                                                                <img 
+                                                                    src={`/uploads/${img.category}/${img.name}`} 
+                                                                    alt={`${img.category} Ad ${index}`} 
+                                                                    className="w-full h-auto object-cover"
+                                                                />
+                                                                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                                                    <button className="px-4 py-1.5 rounded-lg cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                                                        Recreate
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        ))
+                                                    ) : (
+                                                        Object.entries(adLibraryData.categoriesData).map(([key, catInfo]) => (
+                                                            adLibraryActiveCategory === catInfo.label && catInfo.images.map((imgName, index) => (
+                                                                <div 
+                                                                    key={`${key}-${index}`}
+                                                                    onClick={() => {
+                                                                        setInput(getAdLibraryPrompt(catInfo.label, key, brandData?.name));
+                                                                        setSelectedImages([`/uploads/${key}/${imgName}`]);
+                                                                        setIsVideoMode(false);
+                                                                        setActiveSidebarTab("images");
+                                                                    }}
+                                                                    className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
+                                                                >
+                                                                    <img 
+                                                                        src={`/uploads/${key}/${imgName}`} 
+                                                                        alt={`${catInfo.label} Ad ${index}`} 
+                                                                        className="w-full h-auto object-cover"
+                                                                    />
+                                                                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                                                        <button className="px-4 py-1.5 rounded-lg cursor-pointer text-black bg-white shadow-sm text-sm font-semibold">
+                                                                            Recreate
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            ))
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                              ) : activeSidebarTab === "skills" ? (
+                                <div className="w-full max-w-5xl mx-auto p-4 md:pt-4 md:px-8 md:pb-8 space-y-6">
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                         <div className="space-y-2">
                                             <h2 className="text-2xl font-playfair font-medium text-white">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
@@ -2546,13 +2730,13 @@ export default function WorkspaceDashboard() {
                                                     if (skillTab === "video") setSelectedSkillId("custom");
                                                     else setSelectedImageSkillId("custom");
                                                 }}
-                                                className={`group relative rounded-xl border p-6 cursor-pointer flex items-center justify-between ${
+                                                className={`group relative rounded-xl border p-4 cursor-pointer flex items-center justify-between ${
                                                     (skillTab === "video" ? selectedSkillId : selectedImageSkillId) === "custom" 
                                                         ? "bg-[#C68E17]/5 border-[#C68E17]/50 ring-1 ring-[#C68E17]/20" 
                                                         : "border-white/5 hover:border-[#C68E17]/30 hover:bg-[#121212]"
                                                 }`}
                                             >
-                                                <div className="flex items-center gap-6">
+                                                <div className="flex items-center gap-4">
                                                     <div className={`p-2.5 rounded-lg ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'bg-[#C68E17]/50 text-white' : 'bg-[#121212] text-[#666] group-hover:text-white transition-colors'}`}>
                                                         <Hand className="w-5 h-5" />
                                                     </div>
@@ -3326,8 +3510,8 @@ export default function WorkspaceDashboard() {
                                         <div className="relative group" id="walkthrough-curated">
                                             <button
                                                 type="button"
-                                                onClick={() => setIsCuratedOpen(true)}
-                                                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
+                                                onClick={() => setActiveSidebarTab("curated")}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "curated" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
                                                 aria-label="Star"
                                             >
                                                 <Star className="w-4 h-4" strokeWidth={2} />
@@ -3339,8 +3523,8 @@ export default function WorkspaceDashboard() {
                                         <div className="relative group" id="walkthrough-ad-library">
                                             <button
                                                 type="button"
-                                                onClick={() => setIsAdLibraryOpen(true)}
-                                                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] transition-colors text-[#888] hover:text-white"
+                                                onClick={() => setActiveSidebarTab("ad-library")}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ad-library" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
                                                 aria-label="Ad Library"
                                             >
                                                 <LayoutTemplate className="w-4 h-4" strokeWidth={2} />
