@@ -112,6 +112,125 @@ const getAdLibraryPrompt = (categoryLabel: string, categoryKey?: string, brandNa
     return `${base} but using the brand details and aesthetic of ${name}.`;
 };
 
+const aesthetics = [
+    {
+        title: "Streetwear",
+        images: ["/uploads/1.webp", "/uploads/1.webp", "/uploads/1.webp"],
+    },
+    {
+        title: "Editorial",
+        images: ["/uploads/21.webp", "/uploads/21.webp", "/uploads/21.webp"],
+    },
+    {
+        title: "Brand Identity",
+        images: ["/uploads/31.webp", "/uploads/31.webp", "/uploads/31.webp"],
+    },
+    {
+        title: "3D logo",
+        images: ["/uploads/41.webp", "/uploads/41.webp", "/uploads/41.webp"],
+    },
+    {
+        title: "Wax Stamp",
+        images: ["/uploads/51.webp", "/uploads/51.webp", "/uploads/51.webp"],
+    },
+    {
+        title: "Product Shot",
+        images: ["/uploads/61.webp", "/uploads/61.webp", "/uploads/61.webp"],
+    },
+    {
+        title: "Billboard",
+        images: ["/uploads/billboard1.webp", "/uploads/billboard1.webp", "/uploads/billboard1.webp"],
+    },
+    {
+        title: "Storefront",
+        images: ["/uploads/storefront.webp", "/uploads/storefront.webp", "/uploads/storefront.webp"],
+    },
+    {
+        title: "Sneakers",
+        images: ["/uploads/sneakers.webp", "/uploads/sneakers.webp", "/uploads/sneakers.webp"],
+    },
+    {
+        title: "Neon lights",
+        images: ["/uploads/neon.webp", "/uploads/neon.webp", "/uploads/neon.webp"],
+    },
+    {
+        title: "Liquid chrome",
+        images: ["/uploads/chrome.webp", "/uploads/chrome.webp", "/uploads/chrome.webp"],
+    },
+    {
+        title: "Double exposure",
+        images: ["/uploads/double.webp", "/uploads/double.webp", "/uploads/double.webp"],
+    },
+    {
+        title: "Motion blur",
+        images: ["/uploads/motion.webp", "/uploads/motion.webp", "/uploads/motion.webp"],
+    },
+    {
+        title: "Infrared",
+        images: ["/uploads/infrared.webp", "/uploads/infrared.webp", "/uploads/infrared.webp"],
+    },
+    {
+        title: "Pixel art",
+        images: ["/uploads/pixel.webp", "/uploads/pixel.webp", "/uploads/pixel.webp"],
+    },
+    {
+        title: "Psychedelic",
+        images: ["/uploads/psychedelic.webp", "/uploads/psychedelic.webp", "/uploads/psychedelic.webp"],
+    },
+    {
+        title: "Ukiyo-e",
+        images: ["/uploads/ukiyo.webp", "/uploads/ukiyo.webp", "/uploads/ukiyo.webp"],
+    },
+    {
+        title: "Vaporwave",
+        images: ["/uploads/vaporwave.webp", "/uploads/vaporwave.webp", "/uploads/vaporwave.webp"],
+    },
+    {
+        title: "Vintage poster",
+        images: ["/uploads/vintage.webp", "/uploads/vintage.webp", "/uploads/vintage.webp"],
+    },
+    {
+        title: "Risograph",
+        images: ["/uploads/risograph.webp", "/uploads/risograph.webp", "/uploads/risograph.webp"],
+    },
+    {
+        title: "Vinyl record",
+        images: ["/uploads/vinyl.webp", "/uploads/vinyl.webp", "/uploads/vinyl.webp"],
+    },
+    {
+        title: "Screen print",
+        images: ["/uploads/print.webp", "/uploads/print.webp", "/uploads/print.webp"],
+    },
+    {
+        title: "Botanical",
+        images: ["/uploads/botanical.webp", "/uploads/botanical.webp", "/uploads/botanical.webp"],
+    },
+    {
+        title: "Blueprint",
+        images: ["/uploads/blueprint.webp", "/uploads/blueprint.webp", "/uploads/blueprint.webp"],
+    },
+    {
+        title: "Carved stone",
+        images: ["/uploads/carved.webp", "/uploads/carved.webp", "/uploads/carved.webp"],
+    },
+    {
+        title: "Enamel pin",
+        images: ["/uploads/enamelpin.webp", "/uploads/enamelpin.webp", "/uploads/enamelpin.webp"],
+    },
+    {
+        title: "Sticker sheet",
+        images: ["/uploads/sticker.webp", "/uploads/sticker.webp", "/uploads/sticker.webp"],
+    },
+    {
+        title: "Embroided patch",
+        images: ["/uploads/embroidery.webp", "/uploads/embroidery.webp", "/uploads/embroidery.webp"],
+    },
+    {
+        title: "Terrazzo",
+        images: ["/uploads/terrazzo.webp", "/uploads/terrazzo.webp", "/uploads/terrazzo.webp"],
+    },
+];
+
 export default function WorkspaceDashboard() {
     const { id, team_id } = useParams();
     const [messages, setMessages] = useState<
@@ -134,7 +253,7 @@ export default function WorkspaceDashboard() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAccountOpen, setIsAccountOpen] = useState(false);
-    const [isAdLibraryOpen, setIsAdLibraryOpen] = useState(false);
+
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
     const [customSkillInstructions, setCustomSkillInstructions] = useState("");
@@ -183,7 +302,7 @@ export default function WorkspaceDashboard() {
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
     const [isIdeasOpen, setIsIdeasOpen] = useState(false);
     const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
-    const [isCuratedOpen, setIsCuratedOpen] = useState(false);
+
     const [isExtracting, setIsExtracting] = useState(false);
     const [extractionUrl, setExtractionUrl] = useState("");
     const [isNewWorkspace, setIsNewWorkspace] = useState(false);
@@ -2460,6 +2579,67 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     )}
                                 </div>
+                                ) : activeSidebarTab === "curated" ? (
+                                <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
+                                        {/* Header */}
+                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                            <div className="space-y-1">
+                                                <h2 className="text-2xl font-playfair font-medium text-white">Curated Aesthetics</h2>
+                                                <p className="text-sm text-[#888] font-archivo">
+                                                    Choose from a curated list of presets to generate brand imagery
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Grid */}
+                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 pb-20">
+                                            {aesthetics.map((item, index) => (
+                                                <button
+                                                    key={index}
+                                                    onClick={() => {
+                                                        handleChoiceClick(item.title, 'aesthetic');
+                                                        setActiveSidebarTab("images");
+                                                    }}
+                                                    className="group flex flex-col items-start text-left transition-all"
+                                                >
+                                                    <div className="w-full aspect-[4/3] relative flex items-center justify-center">
+                                                        <div className="relative w-full h-full flex items-center justify-center">
+                                                            {/* Back Card */}
+                                                            <div className="absolute w-[90%] aspect-square rounded-xl overflow-hidden shadow-md transform -rotate-[5deg] transition-all duration-300 group-hover:-rotate-[5deg] group-hover:-translate-x-2 opacity-50">
+                                                                <Image src={item.images[2]} alt="" fill className="object-cover" />
+                                                            </div>
+
+                                                            {/* Middle Card */}
+                                                            <div className="absolute w-[90%] aspect-square rounded-xl overflow-hidden shadow-md transform rotate-0 transition-all duration-300 group-hover:-translate-y-2 z-10 opacity-80">
+                                                                <Image src={item.images[1]} alt="" fill className="object-cover" />
+                                                            </div>
+                                                            
+                                                            {/* Front Card */}
+                                                            <div className="relative w-[90%] aspect-square rounded-2xl overflow-hidden shadow-md z-20 transform rotate-[5deg] transition-all duration-300 group-hover:rotate-[5deg] group-hover:translate-x-2">
+                                                                <Image src={item.images[0]} alt={item.title} fill className="object-cover" />
+                                                            </div>
+
+                                                            {/* Generate Button Overlay */}
+                                                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
+                                                                <div className="px-4 py-1.5 bg-white text-black rounded-lg cursor-pointer font-archivo text-[12px] font-semibold shadow-xl">
+                                                                    Generate
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Label Pill */}
+                                                            <div className="absolute flex text-center justify-center items-center self-center bottom-[-10px] left-1/2 -translate-x-1/2 px-4 py-2 bg-[#1a1a1a] rounded-full z-40">
+                                                                <span className="text-white font-archivo text-[11px] font-medium tracking-tight whitespace-nowrap">
+                                                                    {item.title}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
                               ) : activeSidebarTab === "ad-library" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
@@ -3883,23 +4063,7 @@ export default function WorkspaceDashboard() {
                 }}
             />
 
-            <CuratedModal
-                open={isCuratedOpen}
-                onClose={() => setIsCuratedOpen(false)}
-                onSelectAesthetic={(aesthetic) => handleChoiceClick(aesthetic, 'aesthetic')}
-            />
 
-            <AdLibraryModal
-                open={isAdLibraryOpen}
-                onClose={() => setIsAdLibraryOpen(false)}
-                brandName={brandData?.site_title || selectedWorkspace?.title}
-                onSelectAd={(prompt, imageUrl) => {
-                    setInput(prompt);
-                    setSelectedImages([imageUrl]);
-                    setRecreateImages(prev => [...prev, imageUrl]);
-                    setIsAdLibraryOpen(false);
-                }}
-            />
 
 
 
