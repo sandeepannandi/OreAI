@@ -49,6 +49,7 @@ import ExtractingAssets from "./extractingassets";
 import NewUserCreateNew from "./newusercreatenew";
 import DeleteWorkspaceModal from "./deleteworkspacemodal";
 import PricingModal from "./pricingmodal";
+import { motion, AnimatePresence } from "framer-motion";
 import ConsultSidePanel from "./consultsidepanel";
 import Walkthrough from "./walkthrough";
 import Library from "./library";
@@ -300,6 +301,12 @@ export default function WorkspaceDashboard() {
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
+
+    // Brand Chat States
+    const [brandChatMessages, setBrandChatMessages] = useState<Array<{ role: "user" | "assistant"; content: string; isNew?: boolean }>>([]);
+    const [brandChatInput, setBrandChatInput] = useState("");
+    const [consultProcessingStep, setConsultProcessingStep] = useState<"idle" | "thinking" | "attributing" | "analyzing">("idle");
+    const brandChatMessagesEndRef = useRef<HTMLDivElement>(null);
 
 
     const [isExtracting, setIsExtracting] = useState(false);
@@ -599,6 +606,103 @@ export default function WorkspaceDashboard() {
             setActiveSidebarTab("uploads");
         }
     }, [searchParams]);
+
+    const handleBrandChatSend = async () => {
+        if (!brandChatInput.trim() || !brandData) return;
+
+        const userMsg = brandChatInput;
+        setBrandChatMessages(prev => [...prev, { role: "user", content: userMsg }]);
+        setBrandChatInput("");
+        setConsultProcessingStep("thinking");
+
+        try {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            const token = session?.access_token;
+
+            const apiCall = fetch("/api/consult", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token ? `Bearer ${token}` : ""
+                },
+                body: JSON.stringify({
+                    messages: [...brandChatMessages, { role: "user", content: userMsg }],
+                    brand_id: brandData?.id,
+                    team_id: activeTeamId || null
+                })
+            });
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            setConsultProcessingStep("attributing");
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            setConsultProcessingStep("analyzing");
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const response = await apiCall;
+            if (!response.ok) throw new Error("Failed to consult");
+
+            const data = await response.json();
+            setConsultProcessingStep("idle");
+            setBrandChatMessages(prev => [...prev, {
+                role: "assistant",
+                content: data.content || "",
+                isNew: true
+            }]);
+        } catch (error) {
+            console.error("Brand Chat Error:", error);
+            setConsultProcessingStep("idle");
+            setBrandChatMessages(prev => [...prev, {
+                role: "assistant",
+                content: "I'm having a little trouble accessing my memory right now. Please try again.",
+                isNew: true
+            }]);
+        }
+    };
+
+    // Load Brand Chat History
+    useEffect(() => {
+        if (!brandData?.id || activeSidebarTab !== "brand-chat") return;
+
+        const loadHistory = async () => {
+            const { data, error } = await supabaseClient
+                .from('chat_history')
+                .select('role, content')
+                .eq('brand_id', brandData.id)
+                .order('created_at', { ascending: true })
+                .limit(50);
+
+            if (error) {
+                console.error("Error loading chat history:", error);
+                return;
+            }
+
+            setBrandChatMessages(data || []);
+        };
+
+        loadHistory();
+    }, [brandData?.id, activeSidebarTab]);
+
+    useEffect(() => {
+        if (activeSidebarTab === "brand-chat") {
+            brandChatMessagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+        }
+    }, [brandChatMessages, consultProcessingStep, activeSidebarTab]);
+
+    const getStatusText = () => {
+        switch (consultProcessingStep) {
+            case "thinking": return "Thinking";
+            case "attributing": return "Attributing";
+            case "analyzing": return "Analyzing";
+            default: return "";
+        }
+    };
+
+    const formatUrl = (url?: string) => {
+        if (!url) return "";
+        return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    };
 
 
     useEffect(() => {
@@ -1804,11 +1908,9 @@ export default function WorkspaceDashboard() {
         } catch (error: any) {
             console.error("Download Error:", error);
             alert(error.message || "An error occurred while rendering the video.");
-        } finally {
-            setIsRenderingVideoId(null);
-            setRenderingStep("");
         }
     };
+
 
     return (
         <div className="flex h-screen bg-[#050505] text-white overflow-hidden">
@@ -2754,6 +2856,175 @@ export default function WorkspaceDashboard() {
                                                     ))}
                                                 </div>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                ) : activeSidebarTab === "brand-chat" ? (
+                                <div className="w-full h-full flex flex-col">
+                                    <style jsx global>{`
+                                        @keyframes shimmer {
+                                            0% { background-position: 200% center; }
+                                            100% { background-position: -200% center; }
+                                        }
+                                        .text-shimmer {
+                                            background: linear-gradient(
+                                                90deg,
+                                                #666 0%,
+                                                #666 40%,
+                                                #fff 50%,
+                                                #666 60%,
+                                                #666 100%
+                                            );
+                                            background-size: 200% auto;
+                                            color: transparent;
+                                            -webkit-background-clip: text;
+                                            background-clip: text;
+                                            animation: shimmer 3s linear infinite;
+                                        }
+                                    `}</style>
+
+                                    {/* Messages Area */}
+                                    <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+                                        <div className="max-w-3xl mx-auto w-full flex flex-col h-full">
+                                            {brandChatMessages.length === 0 ? (
+                                                <div className="flex-1 flex flex-col items-center justify-center text-center py-20 px-0 -mt-0">
+                                                    <motion.div
+                                                        initial={{ scale: 0.8, opacity: 0 }}
+                                                        animate={{ scale: 1, opacity: 1 }}
+                                                        transition={{ duration: 0.5 }}
+                                                        className="mb-3"
+                                                    >
+                                                        <div className="w-16 h-16 flex items-center justify-center relative overflow-hidden group">
+                                                            <div className="absolute inset-0 transition-opacity" />
+                                                            <Image src="/icon.webp" alt="Ore" width={36} height={36} style={{ opacity: 0.8 }} />
+                                                        </div>
+                                                    </motion.div>
+                                                    <motion.div
+                                                        initial={{ y: 10, opacity: 0 }}
+                                                        animate={{ y: 0, opacity: 1 }}
+                                                        transition={{ delay: 0.2, duration: 0.5 }}
+                                                    >
+                                                        <h4 className="text-white font-archivo text-lg mb-1">Consult with Ore</h4>
+                                                        <p className="text-[#666] font-archivo text-sm max-w-[300px] leading-relaxed">
+                                                            I have context about <span className="text-[#c68e17]">{formatUrl(brandData?.site_url) || "your brand"}</span>. Ask me anything to get started.
+                                                        </p>
+                                                    </motion.div>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-5 pb-10">
+                                                    {brandChatMessages.map((msg, idx) => (
+                                                        <motion.div
+                                                            key={idx}
+                                                            initial={{ opacity: 0, y: 10 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            transition={{ duration: 0.4 }}
+                                                            className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                                                        >
+                                                            {msg.role === "assistant" && (
+                                                                <div className="rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
+                                                                    <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
+                                                                </div>
+                                                            )}
+
+                                                            <div
+                                                                className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-[13.2px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
+                                                                    ? "bg-[#C68E17] text-white"
+                                                                    : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
+                                                                    }`}
+                                                            >
+                                                                {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*|^[ \t]*[-*][ \t]+[^\n]+)/gm).map((part, i) => {
+                                                                    if (!part) return null;
+                                                                    if (part.includes('---')) return <div key={i} className="h-4" />;
+
+                                                                    if (part.startsWith('###')) {
+                                                                        const cleanHeader = part.slice(3).replace(/\*\*/g, '').trim();
+                                                                        return <h2 key={i} className="text-base font-bold mt-2">{cleanHeader}</h2>;
+                                                                    }
+                                                                    if (part.startsWith('**') && part.endsWith('**')) {
+                                                                        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+                                                                    }
+                                                                    const trimmed = part.trim();
+                                                                    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                                                                        const bulletContent = trimmed.slice(2).trim();
+                                                                        return (
+                                                                            <div key={i} className="flex gap-2 items-start group/bullet">
+                                                                                <div className="w-1 h-1 rounded-full bg-[#fff] mt-[7px] flex-shrink-0" />
+                                                                                <div className="flex-1">
+                                                                                    {bulletContent.split(/(\*\*[^*]+\*\*)/g).map((subPart, si) => {
+                                                                                        if (subPart.startsWith('**') && subPart.endsWith('**')) {
+                                                                                            return <strong key={si} className="font-semibold">{subPart.slice(2, -2)}</strong>;
+                                                                                        }
+                                                                                        return subPart;
+                                                                                    })}
+                                                                                </div>
+                                                                            </div>
+                                                                        );
+                                                                    }
+                                                                    return part;
+                                                                })}
+                                                            </div>
+
+                                                            {msg.role === "user" && (
+                                                                <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 mt-0 relative">
+                                                                    <Image src="/uploads/pfp.webp" alt="User" fill className="object-cover" />
+                                                                </div>
+                                                            )}
+                                                        </motion.div>
+                                                    ))}
+                                                    
+                                                    {/* Processing Status Indicator */}
+                                                    <AnimatePresence mode="wait">
+                                                        {consultProcessingStep !== "idle" && (
+                                                            <motion.div
+                                                                initial={{ opacity: 0, y: 10 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                exit={{ opacity: 0, y: -10 }}
+                                                                className="flex items-center gap-3"
+                                                            >
+                                                                <div className="rounded-md overflow-hidden flex-shrink-0 relative">
+                                                                    <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
+                                                                </div>
+                                                                <motion.span
+                                                                    key={consultProcessingStep}
+                                                                    initial={{ opacity: 0, x: -10 }}
+                                                                    animate={{ opacity: 1, x: 0 }}
+                                                                    exit={{ opacity: 0, x: 10 }}
+                                                                    className="text-xs font-archivo text-shimmer"
+                                                                >
+                                                                    {getStatusText()}
+                                                                </motion.span>
+                                                            </motion.div>
+                                                        )}
+                                                    </AnimatePresence>
+                                                    <div ref={brandChatMessagesEndRef} />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Input Area */}
+                                    <div className="p-4 pb-6 mx-auto w-full max-w-3xl">
+                                        <div className="flex items-end gap-2 bg-[#161616] border border-[#2a2a2a] rounded-xl p-2 pl-4 shadow-inner focus-within:border-[#c68e17]/30 transition-colors">
+                                            <textarea
+                                                value={brandChatInput}
+                                                onChange={(e) => setBrandChatInput(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter" && !e.shiftKey) {
+                                                        e.preventDefault();
+                                                        handleBrandChatSend();
+                                                    }
+                                                }}
+                                                disabled={consultProcessingStep !== "idle"}
+                                                placeholder={consultProcessingStep === "idle" ? "Ask about strategy, content ideas..." : "Consultant is working..."}
+                                                className="flex-1 font-archivo bg-transparent border-none text-sm text-white placeholder:text-[#666] focus:outline-none focus:ring-0 resize-none h-[90px] min-h-[90px] max-h-[160px] [&::-webkit-scrollbar]:hidden py-2"
+                                            />
+                                            <button
+                                                onClick={handleBrandChatSend}
+                                                disabled={!brandChatInput.trim() || consultProcessingStep !== "idle"}
+                                                className="p-2 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
+                                            >
+                                                <ArrowUp className="w-5 h-5" />
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
