@@ -35,7 +35,8 @@ import {
     Zap, Palette, ChevronsUpDown,
     ListStart,
     Upload,
-    SwatchBook
+    SwatchBook,
+    Hand
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -2402,7 +2403,7 @@ export default function WorkspaceDashboard() {
                                     )}
                                 </div>
                              ) : activeSidebarTab === "skills" ? (
-                                <div className="w-full max-w-4xl mx-auto p-4 md:p-8 space-y-8">
+                                <div className="w-full max-w-4xl mx-auto p-4 md:pt-4 md:px-8 md:pb-8 space-y-6">
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                         <div className="space-y-2">
                                             <h2 className="text-2xl font-playfair font-medium text-white">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
@@ -2462,7 +2463,7 @@ export default function WorkspaceDashboard() {
                                                         setIsEditingCustomSkill(false);
                                                         setSkillsError(null);
                                                     }}
-                                                    className={`group relative rounded-lg border p-4 pl-5 transition-all duration-300 cursor-pointer ${
+                                                    className={`group relative rounded-lg border p-4 pl-5 cursor-pointer ${
                                                         isSelected 
                                                             ? "bg-[#C68E17]/5 border-[#C68E17]/40 ring-1 ring-[#C68E17]/0" 
                                                             : "border-white/5 hover:border-[#C68E17]/20 hover:bg-[#121212]"
@@ -2491,11 +2492,11 @@ export default function WorkspaceDashboard() {
                                     {/* Custom Instructions */}
                                     <div className="space-y-4 pt-4">
                                         <div className="flex items-center justify-between border-t border-white/5 pt-8">
-                                            <span className="text-[10px] font-bold text-[#444] uppercase tracking-[0.2em]">Custom {skillTab === "video" ? "Director" : "Artist"}</span>
+                                            <span className="text-[12px] font-bold text-[#444] uppercase">Custom {skillTab === "video" ? "Director" : "Artist"}</span>
                                         </div>
                                         
                                         {isEditingCustomSkill ? (
-                                            <div className="space-y-4 bg-[#0a0a0a] border border-white/5 rounded-xl p-6">
+                                            <div className="space-y-4 rounded-xl p-0">
                                                 <textarea
                                                     value={tempCustomSkillText}
                                                     onChange={(e) => setTempCustomSkillText(e.target.value)}
@@ -2503,7 +2504,7 @@ export default function WorkspaceDashboard() {
                                                         ? "Example: Use extremely dark backgrounds with neon pink accents, slow cinematic pans, and deep shadows..."
                                                         : "Example: Use vibrant oil painting textures, golden hour lighting, and surreal double exposure effects..."
                                                     }
-                                                    className="w-full h-32 font-archivo bg-[#121212] border border-white/5 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C68E17]/50 focus:ring-1 focus:ring-[#C68E17]/20 transition-all resize-none"
+                                                    className="w-full h-30 font-archivo bg-[#121212] border border-white/5 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C68E17]/50 focus:ring-1 focus:ring-[#C68E17]/20 resize-none"
                                                 />
                                                 <div className="flex justify-end gap-3 font-archivo">
                                                     <button
@@ -2511,12 +2512,16 @@ export default function WorkspaceDashboard() {
                                                             setIsEditingCustomSkill(false);
                                                             setTempCustomSkillText(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions);
                                                         }}
-                                                        className="px-5 py-2 text-sm text-[#666] hover:text-white transition-colors"
+                                                        className="px-5 py-2 border border-white/5 rounded-md text-sm text-[#666] hover:text-white hover:border-white/10"
                                                     >
                                                         Cancel
                                                     </button>
                                                     <button
                                                         onClick={() => {
+                                                            if (!tempCustomSkillText.trim()) {
+                                                                setSkillsError("Please provide some instructions before saving.");
+                                                                return;
+                                                            }
                                                             if (skillTab === "video") {
                                                                 setCustomSkillInstructions(tempCustomSkillText);
                                                                 setSelectedSkillId("custom");
@@ -2524,9 +2529,10 @@ export default function WorkspaceDashboard() {
                                                                 setCustomImageSkillInstructions(tempCustomSkillText);
                                                                 setSelectedImageSkillId("custom");
                                                             }
+                                                            setSkillsError(null);
                                                             setIsEditingCustomSkill(false);
                                                         }}
-                                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white font-archivo text-sm font-medium hover:bg-[#b07d14] transition-all shadow-[0_8px_30px_rgba(198,142,23,0.2)]"
+                                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white font-archivo text-sm font-medium hover:bg-[#b07d14]"
                                                     >
                                                         Save Custom {skillTab === "video" ? "Director" : "Artist"}
                                                     </button>
@@ -2540,18 +2546,18 @@ export default function WorkspaceDashboard() {
                                                     if (skillTab === "video") setSelectedSkillId("custom");
                                                     else setSelectedImageSkillId("custom");
                                                 }}
-                                                className={`group relative rounded-xl border p-6 transition-all duration-300 cursor-pointer flex items-center justify-between ${
+                                                className={`group relative rounded-xl border p-6 cursor-pointer flex items-center justify-between ${
                                                     (skillTab === "video" ? selectedSkillId : selectedImageSkillId) === "custom" 
-                                                        ? "bg-[#C68E17]/10 border-[#C68E17]/50 ring-1 ring-[#C68E17]/20" 
-                                                        : "bg-[#0a0a0a] border-white/5 hover:border-[#C68E17]/30 hover:bg-[#121212]"
+                                                        ? "bg-[#C68E17]/5 border-[#C68E17]/50 ring-1 ring-[#C68E17]/20" 
+                                                        : "border-white/5 hover:border-[#C68E17]/30 hover:bg-[#121212]"
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-6">
-                                                    <div className={`p-2.5 rounded-lg ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'bg-[#C68E17] text-black' : 'bg-[#121212] text-[#666] group-hover:text-white transition-colors'}`}>
-                                                        <PenTool className="w-5 h-5" />
+                                                    <div className={`p-2.5 rounded-lg ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'bg-[#C68E17]/50 text-white' : 'bg-[#121212] text-[#666] group-hover:text-white transition-colors'}`}>
+                                                        <Hand className="w-5 h-5" />
                                                     </div>
                                                     <div>
-                                                        <h3 className={`text-sm font-bold font-archivo ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'text-[#C68E17]' : 'text-white'}`}>
+                                                        <h3 className={`text-sm font-medium font-archivo ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'text-[#C68E17]' : 'text-white'}`}>
                                                             Custom Expert Instructions
                                                         </h3>
                                                         <p className="text-[12px] text-[#666] mt-0.5 line-clamp-1 max-w-[400px]">
@@ -2565,15 +2571,13 @@ export default function WorkspaceDashboard() {
                                                             <Check className="w-3 h-3 text-black" strokeWidth={3} />
                                                         </div>
                                                     )}
-                                                    <Pencil className="w-4 h-4 text-[#444] group-hover:text-[#C68E17] transition-all" />
                                                 </div>
                                             </div>
                                         )}
                                     </div>
-
-                                    {skillsError && (
-                                        <div className="animate-in slide-in-from-top-2 duration-300">
-                                            <p className="text-xs text-red-500 font-archivo bg-red-500/10 border border-red-500/20 p-3 rounded-lg text-center">
+                                     {skillsError && (
+                                        <div className="duration-300">
+                                            <p className="text-xs text-red-400/80 font-archivo bg-red-400/5 border border-red-400/10 p-3 rounded-lg text-center">
                                                 {skillsError}
                                             </p>
                                         </div>
