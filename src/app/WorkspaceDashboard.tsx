@@ -300,8 +300,7 @@ export default function WorkspaceDashboard() {
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
-    const [isIdeasOpen, setIsIdeasOpen] = useState(false);
-    const [isMoreIdeasOpen, setIsMoreIdeasOpen] = useState(false);
+
 
     const [isExtracting, setIsExtracting] = useState(false);
     const [extractionUrl, setExtractionUrl] = useState("");
@@ -1622,7 +1621,6 @@ export default function WorkspaceDashboard() {
         if (!brandData) return;
  
         if (type === 'aesthetic') {
-            setIsCuratedOpen(false);
             const aestheticPrompts: Record<string, string> = {
                 "Streetwear": "A high-fashion urban streetwear lookbook shot featuring three models in a gritty downtown alley during overcast daylight. The models wear the brand's latest collection, showcasing oversized hoodies and utility jackets with high-contrast brand accents and the brand logo prominently displayed. The aesthetic is raw and gritty. Colors follow the brand's palette of deep charcoal, neon orange, and slate grey. High-contrast editorial style, 35mm film grain, cinematic composition, 8K, photorealistic textures of fabric and concrete.",
                 "Editorial": "A cinematic, high-concept fashion editorial shot in a minimalist concrete studio at dusk. The composition is highly symbolic and atmospheric, utilizing dramatic chiaroscuro lighting. The subject features the brand's hallmark aesthetic through sophisticated architectural silhouettes. The color story is dominated by the brand's signature emerald and gold, creating a powerful visual identity. Cinematic wide-angle, extremely detailed textile textures, 8K resolution, editorial magazine cover quality, deep shadows and evocative highlights.",
@@ -1907,10 +1905,7 @@ export default function WorkspaceDashboard() {
                                 label="Ideas" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => {
-                                    setActiveSidebarTab("ideas");
-                                    setIsIdeasOpen(true);
-                                }} 
+                                onClick={() => setActiveSidebarTab("ideas")} 
                             />
                             <SidebarTab 
                                 id="curated" 
@@ -2578,6 +2573,189 @@ export default function WorkspaceDashboard() {
                                             </button>
                                         </div>
                                     )}
+                                </div>
+                                ) : activeSidebarTab === "ideas" ? (
+                                <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-12">
+                                        {/* Header */}
+                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                            <div className="space-y-1">
+                                                <h2 className="text-2xl font-playfair font-medium text-white">Creative Ideas</h2>
+                                                <p className="text-sm text-[#888] font-archivo">
+                                                    Get inspiration for your brand assets across different categories
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Content Groups */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-20">
+                                            {/* Social Media */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Hash className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Social Media</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "LinkedIn Post", icon: <LinkedinIcon /> },
+                                                        { name: "Instagram Story", icon: <InstagramIconSub /> },
+                                                        { name: "Twitter/X Post", icon: <XIconSub /> },
+                                                        { name: "YouTube Thumbnail", icon: <YoutubeIcon /> },
+                                                        { name: "Facebook Post", icon: <FacebookIcon /> },
+                                                        { name: "Pinterest Pin", icon: <PinterestIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Advertising */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Megaphone className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Advertising</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Display Ad", icon: <Monitor className="w-3 h-3" /> },
+                                                        { name: "Social Media Ad", icon: <Smartphone className="w-3 h-3" /> },
+                                                        { name: "Promo Banner", icon: <FolderIcon /> },
+                                                        { name: "Sale Event", icon: <TagIcon /> },
+                                                        { name: "Billboard Ad", icon: <Hash className="w-3 h-3" /> },
+                                                        { name: "Coupon / Voucher", icon: <TicketIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Announcement */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Bell className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Announcement</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Product Launch", icon: <Sparkles className="w-3 h-3" /> },
+                                                        { name: "Event Invite", icon: <CalendarIcon /> },
+                                                        { name: "Milestone", icon: <StarIcon /> },
+                                                        { name: "Hiring Poster", icon: <UserPlusIcon /> },
+                                                        { name: "Coming Soon", icon: <ClockIcon /> },
+                                                        { name: "Seasonal / Holiday", icon: <GiftIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Blog & Content */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <FileText className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Blog & Content</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Blog Hero Image", icon: <ImageIconSub /> },
+                                                        { name: "Newsletter Header", icon: <Mail className="w-3 h-3" /> },
+                                                        { name: "Case Study Cover", icon: <PenTool className="w-3 h-3" /> },
+                                                        { name: "Podcast Cover", icon: <MicIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Quote Card */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Quote className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Quote Card</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Customer Testimonial", icon: <QuoteIconSub /> },
+                                                        { name: "Thought Leadership", icon: <Star className="w-3 h-3" /> },
+                                                        { name: "Team Spotlight", icon: <UsersIcon /> },
+                                                        { name: "Inspirational Quote", icon: <SparkleIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Infographic */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <BarChart3 className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Infographic</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Data Visualization", icon: <ClockIcon /> },
+                                                        { name: "Process Explainer", icon: <CheckCircleIcon /> },
+                                                        { name: "Comparison Chart", icon: <ScaleIcon /> },
+                                                        { name: "Stats Highlight", icon: <TrendingUpIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Profile Banner */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Layout className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Profile Banner</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "LinkedIn Banner", icon: <LinkedinIcon /> },
+                                                        { name: "Twitter/X Header", icon: <XIconSub /> },
+                                                        { name: "YouTube Channel Art", icon: <YoutubeIcon /> },
+                                                        { name: "Facebook Cover", icon: <FacebookIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Product Shot */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Package className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Product Shot</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Hero Product Shot", icon: <Maximize className="w-3 h-3" /> },
+                                                        { name: "Lifestyle Shot", icon: <HeartIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Merchandise */}
+                                            <div className="space-y-6">
+                                                <div className="flex items-center gap-2 px-1">
+                                                    <Shirt className="w-4 h-4 text-[#fff]" />
+                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Merchandise</span>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[
+                                                        { name: "Streetwear Hoodie", icon: <ShirtIconSub /> },
+                                                        { name: "Minimalist Tee", icon: <ShirtIconSub /> },
+                                                        { name: "Tote Bag", icon: <BagIcon /> },
+                                                        { name: "Cap & Hat", icon: <CrownIcon /> }
+                                                    ].map((tag) => (
+                                                        <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 ) : activeSidebarTab === "curated" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
@@ -3321,213 +3499,6 @@ export default function WorkspaceDashboard() {
                 {!isNewWorkspace && !isExtracting && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
-                            {isIdeasOpen && (
-                                <div className={`mb-2 bg-none ${isMoreIdeasOpen ? 'max-h-[300px] overflow-y-auto scroll-hidden p-1' : 'max-h-[58px]'}`}>
-                                    {isMoreIdeasOpen ? (
-                                        <>
-                                            <div className="flex items-center justify-between mb-3 px-1">
-                                                <h3 className="font-archivo text-sm font-medium text-white">Browse Ideas</h3>
-                                                <button
-                                                    onClick={() => setIsMoreIdeasOpen(false)}
-                                                    className="p-1 hover:bg-[#1a1a1a] rounded-md text-[#888] hover:text-white transition-colors"
-                                                >
-                                                    <X className="w-4 h-4" />
-                                                </button>
-                                            </div>
-
-                                            <div className="space-y-6">
-                                                {/* Social Media */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Hash className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Social Media</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "LinkedIn Post", icon: <LinkedinIcon /> },
-                                                            { name: "Instagram Story", icon: <InstagramIconSub /> },
-                                                            { name: "Twitter/X Post", icon: <XIconSub /> },
-                                                            { name: "YouTube Thumbnail", icon: <YoutubeIcon /> },
-                                                            { name: "Facebook Post", icon: <FacebookIcon /> },
-                                                            { name: "Pinterest Pin", icon: <PinterestIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Advertising */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Megaphone className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Advertising</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Display Ad", icon: <Monitor className="w-3 h-3" /> },
-                                                            { name: "Social Media Ad", icon: <Smartphone className="w-3 h-3" /> },
-                                                            { name: "Promo Banner", icon: <FolderIcon /> },
-                                                            { name: "Sale Event", icon: <TagIcon /> },
-                                                            { name: "Billboard Ad", icon: <Hash className="w-3 h-3" /> },
-                                                            { name: "Coupon / Voucher", icon: <TicketIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Announcement */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Bell className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Announcement</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Product Launch", icon: <Sparkles className="w-3 h-3" /> },
-                                                            { name: "Event Invite", icon: <CalendarIcon /> },
-                                                            { name: "Milestone", icon: <StarIcon /> },
-                                                            { name: "Hiring Poster", icon: <UserPlusIcon /> },
-                                                            { name: "Coming Soon", icon: <ClockIcon /> },
-                                                            { name: "Seasonal / Holiday", icon: <GiftIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Blog & Content */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <FileText className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Blog & Content</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Blog Hero Image", icon: <ImageIconSub /> },
-                                                            { name: "Newsletter Header", icon: <Mail className="w-3 h-3" /> },
-                                                            { name: "Case Study Cover", icon: <PenTool className="w-3 h-3" /> },
-                                                            { name: "Podcast Cover", icon: <MicIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Quote Card */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Quote className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Quote Card</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Customer Testimonial", icon: <QuoteIconSub /> },
-                                                            { name: "Thought Leadership", icon: <Star className="w-3 h-3" /> },
-                                                            { name: "Team Spotlight", icon: <UsersIcon /> },
-                                                            { name: "Inspirational Quote", icon: <SparkleIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Infographic */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <BarChart3 className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Infographic</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Data Visualization", icon: <ClockIcon /> },
-                                                            { name: "Process Explainer", icon: <CheckCircleIcon /> },
-                                                            { name: "Comparison Chart", icon: <ScaleIcon /> },
-                                                            { name: "Stats Highlight", icon: <TrendingUpIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Profile Banner */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Layout className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Profile Banner</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "LinkedIn Banner", icon: <LinkedinIcon /> },
-                                                            { name: "Twitter/X Header", icon: <XIconSub /> },
-                                                            { name: "YouTube Channel Art", icon: <YoutubeIcon /> },
-                                                            { name: "Facebook Cover", icon: <FacebookIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Product Shot */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Package className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Product Shot</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Hero Product Shot", icon: <Maximize className="w-3 h-3" /> },
-                                                            { name: "Lifestyle Shot", icon: <HeartIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-
-                                                {/* Merchandise */}
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-3 px-1">
-                                                        <Shirt className="w-3.5 h-3.5 text-[#888]" />
-                                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-wider">Merchandise</span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {[
-                                                            { name: "Streetwear Hoodie", icon: <ShirtIconSub /> },
-                                                            { name: "Minimalist Tee", icon: <ShirtIconSub /> },
-                                                            { name: "Tote Bag", icon: <BagIcon /> },
-                                                            { name: "Cap & Hat", icon: <CrownIcon /> }
-                                                        ].map((tag) => (
-                                                            <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="flex items-center justify-between gap-2 overflow-hidden">
-                                            <div className="flex items-center gap-2 overflow-x-auto scroll-hidden pt-0 pb-1 flex-1 no-scrollbar">
-                                                {[
-                                                    { name: "LinkedIn Post", icon: <LinkedinIcon /> },
-                                                    { name: "Instagram Story", icon: <InstagramIconSub /> },
-                                                    { name: "Twitter/X Post", icon: <XIconSub /> },
-                                                    { name: "Social Media Ad", icon: <Smartphone className="w-3 h-3" /> },
-                                                    { name: "Sale Event", icon: <TagIcon /> },
-                                                ].map((tag) => (
-                                                    <IdeaTag key={tag.name} name={tag.name} icon={tag.icon} onClick={handleChoiceClick} activeIdea={activeIdea} isThinking={isThinking} />
-                                                ))}
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsMoreIdeasOpen(true)}
-                                                className="flex items-center gap-1.5 mb-1 px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-md text-xs font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all whitespace-nowrap"
-                                            >
-                                                <span>More</span>
-                                                <ChevronDown className="w-3 h-3" />
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 {editingVideo && (
                                     <div className="flex items-center justify-between px-1 pb-1">
@@ -3674,14 +3645,11 @@ export default function WorkspaceDashboard() {
                                         <div className="relative group" id="walkthrough-ideas">
                                             <button
                                                 type="button"
-                                                onClick={() => {
-                                                    setIsIdeasOpen(!isIdeasOpen);
-                                                    if (!isIdeasOpen) setIsMoreIdeasOpen(false);
-                                                }}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${isIdeasOpen ? 'bg-[#1a1a1a] text-white' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                onClick={() => setActiveSidebarTab(activeSidebarTab === "ideas" ? "images" : "ideas")}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ideas" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
                                                 aria-label="Ideas"
                                             >
-                                                <Lightbulb className="w-4 h-4" strokeWidth={2} fill={isIdeasOpen ? "currentColor" : "none"} />
+                                                <Lightbulb className="w-4 h-4" strokeWidth={2} fill={activeSidebarTab === "ideas" ? "currentColor" : "none"} />
                                             </button>
                                             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
                                                 Ideas
