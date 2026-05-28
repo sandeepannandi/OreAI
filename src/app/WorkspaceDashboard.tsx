@@ -2199,7 +2199,18 @@ export default function WorkspaceDashboard() {
                                                 <div className="flex flex-col md:flex-row gap-8 items-start">
                                                     <div className="w-full md:w-[200px] rounded-lg flex items-center justify-center p-2 border border-white/5 group relative overflow-hidden">
                                                         {brandData.logo_url ? (
-                                                            <img src={brandData.logo_url} alt="Logo" className="max-w-full max-h-full object-contain relative z-10" />
+                                                            <>
+                                                                <img src={brandData.logo_url} alt="Logo" className="max-w-full max-h-full object-contain relative z-10" />
+                                                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 backdrop-blur-xl">
+                                                                    <button 
+                                                                        onClick={() => setIsLogoModalOpen(true)}
+                                                                        className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 rounded-md text-sm text-black backdrop-blur-md transition-all duration-300 font-medium"
+                                                                    >
+                                                                        <Maximize className="w-4 h-4" />
+                                                                        View
+                                                                    </button>
+                                                                </div>
+                                                            </>
                                                         ) : (
                                                             <div className="text-[#333] font-archivo text-xs uppercase tracking-widest relative z-10">Asset Missing</div>
                                                         )}
@@ -2207,13 +2218,13 @@ export default function WorkspaceDashboard() {
                                                     <div className="flex-1 space-y-6">
                                                         <div className="space-y-2">
                                                             <a 
-                                                                href={brandData.site_url?.startsWith('https') ? brandData.site_url : `https://${brandData.site_url}`} 
+                                                                href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`} 
                                                                 target="_blank" 
                                                                 rel="noopener noreferrer"
                                                                 className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-white hover:text-[#C68E17] transition-all tracking-tight"
                                                             >
-                                                                {brandData.site_url}
-                                                                <ArrowUpRight className="w-4 h-4 text-[#444] group-hover transition-all" />
+                                                                {brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                                                                <ArrowUpRight className="w-4 h-4 text-[#444] group-hover/link:text-[#C68E17] transition-all transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
                                                             </a>
                                                             <p className="text-sm font-medium text-[#aaa] max-w-lg font-archivo">
                                                                 {brandData.summary || "No description available."}
@@ -3365,7 +3376,7 @@ export default function WorkspaceDashboard() {
                                         className="max-w-full max-h-full object-contain transition-transform duration-500"
                                     />
                                 )
-                            ) : null}
+                                ) : null}
                         </div>
                     </div>
                 </div>
