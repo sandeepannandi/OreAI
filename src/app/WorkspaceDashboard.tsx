@@ -26,7 +26,14 @@ import {
     ChevronRight,
     Kanban,
     Wand2,
-    Copy, MessageSquareQuote
+    Copy, MessageSquareQuote,
+    Home, PanelLeft, ArrowLeft,
+    Image as LucideImage,
+    MessageSquare, HelpCircle, Code,
+    Zap, Palette, ChevronsUpDown,
+    ListStart,
+    Upload,
+    SwatchBook
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -182,6 +189,8 @@ export default function WorkspaceDashboard() {
     const billingModalId = useId();
     const [fullSubscription, setFullSubscription] = useState<{ plan_id: string; status: string; current_period_end?: string } | null>(null);
     const [isSwitching, setIsSwitching] = useState(false);
+    const [activeSidebarTab, setActiveSidebarTab] = useState("overview");
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [loadingWorkspaces, setLoadingWorkspaces] = useState(true);
     
     // Derived state for empty team view
@@ -1595,228 +1604,210 @@ export default function WorkspaceDashboard() {
     };
 
     return (
-        <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden">
-            {/* Left Chat Section */}
+        <div className="flex h-screen bg-[#050505] text-white overflow-hidden">
+            {/* Left Sidebar Section */}
             {!isExtracting && (
-                <div className="w-full md:w-[320px] flex flex-col border-r border-[#aeaeae]/20 bg-[#000]">
+                <div 
+                    className={`flex flex-col bg-[#050505] h-full transition-all duration-300 ease-in-out ${
+                        isSidebarOpen ? "w-[240px]" : "w-[66px]"
+                    }`}
+                >
                     {/* Header */}
-                    <div className="flex items-center justify-between pl-4 pr-4 pt-4 pb-3">
-                        <Link href={activeTeamId ? `/team/${activeTeamId}` : `/brand`} className="flex items-center">
-                            <Image
-                                src="/icon.webp"
-                                alt="Ore logo"
-                                width={26}
-                                height={26}
-                                className=""
+                    <div className={`flex items-center gap-2 px-4 py-3 ${!isSidebarOpen && "justify-center"}`}>
+                        {isSidebarOpen ? (
+                            <>
+                                <button 
+                                    onClick={handleBackToPersonal}
+                                    className="p-1 hover:bg-white/5 rounded-md transition-all"
+                                >
+                                    <Image
+                                        src="/icon.webp"
+                                        alt="Ore logo"
+                                        width={28}
+                                        height={28}
+                                    />
+                                </button>
+                                <span className="text-[#555] text-md">/</span>
+                                <div className="flex-1 flex items-center gap-2 group justify-center cursor-pointer overflow-hidden hover:bg-white/5 rounded-md px-1 py-1 transition-all duration-200" onClick={() => setIsWorkspaceSelectorOpen(!isWorkspaceSelectorOpen)}>
+                                    <span className="text-sm font-medium text-white/90 truncate font-archivo">
+                                        {activeTeamId === null ? "Personal" : `Team ${userTeams.find(t => t.id === activeTeamId)?.name || ""}`}
+                                    </span>
+                                    <ChevronsUpDown className={`w-3.5 h-3.5 text-[#555] group-hover:text-[#888] transition-all duration-200 ${isWorkspaceSelectorOpen ? "rotate-180" : ""}`} />
+                                </div>
+                                <button 
+                                    onClick={() => setIsSidebarOpen(false)}
+                                    className="p-2.5 hover:bg-white/5 rounded-md transition-colors duration-300 text-[#888] hover:text-white"
+                                >
+                                    <PanelLeft className="w-4 h-4" />
+                                </button>
+                            </>
+                        ) : (
+                            <button 
+                                onClick={handleBackToPersonal}
+                                className="transition-transform"
+                            >
+                                <Image
+                                    src="/icon.webp"
+                                    alt="Ore logo"
+                                    width={28}
+                                    height={28}
+                                />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Nav Items */}
+                    <div className={`flex-1 ${isSidebarOpen ? "overflow-y-auto" : "overflow-y-visible"} ${isSidebarOpen ? "px-2" : "px-0"} py-2 space-y-6 scroll-hidden`}>
+                        {/* Main Group */}
+                        <div className="space-y-1">
+                            <SidebarTab 
+                                id="overview" 
+                                icon={<ListStart className="w-[16px] h-[16px]" />} 
+                                label="Get Started" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("overview")} 
                             />
-                        </Link>
-                        <div className="flex items-center">
-                            <span className={`px-2 py-1 rounded w-fit text-[9px] font-bold uppercase tracking-wider bg-[#c68e17]/20 text-[#c68e17] border border-[#c68e17]/30`}>
-                                {activeTeamId === null ? "Personal" : `Team ${userTeams.find(t => t.id === activeTeamId)?.name || ""}`}
-                            </span>
+                            <SidebarTab 
+                                id="images" 
+                                icon={<LucideImage className="w-[16px] h-[16px]" />} 
+                                label="Images" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("images")} 
+                            />
+                            <SidebarTab 
+                                id="videos" 
+                                icon={<Video className="w-[16px] h-[16px]" />} 
+                                label="Videos" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("videos")} 
+                            />
+                            <SidebarTab 
+                                id="brand-chat" 
+                                icon={<MessageCircle className="w-[16px] h-[16px]" />} 
+                                label="Brand Chat" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("brand-chat")} 
+                            />
+                            <SidebarTab 
+                                id="ideas" 
+                                icon={<Lightbulb className="w-[16px] h-[16px]" />} 
+                                label="Ideas" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => {
+                                    setActiveSidebarTab("ideas");
+                                    setIsIdeasOpen(true);
+                                }} 
+                            />
+                            <SidebarTab 
+                                id="curated" 
+                                icon={<Star className="w-[16px] h-[16px]" />} 
+                                label="Curated Aesthetics" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("curated")} 
+                            />
+                             <SidebarTab 
+                                id="ad-library" 
+                                icon={<LayoutTemplate className="w-[16px] h-[16px]" />} 
+                                label="Ad Library" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => {
+                                    setActiveSidebarTab("ad-library");
+                                    setIsAdLibraryOpen(true);
+                                }} 
+                            />
+                            <SidebarTab 
+                                id="skills" 
+                                icon={<Wand2 className="w-[16px] h-[16px]" />} 
+                                label="Skills" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("skills")} 
+                            />
+                        </div>
+
+                        <div className="h-[1px] bg-white/5 mx-2" />
+
+                        {/* Assets Group */}
+                        <div className="space-y-1">
+                            <SidebarTab 
+                                id="uploads" 
+                                icon={<Upload className="w-[16px] h-[16px]" />} 
+                                label="Uploads" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => {
+                                    setActiveSidebarTab("uploads");
+                                    setIsLibraryOpen(true);
+                                }} 
+                            />
+                            <SidebarTab 
+                                id="brand" 
+                                icon={<SwatchBook className="w-[16px] h-[16px]" />} 
+                                label="Brand" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => setActiveSidebarTab("brand")} 
+                            />
                         </div>
                     </div>
 
-                    <div className="flex-1 flex flex-col overflow-y-auto scroll-hidden px-5 py-8">
-                        {brandData ? (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom duration-500">
-                                {/* URL */}
-                                <div className="space-y-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <a
-                                            href={brandData.site_url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="font-archivo text-lg font-medium text-white hover:text-[#C68E17] transition-colors truncate flex items-center gap-1 group/url flex-1"
-                                        >
-                                            <span>{brandData.site_url?.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-                                            <ArrowUpRight className="w-4 h-4 opacity-0 translate-y-1 translate-x-0 group-hover/url:opacity-100 group-hover/url:translate-y-0 group-hover/url:translate-x-0 transition-all duration-300" />
-                                        </a>
-                                        <div className="relative group/library" ref={libraryRef} id="walkthrough-library">
-                                            <button
-                                                onClick={() => setIsLibraryOpen(!isLibraryOpen)}
-                                                className={`p-1.5 rounded-md transition-colors ${isLibraryOpen ? 'bg-[#1a1a1a] text-white' : 'hover:bg-[#1a1a1a] hover:text-white'
-                                                    }`}
-                                            >
-                                                <Folders className={`w-4 h-4 transition-colors ${isLibraryOpen ? 'text-white' : 'text-[#888]'}`} />
-                                            </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-[4px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover/library:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
-                                                Library
-                                            </div>
-
-                                            {/* Library Floating Box */}
-                                            <Library 
-                                                isOpen={isLibraryOpen} 
-                                                onClose={() => setIsLibraryOpen(false)} 
-                                                images={Array.from(new Set(videos.flatMap(v => v.assets || [])))}
-                                                selectedImages={selectedImages}
-                                                onSelect={handleSelectImage}
-                                            />
-                                        </div>
-                                    </div>
+                    {/* Footer Nav */}
+                    <div className={`px-2 py-3 border-t border-[#aeaeae]/10 space-y-1 ${!isSidebarOpen && "flex flex-col items-center"}`}>
+                        <SidebarTab 
+                            id="feedback" 
+                            icon={<MessageSquareQuote className="w-[16px] h-[16px]" />} 
+                            label="Feedback" 
+                            isExpanded={isSidebarOpen} 
+                            activeTab={activeSidebarTab} 
+                            onClick={() => {
+                                setActiveSidebarTab("feedback");
+                                setIsFeedbackOpen(true);
+                            }} 
+                        />
+                        <div className="relative group/tooltip">
+                            <button
+                                onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
+                                className={`flex items-center transition-all duration-200 group text-[#888] hover:bg-white/5 hover:text-white ${
+                                    isSidebarOpen ? "w-full px-3 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
+                                }`}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <DiscordIcon className="w-[16px] h-[16px] text-[#888] group-hover:text-white" />
+                                    {isSidebarOpen && <span className="text-[14px] font-medium font-archivo">Discord</span>}
                                 </div>
-
-                                {/* Description */}
-                                <div className="space-y-2">
-                                    <p className="font-archivo text-sm text-[#ccc] leading-relaxed line-clamp-6">
-                                        {brandData.description}
-                                    </p>
-                                    {brandData.description?.length > 300 && (
-                                        <button className="text-[#C68E17] text-xs font-medim hover:underline">
-                                            read more
-                                        </button>
-                                    )}
+                                {isSidebarOpen && <ArrowUpRight className="w-3.5 h-3.5 text-[#444] group-hover:text-white transition-colors" />}
+                            </button>
+                            {!isSidebarOpen && (
+                                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0a0a0a] border border-white/10 text-white text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo">
+                                    Discord
                                 </div>
-
-                                {/* Tagline */}
-                                <div className="space-y-3 group/edit">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Tagline</span>
-                                    </div>
-                                    <p className="font-archivo text-sm text-white font-medium leading-relaxed">
-                                        "{brandData.tagline || "No tagline available"}"
-                                    </p>
-                                </div>
-
-                                {/* Logo */}
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Logo</span>
-                                    <div className="aspect-[3/2] bg-[#111] rounded-xl flex items-center justify-center p-4 border border-[#222] shadow-inner overflow-hidden relative group/logo">
-                                        {brandData.logo ? (
-                                            brandData.logo.startsWith('<svg') ? (
-                                                <div
-                                                    className="w-full h-full flex items-center justify-center child-svg-contain transition-all duration-200 group-hover/logo:blur-sm"
-                                                    dangerouslySetInnerHTML={{ __html: brandData.logo }}
-                                                />
-                                            ) : (
-                                                <img
-                                                    src={brandData.logo}
-                                                    alt="Brand Logo"
-                                                    className="max-w-full max-h-full object-contain transition-all duration-200 group-hover/logo:blur-sm"
-                                                />
-                                            )
-                                        ) : (
-                                            <Globe className="w-12 h-12 text-[#222]" />
-                                        )}
-
-                                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/logo:opacity-100 transition-all duration-300">
-                                            <div className="flex bg-white rounded-lg shadow-xl overflow-hidden pointer-events-auto">
-                                                <button
-                                                    onClick={() => setIsLogoModalOpen(true)}
-                                                    className="flex items-center gap-2 px-4 py-2 text-black hover:bg-gray-100 transition-colors"
-                                                >
-                                                    <Maximize className="w-3.5 h-3.5" />
-                                                    <span className="text-sm font-semibold">View</span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Colors */}
-                                <div className="space-y-4 group/edit">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Colors</span>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {brandData.colors?.slice(0, 5).map((color: string, i: number) => (
-                                            <div key={i} className="flex flex-col items-center gap-1">
-                                                <div
-                                                    className="w-10 h-10 rounded-lg border border-[#333] shadow-sm"
-                                                    style={{ backgroundColor: color }}
-                                                    title={color}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Fonts */}
-                                <div className="space-y-4 group/edit">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Fonts</span>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {brandData.fonts?.slice(0, 2).map((font: string, i: number) => (
-                                            <div
-                                                key={i}
-                                                className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
-                                            >
-                                                {font}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Tone */}
-                                <div className="space-y-4 group/edit">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Tone</span>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {brandData.tone?.map((tag: string, i: number) => (
-                                            <div
-                                                key={i}
-                                                className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
-                                            >
-                                                {tag}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Aesthetic */}
-                                <div className="space-y-4 group/edit">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em]">Aesthetic</span>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {brandData.aesthetic?.map((tag: string, i: number) => (
-                                            <div
-                                                key={i}
-                                                className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-lg text-[11px] font-archivo text-[#ccc] hover:border-[#444] hover:text-white transition-all cursor-default"
-                                            >
-                                                {tag}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="flex-1 flex-col items-center justify-center p-8 text-center bg-[#050505]/50 flex">
-                                {isTeamEmpty ? (
-                                    <>
-                                        <UsersRound className="w-8 h-8 text-[#222] mb-3" />
-                                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#333]">No Brands Yet</p>
-                                    </>
-                                ) : (
-                                    <>
-                                        <div className="mb-2 opacity-30">
-                                            <Image
-                                                src="/icon.webp"
-                                                alt="Ore logo"
-                                                width={26}
-                                                height={26}
-                                                className="mx-auto grayscale"
-                                            />
-                                        </div>
-                                        <p className="font-archivo text-xs text-[#999]">
-                                            Loading brand assets
-                                        </p>
-                                    </>
-                                )}
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
 
             {/* Right Main Section */}
-            <div className="flex-1 flex flex-col bg-[#000] relative">
-                {/* Top Bar */}
+            <div className={`flex-1 flex flex-col bg-[#050505] relative transition-all duration-300 ${!isSidebarOpen ? "pl-2" : ""}`}>
+                {/* Header/Top Bar */}
                 {!isExtracting && !isTeamEmpty && (
-                    <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-2 pb-2">
+                    <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#050505]">
                         <div className="flex items-center gap-4" id="workspace-selector">
+                            {!isSidebarOpen && (
+                                <button 
+                                    onClick={() => setIsSidebarOpen(true)}
+                                    className="p-2.5 hover:bg-white/5 rounded-md transition-colors text-[#888] hover:text-white"
+                                >
+                                    <PanelLeft className="w-4 h-4" />
+                                </button>
+                            )}
                             {/* Workspace Selector */}
                             {workspaces.length > 0 && (
                                 <div className="relative" ref={workspaceRef}>
@@ -2190,8 +2181,8 @@ export default function WorkspaceDashboard() {
 
                 {/* Main Preview Area */}
                 {!isExtracting ? (
-                    <div className="flex-1 relative overflow-hidden h-full">
-                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-8 pb-48">
+                    <div className="flex-1 relative overflow-hidden h-full bg-[#050505]">
+                        <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4 md:p-6 pb-48 bg-[#0f0f0f] rounded-tl-[24px]">
                             {isVideoMode ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
@@ -3778,6 +3769,41 @@ function PinterestIcon({ className = "w-3 h-3" }: { className?: string }) {
         <svg fill="currentColor" viewBox="0 0 24 24" className={className}>
             <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.966 1.406-5.966s-.359-.72-.359-1.781c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.261 7.929-7.261 4.162 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146 1.124.347 2.317.535 3.554.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z" />
         </svg>
+    );
+}
+
+function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
+    id: string;
+    icon: React.ReactNode;
+    label: string;
+    isExpanded: boolean;
+    activeTab: string;
+    onClick: () => void;
+}) {
+    const isActive = activeTab === id;
+    return (
+        <div className="relative group/tooltip">
+            <button
+                onClick={onClick}
+                className={`flex items-center transition-all duration-300 group transition-all duration-200 ${
+                    isExpanded ? "w-full px-5 py-[8px] rounded-md gap-3" : "w-9 h-9 rounded-md justify-center mx-auto"
+                } ${
+                    isActive 
+                    ? "bg-white/10 text-white" 
+                    : "text-[#888] hover:bg-white/5 hover:text-white"
+                }`}
+            >
+                <div className={`${isActive ? "text-white" : "text-[#888] group-hover:text-white"} transition-transform duration-300`}>
+                    {icon}
+                </div>
+                {isExpanded && <span className="text-[14px] font-medium font-archivo truncate">{label}</span>}
+            </button>
+            {!isExpanded && (
+                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0a0a0a] border border-white/10 text-white text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo">
+                    {label}
+                </div>
+            )}
+        </div>
     );
 }
 
