@@ -2224,7 +2224,7 @@ export default function WorkspaceDashboard() {
                                                                 className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-white hover:text-[#C68E17] transition-all tracking-tight"
                                                             >
                                                                 {brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                                                                <ArrowUpRight className="w-4 h-4 text-[#444] group-hover/link:text-[#C68E17] transition-all transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                                                                <ArrowUpRight className="w-4 h-4 text-[#444] opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#888] transition-all transform translate-y-1 -translate-x-1 group-hover/link:translate-y-0 group-hover/link:translate-x-0" />
                                                             </a>
                                                             <p className="text-sm font-medium text-[#aaa] max-w-lg font-archivo">
                                                                 {brandData.summary || "No description available."}
