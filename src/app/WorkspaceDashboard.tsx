@@ -3164,7 +3164,7 @@ export default function WorkspaceDashboard() {
                                                             <div 
                                                                 key={`all-${index}`}
                                                                 onClick={() => {
-                                                                    setInput(getAdLibraryPrompt(adLibraryData.categoriesData[img.category].label, img.category, brandData?.name));
+                                                                    setInput(getAdLibraryPrompt(adLibraryData.categoriesData[img.category].label, img.category));
                                                                     setSelectedImages([`/uploads/${img.category}/${img.name}`]);
                                                                     setIsVideoMode(false);
                                                                     setActiveSidebarTab("images");
@@ -3189,7 +3189,7 @@ export default function WorkspaceDashboard() {
                                                                 <div 
                                                                     key={`${key}-${index}`}
                                                                     onClick={() => {
-                                                                        setInput(getAdLibraryPrompt(catInfo.label, key, brandData?.name));
+                                                                        setInput(getAdLibraryPrompt(catInfo.label, key));
                                                                         setSelectedImages([`/uploads/${key}/${imgName}`]);
                                                                         setIsVideoMode(false);
                                                                         setActiveSidebarTab("images");
