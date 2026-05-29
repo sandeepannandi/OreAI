@@ -2394,45 +2394,26 @@ export default function WorkspaceDashboard() {
 
                                         {/* Create Content Card */}
                                         <div 
-                                            className="bg-white rounded-xl p-8 flex flex-col items-center text-center justify-between group"
+                                            className="bg-white rounded-xl p-8 flex flex-col items-start text-left justify-center group"
                                         >
-                                            <div className="flex gap-2 mb-6">
-                                                <img src="/uploads/f1.webp" className="w-12 h-16 rounded-lg object-cover border border-black/5 shadow-md flex-shrink-0" />
-                                                <img src="/uploads/f2.webp" className="w-12 h-16 rounded-lg object-cover border border-black/5 shadow-md flex-shrink-0" />
-                                                <img src="/uploads/f3.webp" className="w-12 h-16 rounded-lg object-cover border border-black/5 shadow-md flex-shrink-0" />
-                                                <img src="/uploads/f4.webp" className="w-12 h-16 rounded-lg object-cover border border-black/5 shadow-md flex-shrink-0" />
-                                            </div>
-                                            <div className="space-y-4">
-                                                <h3 className="text-xl font-playfair font-medium text-black">Create images, videos and animations</h3>
-                                                
-                                            </div>
-                                        </div>
-
-                                        {/* Ideas Card */}
-                                        <div 
-                                            onClick={() => setActiveSidebarTab("ideas")}
-                                            className="bg-white border border-black/10 rounded-xl p-4 space-y-6 group"
-                                        >
-                                            <div className="grid grid-cols-2 gap-2">
-                                                {[
-                                                    { icon: <Hash className="w-6 h-6 text-black/40" />, label: "Social Media" },
-                                                    { icon: <Megaphone className="w-6 h-6 text-black/40" />, label: "Advertising" },
-                                                    { icon: <Package className="w-6 h-6 text-black/40" />, label: "Product Shot" },
-                                                    { icon: <FileText className="w-6 h-6 text-black/40" />, label: "Blog & Content" }
-                                                ].map((item, i) => (
-                                                    <div key={i} className="bg-[#fafafa] border border-black/5 p-3.5 rounded-lg flex flex-col gap-2.5">
-                                                        <div className="text-black/30 group-hover:text-[#C68E17] transition-colors">{item.icon}</div>
-                                                        <div className="text-xs font-archivo font-medium text-black/70">{item.label}</div>
+                                            <div className="w-full">
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xl font-archivo font-medium text-black">Create images</span>
+                                                        <img src="/uploads/Image.svg" className="w-6 h-6" />
                                                     </div>
-                                                ))}
-                                            </div>
-                                            <div className="space-y-1.5">
-                                                <div className="flex items-center gap-1.5 text-black/40 text-xs font-archivo">
-                                                    <Lightbulb className="w-3 h-3" /> Ideas
-                                                </div>
-                                                <h3 className="text-xl font-playfair font-medium text-black">30+ creative concepts</h3>
-                                                <div className="flex items-center gap-1.5 mt-4 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
-                                                    Explore <ArrowRight className="w-3.5 h-3.5" />
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xl font-archivo font-medium text-black">videos</span>
+                                                        <img src="/uploads/Video.svg" className="w-6 h-6" />
+                                                        <span className="text-xl font-archivo font-medium text-black">&</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xl font-archivo font-medium text-black">animation</span>
+                                                        <img src="/uploads/animation.svg" className="w-6 h-6" />
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xl font-archivo font-medium text-black">in seconds.</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -2440,10 +2421,10 @@ export default function WorkspaceDashboard() {
                                         {/* Brand Card */}
                                         <div 
                                             onClick={() => setActiveSidebarTab("brand")}
-                                            className="bg-white border border-black/10 rounded-xl p-8 flex flex-col group cursor-pointer"
+                                            className="bg-white border border-black/10 rounded-xl p-4 flex flex-col group"
                                         >
-                                            <div className="flex-1 flex items-center justify-center py-4">
-                                                <div className="w-full max-w-[200px] h-[80px] bg-[#fafafa] rounded-xl flex items-center justify-center p-4 border border-black/5">
+                                            <div className="flex-1 flex items-center justify-start pb-4">
+                                                <div className="w-full h-[120px] bg-[#f9f9f9] rounded-lg flex items-center justify-center p-2 border border-black/5">
                                                     {brandData?.logo_url ? (
                                                         <img src={brandData.logo_url} className="max-w-full max-h-full object-contain" alt="Logo" />
                                                     ) : (
@@ -2457,32 +2438,53 @@ export default function WorkspaceDashboard() {
                                                         <div className="flex items-center gap-1.5 text-black/40 text-xs font-archivo">
                                                             <SwatchBook className="w-3 h-3" /> Brand
                                                         </div>
-                                                        <h3 className="text-lg font-playfair font-medium text-black">{brandData?.name || "Your Brand"}</h3>
+                                                        <h3 className="text-xl font-playfair font-medium text-black">{brandData?.site_url || "Your Brand"}</h3>
                                                     </div>
                                                     <div className="flex gap-1">
                                                         {brandData?.colors?.slice(0, 3).map((c: string, idx: number) => (
-                                                            <div key={idx} className="w-5 h-5 rounded-md border border-black/5" style={{ backgroundColor: c }} />
+                                                            <div key={idx} className="w-6 h-6 rounded-sm border border-black/5" style={{ backgroundColor: c }} />
                                                         ))}
                                                         {brandData?.colors && brandData.colors.length > 3 && (
-                                                            <div className="w-5 h-5 rounded-md bg-black/5 flex items-center justify-center text-[8px] font-bold text-black/40 border border-black/5">
+                                                            <div className="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-[10px] font-bold text-black/40 border border-black/5">
                                                                 +{brandData.colors.length - 3}
                                                             </div>
                                                         )}
                                                     </div>
                                                 </div>
-                                                <div className="flex flex-wrap gap-1">
-                                                    {(brandData?.tone || []).slice(0, 2).map((t: string, i: number) => (
-                                                        <span key={i} className="px-2 py-0.5 bg-black/5 rounded text-[9px] font-archivo text-black/50 capitalize">{t}</span>
-                                                    ))}
-                                                    {(brandData?.aesthetic || []).slice(0, 1).map((a: string, i: number) => (
-                                                        <span key={i} className="px-2 py-0.5 bg-black/5 rounded text-[9px] font-archivo text-black/50 capitalize">{a}</span>
-                                                    ))}
-                                                    {((brandData?.tone?.length || 0) + (brandData?.aesthetic?.length || 0)) > 3 && (
-                                                        <span className="px-2 py-0.5 bg-black/5 rounded text-[9px] font-archivo text-black/40">+{(brandData?.tone?.length || 0) + (brandData?.aesthetic?.length || 0) - 3}</span>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors">
+                                                <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
                                                     See details <ArrowRight className="w-3.5 h-3.5" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Ideas Card - Original Design, Beside Brand */}
+                                        <div 
+                                            onClick={() => setActiveSidebarTab("ideas")}
+                                            className="md:col-span-2 bg-white border border-black/10 rounded-xl p-4 space-y-10 group"
+                                        >
+                                            <div className="flex flex-col gap-6">
+                                                <div className="grid grid-cols-2 gap-2 shrink-0">
+                                                    {[
+                                                        { icon: <Hash className="w-5 h-5" />, label: "Social Media" },
+                                                        { icon: <Megaphone className="w-5 h-5" />, label: "Advertising" },
+                                                        { icon: <Package className="w-5 h-5" />, label: "Product Shot" },
+                                                        { icon: <FileText className="w-5 h-5" />, label: "Blog & Content" }
+                                                    ].map((item, i) => (
+                                                        <div key={i} className="bg-[#fafafa] border border-black/5 p-3 rounded-lg flex flex-col gap-2">
+                                                            <div className="text-black/50 transition-colors">{item.icon}</div>
+                                                            <div className="text-xs font-archivo font-medium text-black/60 capitalize">{item.label}</div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-1 text-black/30 text-xs font-archivo">
+                                                        <Lightbulb className="w-3 h-3" />
+                                                        Ideas
+                                                    </div>
+                                                    <h3 className="text-xl font-playfair font-medium text-black">30+ creative concepts to explore</h3>
+                                                    <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
+                                                        Start generating <ArrowRight className="w-3.5 h-3.5" />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
