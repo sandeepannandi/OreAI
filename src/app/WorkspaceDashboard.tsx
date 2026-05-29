@@ -2312,13 +2312,7 @@ export default function WorkspaceDashboard() {
                                                 <CreditCard className="w-4 h-4 text-black/50" /> Manage Subscription
                                             </button>
                                             )}
-                                            <button
-                                                type="button"
-                                                onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
-                                            >
-                                                <DiscordIcon className="w-4 h-4 text-black/50" /> Contact on Discord
-                                            </button>
+                                            
                                             
                                             <button
                                                 type="button"
@@ -2437,21 +2431,21 @@ export default function WorkspaceDashboard() {
                                                     <div className="flex items-center gap-1.5 text-black/40 text-xs font-archivo">
                                                         <SwatchBook className="w-3 h-3" /> Brand
                                                     </div>
-                                                    <h3 className="text-xl font-playfair font-medium text-black">
+                                                    <h3 className="text-2xl font-playfair font-medium text-black">
                                                         {(brandData?.site_url || "Your Brand").replace(/^https?:\/\//, "").replace(/\/$/, "")}
                                                     </h3>
                                                 </div>
                                                 <div className="flex gap-1">
                                                     {brandData?.colors?.slice(0, 3).map((c: string, idx: number) => (
-                                                        <div key={idx} className="w-6 h-6 rounded-sm border border-black/5" style={{ backgroundColor: c }} />
+                                                        <div key={idx} className="w-8 h-8 rounded-sm border border-black/5" style={{ backgroundColor: c }} />
                                                     ))}
                                                     {brandData?.colors && brandData.colors.length > 3 && (
-                                                        <div className="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-[10px] font-bold text-black/40 border border-black/5">
+                                                        <div className="w-8 h-8 rounded-sm bg-black/5 flex items-center justify-center text-[10px] font-bold text-black/40 border border-black/5">
                                                             +{brandData.colors.length - 3}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
+                                                <div className="flex  mt-4 items-center gap-1.5 text-black/50 font-archivo text-sm group-hover:text-[#C68E17] transition-colors cursor-pointer">
                                                     See details <ArrowRight className="w-3.5 h-3.5" />
                                                 </div>
                                             </div>
@@ -2481,8 +2475,8 @@ export default function WorkspaceDashboard() {
                                                         <Lightbulb className="w-3 h-3" />
                                                         Ideas
                                                     </div>
-                                                    <h3 className="text-xl font-playfair font-medium text-black">30+ creative concepts to explore</h3>
-                                                    <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
+                                                    <h3 className="text-2xl font-playfair font-medium text-black mb-4">30+ creative concepts to explore</h3>
+                                                    <div className="flex items-center gap-1.5 text-black/50 font-archivo text-sm group-hover:text-[#C68E17] transition-colors cursor-pointer">
                                                         Start generating <ArrowRight className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
@@ -3501,7 +3495,7 @@ export default function WorkspaceDashboard() {
                 ) : null}
 
                 {/* Floating Input Area */}
-                {!isNewWorkspace && !isExtracting && (
+                {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library'].includes(activeSidebarTab) && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
                             <form onSubmit={handleSubmit} className="space-y-2">

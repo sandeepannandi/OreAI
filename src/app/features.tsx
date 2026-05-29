@@ -67,30 +67,20 @@ interface CardProps {
 }
 
 // Sub-Component to handle mathematical scaling shifts
-const IndividualCard = ({ title, description, category, image, index, totalCards, progress }: CardProps) => {
-    // Mathematical transform for the stacking scaling effect
-    const startRange = index / totalCards;
-    const targetScale = 1 - ((totalCards - index) * 0.04); 
-
-    const scale = useTransform(progress, [startRange, 1], [1, targetScale]);
-    
-    // Creates a clean structural stacking step gap for the headers at the top edge
-    const topOffset = 80 + (index * 24);
-
+const IndividualCard = ({ title, description, category, image, index }: CardProps) => {
     return (
         /* Every card needs a tracking wrapper with bottom margin. 
-           This margin creates the invisible scroll track that holds the card pinned 
-           before the next card catches up from below. */
+           This margin creates the scroll space where the card stays pinned. */
         <div
             style={{ 
                 position: "sticky", 
-                top: `${topOffset}px` 
+                top: "130px", // Standardized top to avoid staggered gaps
+                zIndex: index + 10
             }}
-            className="w-full mb-[20vh] last:mb-0 z-10"
+            className="w-full mb-[40vh] last:mb-[10vh]"
         >
-            <motion.div
-                style={{ scale }}
-                className="w-full h-[440px] items-start md:h-[320px] bg-[#f6f6f5] border border-black/5 rounded-2xl p-6 md:p-0 flex flex-col md:flex-row items-center justify-between gap-10 text-black relative shadow-[0_-20px_50px_-15px_rgba(0,0,0,0)] origin-top overflow-hidden"
+            <div
+                className="w-full h-[440px] items-start md:h-[320px] bg-[#f6f6f5] border border-black/5 rounded-2xl p-6 md:p-0 flex flex-col md:flex-row items-center justify-between gap-10 text-black relative origin-top overflow-hidden"
             >
                 {/* Left Side: Typography */}
                 <div className="w-full md:w-1/2 flex flex-col items-start relative z-10 md:pt-8 md:pl-8">
@@ -117,7 +107,7 @@ const IndividualCard = ({ title, description, category, image, index, totalCards
                         priority={index < 2}
                     />
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

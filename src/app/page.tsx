@@ -114,6 +114,36 @@ export function BlurShimmerText({
 
 const words = ["Product Shots", "Instagram Stories", "Social Images", "Meta Ads", "Ads", "Posts", "Brand Videos", "Merchandise"];
 
+const heroImages = [
+  "/uploads/hero1.webp",
+  "/uploads/hero2.webp",
+  "/uploads/hero3.webp",
+  "/uploads/hero4.webp",
+  "/uploads/hero5.webp",
+  "/uploads/hero6.webp",
+];
+
+function HeroImageSlider() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % heroImages.length);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="mt-10 w-full max-w-6xl aspect-[16/9] overflow-hidden rounded-2xl">
+      <img
+        src={heroImages[currentIndex]}
+        className="w-full h-full object-cover"
+        alt={`Hero showcase ${currentIndex + 1}`}
+      />
+    </div>
+  );
+}
+
 export default function Home() {
   const searchParams = useSearchParams();
   const initialSignInOpen = searchParams.get("signin") === "1";
@@ -201,8 +231,8 @@ export default function Home() {
         onSignInClick={() => setIsModalOpen(true)}
       />
 
-      <div className="relative min-h-screen overflow-x-clip text-[#000] pt-[76px]">
-        <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
+      <div className="relative min-h-screen overflow-x-clip text-[#000] pt-[110px]">
+        <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-20 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
               <h1 className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight md:leading-none text-[#000] flex flex-col md:flex-row items-center justify-center md:gap-x-4">
@@ -264,10 +294,11 @@ export default function Home() {
               </div>
               
             </div>
-            <div className="mt-16 flex items-center justify-center gap-3">
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 w-full">
                 <p className="font-archivo text-sm font-normal text-black/70">
                   Ore is the Brand OS for your Business
                 </p>
+                <HeroImageSlider />
               </div>
           </main>
         </div>
