@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-black text-white">
+    <div className="flex flex-col min-h-screen bg-white text-black">
       <Navbar 
         isAuthed={isAuthed} 
         isResourcesOpen={isResourcesOpen} 
@@ -30,17 +30,17 @@ export default function PrivacyPolicyPage() {
         <div className="max-w-5xl mx-auto">
           <div className="p-8 md:p-12 lg:p-16">
             <header className="mb-12 text-center">
-              <h1 className="font-playfair text-4xl md:text-5xl font-medium mb-4 text-white">
+              <h1 className="font-playfair text-4xl md:text-5xl font-medium mb-4 text-black">
                 Privacy Policy
               </h1>
-              <p className="font-archivo text-white/50 text-sm">
+              <p className="font-archivo text-black/60 text-sm">
                 Last updated: May 25, 2026
               </p>
             </header>
 
-            <div className="space-y-12 font-archivo text-white/80 leading-relaxed">
+            <div className="space-y-12 font-archivo text-black/80 leading-relaxed">
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">1. Introduction</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">1. Introduction</h2>
                 <p>
                   Welcome to Ore AI. We are committed to protecting your privacy and ensuring the
                   security of your personal information. This Privacy Policy explains how we collect,
@@ -50,28 +50,28 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">2. Information We Collect</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">2. Information We Collect</h2>
                 
-                <h3 className="font-semibold text-white mt-6 mb-2">2.1 Personal Data</h3>
+                <h3 className="font-semibold text-black mt-6 mb-2">2.1 Personal Data</h3>
                 <p>When you create an account or interact with our service, we may collect:</p>
-                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-white/70">
+                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-black/70">
                   <li>Identified Information: Name and email address.</li>
                   <li>Billing Information: Credit card details and billing address (processed via secure payment processor Dodo Payments).</li>
                   <li>Collaboration Data: Information about teams you join or create.</li>
                 </ul>
 
-                <h3 className="font-semibold text-white mt-6 mb-2">2.2 Brand & Creative Data</h3>
+                <h3 className="font-semibold text-black mt-6 mb-2">2.2 Brand & Creative Data</h3>
                 <p>To provide our AI services, we collect and process:</p>
-                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-white/70">
+                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-black/70">
                   <li>Website URLs provided for brand analysis.</li>
                   <li>Brand assets (logos, colors, fonts) you upload or we extract.</li>
                   <li>AI-generated outputs (videos, images, social posts) created on our platform.</li>
                   <li>Input prompts and brand voice descriptions.</li>
                 </ul>
 
-                <h3 className="font-semibold text-white mt-6 mb-2">2.3 Usage & Technical Data</h3>
+                <h3 className="font-semibold text-black mt-6 mb-2">2.3 Usage & Technical Data</h3>
                 <p>We automatically collect:</p>
-                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-white/70">
+                <ul className="list-disc list-inside mt-2 space-y-2 ml-4 text-black/70">
                   <li>Log Data: IP address, browser type, pages visited, and time spent on the site.</li>
                   <li>Cookies: To maintain your session and remember your preferences.</li>
                   <li>Performance Data: Error reports and system performance metrics.</li>
@@ -79,9 +79,9 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">3. How We Use Your Information</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">3. How We Use Your Information</h2>
                 <p>We use your information to:</p>
-                <ul className="list-disc list-inside mt-4 space-y-2 ml-4 text-white/70">
+                <ul className="list-disc list-inside mt-4 space-y-2 ml-4 text-black/70">
                   <li>Operate, maintain, and provide the features of Ore AI.</li>
                   <li>Personalize your experience and improve our AI models.</li>
                   <li>Process payments and manage your subscription.</li>
@@ -92,9 +92,9 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">4. Data Sharing & Third-Party Services</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">4. Data Sharing & Third-Party Services</h2>
                 <p>We do not sell your personal data. We share information only with trusted service providers to facilitate our platform:</p>
-                <ul className="list-disc list-inside mt-4 space-y-2 ml-4 text-white/70">
+                <ul className="list-disc list-inside mt-4 space-y-2 ml-4 text-black/70">
                   <li>AI Infrastructure: Providers like OpenAI, Groq, and Llama for content generation.</li>
                   <li>Cloud & Hosting: Vercel, Supabase, and Railway for infrastructure.</li>
                   <li>Payments: Dodo Payments for secure transaction processing.</li>
@@ -106,14 +106,14 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">5. Data Retention & Security</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">5. Data Retention & Security</h2>
                 <p>
                   We retain your information for as long as your account is active or as needed to provide you services. We implement industry-standard security measures (encryption at rest and in transit) to protect your data. However, please be aware that no method of electronic transmission is 100% secure.
                 </p>
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">6. Data Deletion and Access Rights</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">6. Data Deletion and Access Rights</h2>
                 <p>
                   Depending on your location (including GDPR and CCPA jurisdictions), you have the right to access, export, or request the deletion of your personal data. 
                 </p>
@@ -126,7 +126,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section>
-                <h2 className="font-playfair text-2xl font-semibold mb-4 text-white">7. Updates to This Policy</h2>
+                <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">7. Updates to This Policy</h2>
                 <p>
                   We may update this Privacy Policy from time to time. We will notify you of any
                   material changes by posting the new policy on this page and updating the "Last
