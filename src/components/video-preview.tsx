@@ -131,14 +131,14 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 
     if (!GeneratedComponent) {
         return (
-            <div className="relative w-full h-full overflow-hidden rounded-xl border border-[#222] bg-[#0a0a0a]">
+            <div className="relative w-full h-full overflow-hidden rounded-xl bg-black/5">
                 <GridLoadingArea dimension="Landscape (16:9)" />
             </div>
         );
     }
 
     return (
-        <div className="w-full h-full flex items-center justify-center bg-[#0a0a0a] rounded-xl overflow-hidden shadow-2xl border border-[#222]">
+        <div className="w-full h-full flex items-center justify-center bg-black/5 rounded-xl overflow-hidden shadow-sm">
             <Player
                 component={GeneratedComponent}
                 durationInFrames={duration}
