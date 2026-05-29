@@ -1972,10 +1972,10 @@ export default function WorkspaceDashboard() {
                             <button
                                 onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
                                 className={`flex items-center transition-all duration-200 group text-black/50 hover:bg-black/5 hover:text-black ${
-                                    isSidebarOpen ? "w-full px-3 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
+                                    isSidebarOpen ? "w-full px-5 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
                                 }`}
                             >
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2">
                                     <DiscordIcon className="w-[16px] h-[16px] text-black/50 group-hover:text-black" />
                                     {isSidebarOpen && <span className="text-[14px] font-medium font-archivo">Discord</span>}
                                 </div>
