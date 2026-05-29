@@ -68,7 +68,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
 
     return (
         <header className="fixed top-0 left-0 z-[500] w-full flex items-center justify-center bg-transparent transition-all duration-300 pointer-events-none">
-            <div className="flex items-center justify-between w-full backdrop-blur-lg bg-black/20 px-6 py-4 pointer-events-auto shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+            <div className="flex items-center justify-between w-full backdrop-blur-lg bg-white/70 px-6 py-4 pointer-events-auto">
                 {/* Left: Brand Logo */}
                 <div className="flex items-center gap-3">
                     <Link href="/" className="flex items-center gap-1">
@@ -79,24 +79,24 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                             height={28}
                             priority
                         />
-                        <span className="font-archivo text-xl font-medium text-[#fff]">
+                        <span className="font-archivo text-xl font-medium text-[#000]">
                             Ore
                         </span>
                     </Link>
                 </div>
 
                 {/* Center: Navigation */}
-                <nav className="hidden lg:flex font-archivo items-center gap-8 text-sm font-medium text-[#fff]">
-                    <Link href="/#features" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
+                <nav className="hidden lg:flex font-archivo items-center gap-8 text-sm font-medium text-[#000]">
+                    <Link href="/#features" className="text-[#000] cursor-pointer hover:text-black/60! transition-colors duration-300">
                         Features
                     </Link>
-                    <Link href="/#faq" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
+                    <Link href="/#faq" className="text-[#000] cursor-pointer hover:text-black/60! transition-colors duration-300">
                         FAQ
                     </Link>
-                    <Link href="/#pricing" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
+                    <Link href="/#pricing" className="text-[#000] cursor-pointer hover:text-black/60! transition-colors duration-300">
                         Pricing
                     </Link>
-                    <Link href="/#teams" className="text-[#fff] cursor-pointer hover:text-white/70! transition-colors duration-300">
+                    <Link href="/#teams" className="text-[#000] cursor-pointer hover:text-black/60! transition-colors duration-300">
                         Teams
                     </Link>
                     
@@ -108,7 +108,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                     >
                         <button
                             type="button"
-                            className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/70 transition-colors duration-300"
+                            className="text-[#000] cursor-pointer flex items-center gap-1.5 hover:text-black/60! transition-colors duration-300"
                         >
                             Compare
                             <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isCompareHovered ? "rotate-180" : ""}`} />
@@ -120,19 +120,19 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -2 }}
                                     transition={{ duration: 0.15, ease: "easeOut" }}
-                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-[#030303] border border-white/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-[110] overflow-hidden pointer-events-auto"
+                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-white border border-black/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.1)] z-[110] overflow-hidden pointer-events-auto"
                                 >
                                     <div className="grid grid-cols-1 gap-0.5">
                                         {compareItems.map((item) => (
                                             <Link
                                                 key={item.label}
                                                 href={item.href}
-                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left group"
+                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-black/5 transition-all text-left group"
                                             >
-                                                <span className="font-archivo text-[13px] font-semibold text-white">
+                                                <span className="font-archivo text-[13px] font-semibold text-black">
                                                     {item.label}
                                                 </span>
-                                                <span className="font-archivo text-[11px] text-white/35 leading-tight">
+                                                <span className="font-archivo text-[11px] text-black/40 leading-tight">
                                                     {item.desc}
                                                 </span>
                                             </Link>
@@ -151,7 +151,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                     >
                         <button
                             type="button"
-                            className="text-[#fff] cursor-pointer flex items-center gap-1.5 hover:text-white/70 transition-colors duration-300"
+                            className="text-[#000] cursor-pointer flex items-center gap-1.5 hover:text-black/60 transition-colors duration-300"
                         >
                             Resources
                             <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isResourcesHovered ? "rotate-180" : ""}`} />
@@ -163,19 +163,19 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -2 }}
                                     transition={{ duration: 0.15, ease: "easeOut" }}
-                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-[#030303] border border-white/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.4)] z-[110] overflow-hidden pointer-events-auto"
+                                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[320px] rounded-xl backdrop-blur-xl bg-white border border-black/10 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.1)] z-[110] overflow-hidden pointer-events-auto"
                                 >
                                     <div className="grid grid-cols-1 gap-0.5">
                                         {resourceItems.map((item) => (
                                             <Link
                                                 key={item.label}
                                                 href={item.href}
-                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left group"
+                                                className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-black/5 transition-all text-left group"
                                             >
-                                                <span className="font-archivo text-[13px] font-semibold text-white">
+                                                <span className="font-archivo text-[13px] font-semibold text-black">
                                                     {item.label}
                                                 </span>
-                                                <span className="font-archivo text-[11px] text-white/35 leading-tight">
+                                                <span className="font-archivo text-[11px] text-black/40 leading-tight">
                                                     {item.desc}
                                                 </span>
                                             </Link>
@@ -193,17 +193,17 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         {isAuthed ? (
                             <Link
                                 href="/brand"
-                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-[#fff]! hover:bg-[#b07d14] transition-all duration-300"
+                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
                             >
-                                Go to Brands
+                                Go to Dashboard
                             </Link>
                         ) : (
                             <button
                                 type="button"
                                 onClick={onSignInClick}
-                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-[#fff]! hover:bg-[#b07d14] transition-all duration-300"
+                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
                             >
-                                Log in
+                                Start Creating
                             </button>
                         )}
                     </div>
@@ -213,7 +213,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         <button
                             type="button"
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="flex items-center justify-center text-white hover:text-white/70 transition-colors"
+                            className="flex items-center justify-center text-black hover:text-black/60 transition-colors"
                         >
                             {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                         </button>
@@ -228,7 +228,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 backdrop-blur-2xl bg-black/95 z-[200] lg:hidden pointer-events-auto overflow-y-auto"
+                        className="fixed inset-0 backdrop-blur-2xl bg-white/95 z-[200] lg:hidden pointer-events-auto overflow-y-auto"
                     >
                         <div className="flex flex-col h-full px-6 py-4">
                             {/* Menu Header */}
@@ -240,14 +240,14 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                         width={28}
                                         height={28}
                                     />
-                                    <span className="font-archivo text-xl font-medium text-white">
+                                    <span className="font-archivo text-xl font-medium text-black">
                                         Ore
                                     </span>
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={() => setIsMenuOpen(false)}
-                                    className="flex items-center justify-center text-white"
+                                    className="flex items-center justify-center text-black"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -260,7 +260,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 <Link 
                                     href="/#features" 
                                     onClick={() => setIsMenuOpen(false)} 
-                                    className="font-archivo text-md font-medium text-white! py-4 border-b border-white/15"
+                                    className="font-archivo text-md font-medium text-black py-4 border-b border-black/10"
                                 >
                                     Features
                                 </Link>
@@ -268,7 +268,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 <Link 
                                     href="/#faq" 
                                     onClick={() => setIsMenuOpen(false)} 
-                                    className="font-archivo text-md font-medium text-white! py-4 border-b border-white/15"
+                                    className="font-archivo text-md font-medium text-black py-4 border-b border-black/10"
                                 >
                                     FAQ
                                 </Link>
@@ -276,7 +276,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 <Link 
                                     href="/#pricing" 
                                     onClick={() => setIsMenuOpen(false)} 
-                                    className="font-archivo text-md font-medium text-white! py-4 border-b border-white/15"
+                                    className="font-archivo text-md font-medium text-black py-4 border-b border-black/10"
                                 >
                                     Pricing
                                 </Link>
@@ -284,17 +284,17 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 <Link 
                                     href="/#teams" 
                                     onClick={() => setIsMenuOpen(false)} 
-                                    className="font-archivo text-md font-medium text-white! py-4 border-b border-white/15"
+                                    className="font-archivo text-md font-medium text-black py-4 border-b border-black/10"
                                 >
                                     Teams
                                 </Link>
 
                                 {/* Accordion: Compare */}
-                                <div className="flex flex-col border-b border-white/15">
+                                <div className="flex flex-col border-b border-black/10">
                                     <button 
                                         type="button"
                                         onClick={() => setIsMobileCompareOpen(!isMobileCompareOpen)}
-                                        className="flex items-center justify-between font-archivo text-md font-medium text-white py-4 text-left"
+                                        className="flex items-center justify-between font-archivo text-md font-medium text-black py-4 text-left"
                                     >
                                         Compare
                                         <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${isMobileCompareOpen ? "rotate-180" : ""}`} />
@@ -312,12 +312,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                                         key={item.label} 
                                                         href={item.href} 
                                                         onClick={() => setIsMenuOpen(false)} 
-                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left"
+                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-black/5 transition-all text-left"
                                                     >
-                                                        <span className="font-archivo text-sm font-semibold text-white!">
+                                                        <span className="font-archivo text-sm font-semibold text-black">
                                                             {item.label}
                                                         </span>
-                                                        <span className="font-archivo text-[12px] text-white/40! leading-tight">
+                                                        <span className="font-archivo text-[12px] text-black/50 leading-tight">
                                                             {item.desc}
                                                         </span>
                                                     </Link>
@@ -328,14 +328,14 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                 </div>
 
                                 {/* Accordion: Resources */}
-                                <div className="flex flex-col border-b border-white/15">
+                                <div className="flex flex-col border-b border-black/10">
                                     <button 
                                         type="button"
                                         onClick={() => setIsMobileResourcesOpen(!isMobileResourcesOpen)}
-                                        className="flex items-center justify-between font-archivo text-md font-medium text-white py-4 text-left"
+                                        className="flex items-center justify-between font-archivo text-md font-medium text-black py-4 text-left"
                                     >
                                         Resources
-                                        <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${isMobileResourcesOpen ? "rotate-180" : ""}`} />
+                                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isMobileResourcesOpen ? "rotate-180" : ""}`} />
                                     </button>
                                     <AnimatePresence>
                                         {isMobileResourcesOpen && (
@@ -350,12 +350,12 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                                         key={item.label} 
                                                         href={item.href} 
                                                         onClick={() => setIsMenuOpen(false)} 
-                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-all text-left"
+                                                        className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg hover:bg-black/5 transition-all text-left"
                                                     >
-                                                        <span className="font-archivo text-sm font-semibold text-white!">
+                                                        <span className="font-archivo text-sm font-semibold text-black">
                                                             {item.label}
                                                         </span>
-                                                        <span className="font-archivo text-[12px] text-white/40! leading-tight">
+                                                        <span className="font-archivo text-[12px] text-black/50 leading-tight">
                                                             {item.desc}
                                                         </span>
                                                     </Link>
@@ -372,9 +372,9 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                     <Link
                                         href="/brand"
                                         onClick={() => setIsMenuOpen(false)}
-                                        className="font-archivo w-full text-center rounded-2xl bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.3)]"
+                                        className="font-archivo w-full text-center rounded-full bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
                                     >
-                                        Go to Brands
+                                        Go to Dashboard
                                     </Link>
                                 ) : (
                                     <button
@@ -383,9 +383,9 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                             setIsMenuOpen(false);
                                             onSignInClick();
                                         }}
-                                        className="font-archivo w-full text-center rounded-xl bg-[#C68E17] text-white py-4 font-bold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.3)]"
+                                        className="font-archivo w-full text-center rounded-full bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
                                     >
-                                        Log in
+                                        Start Creating
                                     </button>
                                 )}
                             </div>

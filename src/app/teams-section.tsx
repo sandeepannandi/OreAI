@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function TeamsSection({ onGetStarted }: { onGetStarted: () => void }) {
     return (
-        <section id="teams" className="py-30 bg-black overflow-hidden">
+        <section id="teams" className="py-30 bg-[#F9F9F9] overflow-hidden">
             <div className="max-w-7xl mx-auto px-5">
                 {/* Header Section */}
                 <div className="text-center mb-16">
@@ -14,7 +14,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6 leading-tight"
+                        className="font-playfair text-3xl md:text-5xl font-medium text-black mb-6 leading-tight"
                     >
                         Invite your team. <br />
                         <span className="italic text-[#C68E17]">Create together.</span>
@@ -24,7 +24,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="font-archivo text-white/80 text-sm max-w-lg mx-auto"
+                        className="font-archivo text-black/70 text-sm max-w-lg mx-auto"
                     >
                         Scale your brand consistency with centralized governance, unlimited collaborative power, and enterprise-grade asset management.
                     </motion.p>
@@ -34,7 +34,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 md:gap-6 px-4 md:px-12">
                     {/* Box 1: Shared Brand System */}
                     <div className="flex flex-col gap-8">
-                        <div className="relative aspect-[1.4/1] rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden flex items-center justify-center group">
+                        <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team1.webp" 
                                 alt="Shared brand system" 
@@ -43,8 +43,8 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                             />
                         </div>
                         <div>
-                            <h3 className="font-playfair text-2xl text-white mb-2">Shared brand system</h3>
-                            <p className="font-archivo text-white/40 text-sm max-w-[90%]">
+                            <h3 className="font-playfair text-2xl text-black mb-2">Shared brand system</h3>
+                            <p className="font-archivo text-black/50 text-sm max-w-[90%]">
                                 Share the same brand system, references, and generated assets across your entire organization.
                             </p>
                         </div>
@@ -52,7 +52,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
 
                     {/* Box 2: Unlimited members */}
                     <div className="flex flex-col gap-8">
-                        <div className="relative aspect-[1.4/1] rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden flex items-center justify-center group">
+                        <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team2.webp" 
                                 alt="Unlimited members" 
@@ -61,8 +61,8 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                             />
                         </div>
                         <div>
-                            <h3 className="font-playfair text-2xl text-white mb-2">Unlimited members</h3>
-                            <p className="font-archivo text-white/40 text-sm max-w-[90%]">
+                            <h3 className="font-playfair text-2xl text-black mb-2">Unlimited members</h3>
+                            <p className="font-archivo text-black/50 text-sm max-w-[90%]">
                                 Add as many designers, marketers, or engineers as you need. At no extra cost.
                             </p>
                         </div>
@@ -70,7 +70,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
 
                     {/* Box 3: Unified billing & credits */}
                     <div className="flex flex-col gap-8">
-                        <div className="relative aspect-[1.4/1] rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden flex items-center justify-center group">
+                        <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team3.webp" 
                                 alt="Unified billing & credits" 
@@ -79,8 +79,8 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                             />
                         </div>
                         <div>
-                            <h3 className="font-playfair text-2xl text-white mb-2">Unified billing & credits</h3>
-                            <p className="font-archivo text-white/40 text-sm max-w-[90%]">
+                            <h3 className="font-playfair text-2xl text-black mb-2">Unified billing & credits</h3>
+                            <p className="font-archivo text-black/50 text-sm max-w-[90%]">
                                 One subscription, one invoice. Pooled credits for the whole team, no per-member caps.
                             </p>
                         </div>

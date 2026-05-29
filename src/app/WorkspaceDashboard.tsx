@@ -50,7 +50,6 @@ import NewUserCreateNew from "./newusercreatenew";
 import DeleteWorkspaceModal from "./deleteworkspacemodal";
 import PricingModal from "./pricingmodal";
 import { motion, AnimatePresence } from "framer-motion";
-import ConsultSidePanel from "./consultsidepanel";
 import Walkthrough from "./walkthrough";
 import Library from "./library";
 import DeleteVideoModal from "./deletevideomodal";
@@ -207,10 +206,6 @@ const aesthetics = [
         images: ["/uploads/botanical.webp", "/uploads/botanical.webp", "/uploads/botanical.webp"],
     },
     {
-        title: "Blueprint",
-        images: ["/uploads/blueprint.webp", "/uploads/blueprint.webp", "/uploads/blueprint.webp"],
-    },
-    {
         title: "Carved stone",
         images: ["/uploads/carved.webp", "/uploads/carved.webp", "/uploads/carved.webp"],
     },
@@ -257,13 +252,8 @@ export default function WorkspaceDashboard() {
 
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
-    const [customSkillInstructions, setCustomSkillInstructions] = useState("");
-    const [selectedImageSkillId, setSelectedImageSkillId] = useState("");
-    const [customImageSkillInstructions, setCustomImageSkillInstructions] = useState("");
+    const [selectedImageSkillId, setSelectedImageSkillId] = useState("photographic");
     const [skillTab, setSkillTab] = useState<"video" | "image">("video");
-    const [isEditingCustomSkill, setIsEditingCustomSkill] = useState(false);
-    const [tempCustomSkillText, setTempCustomSkillText] = useState("");
-    const [skillsError, setSkillsError] = useState<string | null>(null);
     const [adLibraryActiveCategory, setAdLibraryActiveCategory] = useState("All");
     const [isAdLibraryMoreOpen, setIsAdLibraryMoreOpen] = useState(false);
     const [adLibraryData, setAdLibraryData] = useState<AdLibraryData>(adLibraryRawData as AdLibraryData);
@@ -302,11 +292,6 @@ export default function WorkspaceDashboard() {
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
 
-    // Brand Chat States
-    const [brandChatMessages, setBrandChatMessages] = useState<Array<{ role: "user" | "assistant"; content: string; isNew?: boolean }>>([]);
-    const [brandChatInput, setBrandChatInput] = useState("");
-    const [consultProcessingStep, setConsultProcessingStep] = useState<"idle" | "thinking" | "attributing" | "analyzing">("idle");
-    const brandChatMessagesEndRef = useRef<HTMLDivElement>(null);
 
 
     const [isExtracting, setIsExtracting] = useState(false);
@@ -340,7 +325,6 @@ export default function WorkspaceDashboard() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const deleteModalId = useId();
     const pricingModalId = useId();
-    const [isConsultOpen, setIsConsultOpen] = useState(false);
     const [showWalkthrough, setShowWalkthrough] = useState(false);
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
     const [isCreateTeamBrandOpen, setIsCreateTeamBrandOpen] = useState(false);
@@ -540,10 +524,6 @@ export default function WorkspaceDashboard() {
                                 popover: { title: 'Brand Library', description: 'Access all your uploaded assets here.', side: "right", align: 'start' }
                             },
                             {
-                                element: '#walkthrough-consult',
-                                popover: { title: 'Consult with your brand', description: 'Start a consultation chat with Ore AI.', side: "bottom", align: 'start' }
-                            },
-                            {
                                 element: '#walkthrough-add-assets',
                                 popover: { title: 'Add Assets', description: 'Upload reference images for generation.', side: "top", align: 'start' }
                             },
@@ -607,102 +587,6 @@ export default function WorkspaceDashboard() {
         }
     }, [searchParams]);
 
-    const handleBrandChatSend = async () => {
-        if (!brandChatInput.trim() || !brandData) return;
-
-        const userMsg = brandChatInput;
-        setBrandChatMessages(prev => [...prev, { role: "user", content: userMsg }]);
-        setBrandChatInput("");
-        setConsultProcessingStep("thinking");
-
-        try {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            const token = session?.access_token;
-
-            const apiCall = fetch("/api/consult", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": token ? `Bearer ${token}` : ""
-                },
-                body: JSON.stringify({
-                    messages: [...brandChatMessages, { role: "user", content: userMsg }],
-                    brand_id: brandData?.id,
-                    team_id: activeTeamId || null
-                })
-            });
-
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            setConsultProcessingStep("attributing");
-
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            setConsultProcessingStep("analyzing");
-
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            const response = await apiCall;
-            if (!response.ok) throw new Error("Failed to consult");
-
-            const data = await response.json();
-            setConsultProcessingStep("idle");
-            setBrandChatMessages(prev => [...prev, {
-                role: "assistant",
-                content: data.content || "",
-                isNew: true
-            }]);
-        } catch (error) {
-            console.error("Brand Chat Error:", error);
-            setConsultProcessingStep("idle");
-            setBrandChatMessages(prev => [...prev, {
-                role: "assistant",
-                content: "I'm having a little trouble accessing my memory right now. Please try again.",
-                isNew: true
-            }]);
-        }
-    };
-
-    // Load Brand Chat History
-    useEffect(() => {
-        if (!brandData?.id || activeSidebarTab !== "brand-chat") return;
-
-        const loadHistory = async () => {
-            const { data, error } = await supabaseClient
-                .from('chat_history')
-                .select('role, content')
-                .eq('brand_id', brandData.id)
-                .order('created_at', { ascending: true })
-                .limit(50);
-
-            if (error) {
-                console.error("Error loading chat history:", error);
-                return;
-            }
-
-            setBrandChatMessages(data || []);
-        };
-
-        loadHistory();
-    }, [brandData?.id, activeSidebarTab]);
-
-    useEffect(() => {
-        if (activeSidebarTab === "brand-chat") {
-            brandChatMessagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-        }
-    }, [brandChatMessages, consultProcessingStep, activeSidebarTab]);
-
-    const getStatusText = () => {
-        switch (consultProcessingStep) {
-            case "thinking": return "Thinking";
-            case "attributing": return "Attributing";
-            case "analyzing": return "Analyzing";
-            default: return "";
-        }
-    };
-
-    const formatUrl = (url?: string) => {
-        if (!url) return "";
-        return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    };
 
 
     useEffect(() => {
@@ -838,7 +722,6 @@ export default function WorkspaceDashboard() {
                     teamId: activeTeamId || null,
                     skill: {
                         id: selectedImageSkillId,
-                        customInstructions: customImageSkillInstructions
                     }
                 }),
             });
@@ -989,8 +872,7 @@ export default function WorkspaceDashboard() {
                         dimensions: selectedDimension,
                         teamId: activeTeamId || null,
                         skill: {
-                            id: selectedSkillId,
-                            customInstructions: customSkillInstructions
+                            id: selectedSkillId
                         }
                     }),
                 });
@@ -1135,7 +1017,6 @@ export default function WorkspaceDashboard() {
                     teamId: activeTeamId || null,
                     skill: {
                         id: selectedImageSkillId,
-                        customInstructions: customImageSkillInstructions
                     }
                 }),
             });
@@ -1749,7 +1630,6 @@ export default function WorkspaceDashboard() {
                 "Screen print": "An artisanal screen-printed poster graphic featuring the brand icon. The artwork uses bold, flat vector shapes and vibrant spot colors mimicking physical ink layering. Distinct halftone dots add texture to shadows, and the edges of the ink show subtle microscopic bleeding, just like a genuine pull of a squeegee over silk. High contrast, graphical poster art style, handcrafted indie aesthetic, 8K, highly detailed textural rendering.",
                 "Vinyl record": "A high-end product lifestyle shot of a beautifully pressed vinyl record spinning on a premium vintage turntable. The brand's striking logo decorates the center label in sharp detail, framed by the grooved black vinyl catching soft, warm studio rim light. An artfully designed record sleeve rests slightly out of focus in the background, featuring the brand's core colors. Audiophile aesthetic, warm analog atmosphere, photorealistic, 8K macro photography.",
                 "Botanical": "A lush and elegant botanical flat-lay arrangement, where the brand typography is organically framed by an assortment of rare, exotic foliage, monstera leaves, and delicate fern fronds. The sunlight filters through a canopy overhead, casting natural dappled shadows across the scene. The overall color palette highlights vibrant natural greens set against the brand's subtle accent colors. Ethereal, fresh, organic lifestyle photography, sharp focus on the brand identity, 8K, highly detailed.",
-                "Blueprint": "A complex, highly technical cyanotype blueprint of the brand icon. The design is broken down into precise geometric wireframes, architectural drafting lines, grid paper measurements, and mathematical annotations in a crisp white technical font over a deep indigo blue textured paper background. Subtle fading and water-staining at the edges give the document an authentic archival feel. Architectural diagram aesthetic, hyper-detailed drafting precision, 8K, industrial design concept.",
                 "Carved stone": "A majestic, close-up architectural shot of the brand logo expertly hand-carved into an ancient, weathered marble slab. The deep V-cut chiseling creates dramatic light and shadow, highlighting the stone's rough, organic texture and subtle natural veining. Flecks of gold leaf remain in the deepest crevices, catching the warm, directional sunlight. Classical antiquity aesthetic, monumental and enduring, photorealistic macro photography, 8K, highly detailed textural focus.",
                 "Enamel pin": "A highly detailed macro product shot of a premium hard enamel pin shaped like the brand logo, pinned to a thick, dark navy denim jacket. The pin features polished gold metal linework containing glossy, perfectly smooth hard enamel in the brand's vibrant core colors. Studio lighting reflects off the highly reflective metal edges, creating sharp, brilliant highlights while softly illuminating the fabric texture beneath. Photorealistic, 8K resolution, tangible merchandise aesthetic with shallow depth of field.",
                 "Sticker sheet": "A lifestyle macro shot of a glossy vinyl die-cut sticker of the brand logo, partially peeled from a crisp white sticker sheet. The sticker features vibrant CMYK printing with a subtle holographic foil edge catching rainbow reflections under bright studio lighting. The brand's signature colors pop vividly. The sticker sits on a clean, pastel-colored desk surface alongside other stylized brand icons. Playful, indie merchandising aesthetic, photorealistic 8K, sharp focus on the adhesive edge.",
@@ -1975,7 +1855,10 @@ export default function WorkspaceDashboard() {
                                 label="Get Started" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("overview")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("overview");
+                                    router.push(`/brand/${id}?view=overview`, { scroll: false });
+                                }} 
                             />
                             <SidebarTab 
                                 id="images" 
@@ -1983,7 +1866,10 @@ export default function WorkspaceDashboard() {
                                 label="Images" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("images")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("images");
+                                    router.push(`/brand/${id}?view=images`, { scroll: false });
+                                }} 
                             />
                             <SidebarTab 
                                 id="videos" 
@@ -1991,15 +1877,10 @@ export default function WorkspaceDashboard() {
                                 label="Videos" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("videos")} 
-                            />
-                            <SidebarTab 
-                                id="brand-chat" 
-                                icon={<MessageCircle className="w-[16px] h-[16px]" />} 
-                                label="Brand Chat" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("brand-chat")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("videos");
+                                    router.push(`/brand/${id}?view=videos`, { scroll: false });
+                                }} 
                             />
                             <SidebarTab 
                                 id="ideas" 
@@ -2007,7 +1888,10 @@ export default function WorkspaceDashboard() {
                                 label="Ideas" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("ideas")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("ideas");
+                                    router.push(`/brand/${id}?view=ideas`, { scroll: false });
+                                }} 
                             />
                             <SidebarTab 
                                 id="curated" 
@@ -2015,7 +1899,10 @@ export default function WorkspaceDashboard() {
                                 label="Curated Aesthetics" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("curated")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("curated");
+                                    router.push(`/brand/${id}?view=curated`, { scroll: false });
+                                }} 
                             />
                              <SidebarTab 
                                 id="ad-library" 
@@ -2025,6 +1912,7 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("ad-library");
+                                    router.push(`/brand/${id}?view=ad-library`, { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -2033,7 +1921,10 @@ export default function WorkspaceDashboard() {
                                 label="Skills" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
-                                onClick={() => setActiveSidebarTab("skills")} 
+                                onClick={() => {
+                                    setActiveSidebarTab("skills");
+                                    router.push(`/brand/${id}?view=skills`, { scroll: false });
+                                }} 
                             />
                         </div>
 
@@ -2216,29 +2107,6 @@ export default function WorkspaceDashboard() {
                                 </div>
                             </button>
                             {isAdmin && (
-                            <button
-                                id="walkthrough-consult"
-                                type="button"
-                                onClick={() => {
-                                    if (currentPlanId === 'free') {
-                                        setIsPricingOpen(true);
-                                        return;
-                                    }
-                                    setIsConsultOpen(true);
-                                }}
-                                className="flex items-center gap-1.5 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors relative"
-                            >
-                                <MessageCircle className="w-3.5 h-3.5" />
-                                <span>Brand Chat</span>
-                                {currentPlanId === 'free' && (
-                                    <div className="absolute -top-1 -right-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
-                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
-                                        </svg>
-                                    </div>
-                                )}
-                            </button>
-                            )}                            {isAdmin && (
                             <button
                                 type="button"
                                 onClick={() => setIsCreateNewOpen(true)}
@@ -2859,175 +2727,6 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     </div>
                                 </div>
-                                ) : activeSidebarTab === "brand-chat" ? (
-                                <div className="w-full h-full flex flex-col">
-                                    <style jsx global>{`
-                                        @keyframes shimmer {
-                                            0% { background-position: 200% center; }
-                                            100% { background-position: -200% center; }
-                                        }
-                                        .text-shimmer {
-                                            background: linear-gradient(
-                                                90deg,
-                                                #666 0%,
-                                                #666 40%,
-                                                #fff 50%,
-                                                #666 60%,
-                                                #666 100%
-                                            );
-                                            background-size: 200% auto;
-                                            color: transparent;
-                                            -webkit-background-clip: text;
-                                            background-clip: text;
-                                            animation: shimmer 3s linear infinite;
-                                        }
-                                    `}</style>
-
-                                    {/* Messages Area */}
-                                    <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
-                                        <div className="max-w-3xl mx-auto w-full flex flex-col h-full">
-                                            {brandChatMessages.length === 0 ? (
-                                                <div className="flex-1 flex flex-col items-center justify-center text-center py-20 px-0 -mt-0">
-                                                    <motion.div
-                                                        initial={{ scale: 0.8, opacity: 0 }}
-                                                        animate={{ scale: 1, opacity: 1 }}
-                                                        transition={{ duration: 0.5 }}
-                                                        className="mb-3"
-                                                    >
-                                                        <div className="w-16 h-16 flex items-center justify-center relative overflow-hidden group">
-                                                            <div className="absolute inset-0 transition-opacity" />
-                                                            <Image src="/icon.webp" alt="Ore" width={36} height={36} style={{ opacity: 0.8 }} />
-                                                        </div>
-                                                    </motion.div>
-                                                    <motion.div
-                                                        initial={{ y: 10, opacity: 0 }}
-                                                        animate={{ y: 0, opacity: 1 }}
-                                                        transition={{ delay: 0.2, duration: 0.5 }}
-                                                    >
-                                                        <h4 className="text-white font-archivo text-lg mb-1">Consult with Ore</h4>
-                                                        <p className="text-[#666] font-archivo text-sm max-w-[300px] leading-relaxed">
-                                                            I have context about <span className="text-[#c68e17]">{formatUrl(brandData?.site_url) || "your brand"}</span>. Ask me anything to get started.
-                                                        </p>
-                                                    </motion.div>
-                                                </div>
-                                            ) : (
-                                                <div className="space-y-5 pb-10">
-                                                    {brandChatMessages.map((msg, idx) => (
-                                                        <motion.div
-                                                            key={idx}
-                                                            initial={{ opacity: 0, y: 10 }}
-                                                            animate={{ opacity: 1, y: 0 }}
-                                                            transition={{ duration: 0.4 }}
-                                                            className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                                                        >
-                                                            {msg.role === "assistant" && (
-                                                                <div className="rounded-md overflow-hidden flex-shrink-0 mt-0 relative">
-                                                                    <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
-                                                                </div>
-                                                            )}
-
-                                                            <div
-                                                                className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-[13.2px] font-archivo leading-relaxed break-words break-all whitespace-pre-wrap ${msg.role === "user"
-                                                                    ? "bg-[#C68E17] text-white"
-                                                                    : "bg-[#1a1a1a] border border-[#333] text-[#ccc]"
-                                                                    }`}
-                                                            >
-                                                                {msg.content.split(/(###[^\n]+|\*\*[^*]+\*\*|[\s\n]*---[\s\n]*|^[ \t]*[-*][ \t]+[^\n]+)/gm).map((part, i) => {
-                                                                    if (!part) return null;
-                                                                    if (part.includes('---')) return <div key={i} className="h-4" />;
-
-                                                                    if (part.startsWith('###')) {
-                                                                        const cleanHeader = part.slice(3).replace(/\*\*/g, '').trim();
-                                                                        return <h2 key={i} className="text-base font-bold mt-2">{cleanHeader}</h2>;
-                                                                    }
-                                                                    if (part.startsWith('**') && part.endsWith('**')) {
-                                                                        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
-                                                                    }
-                                                                    const trimmed = part.trim();
-                                                                    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-                                                                        const bulletContent = trimmed.slice(2).trim();
-                                                                        return (
-                                                                            <div key={i} className="flex gap-2 items-start group/bullet">
-                                                                                <div className="w-1 h-1 rounded-full bg-[#fff] mt-[7px] flex-shrink-0" />
-                                                                                <div className="flex-1">
-                                                                                    {bulletContent.split(/(\*\*[^*]+\*\*)/g).map((subPart, si) => {
-                                                                                        if (subPart.startsWith('**') && subPart.endsWith('**')) {
-                                                                                            return <strong key={si} className="font-semibold">{subPart.slice(2, -2)}</strong>;
-                                                                                        }
-                                                                                        return subPart;
-                                                                                    })}
-                                                                                </div>
-                                                                            </div>
-                                                                        );
-                                                                    }
-                                                                    return part;
-                                                                })}
-                                                            </div>
-
-                                                            {msg.role === "user" && (
-                                                                <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 mt-0 relative">
-                                                                    <Image src="/uploads/pfp.webp" alt="User" fill className="object-cover" />
-                                                                </div>
-                                                            )}
-                                                        </motion.div>
-                                                    ))}
-                                                    
-                                                    {/* Processing Status Indicator */}
-                                                    <AnimatePresence mode="wait">
-                                                        {consultProcessingStep !== "idle" && (
-                                                            <motion.div
-                                                                initial={{ opacity: 0, y: 10 }}
-                                                                animate={{ opacity: 1, y: 0 }}
-                                                                exit={{ opacity: 0, y: -10 }}
-                                                                className="flex items-center gap-3"
-                                                            >
-                                                                <div className="rounded-md overflow-hidden flex-shrink-0 relative">
-                                                                    <Image src="/icon.webp" alt="Ore" width={26} height={26} className="object-cover" />
-                                                                </div>
-                                                                <motion.span
-                                                                    key={consultProcessingStep}
-                                                                    initial={{ opacity: 0, x: -10 }}
-                                                                    animate={{ opacity: 1, x: 0 }}
-                                                                    exit={{ opacity: 0, x: 10 }}
-                                                                    className="text-xs font-archivo text-shimmer"
-                                                                >
-                                                                    {getStatusText()}
-                                                                </motion.span>
-                                                            </motion.div>
-                                                        )}
-                                                    </AnimatePresence>
-                                                    <div ref={brandChatMessagesEndRef} />
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Input Area */}
-                                    <div className="p-4 pb-6 mx-auto w-full max-w-3xl">
-                                        <div className="flex items-end gap-2 bg-[#161616] border border-[#2a2a2a] rounded-xl p-2 pl-4 shadow-inner focus-within:border-[#c68e17]/30 transition-colors">
-                                            <textarea
-                                                value={brandChatInput}
-                                                onChange={(e) => setBrandChatInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter" && !e.shiftKey) {
-                                                        e.preventDefault();
-                                                        handleBrandChatSend();
-                                                    }
-                                                }}
-                                                disabled={consultProcessingStep !== "idle"}
-                                                placeholder={consultProcessingStep === "idle" ? "Ask about strategy, content ideas..." : "Consultant is working..."}
-                                                className="flex-1 font-archivo bg-transparent border-none text-sm text-white placeholder:text-[#666] focus:outline-none focus:ring-0 resize-none h-[90px] min-h-[90px] max-h-[160px] [&::-webkit-scrollbar]:hidden py-2"
-                                            />
-                                            <button
-                                                onClick={handleBrandChatSend}
-                                                disabled={!brandChatInput.trim() || consultProcessingStep !== "idle"}
-                                                className="p-2 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
-                                            >
-                                                <ArrowUp className="w-5 h-5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
                                 ) : activeSidebarTab === "curated" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
@@ -3233,7 +2932,6 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 onClick={() => {
                                                     setSkillTab("video");
-                                                    setIsEditingCustomSkill(false);
                                                 }}
                                                 className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
                                                     skillTab === "video" 
@@ -3246,7 +2944,6 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 onClick={() => {
                                                     setSkillTab("image");
-                                                    setIsEditingCustomSkill(false);
                                                 }}
                                                 className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
                                                     skillTab === "image" 
@@ -3273,8 +2970,7 @@ export default function WorkspaceDashboard() {
                                                         } else {
                                                             setSelectedImageSkillId(skill.id);
                                                         }
-                                                        setIsEditingCustomSkill(false);
-                                                        setSkillsError(null);
+
                                                     }}
                                                     className={`group relative rounded-lg border p-4 pl-5 cursor-pointer ${
                                                         isSelected 
@@ -3301,100 +2997,6 @@ export default function WorkspaceDashboard() {
                                             );
                                         })}
                                     </div>
-
-                                    {/* Custom Instructions */}
-                                    <div className="space-y-4 pt-4">
-                                        <div className="flex items-center justify-between border-t border-white/5 pt-8">
-                                            <span className="text-[12px] font-bold text-[#444] uppercase">Custom {skillTab === "video" ? "Director" : "Artist"}</span>
-                                        </div>
-                                        
-                                        {isEditingCustomSkill ? (
-                                            <div className="space-y-4 rounded-xl p-0">
-                                                <textarea
-                                                    value={tempCustomSkillText}
-                                                    onChange={(e) => setTempCustomSkillText(e.target.value)}
-                                                    placeholder={skillTab === "video" 
-                                                        ? "Example: Use extremely dark backgrounds with neon pink accents, slow cinematic pans, and deep shadows..."
-                                                        : "Example: Use vibrant oil painting textures, golden hour lighting, and surreal double exposure effects..."
-                                                    }
-                                                    className="w-full h-30 font-archivo bg-[#121212] border border-white/5 rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#444] focus:outline-none focus:border-[#C68E17]/50 focus:ring-1 focus:ring-[#C68E17]/20 resize-none"
-                                                />
-                                                <div className="flex justify-end gap-3 font-archivo">
-                                                    <button
-                                                        onClick={() => {
-                                                            setIsEditingCustomSkill(false);
-                                                            setTempCustomSkillText(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions);
-                                                        }}
-                                                        className="px-5 py-2 border border-white/5 rounded-md text-sm text-[#666] hover:text-white hover:border-white/10"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            if (!tempCustomSkillText.trim()) {
-                                                                setSkillsError("Please provide some instructions before saving.");
-                                                                return;
-                                                            }
-                                                            if (skillTab === "video") {
-                                                                setCustomSkillInstructions(tempCustomSkillText);
-                                                                setSelectedSkillId("custom");
-                                                            } else {
-                                                                setCustomImageSkillInstructions(tempCustomSkillText);
-                                                                setSelectedImageSkillId("custom");
-                                                            }
-                                                            setSkillsError(null);
-                                                            setIsEditingCustomSkill(false);
-                                                        }}
-                                                        className="px-6 py-2 rounded-lg bg-[#C68E17] text-white font-archivo text-sm font-medium hover:bg-[#b07d14]"
-                                                    >
-                                                        Save Custom {skillTab === "video" ? "Director" : "Artist"}
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div
-                                                onClick={() => {
-                                                    setIsEditingCustomSkill(true);
-                                                    setTempCustomSkillText(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions);
-                                                    if (skillTab === "video") setSelectedSkillId("custom");
-                                                    else setSelectedImageSkillId("custom");
-                                                }}
-                                                className={`group relative rounded-xl border p-4 cursor-pointer flex items-center justify-between ${
-                                                    (skillTab === "video" ? selectedSkillId : selectedImageSkillId) === "custom" 
-                                                        ? "bg-[#C68E17]/5 border-[#C68E17]/50 ring-1 ring-[#C68E17]/20" 
-                                                        : "border-white/5 hover:border-[#C68E17]/30 hover:bg-[#121212]"
-                                                }`}
-                                            >
-                                                <div className="flex items-center gap-4">
-                                                    <div className={`p-2.5 rounded-lg ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'bg-[#C68E17]/50 text-white' : 'bg-[#121212] text-[#666] group-hover:text-white transition-colors'}`}>
-                                                        <Hand className="w-5 h-5" />
-                                                    </div>
-                                                    <div>
-                                                        <h3 className={`text-sm font-medium font-archivo ${(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' ? 'text-[#C68E17]' : 'text-white'}`}>
-                                                            Custom Expert Instructions
-                                                        </h3>
-                                                        <p className="text-[12px] text-[#666] mt-0.5 line-clamp-1 max-w-[400px]">
-                                                            {(skillTab === "video" ? customSkillInstructions : customImageSkillInstructions) || "Define your unique creative vision..."}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-3">
-                                                    {(skillTab === "video" ? selectedSkillId : selectedImageSkillId) === 'custom' && (
-                                                        <div className="w-5 h-5 rounded-full bg-[#C68E17] flex items-center justify-center">
-                                                            <Check className="w-3 h-3 text-black" strokeWidth={3} />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                     {skillsError && (
-                                        <div className="duration-300">
-                                            <p className="text-xs text-red-400/80 font-archivo bg-red-400/5 border border-red-400/10 p-3 rounded-lg text-center">
-                                                {skillsError}
-                                            </p>
-                                        </div>
-                                    )}
                                 </div>
                             ) : isVideoMode ? (
                                 <div className="w-full max-w-7xl mx-auto">
@@ -4357,14 +3959,6 @@ export default function WorkspaceDashboard() {
                 }}
             />
 
-            <ConsultSidePanel
-                open={isConsultOpen}
-                onClose={() => setIsConsultOpen(false)}
-                brandData={brandData}
-                workspaceUrl={selectedWorkspace?.url}
-                onCreditUpdate={() => userId && fetchCredits(userId)}
-                teamId={activeTeamId || null}
-            />
 
             {
                 showWalkthrough && (

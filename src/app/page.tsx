@@ -189,10 +189,10 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col bg-black relative overflow-x-clip">
+    <div className="flex flex-col bg-white relative overflow-x-clip">
       {/* Background Elements relocated to sit behind sticky header */}
       <div className="hero-illustration absolute inset-0 z-0 h-[100vh] pointer-events-none hidden md:block" />
-      <div className="absolute inset-0 z-0 h-[100vh] bg-gradient-to-b from-transparent to-black pointer-events-none hidden md:block" />
+      <div className="absolute inset-0 z-0 h-[100vh] bg-white pointer-events-none hidden md:block" />
 
       <Navbar 
         isAuthed={isAuthed} 
@@ -205,7 +205,7 @@ export default function Home() {
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-6 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
-              <h1 className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight md:leading-none text-[#fff] flex flex-col md:flex-row items-center justify-center md:gap-x-4">
+              <h1 className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight md:leading-none text-[#000] flex flex-col md:flex-row items-center justify-center md:gap-x-4">
                 <span className="opacity-100">Creating</span>
                 <BlurShimmerText
                   texts={words}
@@ -216,17 +216,17 @@ export default function Home() {
                   blur={4}
                 />
               </h1>
-              <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight text-[#fff] mt-1 md:mt-2">
+              <p className="font-playfair text-5xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-tight text-[#000] mt-1 md:mt-2">
                 made effortless
               </p>
             </div>
 
-            <p className="font-archivo mt-5 max-w-[400px] text-sm leading-relaxed text-[#fff] md:text-[16px]">
+            <p className="font-archivo mt-5 max-w-[400px] text-sm leading-relaxed text-black/70 md:text-[16px]">
               The AI agent that mines your website for style and constructs a living brand system and assets in seconds.
             </p>
 
-            <div className="mt-8 w-full max-w-[500px]">
-              <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 px-2 py-2 shadow-[0_25px_55px_rgba(71,52,133,0.18)] backdrop-blur-sm">
+            <div className="mt-8 w-full max-w-[540px] p-2 bg-black/[0.02] rounded-2xl border border-black/5">
+              <div className="flex items-center gap-3 rounded-xl border border-black/10 bg-white/95 px-2 py-2 backdrop-blur-lg">
                 <input
                   aria-label="Website URL"
                   placeholder={placeholder}
@@ -262,12 +262,13 @@ export default function Home() {
                   <ArrowIcon />
                 </button>
               </div>
-              <div className="mt-16 flex items-center justify-center gap-3">
-                <p className="font-archivo text-sm font-normal text-[#fff]/70">
+              
+            </div>
+            <div className="mt-16 flex items-center justify-center gap-3">
+                <p className="font-archivo text-sm font-normal text-black/70">
                   Ore is the Brand OS for your Business
                 </p>
               </div>
-            </div>
           </main>
         </div>
       </div>

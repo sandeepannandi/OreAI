@@ -39,7 +39,7 @@ function DotMatrix() {
 
         const render = () => {
             time += 0.003; // Slightly slower for smoothness
-            ctx.fillStyle = "#000000";
+            ctx.fillStyle = "#f9f9f9";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const w = canvas.width / (window.devicePixelRatio || 1);
@@ -63,13 +63,13 @@ function DotMatrix() {
                     // Palette: White, Gold, Gray, Black
                     let color;
                     if (intensity > 0.75) {
-                        color = `rgba(255, 255, 255, 0.8)`; // White highlights
+                        color = `rgba(0, 0, 0, 0.8)`; // Black highlights
                     } else if (intensity > 0.45) {
                         color = `rgba(255, 190, 50, 0.7)`; // Gold
                     } else if (intensity > 0.15) {
                         color = `rgba(80, 80, 80, 0.6)`; // Gray
                     } else {
-                        color = `rgba(20, 20, 20, 0.5)`; // Near-black
+                        color = `rgba(235, 235, 235, 0.5)`; // Near-white
                     }
 
                     ctx.fillStyle = color;
@@ -95,7 +95,7 @@ function DotMatrix() {
 
 export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
     return (
-        <footer className="font-archivo relative flex flex-col bg-[#030303] border-t border-white/10">
+        <footer className="font-archivo relative flex flex-col bg-[#f9f9f9] border-t border-black/5">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-16 py-16 px-5 md:px-10 lg:px-20">
                 {/* Left Side: Brand, Copyright, Socials, Legal */}
                 <div className="flex flex-col gap-6">
@@ -105,19 +105,19 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                     </div>
 
                     {/* Copyright */}
-                    <div className="text-white/40 text-[13px]">
+                    <div className="text-black/60 text-[13px]">
                         <p>© 2026 Ore AI. All rights reserved.</p>
                     </div>
 
                     {/* Socials */}
                     <div className="flex items-center gap-6">
-                        <Link href="https://x.com/SandeepanNandi" className="text-white/40! hover:text-white! transition-colors">
+                        <Link href="https://x.com/SandeepanNandi" className="text-black/40! hover:text-black! transition-colors">
                             <XIcon />
                         </Link>
-                        <Link href="https://www.instagram.com/itsore.ai" className="text-white/40! hover:text-white! transition-colors">
+                        <Link href="https://www.instagram.com/itsore.ai" className="text-black/40! hover:text-black! transition-colors">
                             <InstagramIcon />
                         </Link>
-                        <Link href="https://discord.gg/MdKNgxwMHg" className="text-white/40! hover:text-white! transition-colors">
+                        <Link href="https://discord.gg/MdKNgxwMHg" className="text-black/40! hover:text-black! transition-colors">
                             <DiscordIcon />
                         </Link>
                     </div>
@@ -129,48 +129,48 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                 <div className="flex flex-wrap items-start justify-start md:justify-end gap-x-16 gap-y-10 flex-1">
                     {/* Explore */}
                     <div className="flex flex-col gap-5">
-                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Explore</h4>
+                        <h4 className="text-black/80 text-[13px] font-semibold tracking-tight">Explore</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/#features" className="text-white/40! hover:text-white! transition-colors text-[14px]">Features</Link>
-                            <Link href="/#pricing" className="text-white/40! hover:text-white! transition-colors text-[14px]">Pricing</Link>
-                            <Link href="/#teams" className="text-white/40! hover:text-white! transition-colors text-[14px]">Teams</Link>
-                            <Link href="/#faq" className="text-white/40! hover:text-white! transition-colors text-[14px]">FAQ</Link>
+                            <Link href="/#features" className="text-black/40! hover:text-black! transition-colors text-[14px]">Features</Link>
+                            <Link href="/#pricing" className="text-black/40! hover:text-black! transition-colors text-[14px]">Pricing</Link>
+                            <Link href="/#teams" className="text-black/40! hover:text-black! transition-colors text-[14px]">Teams</Link>
+                            <Link href="/#faq" className="text-black/40! hover:text-black! transition-colors text-[14px]">FAQ</Link>
                         </nav>
                     </div>
 
                     {/* Compare */}
                     <div className="flex flex-col gap-5">
-                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Compare</h4>
+                        <h4 className="text-black/80 text-[13px] font-semibold tracking-tight">Compare</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/vs/canva" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Canva</Link>
-                            <Link href="/vs/flair" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Flair.ai</Link>
-                            <Link href="/vs/bloom" className="text-white/40! hover:text-white! transition-colors text-[14px]">Ore vs Bloom AI</Link>
+                            <Link href="/vs/canva" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Canva</Link>
+                            <Link href="/vs/flair" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Flair.ai</Link>
+                            <Link href="/vs/bloom" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Bloom AI</Link>
                         </nav>
                     </div>
 
                     {/* Resources */}
                     <div className="flex flex-col gap-5">
-                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Resources</h4>
+                        <h4 className="text-black/80 text-[13px] font-semibold tracking-tight">Resources</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/usecases/social-media" className="text-white/40! hover:text-white! transition-colors text-[14px]">Social Media</Link>
-                            <Link href="/usecases/ai-ads" className="text-white/40! hover:text-white! transition-colors text-[14px]">AI Ads</Link>
-                            <Link href="/usecases/brand-videos" className="text-white/40! hover:text-white! transition-colors text-[14px]">Brand Videos</Link>
+                            <Link href="/usecases/social-media" className="text-black/40! hover:text-black! transition-colors text-[14px]">Social Media</Link>
+                            <Link href="/usecases/ai-ads" className="text-black/40! hover:text-black! transition-colors text-[14px]">AI Ads</Link>
+                            <Link href="/usecases/brand-videos" className="text-black/40! hover:text-black! transition-colors text-[14px]">Brand Videos</Link>
                         </nav>
                     </div>
 
                     {/* Legal */}
                     <div className="flex flex-col gap-5">
-                        <h4 className="text-white/80 text-[13px] font-semibold tracking-tight">Legal</h4>
+                        <h4 className="text-black/80 text-[13px] font-semibold tracking-tight">Legal</h4>
                         <nav className="flex flex-col gap-2">
-                            <Link href="/terms" className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Terms of Service</Link>
-                            <Link href="/privacy" className="text-white/40! hover:text-white! transition-colors text-[14px] text-left">Privacy Policy</Link>
+                            <Link href="/terms" className="text-black/40! hover:text-black! transition-colors text-[14px] text-left">Terms of Service</Link>
+                            <Link href="/privacy" className="text-black/40! hover:text-black! transition-colors text-[14px] text-left">Privacy Policy</Link>
                         </nav>
                     </div>
                 </div>
             </div>
 
             {/* Extreme Bottom Animated Dot Matrix */}
-            <div className="w-full h-40 overflow-hidden border-t-0">
+            <div className="w-full h-45 overflow-hidden border-t-0">
                 <DotMatrix />
             </div>
         </footer>

@@ -2,19 +2,19 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const showcaseItems = [
-    { brand: "Sneakers", type: "Story", image: "/uploads/nike.jpg" },
-    { brand: "Audio", type: "Editorial", image: "/uploads/marshall.jpg" },
-    { brand: "Travel", type: "Flat Lay", image: "/uploads/travelpack.jpg" },
-    { brand: "Skincare", type: "Ad Creative", image: "/uploads/skincare.jpg" },
-    { brand: "Jewellery", type: "Instagram Post", image: "/uploads/nua.jpg" },
-    { brand: "Cosmetics", type: "Instagram Story", image: "/uploads/aethera.jpg" },
-    { brand: "Beverage", type: "Product Ad", image: "/uploads/beverage.jpg" },
-    { brand: "Furniture", type: "Product Shot", image: "/uploads/furniture.jpg" },
-    { brand: "Activewear", type: "Campaign", image: "/uploads/newbalance.jpg" },
-    { brand: "Bags", type: "Product Shot", image: "/uploads/bags.jpg" },
-    { brand: "Activewear", type: "Story", image: "/uploads/trainhard.jpg" },
-    { brand: "Body Wash", type: "Product Shot", image: "/uploads/wash.jpg" },
-    { brand: "Watch", type: "Social Post", image: "/uploads/watch.jpg" },
+    { image: "/uploads/nike.jpg" },
+    { image: "/uploads/marshall.jpg" },
+    { image: "/uploads/travelpack.jpg" },
+    { image: "/uploads/skincare.jpg" },
+    { image: "/uploads/nua.jpg" },
+    { image: "/uploads/aethera.jpg" },
+    { image: "/uploads/beverage.jpg" },
+    { image: "/uploads/furniture.jpg" },
+    { image: "/uploads/newbalance.jpg" },
+    { image: "/uploads/bags.jpg" },
+    { image: "/uploads/trainhard.jpg" },
+    { image: "/uploads/wash.jpg" },
+    { image: "/uploads/watch.jpg" },
 ];
 
 const row1 = showcaseItems.slice(0, 6);
@@ -60,10 +60,9 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
                         key={index}
                         className="h-full relative flex-shrink-0 px-2"
                     >
-                        <div className="h-full relative rounded-2xl overflow-hidden group bg-white/[0.02] border border-white/5">
+                        <div className="h-full relative rounded-2xl overflow-hidden group bg-black/[0.02] border border-black/5">
                             <img
                                 src={item.image}
-                                alt={`${item.brand} - ${item.type}`}
                                 className="h-full w-auto object-cover transition-all duration-500"
                                 onLoad={() => {
                                     // Recalculate width as images load
@@ -72,15 +71,7 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
                                     }
                                 }}
                             />
-                            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
-                            <div className="absolute bottom-8 left-8 z-10 text-left">
-                                <h4 className="font-playfair text-xl md:text-2xl text-white font-medium mb-1 whitespace-nowrap">
-                                    {item.brand}
-                                </h4>
-                                <p className="font-archivo text-white/60 text-xs md:text-sm tracking-wider uppercase font-medium whitespace-nowrap">
-                                    {item.type}
-                                </p>
-                            </div>
+                            
                         </div>
                     </div>
                 ))}
@@ -91,14 +82,14 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
 
 export default function Showcase() {
     return (
-        <section className="pb-30 bg-[#030303] overflow-hidden">
+        <section className="pb-30 bg-white overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-5 mb-16">
                 <div className="text-center">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6"
+                        className="font-playfair text-3xl md:text-5xl font-medium text-black mb-6"
                     >
                         Design that feels like <br />
                         <span className="italic text-[#C68E17]">your brand.</span>
@@ -108,7 +99,7 @@ export default function Showcase() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="font-archivo text-white/80 text-sm max-w-lg mx-auto"
+                        className="font-archivo text-black/70 text-sm max-w-lg mx-auto"
                     >
                         Every asset you see here was constructed by Ore from a single URL. Experience the power of automated visual identity.
                     </motion.p>

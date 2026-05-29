@@ -30,7 +30,7 @@ export default function FAQ() {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <section id="faq" className="py-22 px-5 md:px-10 lg:px-20 bg-[#030303] border-t border-white/5">
+        <section id="faq" className="py-22 px-5 md:px-10 lg:px-20 bg-white border-t border-black/5">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -54,7 +54,7 @@ export default function FAQ() {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6"
+                        className="font-playfair text-3xl md:text-5xl font-medium text-black mb-6"
                     >
                         FAQs
                     </motion.h2>
@@ -63,7 +63,7 @@ export default function FAQ() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="font-archivo text-white/50 text-sm"
+                        className="font-archivo text-black/70 text-sm"
                     >
                         Answers to common questions about Ore.
                     </motion.p>
@@ -79,14 +79,14 @@ export default function FAQ() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: index * 0.05 }}
-                                className="rounded-xl border border-white/5 bg-white/[0.02] overflow-hidden"
+                                className="rounded-xl border border-black/5 bg-[#fafafa] overflow-hidden"
                             >
                                 <button
                                     type="button"
-                                    className="flex w-full items-center justify-between gap-4 py-4 px-6 text-left transition-colors hover:bg-white/[0.02]"
+                                    className="flex w-full items-center justify-between gap-4 py-3 px-6 text-left transition-colors hover:bg-black/[0.02]"
                                     onClick={() => setOpenIndex(isOpen ? null : index)}
                                 >
-                                    <span className="font-archivo text-base md:text-lg font-medium text-white">
+                                    <span className="font-archivo text-base md:text-md font-medium text-black">
                                         {item.q}
                                     </span>
                                     <span
@@ -105,7 +105,7 @@ export default function FAQ() {
                                             transition={{ duration: 0.3, ease: "easeInOut" }}
                                         >
                                             <div className="px-6 pb-6 mt-[-4px]">
-                                                <p className="font-archivo text-sm md:text-base text-white/60 leading-relaxed max-w-2xl">
+                                                <p className="font-archivo text-sm md:text-base text-black/60 leading-relaxed max-w-2xl">
                                                     {item.a}
                                                 </p>
                                             </div>

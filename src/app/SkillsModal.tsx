@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import {  
-    Check,
-    Pencil
+    Check
 } from "lucide-react";
 
 export type Skill = {
@@ -66,52 +65,52 @@ export const PREDEFINED_SKILLS: Skill[] = [
 
 export const IMAGE_SKILLS: Skill[] = [
     {
-        id: "liquid_chrome",
-        name: "Liquid Chrome",
-        description: "Surreal, high-shine metallic surfaces with distorted organic reflections.",
-        instructions: "Surround the subject with highly reflective, fluid-like chrome textures. Use high-contrast studio lighting to create sharp specular highlights and deep, warped reflections. The aesthetic should feel futuristic and premium."
+        id: "photographic",
+        name: "Photographic",
+        description: "Photorealistic style with natural lighting and sharp focus.",
+        instructions: "Achieve a photorealistic result. Use natural lighting, sharp focus, and high-fidelity textures. Avoid stylized filters. The result should look like a professional photograph shot with a high-end DSLR."
     },
     {
-        id: "infrared_dreams",
-        name: "Infrared Dreams",
-        description: "Surreal false-color aesthetic with vibrant magentas and electric teals.",
-        instructions: "Apply a false-color infrared look. Natural foliage should become vibrant magenta or pink, while water and skies become deep teals or electric blues. High contrast and ethereal atmospheric glow."
+        id: "cinematic",
+        name: "Cinematic",
+        description: "High-end film aesthetic with dramatic lighting.",
+        instructions: "Apply a cinematic film look. Use anamorphic flares, shallow depth of field, and dramatic chiaroscuro lighting. Focus on cinematic color grading and atmospheric elements like mist or soft light rays."
     },
     {
-        id: "risograph_indie",
-        name: "Risograph Indie",
-        description: "Authentic indie zine style with grainy textures and ink-bleed artifacts.",
-        instructions: "Simulate risograph printing with distinct grain textures, organic ink-bleed at edges, and slight color misregistration. Use a limited, vibrant color palette typical of indie print culture."
+        id: "3d_render",
+        name: "3D Render",
+        description: "Vibrant and polished 3D digital art style.",
+        instructions: "Produce a high-end 3D digital render aesthetic. Use vibrant colors, polished materials with ray-traced reflections, and clean digital lighting. The look should be reminiscent of modern 3D animation or product visualization."
     },
     {
-        id: "vaporwave_glow",
-        name: "Vaporwave Glow",
-        description: "80s retro-futurism with neon grids, pastels, and hazy gradients.",
-        instructions: "Incorporate 80s synthwave elements: neon wireframe grids, low-poly geometry, and hazy sunset gradients of pink, cyan, and purple. The overall mood should be nostalgic and digital."
+        id: "abstract",
+        name: "Abstract",
+        description: "Surreal patterns and artistic compositions.",
+        instructions: "Focus on surreal compositions and non-representational patterns. Use artistic color palettes and experimental shapes. The goal is an evocative and visually intriguing abstract piece."
     },
     {
-        id: "double_exposure",
-        name: "Double Exposure",
-        description: "Artistic blending of two subjects into one cinematic silhouette.",
-        instructions: "Create a double exposure effect where a primary silhouette acts as a window into a secondary environment or texture. Use soft transparencies and high-contrast edges to separate the subjects artistically."
+        id: "minimalist",
+        name: "Minimalist",
+        description: "Extreme clarity, negative space, and functional simplicity.",
+        instructions: "Prioritize negative space and clean lines. Use a limited color palette. Every element should serve a clear purpose. Focus on sophisticated typography and balanced composition."
     },
     {
-        id: "ukiyo_pop",
-        name: "Ukiyo-e Pop",
-        description: "Traditional Japanese woodblock style mixed with modern pop-art colors.",
-        instructions: "Use the flat perspective and bold linework of traditional Japanese Ukiyo-e prints. Mix this with hyper-vibrant pop-art colors and modern subjects for a unique cultural fusion."
+        id: "cyberpunk",
+        name: "Cyberpunk",
+        description: "High-tech noir with neon colors and urban grit.",
+        instructions: "Incorporate neon lighting, high-contrast shadows, and urban technological details. Dominant colors should be magenta, cyan, and deep blues. Gritty, high-detail textures of metal and electronic components."
     },
     {
-        id: "macro_abstract",
-        name: "Macro Abstract",
-        description: "Extreme focus on micro-textures—fiber, glass, metal—as organic patterns.",
-        instructions: "Simulate a macro lens with extremely shallow depth of field. Focus on the raw texture of materials like woven fabric, liquid droplets, or brushed metal, turning them into organic abstract compositions."
+        id: "fashion",
+        name: "Fashion Editorial",
+        description: "High-fashion aesthetic with bold styling and lighting.",
+        instructions: "Prioritize striking compositions and high-contrast editorial lighting. Focus on texture, silhouette, and avant-garde aesthetic. Should feel like a high-end magazine cover."
     },
     {
-        id: "claymation_3d",
-        name: "Claymation 3D",
-        description: "Whimsical, hand-crafted clay aesthetic with tactile surface imperfections.",
-        instructions: "Model everything with a tactile, hand-molded clay texture. Include subtle fingerprints, uneven surfaces, and soft rounded shapes to simulate traditional stop-motion claymation."
+        id: "advertising",
+        name: "Advertising Pro",
+        description: "Optimized for clarity, impact, and brand recall.",
+        instructions: "Focus on clear product presentation and high visual impact. Use professional studio lighting. Composition should draw the eye instantly to the key brand message or product."
     }
 ];
 
@@ -119,26 +118,18 @@ type SkillsModalProps = {
     open: boolean;
     onClose: () => void;
     selectedSkillId: string;
-    customInstructions: string;
-    onSelectSkill: (skillId: string, customText?: string) => void;
+    onSelectSkill: (skillId: string) => void;
 };
 
 export default function SkillsModal({ 
     open, 
     onClose, 
     selectedSkillId, 
-    customInstructions,
     onSelectSkill 
 }: SkillsModalProps) {
-    const [isEditingCustom, setIsEditingCustom] = useState(false);
-    const [tempCustomText, setTempCustomText] = useState(customInstructions);
     const [error, setError] = useState<string | null>(null);
 
     const handleApply = () => {
-        if (selectedSkillId === "custom" && !customInstructions.trim() && !tempCustomText.trim()) {
-            setError("Please provide custom commands or select a predefined skill.");
-            return;
-        }
         setError(null);
         onClose();
     };
@@ -167,109 +158,90 @@ export default function SkillsModal({
                 <div className="flex items-start justify-between mb-6">
                     <div>
                         <h2 className="font-playfair text-xl font-semibold text-[#111]">
-                            Video Skills
+                            Creative Skills
                         </h2>
                         <p className="font-archivo mt-1 text-sm text-[#555]">
-                            Select a specialized creative director to guide your video generation.
+                            Select a specialized creative director to guide your generation process.
                         </p>
                     </div>
                 </div>
 
-                {/* Skills Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                    {PREDEFINED_SKILLS.map((skill) => {
-                        const isSelected = selectedSkillId === skill.id;
-                        return (
-                            <div 
-                                key={skill.id}
-                                onClick={() => {
-                                    onSelectSkill(skill.id);
-                                    setIsEditingCustom(false);
-                                    setError(null);
-                                }}
-                                className={`group relative rounded-lg border p-4 transition-all duration-200 cursor-pointer ${
-                                    isSelected 
-                                        ? "bg-gray-50 border-[#C68E17]/50" 
-                                        : "bg-white border-[#e1e1e1] hover:border-[#C68E17]/30 hover:bg-[#fcfaf5]"
-                                }`}
-                            >
-                                <div className="flex-1 min-w-0 pr-6">
-                                    <h3 className="text-sm font-bold font-archivo mb-1 text-[#111]">
-                                        {skill.name}
-                                    </h3>
-                                    <p className="text-[11px] leading-relaxed text-[#666]">
-                                        {skill.description}
-                                    </p>
-                                </div>
-                                {isSelected && (
-                                    <div className="absolute top-4 right-4 transition-all duration-200">
-                                        <Check className="w-4 h-4 text-[#C68E17]" />
+                {/* Video Skills Group */}
+                <div className="mb-4">
+                    <h3 className="text-[10px] font-bold text-[#888] uppercase tracking-widest mb-3">Video Generation</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {PREDEFINED_SKILLS.map((skill) => {
+                            const isSelected = selectedSkillId === skill.id;
+                            return (
+                                <div 
+                                    key={skill.id}
+                                    onClick={() => {
+                                        onSelectSkill(skill.id);
+                                        setError(null);
+                                    }}
+                                    className={`group relative rounded-lg border p-4 transition-all duration-200 cursor-pointer ${
+                                        isSelected 
+                                            ? "bg-gray-50 border-[#C68E17]/50" 
+                                            : "bg-white border-[#e1e1e1] hover:border-[#C68E17]/30 hover:bg-[#fcfaf5]"
+                                    }`}
+                                >
+                                    <div className="flex-1 min-w-0 pr-6">
+                                        <h3 className="text-sm font-bold font-archivo mb-1 text-[#111]">
+                                            {skill.name}
+                                        </h3>
+                                        <p className="text-[11px] leading-relaxed text-[#666]">
+                                            {skill.description}
+                                        </p>
                                     </div>
-                                )}
-                            </div>
-                        );
-                    })}
+                                    {isSelected && (
+                                        <div className="absolute top-4 right-4 transition-all duration-200">
+                                            <Check className="w-4 h-4 text-[#C68E17]" />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
 
-                {/* Custom Instructions */}
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between border-t border-[#f0f0f0] pt-6 mt-2">
-                        <span className="text-[10px] font-semibold text-[#888] uppercase">Custom Commands</span>
+                {/* Image Skills Group */}
+                <div className="mb-6">
+                    <h3 className="text-[10px] font-bold text-[#888] uppercase tracking-widest mb-3">Image & Visuals</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {IMAGE_SKILLS.map((skill) => {
+                            const isSelected = selectedSkillId === skill.id;
+                            return (
+                                <div 
+                                    key={skill.id}
+                                    onClick={() => {
+                                        onSelectSkill(skill.id);
+                                        setError(null);
+                                    }}
+                                    className={`group relative rounded-lg border p-4 transition-all duration-200 cursor-pointer ${
+                                        isSelected 
+                                            ? "bg-gray-50 border-[#C68E17]/50" 
+                                            : "bg-white border-[#e1e1e1] hover:border-[#C68E17]/30 hover:bg-[#fcfaf5]"
+                                    }`}
+                                >
+                                    <div className="flex-1 min-w-0 pr-6">
+                                        <h3 className="text-sm font-bold font-archivo mb-1 text-[#111]">
+                                            {skill.name}
+                                        </h3>
+                                        <p className="text-[11px] leading-relaxed text-[#666]">
+                                            {skill.description}
+                                        </p>
+                                    </div>
+                                    {isSelected && (
+                                        <div className="absolute top-4 right-4 transition-all duration-200">
+                                            <Check className="w-4 h-4 text-[#C68E17]" />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
-                    
-                    {isEditingCustom ? (
-                        <div className="space-y-3">
-                            <textarea
-                                value={tempCustomText}
-                                onChange={(e) => setTempCustomText(e.target.value)}
-                                placeholder="Example: Use extremely dark backgrounds with neon pink accents..."
-                                className="w-full h-24 font-archivo bg-[#f5f5f5] border border-[#e1e1e1] rounded-lg px-3 py-2 text-sm text-[#111] placeholder:text-[#999] focus:outline-none focus:border-[#C68E17] transition-all resize-none"
-                            />
-                            <div className="flex justify-end gap-3 font-archivo text-sm">
-                                <button
-                                    onClick={() => {
-                                        setIsEditingCustom(false);
-                                        setTempCustomText(customInstructions);
-                                    }}
-                                    className="px-4 py-2 text-[#666] hover:text-[#111] transition-colors"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        onSelectSkill("custom", tempCustomText);
-                                        setIsEditingCustom(false);
-                                    }}
-                                    className="px-4 py-2 rounded-lg bg-[#C68E17] text-white font-archivo text-sm hover:bg-[#b07d14] transition-colors shadow-[0_8px_30px_rgba(0,0,0,0.2)]"
-                                >
-                                    Save Custom Skill
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <div
-                            onClick={() => {
-                                setIsEditingCustom(true);
-                                onSelectSkill("custom", tempCustomText);
-                            }}
-                            className={`group relative rounded-lg border p-4 transition-all duration-200 cursor-pointer flex items-center justify-between ${
-                                selectedSkillId === "custom" 
-                                    ? "bg-gray-50 border-[#C68E17]/50" 
-                                    : "bg-white border-[#e1e1e1] hover:bg-[#fcfaf5]"
-                            }`}
-                        >
-                            <div className="flex items-center gap-4">
-                                <h3 className="text-sm font-bold font-archivo text-[#111]">
-                                    Custom Expert Instructions
-                                </h3>
-                                <p className="text-[11px] text-[#666] truncate max-w-[150px]">
-                                    {customInstructions || "Define your aesthetic..."}
-                                </p>
-                            </div>
-                            <Pencil className="w-3.5 h-3.5 text-[#999] group-hover:text-[#C68E17] transition-colors" />
-                        </div>
-                    )}
                 </div>
+
 
                 {error && (
                     <div className="mt-2 duration-200">

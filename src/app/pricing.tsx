@@ -192,16 +192,16 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="font-playfair text-3xl md:text-5xl font-medium text-white mb-6"
+                        className="font-playfair text-3xl md:text-5xl font-medium text-black mb-6"
                     >
-                        Pricing
+                        Simple Pricing
                     </motion.h2>
                     <motion.p 
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="font-archivo text-white/50 text-sm max-w-lg mx-auto"
+                        className="font-archivo text-black/70 text-sm max-w-lg mx-auto"
                     >
                         Simple, transparent pricing for every creator
                     </motion.p>
@@ -214,13 +214,13 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                     transition={{ delay: 0.2 }}
                     className="flex items-center justify-center mb-12"
                 >
-                    <div className="inline-flex rounded-2xl border border-white/10 bg-white/5 p-1 text-sm font-archivo">
+                    <div className="inline-flex rounded-xl border border-black/10 bg-black/5 p-1 text-sm font-archivo">
                         <button
                             type="button"
                             onClick={() => setBilling("monthly")}
-                            className={`relative px-6 py-2.5 rounded-xl font-semibold transition-all duration-200 ${billing === "monthly"
-                                ? "bg-[#C68E17] text-white shadow-lg shadow-[#C68E17]/20"
-                                : "text-white/40 hover:text-white"
+                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 ${billing === "monthly"
+                                ? "bg-[#C68E17] text-white"
+                                : "text-black/40 hover:text-black"
                                 }`}
                         >
                             Monthly
@@ -228,9 +228,9 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                         <button
                             type="button"
                             onClick={() => setBilling("annual")}
-                            className={`relative px-6 py-2.5 rounded-xl font-semibold transition-all duration-200 ${billing === "annual"
-                                ? "bg-[#C68E17] text-white shadow-lg shadow-[#C68E17]/20"
-                                : "text-white/40 hover:text-white"
+                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 ${billing === "annual"
+                                ? "bg-[#C68E17] text-white"
+                                : "text-black/40 hover:text-black"
                                 }`}
                         >
                             Annual{" "}
@@ -249,26 +249,26 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: 0.1 * index }}
-                            className={`relative flex h-full flex-col rounded-2xl border p-8 transition-all duration-300 bg-white/[0.02] hover:border-white/20 ${tier.badge ? "border-[#C68E17] shadow-[0_18px_40px_rgba(198,142,23,0.1)]" : "border-white/[0.08]"}`}
+                            className={`relative flex h-full flex-col rounded-2xl border p-8 transition-all duration-300 bg-[#fafafa] hover:border-black/20 ${tier.badge ? "border-[#C68E17]" : "border-black/[0.08]"}`}
                         >
                             {tier.badge && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-lg bg-[#C68E17] px-4 py-1 text-xs font-medium text-white font-archivo">
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-md bg-[#C68E17] px-4 py-1 text-xs font-medium text-white font-archivo">
                                     {tier.badge}
                                 </div>
                             )}
 
                             <div className="mb-6">
-                                <h3 className="font-playfair text-[24px] font-semibold text-white mb-1">
+                                <h3 className="font-playfair text-[24px] font-semibold text-black mb-1">
                                     {tier.name}
                                 </h3>
-                                <p className="font-archivo text-sm text-white/40 leading-tight">
+                                <p className="font-archivo text-sm text-black/60 leading-tight">
                                     {tier.description}
                                 </p>
                             </div>
 
-                            <div className="font-archivo flex items-baseline gap-1 text-4xl font-bold text-white mb-6">
+                            <div className="font-archivo flex items-baseline gap-1 text-4xl font-bold text-black mb-6">
                                 {tier.price}
-                                <span className="text-base font-medium text-white/40">
+                                <span className="text-base font-medium text-black/50">
                                     {tier.cadenceSuffix}
                                 </span>
                             </div>
@@ -278,7 +278,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                                     <Coins className="w-5 h-5" /> {tier.credits}
                                 </div>
 
-                                <ul className="font-archivo space-y-3.5 text-sm text-white/50">
+                                <ul className="font-archivo space-y-3.5 text-sm text-black">
                                     {tier.features.map((feature) => (
                                         <li key={feature} className="flex items-start gap-3">
                                             <span className="text-[#1c9c4b] mt-0.5" aria-hidden="true">✓</span>
@@ -294,7 +294,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                                 disabled={!!isLoading || (isAuthed && tier.id === currentPlanId)}
                                 className={`w-full py-3 rounded-xl text-sm font-medium transition-all duration-300 font-archivo ${tier.badge
                                     ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
-                                    : "bg-white/5 text-white hover:bg-white/10 border border-white/5"
+                                    : "bg-black/5 text-black hover:bg-black/10 border border-black/5"
                                     } ${(isLoading === tier.id || (isAuthed && tier.id === currentPlanId)) ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
                                 {getButtonText(tier.id)}
@@ -309,12 +309,12 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.4 }}
-                    className="p-8 lg:p-0 rounded-3xl border border-white/[0.08] bg-white/[0.02] flex flex-col lg:flex-row gap-8 items-center hover:border-white/20 transition-all duration-300"
+                    className="p-8 lg:p-0 rounded-3xl border border-black/[0.08] bg-[#fafafa] flex flex-col lg:flex-row gap-8 items-center hover:border-black/20 transition-all duration-300"
                 >
                     <div className="flex-1 space-y-6 lg:p-12">
                         <div>
-                            <h3 className="font-playfair text-3xl font-semibold text-white mb-2">Scale</h3>
-                            <p className="font-archivo text-white/40 text-sm max-w-md">
+                            <h3 className="font-playfair text-3xl font-semibold text-black mb-2">Scale</h3>
+                            <p className="font-archivo text-black/60 text-sm max-w-md">
                                 Get lower per-credit rates for individuals, teams, and agencies with high-volume needs.
                             </p>
                         </div>
@@ -328,7 +328,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                                 "Single invoice billing",
                                 "Unlimited members, no per-seat fees"
                             ].map((feature) => (
-                                <li key={feature} className="flex items-center gap-3 text-sm text-white/60 font-archivo">
+                                <li key={feature} className="flex items-center gap-3 text-sm text-black font-archivo">
                                     <span className="text-[#1c9c4b]">✓</span>
                                     {feature}
                                 </li>
@@ -339,13 +339,13 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                     <div className="w-full lg:w-[400px] lg:p-8 space-y-8">
                         <div className="flex justify-between items-end">
                             <div className="space-y-1">
-                                <div className="font-archivo text-4xl font-bold text-white">
+                                <div className="font-archivo text-4xl font-bold text-black">
                                     ${getScalePrice(scaleCredits)}
-                                    <span className="text-base font-medium text-white/40 ml-1">
+                                    <span className="text-base font-medium text-black/50 ml-1">
                                         {billing === "monthly" ? "/mo" : "/yr"}
                                     </span>
                                 </div>
-                                <div className="text-[12px] font-archivo text-white/40">
+                                <div className="text-[12px] font-archivo text-black/50">
                                     Billed {billing === "monthly" ? "monthly" : "annually"}
                                 </div>
                             </div>
@@ -358,7 +358,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
 
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <span className="font-archivo text-sm font-semibold text-white">
+                                <span className="font-archivo text-sm font-semibold text-black">
                                     {scaleCredits} credits/mo
                                 </span>
                             </div>
@@ -374,11 +374,11 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                                         setScaleCredits(values[parseInt(e.target.value)]);
                                     }}
                                     style={{
-                                        background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${((scaleCredits === 300 ? 0 : scaleCredits === 500 ? 1 : scaleCredits === 1000 ? 2 : 3) / 3) * 100}%, rgba(255, 255, 255, 0.1) ${((scaleCredits === 300 ? 0 : scaleCredits === 500 ? 1 : scaleCredits === 1000 ? 2 : 3) / 3) * 100}%, rgba(255, 255, 255, 0.1) 100%)`
+                                        background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${((scaleCredits === 300 ? 0 : scaleCredits === 500 ? 1 : scaleCredits === 1000 ? 2 : 3) / 3) * 100}%, rgba(0, 0, 0, 0.1) ${((scaleCredits === 300 ? 0 : scaleCredits === 500 ? 1 : scaleCredits === 1000 ? 2 : 3) / 3) * 100}%, rgba(0, 0, 0, 0.1) 100%)`
                                     }}
                                     className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-transparent accent-[#C68E17]"
                                 />
-                                <div className="absolute top-8 left-0 right-0 flex justify-between text-[10px] font-archivo text-white/30 px-0.5">
+                                <div className="absolute top-8 left-0 right-0 flex justify-between text-[10px] font-archivo text-black px-0.5">
                                     <span>300</span>
                                     <span>500</span>
                                     <span>1000</span>
@@ -399,7 +399,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                             >
                                 {getButtonText(`scale_${scaleCredits}`)}
                             </button>
-                            <a href="mailto:support@ore.ai" className="inline-block !text-white text-xs hover:opacity-80 transition-opacity">
+                            <a href="mailto:support@ore.ai" className="inline-block !text-black text-xs hover:underline! transition-opacity">
                                 Contact us for more credits
                             </a>
                         </div>
