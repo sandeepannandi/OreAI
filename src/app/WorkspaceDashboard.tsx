@@ -2432,24 +2432,24 @@ export default function WorkspaceDashboard() {
                                                     )}
                                                 </div>
                                             </div>
-                                            <div className="space-y-3 mt-auto">
-                                                <div className="flex items-end justify-between">
-                                                    <div className="space-y-1">
-                                                        <div className="flex items-center gap-1.5 text-black/40 text-xs font-archivo">
-                                                            <SwatchBook className="w-3 h-3" /> Brand
+                                            <div className="space-y-3">
+                                                <div className="space-y-1">
+                                                    <div className="flex items-center gap-1.5 text-black/40 text-xs font-archivo">
+                                                        <SwatchBook className="w-3 h-3" /> Brand
+                                                    </div>
+                                                    <h3 className="text-xl font-playfair font-medium text-black">
+                                                        {(brandData?.site_url || "Your Brand").replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                                                    </h3>
+                                                </div>
+                                                <div className="flex gap-1">
+                                                    {brandData?.colors?.slice(0, 3).map((c: string, idx: number) => (
+                                                        <div key={idx} className="w-6 h-6 rounded-sm border border-black/5" style={{ backgroundColor: c }} />
+                                                    ))}
+                                                    {brandData?.colors && brandData.colors.length > 3 && (
+                                                        <div className="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-[10px] font-bold text-black/40 border border-black/5">
+                                                            +{brandData.colors.length - 3}
                                                         </div>
-                                                        <h3 className="text-xl font-playfair font-medium text-black">{brandData?.site_url || "Your Brand"}</h3>
-                                                    </div>
-                                                    <div className="flex gap-1">
-                                                        {brandData?.colors?.slice(0, 3).map((c: string, idx: number) => (
-                                                            <div key={idx} className="w-6 h-6 rounded-sm border border-black/5" style={{ backgroundColor: c }} />
-                                                        ))}
-                                                        {brandData?.colors && brandData.colors.length > 3 && (
-                                                            <div className="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-[10px] font-bold text-black/40 border border-black/5">
-                                                                +{brandData.colors.length - 3}
-                                                            </div>
-                                                        )}
-                                                    </div>
+                                                    )}
                                                 </div>
                                                 <div className="flex items-center gap-1.5 text-black/50 font-archivo text-xs group-hover:text-[#C68E17] transition-colors cursor-pointer">
                                                     See details <ArrowRight className="w-3.5 h-3.5" />
