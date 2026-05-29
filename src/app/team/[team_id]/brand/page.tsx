@@ -32,9 +32,9 @@ export default function TeamBrandRedirector() {
   }, [teamId, router]);
 
   return (
-    <div className="flex h-screen bg-[#000] items-center justify-center">
+    <div className="flex h-screen bg-white items-center justify-center">
       <div className="animate-pulse">
-        <Image src="/icon.webp" alt="Ore Loader" width={44} height={44} />
+        <Image src="/icon.webp" alt="Ore Loader" width={50} height={50} />
       </div>
     </div>
   );

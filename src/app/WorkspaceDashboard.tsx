@@ -1687,13 +1687,13 @@ export default function WorkspaceDashboard() {
 
     if (isLoading) {
         return (
-            <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center">
+            <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center">
                 <div className="animate-pulse">
                     <Image
                         src="/icon.webp"
                         alt="Ore loader"
-                        width={44}
-                        height={44}
+                        width={50}
+                        height={50}
                         priority
                     />
                 </div>
@@ -1733,9 +1733,9 @@ export default function WorkspaceDashboard() {
                 />
 
                 {isSwitching && (
-                    <div className="fixed inset-0 z-[1000] bg-[#000] flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
+                    <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
                         <div className="animate-pulse">
-                            <Image src="/icon.webp" alt="Ore loader" width={44} height={44} />
+                            <Image src="/icon.webp" alt="Ore loader" width={50} height={50} />
                         </div>
                     </div>
                 )}
@@ -3847,7 +3847,7 @@ export default function WorkspaceDashboard() {
                 {/* New Workspace / Extracting View Overlay */}
                 {
                     isExtracting && (
-                        <div className="fixed inset-0 z-50 bg-black">
+                        <div className="fixed inset-0 z-50 bg-white">
                             <ExtractingAssets
                                 extractionUrl={extractionUrl}
                                 onDataReady={handleDataReady}
@@ -4034,13 +4034,13 @@ export default function WorkspaceDashboard() {
             />
             {/* Workspace Transition Overlay */}
             {isSwitching && !isTeamEmpty && (
-                <div className="fixed inset-0 z-[999] bg-[#000] flex flex-col items-center justify-center animate-in fade-in duration-500">
+                <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">
                     <div className="animate-pulse">
                         <Image
                             src="/icon.webp"
                             alt="Ore loader"
-                            width={44}
-                            height={44}
+                            width={50}
+                            height={50}
                         />
                     </div>
                 </div>

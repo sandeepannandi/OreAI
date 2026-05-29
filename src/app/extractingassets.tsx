@@ -244,10 +244,10 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
 
     if (error) {
         return (
-            <div className="flex-1 flex items-center justify-center bg-[#000] text-center p-10">
+            <div className="flex-1 flex items-center justify-center bg-white text-center p-10">
                 <div className="max-w-md">
-                    <h2 className="text-2xl font-playfair text-white mb-4">Mined into a hard rock</h2>
-                    <p className="font-archivo text-[#888] mb-6">{error}</p>
+                    <h2 className="text-2xl font-playfair text-black mb-4">Mined into a hard rock</h2>
+                    <p className="font-archivo text-black/60 mb-6">{error}</p>
                     <button
                         onClick={() => window.location.reload()}
                         className="px-6 py-2 bg-[#C68E17] text-white rounded-lg hover:bg-[#b07d14] transition-colors"
@@ -260,7 +260,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
     }
 
     return (
-        <div className="flex-1 bg-[#000] flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden relative h-full">
+        <div className="flex-1 bg-white flex flex-col items-center justify-start py-10 px-4 md:px-12 overflow-y-auto scroll-hidden relative h-full">
 
             {/* Unified Header & Loader Container */}
             <motion.div
@@ -286,7 +286,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             duration: 0.6,
                             ease: "easeOut"
                         }}
-                        className="text-3xl md:text-4xl lg:text-5xl font-playfair text-white text-center tracking-tight"
+                        className="text-3xl md:text-4xl lg:text-5xl font-playfair text-black text-center tracking-tight"
                     >
                         Extracting your brand identity
                     </motion.h1>
@@ -318,7 +318,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                         {/* Card 1: Logo */}
                         <motion.div
                             variants={cardVariants}
-                            className="aspect-[3/2] bg-[#111] rounded-3xl flex items-center justify-center overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
+                            className="aspect-[3/2] bg-[#f6f6f5] rounded-3xl flex items-center justify-center overflow-hidden border border-black/5"
                         >
                             <div className="w-4/5 h-4/5 bg-white rounded-2xl flex items-center justify-center shadow-inner p-8">
                                 {data.logo && !data.logo.startsWith('<svg') ? (
@@ -338,9 +338,9 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                         {/* Card 2: Description */}
                         <motion.div
                             variants={cardVariants}
-                            className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center"
+                            className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex items-center"
                         >
-                            <p className="font-archivo text-[#ccc] text-[17px] leading-relaxed">
+                            <p className="font-archivo text-black/70 text-[17px] leading-relaxed">
                                 {data.description || "The brand identity focuses on clean lines and modern aesthetics."}
                             </p>
                         </motion.div>
@@ -348,9 +348,9 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                         {/* Card 3: Link Preview */}
                         <motion.div
                             variants={cardVariants}
-                            className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-center"
+                            className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex flex-col justify-center"
                         >
-                            <div className="flex items-center gap-3 mb-0 bg-[#1a1a1a] border border-[#222] rounded-tl-xl rounded-tr-xl px-4 py-3 min-w-[200px] w-fit">
+                            <div className="flex items-center gap-3 mb-0 bg-white border border-black/5 rounded-tl-xl rounded-tr-xl px-4 py-3 min-w-[200px] w-fit">
                                 {data.logo && !data.logo.startsWith('<svg') ? (
                                     <img src={data.logo} alt="" className="w-6 h-6 rounded object-contain bg-white/10" />
                                 ) : data.logo?.startsWith('<svg') ? (
@@ -360,16 +360,16 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                                         {extractionUrl.split('.')[1]?.charAt(0).toUpperCase()}
                                     </div>
                                 )}
-                                <span className="text-xs font-archivo font-medium text-white truncate max-w-[200px]">
+                                <span className="text-xs font-archivo font-medium text-black truncate max-w-[200px]">
                                     {data.title}
                                 </span>
                             </div>
-                            <div className="flex items-center gap-3 text-[#888] bg-[#080808] border border-[#222] rounded-bl-xl rounded-br-xl rounded-tr-xl px-5 py-4 w-full">
+                            <div className="flex items-center gap-3 text-black/40 bg-[#fbfbfb] border border-black/5 rounded-bl-xl rounded-br-xl rounded-tr-xl px-5 py-4 w-full">
                                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#C68E17]" fill="none" stroke="currentColor" strokeWidth="2">
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                 </svg>
-                                <span className="text-[14px] font-archivo text-[#aaa] truncate">{extractionUrl.replace("https://", "")}</span>
+                                <span className="text-[14px] font-archivo text-black/60 truncate">{extractionUrl.replace("https://", "")}</span>
                             </div>
                         </motion.div>
 
@@ -378,10 +378,10 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             {/* Card 4: Tagline */}
                             <motion.div
                                 variants={cardVariants}
-                                className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-start min-h-[180px]"
+                                className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex flex-col justify-start min-h-[180px]"
                             >
-                                <span className="font-playfair text-[#888] text-[18px] mb-6 block">Tagline</span>
-                                <p className="font-playfair text-2xl font-medium text-white italic leading-tight">
+                                <span className="font-playfair text-black/50 text-[18px] mb-6 block">Tagline</span>
+                                <p className="font-playfair text-2xl font-medium text-black italic leading-tight">
                                     "{data.tagline || "Innovating through design."}"
                                 </p>
                             </motion.div>
@@ -389,25 +389,25 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             {/* Card: Fonts */}
                             <motion.div
                                 variants={cardVariants}
-                                className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-start"
+                                className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex flex-col justify-start"
                             >
-                                <span className="font-playfair text-[#888] text-[18px] mb-8 block">Fonts</span>
+                                <span className="font-playfair text-black/50 text-[18px] mb-8 block">Fonts</span>
                                 <div className="space-y-5">
                                     {data.fonts && data.fonts.length > 0 ? (
                                         data.fonts.slice(0, 2).map((font, i) => (
                                             <div key={i} className="flex items-center justify-between border-b border-[#333] pb-4 last:border-0 last:pb-1">
-                                                <span className="font-archivo text-white text-lg font-medium">{font}</span>
+                                                <span className="font-archivo text-black text-lg font-medium">{font}</span>
                                                 <span className="text-[#555] text-sm italic">Webfont</span>
                                             </div>
                                         ))
                                     ) : (
                                         <>
                                             <div className="flex items-center justify-between border-b border-[#333] pb-4">
-                                                <span className="font-archivo text-white text-lg font-medium">Inter</span>
+                                                <span className="font-archivo text-black text-lg font-medium">Inter</span>
                                                 <span className="text-[#555] text-sm italic">Sans Serif</span>
                                             </div>
                                             <div className="flex items-center justify-between">
-                                                <span className="font-playfair text-white text-lg font-medium">Georgia</span>
+                                                <span className="font-playfair text-black text-lg font-medium">Georgia</span>
                                                 <span className="text-[#555] text-sm italic">Serif</span>
                                             </div>
                                         </>
@@ -421,7 +421,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             {/* Card 5: Screenshot */}
                             <motion.div
                                 variants={cardVariants}
-                                className="aspect-[18/10] bg-[#111] rounded-3xl flex items-center justify-center overflow-hidden border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
+                                className="aspect-[18/10] bg-[#f6f6f5] rounded-3xl flex items-center justify-center overflow-hidden border border-black/5"
                             >
                                 <div className="w-full h-full bg-[#111] flex items-center justify-center overflow-hidden p-4 rounded-3xl">
                                     {data.screenshot ? (
@@ -431,8 +431,8 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                                             className="w-full h-full object-cover opacity-100 rounded-2xl"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#0d0d0d] gap-4 p-8 rounded-2xl">
-                                            <div className="w-16 h-16 rounded-full bg-[#1a1a1a] flex items-center justify-center shadow-sm text-[#444]">
+                                        <div className="w-full h-full flex flex-col items-center justify-center bg-white/50 gap-4 p-8 rounded-2xl">
+                                            <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center shadow-sm text-black/20">
                                                 <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                                 </svg>
@@ -446,9 +446,9 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             {/* Card 7: Colors (Moved here) */}
                             <motion.div
                                 variants={cardVariants}
-                                className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col"
+                                className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex flex-col"
                             >
-                                <span className="font-playfair text-[#888] text-[18px] mb-8 block">Colors</span>
+                                <span className="font-playfair text-black/50 text-[18px] mb-8 block">Colors</span>
                                 <div className="grid grid-cols-5 gap-3">
                                     {data.colors && data.colors.length > 0 ? (
                                         data.colors.slice(0, 5).map((color, i) => (
@@ -476,9 +476,9 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             {/* Card 6: Checklist */}
                             <motion.div
                                 variants={cardVariants}
-                                className="bg-[#111] rounded-3xl p-10 border border-[#222] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col"
+                                className="bg-[#f6f6f5] rounded-3xl p-10 border border-black/5 flex flex-col"
                             >
-                                <h3 className="font-playfair text-[#888] text-[18px] mb-8 block">Understanding the brand</h3>
+                                <h3 className="font-playfair text-black/50 text-[18px] mb-8 block">Understanding the brand</h3>
                                 <div className="space-y-[25px] flex-1">
                                     {steps.map((step, index) => {
                                         const isCompleted = completedSteps > index;
@@ -486,7 +486,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
 
                                         return (
                                             <div key={index} className="flex items-center gap-5">
-                                                <div className={`w-7 h-7 rounded-full flex items-center justify-center shadow-lg transition-all duration-500 ${isCompleted ? "bg-[#1a1a1a] border border-[#333]" : "bg-[#0a0a0a] border border-[#1a1a1a]"
+                                                <div className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-500 ${isCompleted ? "bg-black/5 border border-black/5" : "bg-[#fbfbfb] border border-black/5"
                                                     }`}>
                                                     {isCompleted ? (
                                                         <motion.svg
@@ -503,10 +503,10 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                                                     ) : isCurrent ? (
                                                         <Loader2 className="w-4 h-4 text-[#E8AF30] animate-spin" />
                                                     ) : (
-                                                        <div className="w-1.5 h-1.5 rounded-full bg-[#222]" />
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-black/10" />
                                                     )}
                                                 </div>
-                                                <span className={`font-archivo text-[15px] transition-colors duration-500 ${isCompleted ? "text-[#ccc]" : isCurrent ? "text-white" : "text-[#444]"
+                                                <span className={`font-archivo text-[15px] transition-colors duration-500 ${isCompleted ? "text-black/60" : isCurrent ? "text-black" : "text-black/30"
                                                     }`}>
                                                     {step}
                                                 </span>
