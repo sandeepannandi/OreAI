@@ -1967,7 +1967,7 @@ export default function WorkspaceDashboard() {
                             />
                         </div>
 
-                        <div className="h-[1px] bg-black/5 mx-2" />
+                        <div className="h-[1px] bg-black/5 mx-2 my-4" />
 
                         {/* Assets Group */}
                         <div className="space-y-1">
