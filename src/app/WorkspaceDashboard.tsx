@@ -581,10 +581,23 @@ export default function WorkspaceDashboard() {
     
     useEffect(() => {
         const view = searchParams?.get("view");
-        if (view === "brand_details") {
-            setActiveSidebarTab("brand");
-        } else if (view === "uploads") {
-            setActiveSidebarTab("uploads");
+        if (!view) return;
+
+        const viewMap: Record<string, string> = {
+            "brand_details": "brand",
+            "uploads": "uploads",
+            "overview": "overview",
+            "images": "images",
+            "videos": "videos",
+            "ideas": "ideas",
+            "curated": "curated",
+            "ad-library": "ad-library",
+            "skills": "skills",
+            "animation": "animation"
+        };
+
+        if (viewMap[view]) {
+            setActiveSidebarTab(viewMap[view]);
         }
     }, [searchParams]);
 
@@ -1883,6 +1896,17 @@ export default function WorkspaceDashboard() {
                                 }} 
                             />
                             <SidebarTab 
+                                id="animation" 
+                                icon={<Zap className="w-[16px] h-[16px]" />} 
+                                label="Animation" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => {
+                                    setActiveSidebarTab("animation");
+                                    router.push(`/brand/${id}?view=animation`, { scroll: false });
+                                }} 
+                            />
+                            <SidebarTab 
                                 id="ideas" 
                                 icon={<Lightbulb className="w-[16px] h-[16px]" />} 
                                 label="Ideas" 
@@ -3124,15 +3148,29 @@ export default function WorkspaceDashboard() {
                                         })}
                                     </div>
                                 </div>
-                            ) : isVideoMode ? (
+                              ) : activeSidebarTab === "animation" ? (
+                                <div className="w-full max-w-7xl mx-auto">
+                                    <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
+                                        <div className="w-40 h-40 flex items-center justify-center">
+                                            <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <h3 className="text-lg font-archivo font-medium text-black/40">Your animation gallery is empty</h3>
+                                            <p className="text-sm text-black/30 max-w-xs">Animate your generated images with AI-powered motion tools.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'skills', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
-                                        <div className="flex flex-col items-center justify-center py-12 w-full">
-                                            <div className="mb-6">
-                                                <img src="/uploads/noresults.svg" alt="No results" className="w-32 h-32 mx-auto object-contain" />
+                                        <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
+                                            <div className="w-40 h-40 flex items-center justify-center">
+                                                <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
                                             </div>
-                                            <p className="font-archivo text-base text-[#555]">Your video gallery is empty</p>
-                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Switch to Video Mode in the chat and describe a scene to start creating.</p>
+                                            <div className="space-y-2">
+                                                <h3 className="text-lg font-archivo font-medium text-black/40">Your video gallery is empty</h3>
+                                                <p className="text-sm text-black/30 max-w-xs">Switch to Video Mode in the chat and describe a scene to start creating.</p>
+                                            </div>
                                         </div>
                                     ) : (
                                         <div className="columns-1 sm:columns-2 gap-3 space-y-3">
@@ -3477,12 +3515,14 @@ export default function WorkspaceDashboard() {
                                              })()}
                                          </div>
                                     ) : (
-                                        <div className="flex flex-col items-center justify-center py-12">
-                                            <div className="mb-6">
-                                                <img src="/uploads/noresults.svg" alt="No results" className="w-32 h-32 mx-auto object-contain" />
+                                        <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
+                                            <div className="w-40 h-40 flex items-center justify-center">
+                                                <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
                                             </div>
-                                            <p className="font-archivo text-base text-[#555]">Your image gallery is empty</p>
-                                            <p className="text-xs text-[#444] mt-2 max-w-xs mx-auto text-center">Submit a prompt to generate high-quality on-brand assets.</p>
+                                            <div className="space-y-2">
+                                                <h3 className="text-lg font-archivo font-medium text-black/40">Your image gallery is empty</h3>
+                                                <p className="text-sm text-black/30 max-w-xs">Submit a prompt to generate high-quality on-brand assets.</p>
+                                            </div>
                                         </div>
                                     )}
                                     {(images.length > 0 || isGenerating) && (

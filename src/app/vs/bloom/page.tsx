@@ -8,12 +8,12 @@ import SignInModal from "../../signinmodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
 
 const ComparisonRow = ({ feature, bloom, ore }: { feature: string; bloom: string | boolean; ore: string | boolean }) => (
-    <div className="grid grid-cols-3 py-6 border-b border-white/5 items-center gap-4">
-        <div className="font-archivo text-sm text-white">{feature}</div>
-        <div className="text-center font-archivo text-sm text-white flex justify-center">
+    <div className="grid grid-cols-3 py-6 border-b border-black/5 items-center gap-4">
+        <div className="font-archivo text-sm text-black">{feature}</div>
+        <div className="text-center font-archivo text-sm text-black flex justify-center">
             {typeof bloom === "boolean" ? (bloom ? <Check className="w-5 h-5 text-green-500/50" /> : <X className="w-5 h-5 text-red-500/50" />) : bloom}
         </div>
-        <div className="text-center font-archivo text-sm text-white font-medium flex justify-center">
+        <div className="text-center font-archivo text-sm text-black font-medium flex justify-center">
             {typeof ore === "boolean" ? (ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : ore}
         </div>
     </div>
@@ -33,7 +33,7 @@ export default function BloomComparisonPage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-[#030303] text-white selection:bg-[#C68E17]/30">
+        <div className="min-h-screen bg-white text-black selection:bg-[#C68E17]/30">
             <Navbar 
                 isAuthed={isAuthed} 
                 isResourcesOpen={isResourcesOpen} 
@@ -45,21 +45,21 @@ export default function BloomComparisonPage() {
                 <div className="max-w-7xl mx-auto px-5">
                     {/* Hero Section */}
                     <div className="text-center mb-24 max-w-4xl mx-auto">
-                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-white mb-6 leading-[1.4]">
+                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6 leading-[1.4]">
                             The Bloom AI Alternative That Actually <br />
                             <span className="italic text-[#C68E17]">Owns Your Style.</span>
                         </h1>
-                        <p className="font-archivo max-w-2xl mx-auto text-white/60 text-sm md:text-sm leading-relaxed">
+                        <p className="font-archivo max-w-2xl mx-auto text-black/60 text-sm md:text-sm leading-relaxed">
                             Bloom focuses on generic visual enhancement. Ore focuses on your brand's unique DNA. Why settle for "good lighting" when you can have absolute brand consistency across every pixel?
                         </p>
                     </div>
 
                     {/* Side-by-Side Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-white/[0.02] border border-white/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-white/30 font-bold mb-6 block">Bloom AI</span>
-                            <h3 className="font-playfair text-2xl text-white font-medium mb-4">Generalized visual content creation</h3>
-                            <p className="font-archivo text-white/40 text-sm leading-relaxed flex-grow">
+                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.02] border border-black/5">
+                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-black/30 font-bold mb-6 block">Bloom AI</span>
+                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Generalized visual content creation</h3>
+                            <p className="font-archivo text-black/40 text-sm leading-relaxed flex-grow">
                                 Bloom provides tools for creating AI visuals, but often lacks the deep architectural understanding of your specific brand identity. It's a tool for content, not a system for identity.
                             </p>
                             <div className="aspect-[16/10] flex items-center justify-center mt-8">
@@ -72,10 +72,10 @@ export default function BloomComparisonPage() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-white/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
+                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
                             <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block">Ore AI</span>
-                            <h3 className="font-playfair text-2xl text-white font-medium mb-4">Automated identity mining for brands</h3>
-                            <p className="font-archivo text-white/50 text-sm leading-relaxed flex-grow">
+                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Automated identity mining for brands</h3>
+                            <p className="font-archivo text-black/50 text-sm leading-relaxed flex-grow">
                                 Ore mines your brand's core elements—colors, fonts, and aesthetics—to create a digital twin. Every asset generated is hard-coded to stay within your brand's unique style constraints.
                             </p>
                             <div className="aspect-[16/10] flex items-center justify-center mt-8">
@@ -92,15 +92,15 @@ export default function BloomComparisonPage() {
                     {/* Feature Comparison Table */}
                     <div className="mb-40">
                         <div className="text-center mb-16 px-4">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-white font-medium mb-6">Feature comparison</h2>
-                            <p className="font-archivo text-white/60 text-sm max-w-2xl mx-auto">
+                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">Feature comparison</h2>
+                            <p className="font-archivo text-black/60 text-sm max-w-2xl mx-auto">
                                 See why Ore is the superior choice for brand-first enterprises.
                             </p>
                         </div>
                         <div className="max-w-4xl mx-auto p-4 md:p-6">
-                            <div className="grid grid-cols-3 pb-8 border-b border-white/10 items-center gap-4 mb-4">
-                                <div className="font-archivo text-lg text-white font-medium">Features</div>
-                                <div className="text-center font-archivo text-lg text-white font-medium">Bloom AI</div>
+                            <div className="grid grid-cols-3 pb-8 border-b border-black/10 items-center gap-4 mb-4">
+                                <div className="font-archivo text-lg text-black font-medium">Features</div>
+                                <div className="text-center font-archivo text-lg text-black font-medium">Bloom AI</div>
                                 <div className="text-center font-archivo text-lg text-[#C68E17] font-medium">Ore</div>
                             </div>
                             <ComparisonRow feature="Style Control" bloom="Template-based" ore="DNA-driven / Hard-coded" />
@@ -115,7 +115,7 @@ export default function BloomComparisonPage() {
                     {/* How Ore Works - Steps */}
                     <div className="mb-40">
                         <div className="text-center mb-16">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-white font-medium mb-6">The Ore Advantage</h2>
+                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">The Ore Advantage</h2>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
                             {[
@@ -137,40 +137,40 @@ export default function BloomComparisonPage() {
                             ].map((s, i) => (
                                 <div key={i} className="flex flex-col gap-6 p-4 rounded-[1rem]">
                                     <span className="font-playfair text-5xl text-[#C68E17] opacity-30 italic">{s.step}</span>
-                                    <h4 className="font-playfair text-2xl text-white font-medium">{s.title}</h4>
-                                    <p className="font-archivo text-white/40 leading-relaxed text-sm">{s.desc}</p>
+                                    <h4 className="font-playfair text-2xl text-black font-medium">{s.title}</h4>
+                                    <p className="font-archivo text-black/40 leading-relaxed text-sm">{s.desc}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     {/* Which is right for you? */}
-                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-white/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-white/5">
-                        <div className="bg-[#030303] p-10 md:p-10">
-                            <h3 className="font-playfair text-2xl text-white font-medium mb-10">Choose Bloom AI if...</h3>
+                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-black/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-black/5">
+                        <div className="bg-white p-10 md:p-10">
+                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Bloom AI if...</h3>
                             <ul className="space-y-5">
                                 {[
                                     "You need quick, generic AI imagery.",
                                     "Brand-specific font and color consistency is optional.",
                                     "You prefer a more manual, tool-based workflow."
                                 ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-white font-archivo text-sm">
+                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
                                         <X className="w-4 h-4 mt-0.5 text-red-500" />
                                         {item}
                                     </li>
                                 ))}
                             </ul>
                         </div>
-                        <div className="bg-[#030303] p-10 md:p-10 relative">
+                        <div className="bg-white p-10 md:p-10 relative">
                             <div className="absolute inset-0 bg-[#C68E17]/5 pointer-events-none" />
-                            <h3 className="font-playfair text-2xl text-white font-medium mb-10">Choose Ore if...</h3>
+                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Ore if...</h3>
                             <ul className="space-y-5">
                                 {[
                                     "Your brand identity is your most valuable asset.",
                                     "You need total automation across social, video, and ads.",
                                     "You want your visuals to look custom-designed, not AI-generated."
                                 ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-white font-archivo text-sm">
+                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
                                         <Check className="w-4 h-4 mt-0.5 text-[#C68E17]" />
                                         {item}
                                     </li>
@@ -182,7 +182,7 @@ export default function BloomComparisonPage() {
                     {/* FAQ Section */}
                     <div className="mb-10 max-w-4xl mx-auto">
                         <div className="text-center mb-16">
-                            <h2 className="font-playfair text-4xl text-white font-medium">Common questions</h2>
+                            <h2 className="font-playfair text-4xl text-black font-medium">Common questions</h2>
                         </div>
                         <div className="space-y-0">
                             {[
@@ -191,8 +191,8 @@ export default function BloomComparisonPage() {
                                 { q: "Is Ore for enterprise use?", a: "Absolutely. Ore is built for brands that cannot afford to go off-brand. Our built-in compliance and identity-first engine ensure premium fidelity at scale." }
                             ].map((f, i) => (
                                 <div key={i} className="p-6">
-                                    <h4 className="font-archivo text-white font-medium mb-3">{f.q}</h4>
-                                    <p className="font-archivo text-white/50 text-sm leading-relaxed">{f.a}</p>
+                                    <h4 className="font-archivo text-black font-medium mb-3">{f.q}</h4>
+                                    <p className="font-archivo text-black/50 text-sm leading-relaxed">{f.a}</p>
                                 </div>
                             ))}
                         </div>
