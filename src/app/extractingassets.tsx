@@ -423,7 +423,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                                 variants={cardVariants}
                                 className="aspect-[18/10] bg-[#f6f6f5] rounded-3xl flex items-center justify-center overflow-hidden border border-black/5"
                             >
-                                <div className="w-full h-full bg-[#111] flex items-center justify-center overflow-hidden p-4 rounded-3xl">
+                                <div className="w-full h-full bg-[#f6f6f5] flex items-center justify-center overflow-hidden p-4 rounded-3xl shadow-inner">
                                     {data.screenshot ? (
                                         <img
                                             src={data.screenshot}

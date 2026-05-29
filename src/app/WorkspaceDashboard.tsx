@@ -32,11 +32,11 @@ import {
     Home, PanelLeft, ArrowLeft,
     Image as LucideImage,
     MessageSquare, HelpCircle, Code,
-    Zap, Palette, ChevronsUpDown,
-    ListStart,
+    Zap, Palette,
     Upload,
     SwatchBook,
-    Hand
+    LayoutDashboard,
+    Brain
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -1793,16 +1793,16 @@ export default function WorkspaceDashboard() {
 
 
     return (
-        <div className="flex h-screen bg-[#050505] text-white overflow-hidden">
+        <div className="flex h-screen bg-white text-black overflow-hidden">
             {/* Left Sidebar Section */}
             {!isExtracting && (
                 <div 
-                    className={`flex flex-col bg-[#050505] h-full transition-all duration-200 ease-in-out ${
+                    className={`flex flex-col bg-[#f4f4f4] h-full transition-all duration-200 ease-in-out ${
                         isSidebarOpen ? "w-[240px]" : "w-[66px]"
                     }`}
                 >
                     {/* Header */}
-                    <div className={`flex items-center gap-2 px-4 h-[56px] flex-shrink-0 ${!isSidebarOpen && "justify-center"}`}>
+                    <div className={`flex items-center gap-3 px-4 h-[60px] flex-shrink-0 ${!isSidebarOpen && "justify-center"}`}>
                         {isSidebarOpen ? (
                             <>
                                 <button 
@@ -1816,16 +1816,15 @@ export default function WorkspaceDashboard() {
                                         height={28}
                                     />
                                 </button>
-                                <span className="text-[#555] text-md">/</span>
-                                <div className="flex-1 flex items-center gap-2 group justify-center cursor-pointer overflow-hidden hover:bg-white/5 rounded-md px-1 py-1 transition-all duration-200" onClick={() => setIsWorkspaceSelectorOpen(!isWorkspaceSelectorOpen)}>
-                                    <span className="text-sm font-medium text-white/90 truncate font-archivo">
+                                <span className="text-black/30 text-md">/</span>
+                                <div className="flex-1 flex items-center gap-2 group justify-start overflow-hidden rounded-md px-1 py-1.5 transition-all duration-200">
+                                    <span className="text-sm font-medium text-black/90 truncate font-archivo">
                                         {activeTeamId === null ? "Personal" : `Team ${userTeams.find(t => t.id === activeTeamId)?.name || ""}`}
                                     </span>
-                                    <ChevronsUpDown className={`w-3.5 h-3.5 text-[#555] group-hover:text-[#888] transition-all duration-200 ${isWorkspaceSelectorOpen ? "rotate-180" : ""}`} />
                                 </div>
                                 <button 
                                     onClick={() => setIsSidebarOpen(false)}
-                                    className="p-2.5 hover:bg-white/5 rounded-md transition-colors duration-300 text-[#888] hover:text-white"
+                                    className="p-2.5 hover:bg-black/5 rounded-md transition-colors duration-300 text-black/50 hover:text-black"
                                 >
                                     <PanelLeft className="w-4 h-4" />
                                 </button>
@@ -1851,7 +1850,7 @@ export default function WorkspaceDashboard() {
                         <div className="space-y-1">
                             <SidebarTab 
                                 id="overview" 
-                                icon={<ListStart className="w-[16px] h-[16px]" />} 
+                                icon={<LayoutDashboard className="w-[16px] h-[16px]" />} 
                                 label="Get Started" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
@@ -1917,7 +1916,7 @@ export default function WorkspaceDashboard() {
                             />
                             <SidebarTab 
                                 id="skills" 
-                                icon={<Wand2 className="w-[16px] h-[16px]" />} 
+                                icon={<Brain className="w-[16px] h-[16px]" />} 
                                 label="Skills" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
@@ -1928,7 +1927,7 @@ export default function WorkspaceDashboard() {
                             />
                         </div>
 
-                        <div className="h-[1px] bg-white/5 mx-2" />
+                        <div className="h-[1px] bg-black/5 mx-2" />
 
                         {/* Assets Group */}
                         <div className="space-y-1">
@@ -1960,7 +1959,7 @@ export default function WorkspaceDashboard() {
                     </div>
 
                     {/* Footer Nav */}
-                    <div className={`px-2 py-3 border-t border-[#aeaeae]/10 space-y-1 ${!isSidebarOpen && "flex flex-col items-center"}`}>
+                    <div className={`px-2 py-3 border-t border-black/5 space-y-1 ${!isSidebarOpen && "flex flex-col items-center"}`}>
                         <SidebarTab 
                             id="feedback" 
                             icon={<MessageSquareQuote className="w-[16px] h-[16px]" />} 
@@ -1972,18 +1971,18 @@ export default function WorkspaceDashboard() {
                         <div className="relative group/tooltip">
                             <button
                                 onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
-                                className={`flex items-center transition-all duration-200 group text-[#888] hover:bg-white/5 hover:text-white ${
+                                className={`flex items-center transition-all duration-200 group text-black/50 hover:bg-black/5 hover:text-black ${
                                     isSidebarOpen ? "w-full px-3 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
                                 }`}
                             >
                                 <div className="flex items-center gap-3">
-                                    <DiscordIcon className="w-[16px] h-[16px] text-[#888] group-hover:text-white" />
+                                    <DiscordIcon className="w-[16px] h-[16px] text-black/50 group-hover:text-black" />
                                     {isSidebarOpen && <span className="text-[14px] font-medium font-archivo">Discord</span>}
                                 </div>
-                                {isSidebarOpen && <ArrowUpRight className="w-3.5 h-3.5 text-[#444] group-hover:text-white transition-colors" />}
+                                {isSidebarOpen && <ArrowUpRight className="w-3.5 h-3.5 text-black/20 group-hover:text-black transition-colors" />}
                             </button>
                             {!isSidebarOpen && (
-                                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0a0a0a] border border-white/10 text-white text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo">
+                                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-white border border-black/5 text-black text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo shadow-xs">
                                     Discord
                                 </div>
                             )}
@@ -1993,15 +1992,15 @@ export default function WorkspaceDashboard() {
             )}
 
             {/* Right Main Section */}
-            <div className={`flex-1 flex flex-col bg-[#050505] relative transition-all duration-200 ease-in-out ${!isSidebarOpen ? "pl-2" : ""}`}>
+            <div className={`flex-1 flex flex-col bg-white relative transition-all duration-200 ease-in-out ${!isSidebarOpen ? "" : ""}`}>
                 {/* Header/Top Bar */}
                 {!isExtracting && !isTeamEmpty && (
-                    <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#050505]">
+                    <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#f4f4f4]">
                         <div className="flex items-center gap-4" id="workspace-selector">
                             {!isSidebarOpen && (
                                 <button 
                                     onClick={() => setIsSidebarOpen(true)}
-                                    className="p-2.5 hover:bg-white/5 rounded-md transition-colors text-[#888] hover:text-white"
+                                    className="p-2.5 hover:bg-black/5 rounded-md transition-colors text-black/50 hover:text-black"
                                 >
                                     <PanelLeft className="w-4 h-4" />
                                 </button>
@@ -2011,25 +2010,25 @@ export default function WorkspaceDashboard() {
                                 <div className="relative" ref={workspaceRef}>
                                     <button
                                         onClick={() => setIsWorkspaceSelectorOpen(!isWorkspaceSelectorOpen)}
-                                        className="flex items-center gap-3 px-4 py-2 bg-[#111] border border-[#222] rounded-lg hover:bg-[#1a1a1a] transition-all group"
+                                        className="flex items-center gap-3 px-4 py-2 bg-white border border-black/10 rounded-lg hover:bg-black/5 transition-all group"
                                     >
                                         {selectedWorkspace?.logo ? (
-                                            <div className="w-5 h-5 rounded overflow-hidden flex items-center justify-center bg-white/10 p-0.5">
+                                            <div className="w-5 h-5 rounded overflow-hidden flex items-center justify-center bg-black/5 p-0.5">
                                                 <img src={selectedWorkspace.logo} alt="" className="w-full h-full object-contain" />
                                             </div>
                                         ) : (
                                             <Globe className="w-4 h-4 text-[#C68E17]" />
                                         )}
-                                        <span className="text-sm font-archivo text-white max-w-[150px] truncate">
+                                        <span className="text-sm font-archivo text-black max-w-[150px] truncate">
                                             {selectedWorkspace?.url.replace(/^https?:\/\//, "").replace(/\/$/, "") || "Select Workspace"}
                                         </span>
-                                        <ChevronDown className={`w-4 h-4 text-[#888] transition-transform duration-200 ${isWorkspaceSelectorOpen ? "rotate-180" : ""}`} />
+                                        <ChevronDown className={`w-4 h-4 text-black/30 transition-transform duration-200 ${isWorkspaceSelectorOpen ? "rotate-180" : ""}`} />
                                     </button>
 
                                     {isWorkspaceSelectorOpen && (
-                                        <div className="absolute top-full left-0 mt-1 w-60 bg-[#0f0f0f] border border-[#2a2a2a] rounded-lg shadow-[0_12px_40px_rgba(0,0,0,0.6)] py-1 z-50 overflow-hidden">
-                                            <div className="px-3 py-0 border-b border-[#1f1f1f] mb-1">
-                                                <span className="text-[8px] font-bold text-[#666] uppercase tracking-wider">Your Workspaces</span>
+                                        <div className="absolute top-full left-0 mt-1 w-60 bg-white border border-black/10 rounded-lg shadow-lg z-50 overflow-hidden">
+                                            <div className="px-3 py-0 border-b border-black/5 mb-1">
+                                                <span className="text-[8px] font-bold text-black/40 uppercase tracking-wider">Your Workspaces</span>
                                             </div>
                                             <div className="max-h-60 overflow-y-auto custom-scrollbar p-1 space-y-1">
                                                 {workspaces.map((ws) => (
@@ -2039,20 +2038,20 @@ export default function WorkspaceDashboard() {
                                                             setIsWorkspaceSelectorOpen(false);
                                                             router.push(activeTeamId ? `/team/${activeTeamId}/brand/${ws.id}` : `/brand/${ws.id}`);
                                                         }}
-                                                        className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-[#1a1a1a] rounded-sm transition-colors text-left ${id === ws.id ? "bg-[#1a1a1a]" : ""}`}
+                                                        className={`w-full flex items-center gap-3 px-3 py-2 hover:bg-black/5 rounded-sm transition-colors text-left ${id === ws.id ? "bg-black/5" : ""}`}
                                                     >
                                                         {ws.logo ? (
-                                                            <div className="w-6 h-6 rounded overflow-hidden flex items-center justify-center bg-white/10 p-0.5 flex-shrink-0">
+                                                            <div className="w-6 h-6 rounded overflow-hidden flex items-center justify-center bg-black/5 p-0.5 flex-shrink-0">
                                                                 <img src={ws.logo} alt="" className="w-full h-full object-contain" />
                                                             </div>
                                                         ) : (
-                                                            <div className="w-6 h-6 bg-[#222] rounded flex items-center justify-center flex-shrink-0">
-                                                                <Globe className="w-3.5 h-3.5 text-[#888]" />
+                                                            <div className="w-6 h-6 bg-black/5 rounded flex items-center justify-center flex-shrink-0">
+                                                                <Globe className="w-3.5 h-3.5 text-black/30" />
                                                             </div>
                                                         )}
                                                         <div className="flex-1 flex flex-col min-w-0 pr-4">
-                                                            <span className="text-[12px] font-archivo text-white truncate font-medium">{ws.title}</span>
-                                                            <span className="text-[10px] font-archivo text-[#666] truncate">{ws.url.replace(/^https?:\/\//, "")}</span>
+                                                            <span className="text-[12px] font-archivo text-black truncate font-medium">{ws.title}</span>
+                                                            <span className="text-[10px] font-archivo text-black/40 truncate">{ws.url.replace(/^https?:\/\//, "")}</span>
                                                         </div>
                                                         {activeTeamId === null && userTeams.length > 0 && ws.id && (
                                                             <div
@@ -2061,7 +2060,7 @@ export default function WorkspaceDashboard() {
                                                                     setMoveTeamBrandId(ws.id);
                                                                     setIsWorkspaceSelectorOpen(false);
                                                                 }}
-                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-[#fff] transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
+                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-white transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
                                                             >
                                                                 Move
                                                             </div>
@@ -2073,7 +2072,7 @@ export default function WorkspaceDashboard() {
                                                                     setMovePersonalBrandId(ws.id);
                                                                     setIsWorkspaceSelectorOpen(false);
                                                                 }}
-                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-[#fff] transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
+                                                                className="flex-shrink-0 text-[9px] font-semibold text-[#C68E17] hover:text-white transition-colors cursor-pointer border border-[#C68E17]/20 bg-[#C68E17]/10 px-1.5 py-0.5 rounded hover:bg-[#C68E17]"
                                                             >
                                                                 Move Back
                                                             </div>
@@ -2098,11 +2097,11 @@ export default function WorkspaceDashboard() {
                         <div className="flex items-center gap-5" ref={profileRef}>
                             <button
                                 onClick={() => setIsPricingOpen(true)}
-                                className="flex items-center gap-2 px-3 py-[6px] bg-[#1a1a1a] border border-[#333] rounded-lg shadow-sm hover:bg-[#222] transition-colors"
+                                className="flex items-center gap-2 px-3 py-[6px] bg-white border border-black/10 rounded-lg hover:bg-black/5 transition-colors"
                             >
-                                <Coins className="w-3.5 h-3.5 text-[#fff]" />
+                                <Coins className="w-3.5 h-3.5 text-black" />
                                 <div className="flex items-center gap-1 font-archivo text-sm">
-                                    <span className="font-semibold text-white">{credits}</span>
+                                    <span className="font-semibold text-black">{credits}</span>
                                     <span className="text-[#888]">credits</span>
                                 </div>
                             </button>
@@ -2110,7 +2109,7 @@ export default function WorkspaceDashboard() {
                             <button
                                 type="button"
                                 onClick={() => setIsCreateNewOpen(true)}
-                                className="flex items-center gap-1 font-archivo text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
+                                className="flex items-center gap-1 font-archivo text-white text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
                             >
                                 <Plus className="w-4 h-4" />
                                 <span>New Brand</span>
@@ -2120,7 +2119,7 @@ export default function WorkspaceDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setIsProfileOpen((prev) => !prev)}
-                                    className="h-9 w-9 mt-2 rounded-full overflow-hidden border border-[#C68E17]/50 bg-[#111]"
+                                    className="h-9 w-9 mt-2 rounded-full overflow-hidden border border-black/10 bg-white"
                                     aria-haspopup="menu"
                                     aria-expanded={isProfileOpen}
                                 >
@@ -2134,10 +2133,10 @@ export default function WorkspaceDashboard() {
                                     />
                                 </button>
                                 {isProfileOpen && (
-                                    <div className="absolute right-0 mt-3 w-72 rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-50">
-                                        <div className="px-4 py-3 border-b border-[#1f1f1f]">
+                                    <div className="absolute right-0 mt-3 w-72 rounded-xl border border-black/10 bg-white shadow-lg transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-50">
+                                        <div className="px-4 py-3 border-b border-black/10">
                                             <div className="flex items-center gap-2 mb-0.5">
-                                                <div className="font-archivo text-sm font-semibold text-white">{userName}</div>
+                                                <div className="font-archivo text-sm font-semibold text-black">{userName}</div>
                                                 <span className="px-1.5 py-0.5 rounded-[4px] bg-[#C68E17]/20 border border-[#C68E17]/30 text-[#C68E17] text-[9px] font-bold uppercase tracking-wider">
                                                     {planName}
                                                 </span>
@@ -2165,9 +2164,9 @@ export default function WorkspaceDashboard() {
                                                         setIsProfileOpen(false);
                                                         setIsAccountOpen(true);
                                                     }}
-                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                 >
-                                                    <Cog className="w-4 h-4 text-[#cfcfcf]" /> Account Settings
+                                                    <Cog className="w-4 h-4 text-black/50" /> Account Settings
                                                 </button>
                                             )}
                                             {activeTeamId && isAdmin && (
@@ -2177,23 +2176,23 @@ export default function WorkspaceDashboard() {
                                                         setIsProfileOpen(false);
                                                         setIsManageTeamOpen(true);
                                                     }}
-                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                 >
-                                                    <Kanban className="w-4 h-4 text-[#cfcfcf]" /> Manage Members
+                                                    <Kanban className="w-4 h-4 text-black/50" /> Manage Members
                                                 </button>
                                             )}
                                             
                                             <div className="relative group">
                                                 {userTeams.length > 0 ? (
-                                                    <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-default">
+                                                    <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left cursor-default">
                                                         <div className="flex items-center gap-3">
-                                                            <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Switch Team
+                                                            <UsersRound className="w-4 h-4 text-black/50" /> Switch Team
                                                             <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
                                                                 SCALE
                                                             </span>
                                                         </div>
                                                             
-                                                            <ChevronRight className="w-4 h-4 text-[#cfcfcf]" />
+                                                            <ChevronRight className="w-4 h-4 text-black/50" />
                                                     </div>
                                                 ) : (
                                                     isAdmin && (
@@ -2207,13 +2206,13 @@ export default function WorkspaceDashboard() {
                                                                                 setIsPricingOpen(true);
                                                                             }
                                                             }}
-                                                            className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                            className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                         >
                                                             <div className="flex items-center justify-between w-full">
                                                                 <div className="flex items-center gap-3">
-                                                                    <UsersRound className="w-4 h-4 text-[#cfcfcf]" /> Invite Team
+                                                                    <UsersRound className="w-4 h-4 text-black/50" /> Invite Team
                                                                 </div>
-                                                                <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[9px] font-medium uppercase tracking-tight">
+                                                                <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-white text-[9px] font-medium uppercase tracking-tight">
                                                                     SCALE
                                                                 </span>
                                                             </div>
@@ -2222,9 +2221,9 @@ export default function WorkspaceDashboard() {
                                                 )}
                                                 
                                                 {userTeams.length > 0 && (
-                                                    <div className="absolute right-full top-0 mr-1 w-56 rounded-lg border border-[#333] bg-[#111] shadow-[0_0_40px_rgba(0,0,0,0.8)] opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-200 z-50 overflow-hidden">
-                                                        <div className="px-3 py-2 pb-0 bg-[#161616] border-b border-[#222]">
-                                                            <div className="text-[9px] font-semibold text-[#888] font-archivo uppercase tracking-wider mb-1">Your Teams</div>
+                                                    <div className="absolute right-full top-0 mr-1 w-56 rounded-lg border border-black/5 bg-white shadow-[0_0_40px_rgba(0,0,0,0.1)] opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-200 z-50 overflow-hidden">
+                                                        <div className="px-3 py-2 pb-0 bg-[#fbfbfb] border-b border-black/5">
+                                                            <div className="text-[9px] font-semibold text-black/40 font-archivo uppercase tracking-wider mb-1">Your Teams</div>
                                                         </div>
                                                         <div className="p-1.5 max-h-[60vh] overflow-y-auto custom-scrollbar">
                                                             <button
@@ -2237,17 +2236,18 @@ export default function WorkspaceDashboard() {
                                                                     if (userId) fetchAllWorkspaces(userId, null);
                                                                     setIsProfileOpen(false);
                                                                     router.push("/brand");
-                                                                }}                                                                className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
+                                                                }}
+                                                                className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                             >
                                                                 <div className="flex items-center gap-3 truncate">
-                                                                    <div className="w-5 h-5 rounded-md bg-[#222] border border-[#333] flex items-center justify-center shrink-0">
-                                                                        <UsersRound className="w-3 h-3 text-[#cfcfcf]" />
+                                                                    <div className="w-5 h-5 rounded-md bg-[#fbfbfb] border border-black/5 flex items-center justify-center shrink-0">
+                                                                        <UsersRound className="w-3 h-3 text-black/40" />
                                                                     </div>
                                                                     <span className="truncate">Personal Workspace</span>
                                                                 </div>
                                                                 {activeTeamId === null && <Check className="w-4 h-4 text-[#c68e17] shrink-0" />}
                                                             </button>
-                                                            <div className="h-[1px] bg-[#222] my-1 mx-1" />
+                                                            <div className="h-[1px] bg-black/5 my-1 mx-1" />
                                                             {userTeams.map(team => (
                                                                 <button
                                                                     key={team.id}
@@ -2265,11 +2265,11 @@ export default function WorkspaceDashboard() {
                                                                         setIsProfileOpen(false);
                                                                         router.push(`/team/${team.id}/brand`);
                                                                     }}
-                                                                    className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#222] transition-colors text-left"
+                                                                    className="w-full flex items-center justify-between gap-3 px-2 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                                 >
                                                                     <div className="flex items-center gap-3 truncate">
-                                                                        <div className="w-5 h-5 rounded-md bg-[#222] border border-[#333] flex items-center justify-center shrink-0">
-                                                                            <UsersRound className="w-3 h-3 text-[#cfcfcf]" />
+                                                                        <div className="w-5 h-5 rounded-md bg-[#fbfbfb] border border-black/5 flex items-center justify-center shrink-0">
+                                                                            <UsersRound className="w-3 h-3 text-black/40" />
                                                                         </div>
                                                                         <span className="truncate">{team.name}</span>
                                                                     </div>
@@ -2278,7 +2278,7 @@ export default function WorkspaceDashboard() {
                                                             ))}
                                                             {isAdmin && (
                                                                 <>
-                                                                    <div className="h-[1px] bg-[#222] my-1 mx-1" />
+                                                                    <div className="h-[1px] bg-black/5 my-1 mx-1" />
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => {
@@ -2289,7 +2289,7 @@ export default function WorkspaceDashboard() {
                                                                                 setIsPricingOpen(true);
                                                                             }
                                                                         }}
-                                                                        className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-[#fff] hover:text-white hover:bg-[#222] hover:border-[#c68e17]/30 transition-colors text-center"
+                                                                        className="w-full flex items-center justify-center gap-2 px-2 rounded-md py-2 mt-1 font-archivo text-xs text-black hover:bg-black/5 transition-colors text-center"
                                                                     >
                                                                         <Plus className="w-3 h-3" /> Create Team
                                                                     </button>
@@ -2306,17 +2306,17 @@ export default function WorkspaceDashboard() {
                                                     setIsProfileOpen(false);
                                                     setIsBillingOpen(true);
                                                 }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                             >
-                                                <CreditCard className="w-4 h-4 text-[#cfcfcf]" /> Manage Subscription
+                                                <CreditCard className="w-4 h-4 text-black/50" /> Manage Subscription
                                             </button>
                                             )}
                                             <button
                                                 type="button"
                                                 onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                             >
-                                                <DiscordIcon className="w-4 h-4 text-[#cfcfcf]" /> Contact on Discord
+                                                <DiscordIcon className="w-4 h-4 text-black/50" /> Contact on Discord
                                             </button>
                                             
                                             <button
@@ -2325,24 +2325,14 @@ export default function WorkspaceDashboard() {
                                                     setIsProfileOpen(false);
                                                     setIsUsageOpen(true);
                                                 }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                             >
-                                                <BarChart3 className="w-4 h-4 text-[#cfcfcf]" /> Usage
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsProfileOpen(false);
-                                                    setIsFeedbackOpen(true);
-                                                }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                                            >
-                                                <MessageSquareQuote className="w-4 h-4 text-[#cfcfcf]" /> Share Feedback
+                                                <BarChart3 className="w-4 h-4 text-black/50" /> Usage
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={handleSignOut}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-[#1a1a1a] transition-colors text-left"
+                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-[#e54646] hover:bg-red-500/10 transition-colors text-left"
                                             >
                                                 <LogOut className="w-4 h-4" /> Sign Out
                                             </button>
@@ -2356,8 +2346,8 @@ export default function WorkspaceDashboard() {
 
                 {/* Main Preview Area */}
                 {!isExtracting ? (
-                    <div className="flex-1 relative overflow-hidden h-full bg-[#050505]">
-                        <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-[#0f0f0f] rounded-tl-[24px]">
+                    <div className="flex-1 relative overflow-hidden h-full bg-[#f4f4f4]">
+                        <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-white rounded-tl-[24px]">
                             {activeSidebarTab === "uploads" ? (() => {
                                 // Collect all unique uploaded/reference images
                                 const uploadedImages = Array.from(new Set(
@@ -2371,9 +2361,9 @@ export default function WorkspaceDashboard() {
                                         {/* Header */}
                                         <div className="flex items-center justify-end">
                                             <div className="flex items-center gap-4">
-                                                <div className="flex items-center gap-3 text-[#888] font-archivo text-xs">
+                                                <div className="flex items-center gap-3 text-black/50 font-archivo text-xs">
                                                     <span>{totalCount} image{totalCount !== 1 ? 's' : ''}</span>
-                                                    <span className="w-[3px] h-[3px] rounded-full bg-[#888]" />
+                                                    <span className="w-[3px] h-[3px] rounded-full bg-black/20" />
                                                     <span>~{estimatedSizeMB} MB</span>
                                                 </div>
                                             </div>
@@ -2382,11 +2372,11 @@ export default function WorkspaceDashboard() {
                                         {totalCount === 0 ? (
                                             <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
                                                 <div className="w-20 h-20 flex items-center justify-center">
-                                                    <Upload className="w-10 h-10 text-[#888]" />
+                                                    <Upload className="w-10 h-10 text-black/20" />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <h3 className="text-lg font-archivo font-medium text-[#888]">No uploads yet</h3>
-                                                    <p className="text-sm text-[#555] max-w-xs">Images you upload as references for generation will appear here.</p>
+                                                    <h3 className="text-lg font-archivo font-medium text-black/40">No uploads yet</h3>
+                                                    <p className="text-sm text-black/30 max-w-xs">Images you upload as references for generation will appear here.</p>
                                                 </div>
                                             </div>
                                         ) : (
@@ -2394,7 +2384,7 @@ export default function WorkspaceDashboard() {
                                                 {uploadedImages.map((img, i) => (
                                                     <div
                                                         key={i}
-                                                        className="break-inside-avoid rounded-lg overflow-hidden border border-white/5 bg-[#121212] group cursor-pointer transition-all hover:border-white/10"
+                                                        className="break-inside-avoid rounded-lg overflow-hidden border border-black/5 bg-[#fbfbfb] group cursor-pointer transition-all hover:bg-black/5"
                                                         onClick={() => setSelectedImageForExpand(img)}
                                                     >
                                                         <img
@@ -2415,14 +2405,14 @@ export default function WorkspaceDashboard() {
                                             {/* Identity Section */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center justify-between">
-                                                    <h2 className="text-2xl font-playfair font-medium text-white">Brand Identity</h2>
+                                                    <h2 className="text-2xl font-playfair font-medium text-black">Brand Identity</h2>
                                                 </div>
                                                 <div className="flex flex-col md:flex-row gap-8 items-start">
-                                                    <div className="w-full md:w-[200px] rounded-lg flex items-center justify-center p-2 border border-white/5 group relative overflow-hidden">
+                                                    <div className="w-full md:w-[200px] rounded-lg flex items-center justify-center p-2 border border-black/5 group relative overflow-hidden bg-[#fbfbfb]">
                                                         {brandData.logo_url ? (
                                                             <>
                                                                 <img src={brandData.logo_url} alt="Logo" className="max-w-full max-h-full object-contain relative z-10" />
-                                                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 backdrop-blur-xl">
+                                                                <div className="absolute inset-0 bg-white/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 backdrop-blur-xl">
                                                                     <button 
                                                                         onClick={() => setIsLogoModalOpen(true)}
                                                                         className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 rounded-md text-sm text-black backdrop-blur-md transition-all duration-300 font-medium"
@@ -2433,7 +2423,7 @@ export default function WorkspaceDashboard() {
                                                                 </div>
                                                             </>
                                                         ) : (
-                                                            <div className="text-[#333] font-archivo text-xs uppercase tracking-widest relative z-10">Asset Missing</div>
+                                                            <div className="text-black/30 font-archivo text-xs uppercase tracking-widest relative z-10">Asset Missing</div>
                                                         )}
                                                     </div>
                                                     <div className="flex-1 space-y-6">
@@ -2442,19 +2432,19 @@ export default function WorkspaceDashboard() {
                                                                 href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`} 
                                                                 target="_blank" 
                                                                 rel="noopener noreferrer"
-                                                                className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-white hover:text-[#C68E17] transition-all tracking-tight"
+                                                                className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-black hover:text-[#C68E17] transition-all tracking-tight"
                                                             >
                                                                 {brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                                                                <ArrowUpRight className="w-4 h-4 text-[#444] opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#888] transition-all transform translate-y-1 -translate-x-1 group-hover/link:translate-y-0 group-hover/link:translate-x-0" />
+                                                                <ArrowUpRight className="w-4 h-4 text-black/20 opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#888] transition-all transform translate-y-1 -translate-x-1 group-hover/link:translate-y-0 group-hover/link:translate-x-0" />
                                                             </a>
-                                                            <p className="text-sm font-medium text-[#aaa] max-w-lg font-archivo">
+                                                            <p className="text-sm font-medium text-black/60 max-w-lg font-archivo">
                                                                 {brandData.summary || "No description available."}
                                                             </p>
                                                         </div>
                                                         {brandData.tagline && (
                                                             <div className="space-y-2">
-                                                                <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Tagline</div>
-                                                                <div className="text-sm text-[#aaa] font-archivo font-medium">"{brandData.tagline}"</div>
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Tagline</div>
+                                                                <div className="text-sm text-black/70 font-archivo font-medium">"{brandData.tagline}"</div>
                                                             </div>
                                                         )}
                                                     </div>
@@ -2464,19 +2454,19 @@ export default function WorkspaceDashboard() {
                                             {/* Design Language Section */}
                                             <div className="space-y-8">
                                                 <div className="flex items-center justify-between">
-                                                    <h2 className="text-2xl font-playfair font-medium text-white">Design Language</h2>
+                                                    <h2 className="text-2xl font-playfair font-medium text-black">Design Language</h2>
                                                 </div>
                                                 
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                                     {/* LEFT COLUMN: Colors & Fonts */}
                                                     <div className="space-y-8">
                                                         <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Brand Colors</div>
+                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Colors</div>
                                                             <div className="flex flex-wrap gap-2">
                                                                 {brandData.colors?.map((color: string, idx: number) => (
                                                                     <div key={idx} className="group relative">
                                                                         <div 
-                                                                            className="w-12 h-12 rounded-md border border-white/5" 
+                                                                            className="w-12 h-12 rounded-md border border-black/5" 
                                                                             style={{ backgroundColor: color }}
                                                                         />
                                                                     </div>
@@ -2485,11 +2475,11 @@ export default function WorkspaceDashboard() {
                                                         </div>
 
                                                         <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-[#666] uppercase font-archivo">Typography</div>
+                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Typography</div>
                                                             <div className="flex flex-wrap gap-2">
                                                                 {brandData.fonts?.map((font: string, idx: number) => (
-                                                                    <div key={idx} className="border border-white/10 rounded-lg px-3 py-1.5 flex items-center gap-1">
-                                                                        <span className="text-[13px] font-archivo text-white">{font}</span>
+                                                                    <div key={idx} className="border border-black/5 bg-[#fbfbfb] rounded-lg px-3 py-1.5 flex items-center gap-1">
+                                                                        <span className="text-[13px] font-archivo text-black">{font}</span>
                                                                     </div>
                                                                 ))}
                                                             </div>
@@ -2499,10 +2489,10 @@ export default function WorkspaceDashboard() {
                                                     {/* RIGHT COLUMN: Tone & Aesthetic */}
                                                     <div className="space-y-8">
                                                         <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-[#444] uppercase font-archivo">Brand Tone</div>
+                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Tone</div>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                 {brandData.tone?.map((t: string, idx: number) => (
-                                                                    <span key={idx} className="px-3 py-1.5 border border-white/10 rounded-lg text-[13px] font-archivo text-white capitalize">
+                                                                    <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
                                                                         {t}
                                                                     </span>
                                                                 ))}
@@ -2510,15 +2500,15 @@ export default function WorkspaceDashboard() {
                                                         </div>
 
                                                         <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-[#444] uppercase font-archivo">Visual Aesthetic</div>
+                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Visual Aesthetic</div>
                                                             <div className="flex flex-wrap gap-1.5">
                                                                 {(Array.isArray(brandData.aesthetic) ? brandData.aesthetic : []).map((a: string, idx: number) => (
-                                                                    <span key={idx} className="px-3 py-1.5 border border-white/10 rounded-lg text-[13px] font-archivo text-white capitalize">
+                                                                    <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
                                                                         {a}
                                                                     </span>
                                                                 ))}
                                                                 {(!brandData.aesthetic || brandData.aesthetic.length === 0) && (
-                                                                    <p className="text-[13px] text-[#555] font-archivo italic">No aesthetic tags defined.</p>
+                                                                    <p className="text-[13px] text-black/20 font-archivo italic">No aesthetic tags defined.</p>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -2528,30 +2518,30 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     ) : (
                                         <div className="flex flex-col items-center justify-center py-32 text-center space-y-6">
-                                            <div className="w-20 h-20 bg-[#121212] rounded-full flex items-center justify-center border border-white/5">
-                                                <SwatchBook className="w-10 h-10 text-[#333]" />
+                                            <div className="w-20 h-20 bg-black/5 rounded-full flex items-center justify-center border border-black/5">
+                                                <SwatchBook className="w-10 h-10 text-black/20" />
                                             </div>
                                             <div className="space-y-2">
-                                                <h3 className="text-xl font-archivo font-medium text-white/90 tracking-tight">No Brand Strategy Loaded</h3>
-                                                <p className="text-sm text-[#555] max-w-sm">Connect a website or upload a brand guide to generate on-brand assets.</p>
+                                                <h3 className="text-xl font-archivo font-medium text-black tracking-tight">No Brand Strategy Loaded</h3>
+                                                <p className="text-sm text-black/40 max-w-sm">Connect a website or upload a brand guide to generate on-brand assets.</p>
                                             </div>
                                             <button 
                                                 onClick={() => setIsLibraryOpen(true)}
-                                                className="px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all"
+                                                className="px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all shadow-md"
                                             >
                                                 Extract Brand Details
                                             </button>
                                         </div>
                                     )}
                                 </div>
-                                ) : activeSidebarTab === "ideas" ? (
+                            ) : activeSidebarTab === "ideas" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-12">
                                         {/* Header */}
                                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                             <div className="space-y-1">
-                                                <h2 className="text-2xl font-playfair font-medium text-white">Creative Ideas</h2>
-                                                <p className="text-sm text-[#888] font-archivo">
+                                                <h2 className="text-2xl font-playfair font-medium text-black">Creative Ideas</h2>
+                                                <p className="text-sm text-black/50 font-archivo">
                                                     Get inspiration for your brand assets across different categories
                                                 </p>
                                             </div>
@@ -2562,8 +2552,8 @@ export default function WorkspaceDashboard() {
                                             {/* Social Media */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Hash className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Social Media</span>
+                                                    <Hash className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Social Media</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2582,8 +2572,8 @@ export default function WorkspaceDashboard() {
                                             {/* Advertising */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Megaphone className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Advertising</span>
+                                                    <Megaphone className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Advertising</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2602,8 +2592,8 @@ export default function WorkspaceDashboard() {
                                             {/* Announcement */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Bell className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Announcement</span>
+                                                    <Bell className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Announcement</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2622,8 +2612,8 @@ export default function WorkspaceDashboard() {
                                             {/* Blog & Content */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <FileText className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Blog & Content</span>
+                                                    <FileText className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Blog & Content</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2640,8 +2630,8 @@ export default function WorkspaceDashboard() {
                                             {/* Quote Card */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Quote className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Quote Card</span>
+                                                    <Quote className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Quote Card</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2658,8 +2648,8 @@ export default function WorkspaceDashboard() {
                                             {/* Infographic */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <BarChart3 className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Infographic</span>
+                                                    <BarChart3 className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Infographic</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2676,8 +2666,8 @@ export default function WorkspaceDashboard() {
                                             {/* Profile Banner */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Layout className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Profile Banner</span>
+                                                    <Layout className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Profile Banner</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2694,8 +2684,8 @@ export default function WorkspaceDashboard() {
                                             {/* Product Shot */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Package className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Product Shot</span>
+                                                    <Package className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Product Shot</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2710,8 +2700,8 @@ export default function WorkspaceDashboard() {
                                             {/* Merchandise */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
-                                                    <Shirt className="w-4 h-4 text-[#fff]" />
-                                                    <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Merchandise</span>
+                                                    <Shirt className="w-4 h-4 text-black" />
+                                                    <span className="text-[10px] font-semibold text-black uppercase tracking-wider">Merchandise</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {[
@@ -2733,8 +2723,8 @@ export default function WorkspaceDashboard() {
                                         {/* Header */}
                                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                             <div className="space-y-1">
-                                                <h2 className="text-2xl font-playfair font-medium text-white">Curated Aesthetics</h2>
-                                                <p className="text-sm text-[#888] font-archivo">
+                                                <h2 className="text-2xl font-playfair font-medium text-black">Curated Aesthetics</h2>
+                                                <p className="text-sm text-black/50 font-archivo">
                                                     Choose from a curated list of presets to generate brand imagery
                                                 </p>
                                             </div>
@@ -2776,8 +2766,8 @@ export default function WorkspaceDashboard() {
                                                             </div>
 
                                                             {/* Label Pill */}
-                                                            <div className="absolute flex text-center justify-center items-center self-center bottom-[-10px] left-1/2 -translate-x-1/2 px-4 py-2 bg-[#1a1a1a] rounded-full z-40">
-                                                                <span className="text-white font-archivo text-[11px] font-medium tracking-tight whitespace-nowrap">
+                                                            <div className="absolute flex text-center justify-center items-center self-center bottom-[-10px] left-1/2 -translate-x-1/2 px-4 py-2 bg-white rounded-full z-40 border border-black/5">
+                                                                <span className="text-black font-archivo text-[11px] font-medium tracking-tight whitespace-nowrap">
                                                                     {item.title}
                                                                 </span>
                                                             </div>
@@ -2794,8 +2784,8 @@ export default function WorkspaceDashboard() {
                                         {/* Header */}
                                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                             <div className="space-y-1">
-                                                <h2 className="text-2xl font-playfair font-medium text-white">Ad Library</h2>
-                                                <p className="text-sm text-[#888] font-archivo">
+                                                <h2 className="text-2xl font-playfair font-medium text-black">Ad Library</h2>
+                                                <p className="text-sm text-black/50 font-archivo">
                                                     Browse ads from top brands and recreate them for your own. Click any ad to instantly set the prompt.
                                                 </p>
                                             </div>
@@ -2822,8 +2812,8 @@ export default function WorkspaceDashboard() {
                                                                 }}
                                                                 className={`px-4 py-1.5 rounded-md text-sm font-archivo transition-colors flex items-center gap-1 ${
                                                                     adLibraryActiveCategory === cat || (cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory))
-                                                                        ? "bg-white/10 text-white"
-                                                                        : "text-white/50 hover:text-white hover:bg-white/5"
+                                                                        ? "bg-black/10 text-black"
+                                                                        : "text-black/50 hover:text-black hover:bg-black/5"
                                                                 }`}
                                                             >
                                                                 {cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory) ? adLibraryActiveCategory : cat}
@@ -2836,7 +2826,7 @@ export default function WorkspaceDashboard() {
                                                                         className="fixed inset-0 z-40" 
                                                                         onClick={() => setIsAdLibraryMoreOpen(false)}
                                                                     />
-                                                                    <div className="absolute top-full right-0 mt-2 w-42 bg-[#1a1a1a] rounded-lg shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-[#333] z-50 overflow-hidden py-1 px-1 flex flex-col max-h-[220px] overflow-y-auto scroll-hidden">
+                                                                    <div className="absolute top-full right-0 mt-2 w-42 bg-white rounded-lg shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-black/5 z-50 overflow-hidden py-1 px-1 flex flex-col max-h-[220px] overflow-y-auto scroll-hidden">
                                                                         {adLibraryData.moreCategories.map((moreCat) => (
                                                                             <button
                                                                                 key={moreCat}
@@ -2844,7 +2834,7 @@ export default function WorkspaceDashboard() {
                                                                                     setAdLibraryActiveCategory(moreCat);
                                                                                     setIsAdLibraryMoreOpen(false);
                                                                                 }}
-                                                                                className="w-full text-left px-4 py-1.5 text-sm font-archivo text-white/80 hover:bg-white/5 rounded-lg transition-colors"
+                                                                                className="w-full text-left px-4 py-1.5 text-sm font-archivo text-black/80 hover:bg-black/5 rounded-lg transition-colors"
                                                                             >
                                                                                 {moreCat}
                                                                             </button>
@@ -2918,7 +2908,7 @@ export default function WorkspaceDashboard() {
                                 <div className="w-full max-w-5xl mx-auto p-4 md:pt-4 md:px-8 md:pb-8 space-y-6">
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                         <div className="space-y-2">
-                                            <h2 className="text-2xl font-playfair font-medium text-white">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
+                                            <h2 className="text-2xl font-playfair font-medium text-black">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
                                             <p className="text-sm text-[#888] font-archivo">
                                                 {skillTab === "video" 
                                                     ? "Select a specialized creative director to guide your video generation." 
@@ -2928,7 +2918,7 @@ export default function WorkspaceDashboard() {
                                         </div>
                                         
                                         {/* Skill Type Toggle */}
-                                        <div className="flex p-1 bg-[#121212] rounded-lg border border-white/10 w-fit">
+                                        <div className="flex p-1 bg-[#f4f4f4] rounded-lg border border-black/5 w-fit">
                                             <button
                                                 onClick={() => {
                                                     setSkillTab("video");
@@ -2936,7 +2926,7 @@ export default function WorkspaceDashboard() {
                                                 className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
                                                     skillTab === "video" 
                                                         ? "bg-[#C68E17] text-white" 
-                                                        : "text-[#666] hover:text-white"
+                                                        : "text-black/40 hover:text-black"
                                                 }`}
                                             >
                                                 Video Skills
@@ -2948,7 +2938,7 @@ export default function WorkspaceDashboard() {
                                                 className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
                                                     skillTab === "image" 
                                                         ? "bg-[#C68E17] text-white" 
-                                                        : "text-[#666] hover:text-white"
+                                                        : "text-black/40 hover:text-black"
                                                 }`}
                                             >
                                                 Image Skills
@@ -2974,22 +2964,22 @@ export default function WorkspaceDashboard() {
                                                     }}
                                                     className={`group relative rounded-lg border p-4 pl-5 cursor-pointer ${
                                                         isSelected 
-                                                            ? "bg-[#C68E17]/5 border-[#C68E17]/40 ring-1 ring-[#C68E17]/0" 
-                                                            : "border-white/5 hover:border-[#C68E17]/20 hover:bg-[#121212]"
+                                                            ? "bg-[#C68E17]/10 border-[#C68E17]/40" 
+                                                            : "border-black/5 hover:border-[#C68E17]/20 hover:bg-black/[0.02]"
                                                     }`}
                                                 >
                                                     <div className="flex-1 min-w-0 pr-8">
-                                                        <h3 className={`text-sm font-medium font-archivo mb-1 ${isSelected ? 'text-[#C68E17]' : 'text-white'}`}>
+                                                        <h3 className={`text-sm font-medium font-archivo mb-1 ${isSelected ? 'text-[#C68E17]' : 'text-black'}`}>
                                                             {skill.name}
                                                         </h3>
-                                                        <p className="text-[12px] leading-relaxed text-[#666] group-hover:text-[#888] transition-colors">
+                                                        <p className="text-[12px] leading-relaxed text-black/40 group-hover:text-black/60 transition-colors">
                                                             {skill.description}
                                                         </p>
                                                     </div>
                                                     {isSelected && (
                                                         <div className="absolute top-5 right-5">
                                                             <div className="w-5 h-5 rounded-full bg-[#C68E17] flex items-center justify-center">
-                                                                <Check className="w-3 h-3 text-black" strokeWidth={3} />
+                                                                <Check className="w-3 h-3 text-white" strokeWidth={3} />
                                                             </div>
                                                         </div>
                                                     )}
@@ -3047,7 +3037,7 @@ export default function WorkspaceDashboard() {
                                                             {showHeader && (
                                                                 <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
                                                                     <div className="flex items-center">
-                                                                        <h3 className="font-archivo text-sm font-semibold text-[#888]">{monthLabel}</h3>
+                                                                        <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
                                                                     </div>
                                                                 </div>
                                                             )}
@@ -3069,7 +3059,7 @@ export default function WorkspaceDashboard() {
                                                                         userImages: vid.assets || []
                                                                     }}
                                                                 />
-                                                                <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
+                                                                <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                     {vid.prompt}
                                                                 </div>
                                                                 
@@ -3081,11 +3071,11 @@ export default function WorkspaceDashboard() {
                                                                                 setCopiedPromptId(vid.id);
                                                                                 setTimeout(() => setCopiedPromptId(null), 2000);
                                                                             }}
-                                                                            className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
+                                                                            className="p-1.5 bg-black/60 hover:bg-black/70 rounded-md text-white transition-colors"
                                                                         >
                                                                             {copiedPromptId === vid.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                                                         </button>
-                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                             {copiedPromptId === vid.id ? 'Copied' : 'Copy Prompt'}
                                                                         </div>
                                                                     </div>
@@ -3102,7 +3092,7 @@ export default function WorkspaceDashboard() {
                                                                                 <Download className="w-3.5 h-3.5" />
                                                                             )}
                                                                         </button>
-                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize">
                                                                             {isRenderingVideoId === vid.id ? (renderingStep || 'Rendering...') : 'download MP4'}
                                                                         </div>
                                                                     </div>
@@ -3119,7 +3109,7 @@ export default function WorkspaceDashboard() {
                                                                         >
                                                                             <Sparkles className="w-3.5 h-3.5" />
                                                                         </button>
-                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize">
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize">
                                                                             refine video
                                                                         </div>
                                                                     </div>
@@ -3135,7 +3125,7 @@ export default function WorkspaceDashboard() {
                                                                         >
                                                                             <Trash2 className="w-3.5 h-3.5" />
                                                                         </button>
-                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50 capitalize tracking-wider">
+                                                                        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize tracking-wider">
                                                                             delete
                                                                         </div>
                                                                     </div>
@@ -3171,11 +3161,11 @@ export default function WorkspaceDashboard() {
                                                              {showHeader && (
                                                                  <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
                                                                      <div className="flex items-center">
-                                                                         <h3 className="font-archivo text-sm font-semibold text-[#888]">{monthLabel}</h3>
+                                                                         <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
                                                                      </div>
                                                                  </div>
                                                              )}
-                                                             <div className={`break-inside-avoid group relative rounded-lg bg-[#111] transition-all duration-300 mb-4 border-none ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                             <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-4 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
                                                                  <img 
                                                                      src={img.url} 
                                                                      alt={img.prompt} 
@@ -3188,12 +3178,12 @@ export default function WorkspaceDashboard() {
                                                                  )}
                                                                  
                                                                  {/* Top Prompt Info */}
-                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10 truncate">
+                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                      {img.prompt}
                                                                  </div>
 
                                                                  {/* Top Right Quality Show */}
-                                                                 <div className="absolute top-2 right-2 px-2 py-1.5 bg-black/60 backdrop-blur-md rounded-md border border-white/10 text-[9px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
+                                                                 <div className="absolute top-2 right-2 px-2 py-1.5 bg-white/80 backdrop-blur-md rounded-md border border-black/5 text-[9px] font-bold text-black opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
                                                                      {img.quality === 'high' ? '4K' : '2K'}
                                                                  </div>
 
@@ -3210,7 +3200,7 @@ export default function WorkspaceDashboard() {
                                                                          >
                                                                              {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                                                          </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
                                                                          </div>
                                                                      </div>
@@ -3224,7 +3214,7 @@ export default function WorkspaceDashboard() {
                                                                                  <ImageUpscale className="w-3.5 h-3.5" />
                                                                              </button>
                                                                              {!activeResizeId && (
-                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                                      Resize
                                                                                  </div>
                                                                              )}
@@ -3238,7 +3228,7 @@ export default function WorkspaceDashboard() {
                                                                          >
                                                                              <Expand className="w-3.5 h-3.5" />
                                                                          </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              Expand
                                                                          </div>
                                                                      </div>
@@ -3251,7 +3241,7 @@ export default function WorkspaceDashboard() {
                                                                          >
                                                                              <RefreshCw className={`w-3.5 h-3.5 ${regeneratingImages.includes(img.id) ? 'animate-spin' : ''}`} />
                                                                          </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              Regenerate
                                                                          </div>
                                                                      </div>
@@ -3267,7 +3257,7 @@ export default function WorkspaceDashboard() {
                                                                          >
                                                                              <SquarePen className="w-3.5 h-3.5" />
                                                                          </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              Edit
                                                                          </div>
                                                                      </div>
@@ -3281,31 +3271,31 @@ export default function WorkspaceDashboard() {
                                                                                  <Download className="w-3.5 h-3.5" />
                                                                              </button>
                                                                              {!activeDownloadDropdown && (
-                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                                      Download
                                                                                  </div>
                                                                              )}
                                                                          </div>
                                                                          
                                                                          {activeDownloadDropdown === img.id && (
-                                                                             <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
+                                                                             <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
                                                                                  <div className="py-1 px-1">
                                                                                      <button
                                                                                          onClick={() => handleDownloadImage(img.url, 'png', img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
                                                                                      >
                                                                                          Download PNG
                                                                                      </button>
                                                                                      <button
                                                                                          onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors"
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
                                                                                      >
                                                                                          Download JPG
                                                                                      </button>
                                                                                      <button
                                                                                          onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
                                                                                          disabled={isVectorizing.includes(img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-[#ccc] hover:bg-[#1a1a1a] hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                                                                      >
                                                                                          {isVectorizing.includes(img.id) ? (
                                                                                              <div className="flex items-center gap-1.5">
@@ -3371,7 +3361,7 @@ export default function WorkspaceDashboard() {
                 {/* Floating Input Area */}
                 {!isNewWorkspace && !isExtracting && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
-                        <div className="bg-[#0f0f0f] backdrop-blur-xl border border-[#444] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-3">
+                        <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 {editingVideo && (
                                     <div className="flex items-center justify-between px-1 pb-1">
@@ -3385,7 +3375,7 @@ export default function WorkspaceDashboard() {
                                                 setEditingVideo(null);
                                                 setInput("");
                                             }}
-                                            className="text-[10px] text-[#888] hover:text-white transition-colors flex items-center gap-1"
+                                            className="text-[10px] text-black/40 hover:text-black transition-colors flex items-center gap-1"
                                         >
                                             <X className="w-3 h-3" />
                                             <span>Cancel</span>
@@ -3405,7 +3395,7 @@ export default function WorkspaceDashboard() {
                                                 setSelectedImages([]);
                                                 setInput("");
                                             }}
-                                            className="text-[10px] text-[#888] hover:text-white transition-colors flex items-center gap-1"
+                                            className="text-[10px] text-black/40 hover:text-black transition-colors flex items-center gap-1"
                                         >
                                             <X className="w-3 h-3" />
                                             <span>Cancel</span>
@@ -3424,7 +3414,7 @@ export default function WorkspaceDashboard() {
                                         }}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
-                                        className="w-full font-archivo bg-[#262626] backdrop-blur-sm border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm text-white placeholder:text-[#888] focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none shadow-[0_8px_30px_rgba(0,0,0,0.4)] custom-scrollbar"
+                                        className="w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none custom-scrollbar"
                                     />
                                 </div>
                                 <div className="flex items-center justify-between">
@@ -3464,24 +3454,24 @@ export default function WorkspaceDashboard() {
                                                         {/* Individual Preview Popover */}
                                                         {longHoveredImage === img && (
                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[100] pointer-events-none animate-in fade-in zoom-in slide-in-from-bottom-2 duration-200">
-                                                                <div className="w-fit min-w-[100px] max-w-fit bg-[#0a0a0a] border border-[#333] rounded-md overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
+                                                                <div className="w-fit min-w-[100px] max-w-fit bg-white border border-black/10 rounded-md overflow-hidden shadow-2xl">
                                                                     <img
                                                                         src={img}
                                                                         alt="Preview"
                                                                         className="w-auto h-auto object-contain max-h-48"
                                                                     />
-                                                                    <div className="bg-[#111] px-2 py-1 border-t border-[#222] flex items-center justify-center gap-1.5">
+                                                                    <div className="bg-white/95 px-2 py-1 border-t border-black/5 flex items-center justify-center gap-1.5">
                                                                         {recreateImages.includes(img) ? (
                                                                             <span className="text-[9px] text-[#C68E17] font-semibold uppercase tracking-wider">Recreate</span>
                                                                         ) : img.startsWith('data:') ? (
-                                                                            <span className="text-[9px] text-[#888] font-semibold uppercase tracking-wider">Asset Preview</span>
+                                                                            <span className="text-[9px] text-black/40 font-semibold uppercase tracking-wider">Asset Preview</span>
                                                                         ) : (
                                                                             <span className="text-[9px] text-[#4facfe] font-bold uppercase tracking-wider">Edit</span>
                                                                         )}
                                                                     </div>
                                                                 </div>
                                                                 {/* Triangle Arrow */}
-                                                                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#0a0a0a] border-r border-b border-[#333] rotate-45"></div>
+                                                                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r border-b border-black/10 rotate-45"></div>
                                                             </div>
                                                         )}
 
@@ -3503,12 +3493,12 @@ export default function WorkspaceDashboard() {
                                                         <button
                                                             type="button"
                                                             onClick={() => fileInputRef.current?.click()}
-                                                            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] border border-dashed border-[#333] transition-colors text-[#888] hover:text-white"
+                                                            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-black/5 border border-dashed border-black/20 transition-colors text-black/60 hover:text-black"
                                                             aria-label="Add Assets"
                                                         >
                                                             <Plus className="w-4 h-4" strokeWidth={2} />
                                                         </button>
-                                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
                                                             Add Assets
                                                         </div>
                                                     </div>
@@ -3519,12 +3509,12 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => setActiveSidebarTab(activeSidebarTab === "ideas" ? "images" : "ideas")}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ideas" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ideas" ? 'bg-black/5 text-[#C68E17]' : 'hover:bg-black/5 text-black/60 hover:text-black'}`}
                                                 aria-label="Ideas"
                                             >
                                                 <Lightbulb className="w-4 h-4" strokeWidth={2} fill={activeSidebarTab === "ideas" ? "currentColor" : "none"} />
                                             </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
                                                 Ideas
                                             </div>
                                         </div>
@@ -3532,12 +3522,12 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => setActiveSidebarTab("curated")}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "curated" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "curated" ? 'bg-black/5 text-[#C68E17]' : 'hover:bg-black/5 text-black/60 hover:text-black'}`}
                                                 aria-label="Star"
                                             >
                                                 <Star className="w-4 h-4" strokeWidth={2} />
                                             </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
                                                 Curated Aesthetics
                                             </div>
                                         </div>
@@ -3545,12 +3535,12 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => setActiveSidebarTab("ad-library")}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ad-library" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "ad-library" ? 'bg-black/5 text-[#C68E17]' : 'hover:bg-black/5 text-black/60 hover:text-black'}`}
                                                 aria-label="Ad Library"
                                             >
                                                 <LayoutTemplate className="w-4 h-4" strokeWidth={2} />
                                             </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
                                                 Ad Library
                                             </div>
                                         </div>
@@ -3558,12 +3548,12 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => setActiveSidebarTab("skills")}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "skills" ? 'bg-[#1a1a1a] text-[#C68E17]' : 'hover:bg-[#1a1a1a] text-[#888] hover:text-white'}`}
+                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "skills" ? 'bg-black/5 text-[#C68E17]' : 'hover:bg-black/5 text-black/60 hover:text-black'}`}
                                                 aria-label="AI Skills"
                                             >
-                                                <Wand2 className="w-4 h-4" strokeWidth={2} />
+                                                <Brain className="w-4 h-4" strokeWidth={2} />
                                             </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-[#0a0a0a] border border-[#333] text-white text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg">
+                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
                                                 Skills
                                             </div>
                                         </div>
@@ -3574,7 +3564,7 @@ export default function WorkspaceDashboard() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setDurationOpen((prev) => !prev)}
-                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                    className="font-archivo text-xs text-black/80 px-3 py-2 hover:bg-black/5 rounded-lg transition-colors flex items-center gap-1.5"
                                                     aria-haspopup="listbox"
                                                     aria-expanded={durationOpen}
                                                 >
@@ -3583,7 +3573,7 @@ export default function WorkspaceDashboard() {
                                                     <ChevronDown className={`w-3 h-3 transition-transform ${durationOpen ? "rotate-180" : ""}`} />
                                                 </button>
                                                 {durationOpen && (
-                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] z-50">
+                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] z-50">
                                                         <div className="py-1 px-1">
                                                             {[
                                                                 { label: "5s", value: 150, credits: "1 credit" },
@@ -3606,7 +3596,7 @@ export default function WorkspaceDashboard() {
                                                                         setSelectedDuration(item.value);
                                                                         setDurationOpen(false);
                                                                     }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDuration === item.value ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDuration === item.value ? "text-[#C68E17]" : "text-black/40"
                                                                         }`}
                                                                     role="option"
                                                                     aria-selected={selectedDuration === item.value}
@@ -3645,7 +3635,7 @@ export default function WorkspaceDashboard() {
                                                     }
                                                 }
                                             }}
-                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isVideoMode ? "text-[#C68E17] bg-[#1a1a1a]" : "text-[#aaa] hover:bg-[#1a1a1a]"}`}
+                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isVideoMode ? "text-[#C68E17] bg-black/5" : "text-black/80 hover:bg-black/5"}`}
                                         >
                                             <Video className="w-3.5 h-3.5" />
                                             <span>Video Mode</span>
@@ -3664,7 +3654,7 @@ export default function WorkspaceDashboard() {
                                                 <button
                                                     type="button"
                                                     onClick={() => setResolutionOpen((prev) => !prev)}
-                                                    className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                    className="font-archivo text-xs text-black/80 px-3 py-2 hover:bg-black/5 rounded-lg transition-colors flex items-center gap-1.5"
                                                     aria-haspopup="listbox"
                                                     aria-expanded={resolutionOpen}
                                                 >
@@ -3673,7 +3663,7 @@ export default function WorkspaceDashboard() {
                                                     <ChevronDown className={`w-3 h-3 transition-transform ${resolutionOpen ? "rotate-180" : ""}`} />
                                                 </button>
                                                 {resolutionOpen && (
-                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+                                                    <div className="absolute bottom-full left-0 mb-2 w-48 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] overflow-hidden">
                                                         <div className="py-1 px-1">
                                                             {[
                                                                 { label: "2K", credits: "1 credit" },
@@ -3693,7 +3683,7 @@ export default function WorkspaceDashboard() {
                                                                         setSelectedResolution(item.label);
                                                                         setResolutionOpen(false);
                                                                     }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedResolution === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedResolution === item.label ? "text-[#C68E17]" : "text-black/40"
                                                                         }`}
                                                                     role="option"
                                                                     aria-selected={selectedResolution === item.label}
@@ -3726,7 +3716,7 @@ export default function WorkspaceDashboard() {
                                             <button
                                                 type="button"
                                                 onClick={() => setDimensionOpen((prev) => !prev)}
-                                                className="font-archivo text-xs text-[#aaa] px-3 py-2 hover:bg-[#1a1a1a] rounded-lg transition-colors flex items-center gap-1.5"
+                                                className="font-archivo text-xs text-black/80 px-3 py-2 hover:bg-black/5 rounded-lg transition-colors flex items-center gap-1.5"
                                                 aria-haspopup="listbox"
                                                 aria-expanded={dimensionOpen}
                                             >
@@ -3735,7 +3725,7 @@ export default function WorkspaceDashboard() {
                                                 <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
                                             </button>
                                             {dimensionOpen && (
-                                                <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] shadow-[0_12px_30px_rgba(0,0,0,0.4)]">
+                                                <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)]">
                                                     <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
                                                         {isVideoMode ? (
                                                             [
@@ -3750,7 +3740,7 @@ export default function WorkspaceDashboard() {
                                                                         setSelectedDimension(item.label);
                                                                         setDimensionOpen(false);
                                                                     }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
                                                                         }`}
                                                                     role="option"
                                                                     aria-selected={selectedDimension === item.label}
@@ -3780,7 +3770,7 @@ export default function WorkspaceDashboard() {
                                                                         setSelectedDimension(item.label);
                                                                         setDimensionOpen(false);
                                                                     }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-[#1a1a1a] transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-[#ccc]"
+                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
                                                                         }`}
                                                                     role="option"
                                                                     aria-selected={selectedDimension === item.label}
@@ -3821,7 +3811,7 @@ export default function WorkspaceDashboard() {
                     onClick={() => setIsLogoModalOpen(false)}
                 >
                     <div
-                        className={`w-full max-w-sm transform rounded-2xl bg-[#0f0f0f] border border-[#2a2a2a] p-12 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 ${isLogoModalOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                        className={`w-full max-w-sm transform rounded-2xl bg-white border border-black/5 p-12 shadow-[0_24px_60px_rgba(0,0,0,0.1)] transition-all duration-300 ${isLogoModalOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
                             }`}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -3978,7 +3968,7 @@ export default function WorkspaceDashboard() {
                 className={`fixed inset-0 z-[200] flex items-center justify-center p-6 transition-all duration-300 ${selectedImageForExpand
                     ? "pointer-events-auto opacity-100 backdrop-blur-xl animate-in fade-in"
                     : "pointer-events-none opacity-0"
-                    } bg-black/90`}
+                    } bg-white/70 backdrop-blur-3xl`}
                 onClick={() => setSelectedImageForExpand(null)}
             >
                 <div
@@ -3987,15 +3977,15 @@ export default function WorkspaceDashboard() {
                     onClick={(e) => e.stopPropagation()}
                 >
                     {selectedImageForExpand && (
-                        <div className="relative p-[6px] bg-[#1a1a1a] rounded-lg border border-[#333] shadow-[0_24px_60px_rgba(0,0,0,0.8)] overflow-hidden">
+                        <div className="relative p-[6px] bg-white rounded-xl border border-black/10 shadow-[0_32px_80px_rgba(0,0,0,0.15)] overflow-hidden">
                             <img
                                 src={selectedImageForExpand}
                                 alt="Expanded asset"
-                                className="w-auto h-auto max-h-[85vh] max-w-[90vw] object-contain rounded-[4px] shadow-2xl"
+                                className="w-auto h-auto max-h-[85vh] max-w-[90vw] object-contain rounded-[6px] shadow-2xl"
                             />
                             <button
                                 onClick={() => setSelectedImageForExpand(null)}
-                                className="absolute top-4 right-4 p-1.5 bg-black/50 hover:bg-black/80 rounded-full text-white backdrop-blur-md transition-all border border-white/10 group"
+                                className="absolute top-4 right-4 p-1.5 bg-black/5 hover:bg-black/10 rounded-full text-black backdrop-blur-md transition-all border border-black/5 group"
                             >
                                 <X className="w-3.5 h-3.5 transition-transform" />
                             </button>
@@ -4279,8 +4269,8 @@ function IdeaTag({ name, icon, onClick, activeIdea, isThinking }: {
             disabled={isThinking}
             onClick={() => onClick(name)}
             className={`whitespace-nowrap px-3 py-1.5 rounded-md border transition-all flex-shrink-0 text-xs flex items-center gap-2 ${isActive
-                ? 'bg-[#222] text-white border-[#444]'
-                : 'bg-[#1a1a1a] text-[#aaa] border-[#333] hover:border-[#444] hover:text-white'
+                ? 'bg-[#C68E17]/10 text-[#C68E17] border-[#C68E17]/20 shadow-sm'
+                : 'bg-white text-black/50 border-black/5 hover:border-black/10 hover:text-black hover:bg-black/5'
                 } ${isThinking && !isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
             {isActive ? <Loader2 className="w-3 h-3 animate-spin" /> : icon}
@@ -4358,11 +4348,11 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
                     : "w-9 h-9 px-0 justify-center mx-auto gap-0"
                 } ${
                     isActive 
-                    ? "bg-white/10 text-white" 
-                    : "text-[#888] hover:bg-white/5 hover:text-white"
+                    ? "bg-[#C68E17]/10 text-black" 
+                    : "text-black/50 hover:bg-black/5 hover:text-black"
                 }`}
             >
-                <div className={`${isActive ? "text-white" : "text-[#888] group-hover:text-white"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
+                <div className={`${isActive ? "text-black" : "text-black/50 group-hover:text-black"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
                     {icon}
                 </div>
                 <div className={`overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto ml-1" : "opacity-0 w-0 ml-0"}`}>
@@ -4370,7 +4360,7 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
                 </div>
             </button>
             {!isExpanded && (
-                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0a0a0a] border border-white/10 text-white text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo">
+                <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-2.5 py-1 bg-white border border-black/5 text-black text-[12px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-[999] translate-x-[-10px] group-hover/tooltip:translate-x-0 font-archivo shadow-xs">
                     {label}
                 </div>
             )}
