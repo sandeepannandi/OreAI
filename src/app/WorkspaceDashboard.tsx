@@ -252,6 +252,7 @@ export default function WorkspaceDashboard() {
     const [isAccountOpen, setIsAccountOpen] = useState(false);
 
     const [isVideoMode, setIsVideoMode] = useState(false);
+    const [isAnimationMode, setIsAnimationMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
     const [selectedImageSkillId, setSelectedImageSkillId] = useState("photographic");
     const [skillTab, setSkillTab] = useState<"video" | "image">("video");
@@ -1881,6 +1882,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("images");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=images`, { scroll: false });
                                 }} 
                             />
@@ -1892,6 +1895,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("videos");
+                                    setIsVideoMode(true);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=videos`, { scroll: false });
                                 }} 
                             />
@@ -1903,6 +1908,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("animation");
+                                    setIsAnimationMode(true);
+                                    setIsVideoMode(false);
                                     router.push(`/brand/${id}?view=animation`, { scroll: false });
                                 }} 
                             />
@@ -1914,6 +1921,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("ideas");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=ideas`, { scroll: false });
                                 }} 
                             />
@@ -1925,6 +1934,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("curated");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=curated`, { scroll: false });
                                 }} 
                             />
@@ -1936,6 +1947,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("ad-library");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=ad-library`, { scroll: false });
                                 }} 
                             />
@@ -1947,6 +1960,8 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("skills");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
                                     router.push(`/brand/${id}?view=skills`, { scroll: false });
                                 }} 
                             />
@@ -3015,6 +3030,7 @@ export default function WorkspaceDashboard() {
                                                                 onClick={() => {
                                                                     setInput(getAdLibraryPrompt(adLibraryData.categoriesData[img.category].label, img.category));
                                                                     setSelectedImages([`/uploads/${img.category}/${img.name}`]);
+                                                                    setRecreateImages([`/uploads/${img.category}/${img.name}`]);
                                                                     setIsVideoMode(false);
                                                                     setActiveSidebarTab("images");
                                                                 }}
@@ -3040,6 +3056,7 @@ export default function WorkspaceDashboard() {
                                                                     onClick={() => {
                                                                         setInput(getAdLibraryPrompt(catInfo.label, key));
                                                                         setSelectedImages([`/uploads/${key}/${imgName}`]);
+                                                                        setRecreateImages([`/uploads/${key}/${imgName}`]);
                                                                         setIsVideoMode(false);
                                                                         setActiveSidebarTab("images");
                                                                     }}
@@ -3794,38 +3811,64 @@ export default function WorkspaceDashboard() {
                                             </div>
                                         )}
                                         {/* Video Mode Toggle */}
-                                        <button
-                                            id="walkthrough-video-mode"
-                                            type="button"
-                                            onClick={() => {
-                                                if (currentPlanId === 'free') {
-                                                    setIsPricingOpen(true);
-                                                    return;
-                                                }
-                                                const nextMode = !isVideoMode;
-                                                setIsVideoMode(nextMode);
-                                                if (nextMode) {
-                                                    const videoOptions = ["Widescreen (16:9)", "Mobile (9:16)", "Square (1:1)"];
-                                                    if (!videoOptions.includes(selectedDimension)) {
-                                                        setSelectedDimension("Widescreen (16:9)");
+                                        {activeSidebarTab === "videos" && (
+                                            <button
+                                                id="walkthrough-video-mode"
+                                                type="button"
+                                                onClick={() => {
+                                                    if (currentPlanId === 'free') {
+                                                        setIsPricingOpen(true);
+                                                        return;
                                                     }
-                                                }
-                                            }}
-                                            className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isVideoMode ? "text-[#C68E17] bg-black/5" : "text-black/80 hover:bg-black/5"}`}
-                                        >
-                                            <Video className="w-3.5 h-3.5" />
-                                            <span>Video Mode</span>
-                                            {currentPlanId === 'free' && (
-                                                <div className="absolute -top-1 -right-1">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
-                                                        <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
-                                                    </svg>
-                                                </div>
-                                            )}
-                                        </button>
+                                                    const nextMode = !isVideoMode;
+                                                    setIsVideoMode(nextMode);
+                                                    if (nextMode) {
+                                                        const videoOptions = ["Widescreen (16:9)", "Mobile (9:16)", "Square (1:1)"];
+                                                        if (!videoOptions.includes(selectedDimension)) {
+                                                            setSelectedDimension("Widescreen (16:9)");
+                                                        }
+                                                    }
+                                                }}
+                                                className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isVideoMode ? "text-[#C68E17] bg-black/5" : "text-black/80 hover:bg-black/5"}`}
+                                            >
+                                                <Video className="w-3.5 h-3.5" />
+                                                <span>Video Mode</span>
+                                                {currentPlanId === 'free' && (
+                                                    <div className="absolute -top-1 -right-1">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
+                                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
+                                                        </svg>
+                                                    </div>
+                                                )}
+                                            </button>
+                                        )}
+                                        {/* Animation Mode Toggle */}
+                                        {activeSidebarTab === "animation" && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (currentPlanId === 'free') {
+                                                        setIsPricingOpen(true);
+                                                        return;
+                                                    }
+                                                    setIsAnimationMode(!isAnimationMode);
+                                                }}
+                                                className={`font-archivo text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 relative ${isAnimationMode ? "text-[#C68E17] bg-black/5" : "text-black/80 hover:bg-black/5"}`}
+                                            >
+                                                <Zap className="w-3.5 h-3.5" />
+                                                <span>Animation Mode</span>
+                                                {currentPlanId === 'free' && (
+                                                    <div className="absolute -top-1 -right-1">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
+                                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
+                                                        </svg>
+                                                    </div>
+                                                )}
+                                            </button>
+                                        )}
 
                                         {/* Resolution Selector */}
-                                        {!isVideoMode && (
+                                        {!isVideoMode && !isAnimationMode && (
                                             <div className="relative" ref={resolutionRef} id="walkthrough-quality">
                                                 <button
                                                     type="button"
@@ -3888,7 +3931,8 @@ export default function WorkspaceDashboard() {
                                         )}
 
                                         {/* Dimension Selector */}
-                                        <div className="relative" ref={dimensionRef} id="walkthrough-dimensions">
+                                        {!isAnimationMode && (
+                                            <div className="relative" ref={dimensionRef} id="walkthrough-dimensions">
                                             <button
                                                 type="button"
                                                 onClick={() => setDimensionOpen((prev) => !prev)}
@@ -3959,7 +4003,8 @@ export default function WorkspaceDashboard() {
                                                     </div>
                                                 </div>
                                             )}
-                                        </div>
+                                            </div>
+                                        )}
                                         <button
                                             type="submit"
                                             className="bg-[#C68E17] hover:bg-[#b07d14] text-white p-2 rounded-lg transition-all shadow-[0_4px_15_rgba(198,142,23,0.3)] group"
