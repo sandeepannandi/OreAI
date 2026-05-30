@@ -66,6 +66,7 @@ import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
+import AnimationStudio from "./AnimationStudio";
 import adLibraryRawData from "@/data/ad-library.json";
 
 const PLAN_LEVELS: Record<string, number> = {
@@ -598,7 +599,17 @@ export default function WorkspaceDashboard() {
         };
 
         if (viewMap[view]) {
-            setActiveSidebarTab(viewMap[view]);
+            const activeTab = viewMap[view];
+            setActiveSidebarTab(activeTab);
+            
+            // Sync generation modes
+            if (activeTab === "videos") {
+                setIsVideoMode(true);
+                setIsAnimationMode(false);
+            } else {
+                setIsVideoMode(false);
+                setIsAnimationMode(false);
+            }
         }
     }, [searchParams]);
 
@@ -1908,7 +1919,7 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("animation");
-                                    setIsAnimationMode(true);
+                                    setIsAnimationMode(false);
                                     setIsVideoMode(false);
                                     router.push(`/brand/${id}?view=animation`, { scroll: false });
                                 }} 
@@ -3165,18 +3176,8 @@ export default function WorkspaceDashboard() {
                                         })}
                                     </div>
                                 </div>
-                              ) : activeSidebarTab === "animation" ? (
-                                <div className="w-full max-w-7xl mx-auto">
-                                    <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
-                                        <div className="w-40 h-40 flex items-center justify-center">
-                                            <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <h3 className="text-lg font-archivo font-medium text-black/40">Your animation gallery is empty</h3>
-                                            <p className="text-sm text-black/30 max-w-xs">Animate your generated images with AI-powered motion tools.</p>
-                                        </div>
-                                    </div>
-                                </div>
+                               ) : activeSidebarTab === "animation" ? (
+                               <AnimationStudio onBack={() => setActiveSidebarTab("overview")} />
                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'skills', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
@@ -3552,7 +3553,7 @@ export default function WorkspaceDashboard() {
                 ) : null}
 
                 {/* Floating Input Area */}
-                {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library'].includes(activeSidebarTab) && (
+                {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library', 'animation'].includes(activeSidebarTab) && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
                             <form onSubmit={handleSubmit} className="space-y-2">
