@@ -61,17 +61,19 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
         duration: 3,
         delay: 0,
         easing: "power1.inOut",
-        loop: true
+        loop: true,
+        spinAxis: "z" as "x" | "y" | "z"
     });
     const [isPlaying, setIsPlaying] = useState(true);
     const [currentTime, setCurrentTime] = useState(0);
     const [loopCount, setLoopCount] = useState(1);
     const [exportConfig, setExportConfig] = useState({
-        format: "Lottie",
+        format: "SVG",
         resolution: "1080p"
     });
     const [isRendering, setIsRendering] = useState(false);
     const [renderProgress, setRenderProgress] = useState(0);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const assetRef = useRef<HTMLDivElement>(null);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -217,6 +219,27 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                             ease: "none"
                         });
                         break;
+                    case "drift":
+                        tl.fromTo(target, 
+                            { x: -40 * factor, y: -20 * factor },
+                            { x: 40 * factor, y: 20 * factor, duration: dur, ease: ease }
+                        ).to(target, { x: -40 * factor, y: -20 * factor, duration: dur, ease: ease });
+                        break;
+                    case "spin":
+                        const spinVal = 360 * (factor < 0.2 ? 1 : factor * 3);
+                        if (animationSettings.spinAxis === 'x') {
+                            tl.to(target, { rotationX: spinVal, duration: dur, ease: "none" });
+                        } else if (animationSettings.spinAxis === 'y') {
+                            tl.to(target, { rotationY: spinVal, duration: dur, ease: "none" });
+                        } else {
+                            tl.to(target, { rotation: spinVal, duration: dur, ease: "none" });
+                        }
+                        break;
+                    case "wobble":
+                        tl.to(target, { rotation: 5 * factor, duration: dur / 4, ease: ease })
+                          .to(target, { rotation: -5 * factor, duration: dur / 2, ease: ease })
+                          .to(target, { rotation: 0, duration: dur / 4, ease: ease });
+                        break;
                 }
             });
 
@@ -247,199 +270,215 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
     };
 
     const processFile = (file: File) => {
-        setIsProcessing(true);
-        const type = file.type === "image/svg+xml" ? "svg" : "image";
-        
-        if (type === "svg") {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const content = e.target?.result as string;
-                setSvgContent(content);
-                setAssetUrl(null);
-                setAssetType("svg");
-                setAnimationSettings(s => ({ ...s, type: "draw-on" }));
-                setTimeout(() => {
-                    setView("editor");
-                    setIsProcessing(false);
-                }, 800);
-            };
-            reader.readAsText(file);
-        } else {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setAssetUrl(e.target?.result as string);
-                setSvgContent(null);
-                setAssetType("image");
-                setAnimationSettings(s => ({ ...s, type: "ken-burns" }));
-                setTimeout(() => {
-                    setView("editor");
-                    setIsProcessing(false);
-                }, 800);
-            };
-            reader.readAsDataURL(file);
+        if (!['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(file.type)) {
+            setErrorMsg("Please upload a PNG, JPG, or WEBP image.");
+            setTimeout(() => setErrorMsg(null), 3000);
+            return;
         }
+
+        setIsProcessing(true);
+        setErrorMsg(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            setAssetUrl(e.target?.result as string);
+            setSvgContent(null);
+            setAssetType("image");
+            setAnimationSettings(s => ({ ...s, type: "ken-burns" }));
+            setTimeout(() => {
+                setView("editor");
+                setIsProcessing(false);
+            }, 800);
+        };
+        reader.readAsDataURL(file);
     };
 
     const handleExport = async () => {
         setIsRendering(true);
         setRenderProgress(0);
         
-        // Step 1: Simulate "Rendering" / Frame Capture
+        // Progress simulation for UI
         const interval = setInterval(() => {
             setRenderProgress(prev => {
-                if (prev >= 90) {
+                if (prev >= 95) {
                     clearInterval(interval);
-                    return 90;
+                    return 95;
                 }
                 return prev + 5;
             });
-        }, 100);
+        }, 50);
 
-        // Step 2: Prepare the Data
-        setTimeout(async () => {
-            setRenderProgress(100);
+        try {
+            const timestamp = Date.now();
+            const fileName: string = `ore-animation-${timestamp}`;
+            const animId = `motion_${timestamp}`;
+            const targetClass = `target_${timestamp}`;
+
+            const factor = animationSettings.intensity / 100;
+            const duration = animationSettings.duration;
+            const delay = animationSettings.delay;
+            let cssKeyframes = "";
+            let extraSvgDefs = "";
+            let extraStyles = "";
             
-            let blob: Blob;
-            let fileName: string = `ore-animation-${Date.now()}`;
-
-            if (exportConfig.format === 'Lottie') {
-                const base64Asset = assetUrl || `data:image/svg+xml;base64,${btoa(svgContent || '')}`;
-                const fps = 30;
-                const totalFrames = animationSettings.duration * fps;
-                const lottieData = {
-                    v: "5.7.1",
-                    fr: fps,
-                    ip: 0,
-                    op: totalFrames,
-                    w: 1080,
-                    h: 1080,
-                    nm: "Ore Animation",
-                    assets: [{
-                        id: "image_0",
-                        w: 1080,
-                        h: 1080,
-                        u: "",
-                        p: base64Asset,
-                        e: 1
-                    }],
-                    layers: [{
-                        ddd: 0,
-                        ind: 1,
-                        ty: 2,
-                        nm: "Asset Layer",
-                        refId: "image_0",
-                        sr: 1,
-                        ks: {
-                            o: { a: 0, k: 100 },
-                            r: { 
-                                a: 1, 
-                                k: [
-                                    { t: 0, s: [0], i: { x: [0.833], y: [0.833] }, o: { x: [0.167], y: [0.167] } },
-                                    { t: totalFrames, s: [animationSettings.type === 'rotate' ? 360 : 0] }
-                                ] 
-                            },
-                            p: { 
-                                a: 1, 
-                                k: [
-                                    { t: 0, s: [540, 540, 0], i: { x: [0.833, 0.833, 0.833], y: [0.833, 0.833, 0.833] }, o: { x: [0.167, 0.167, 0.167], y: [0.167, 0.167, 0.167] } },
-                                    { t: totalFrames, s: [animationSettings.type === 'ken-burns' ? 560 : 540, animationSettings.type === 'ken-burns' ? 550 : 540, 0] }
-                                ]
-                            },
-                            a: { a: 0, k: [540, 540, 0] },
-                            s: { 
-                                a: 1, 
-                                k: [
-                                    { t: 0, s: [100, 100, 100], i: { x: [0.833, 0.833, 0.833], y: [0.833, 0.833, 0.833] }, o: { x: [0.167, 0.167, 0.167], y: [0.167, 0.167, 0.167] } },
-                                    { t: totalFrames / 2, s: [animationSettings.type === 'ken-burns' || animationSettings.type === 'pulse' ? 120 : 100, animationSettings.type === 'ken-burns' || animationSettings.type === 'pulse' ? 120 : 100, 100] },
-                                    { t: totalFrames, s: [100, 100, 100] }
-                                ]
-                            }
-                        },
-                        ao: 0,
-                        ip: 0,
-                        op: totalFrames,
-                        st: 0,
-                        bm: 0
-                    }]
-                };
-                blob = new Blob([JSON.stringify(lottieData, null, 2)], { type: 'application/json' });
-                fileName += ".json";
-            } else if (exportConfig.format === 'SVG') {
-                // Generate a standalone animated SVG with CSS keyframes (Transparent)
-                const svgBase = assetType === 'svg' ? svgContent : `<image href="${assetUrl}" width="100%" height="100%" />`;
-                const animatedSvg = `
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" style="background: transparent;">
-                        <style>
-                            @keyframes motion {
-                                0% { transform: scale(1); }
-                                50% { transform: scale(1.1); }
-                                100% { transform: scale(1); }
-                            }
-                            .animated-target { transform-origin: center; animation: motion ${animationSettings.duration}s infinite; }
-                        </style>
-                        <g class="animated-target">
-                            ${svgBase}
-                        </g>
-                    </svg>
+            if (animationSettings.type === 'ken-burns') {
+                cssKeyframes = `
+                    0% { transform: scale(1) translate(0px, 0px); opacity: 1; }
+                    50% { transform: scale(${1 + (0.4 * factor)}) translate(${30 * factor}px, ${15 * factor}px); opacity: 1; }
+                    100% { transform: scale(1) translate(0px, 0px); opacity: 1; }
                 `;
-                blob = new Blob([animatedSvg], { type: 'image/svg+xml' });
-                fileName += ".svg";
-            } else {
-                // GIF Export (Transparent PNG for quality and asset readiness)
-                const canvas = document.createElement('canvas');
-                canvas.width = 1080;
-                canvas.height = 1080;
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                    ctx.clearRect(0, 0, 1080, 1080);
-                    // Draw image at center
-                    const drawImg = async () => {
-                        return new Promise<void>((resolve) => {
-                            const img = new Image();
-                            img.crossOrigin = "anonymous";
-                            img.onload = () => {
-                                const scale = Math.min(800 / img.width, 800 / img.height);
-                                const x = (1080 - img.width * scale) / 2;
-                                const y = (1080 - img.height * scale) / 2;
-                                ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-                                resolve();
-                            };
-                            img.src = assetUrl || `data:image/svg+xml;base64,${btoa(svgContent || '')}`;
-                        });
-                    };
-                    await drawImg();
+            } else if (animationSettings.type === 'pulse') {
+                cssKeyframes = `
+                    0% { transform: scale(1); }
+                    50% { transform: scale(${1 + (0.25 * factor)}); }
+                    100% { transform: scale(1); }
+                `;
+            } else if (animationSettings.type === 'bounce-in') {
+                cssKeyframes = `
+                    0% { transform: scale(0.3); opacity: 0; }
+                    50% { transform: scale(${1.1 * factor}); opacity: 1; }
+                    70% { transform: scale(${0.9 * factor}); }
+                    100% { transform: scale(1); opacity: 1; }
+                `;
+            } else if (animationSettings.type === 'pan') {
+                cssKeyframes = `
+                    0% { transform: translateX(${-60 * factor}px); }
+                    50% { transform: translateX(${60 * factor}px); }
+                    100% { transform: translateX(${-60 * factor}px); }
+                `;
+            } else if (animationSettings.type === 'rotate') {
+                cssKeyframes = `
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(${360 * factor}deg); }
+                `;
+            } else if (animationSettings.type === 'fade-in') {
+                cssKeyframes = `
+                    0% { opacity: 0; transform: translateY(${20 * factor}px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                `;
+            } else if (animationSettings.type === 'tilt') {
+                cssKeyframes = `
+                    0% { transform: perspective(1000px) rotateX(0deg) rotateY(0deg); }
+                    25% { transform: perspective(1000px) rotateX(${12 * factor}deg) rotateY(${12 * factor}deg); }
+                    50% { transform: perspective(1000px) rotateX(0deg) rotateY(0deg); }
+                    75% { transform: perspective(1000px) rotateX(${-12 * factor}deg) rotateY(${-12 * factor}deg); }
+                    100% { transform: perspective(1000px) rotateX(0deg) rotateY(0deg); }
+                `;
+            } else if (animationSettings.type === 'parallax') {
+                cssKeyframes = `
+                    0% { transform: translate(${-25 * factor}px, ${-15 * factor}px) scale(1.15); }
+                    100% { transform: translate(${25 * factor}px, ${15 * factor}px) scale(1.15); }
+                `;
+            } else if (animationSettings.type === 'float') {
+                cssKeyframes = `
+                    0% { transform: translateY(0px); }
+                    50% { transform: translateY(${-30 * factor}px); }
+                    100% { transform: translateY(0px); }
+                `;
+            } else if (animationSettings.type === 'shimmer') {
+                // Enhanced Brand-Gold Shimmer for SVG
+                extraSvgDefs = `
+                    <linearGradient id="shimmerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#C68E17" stop-opacity="0" />
+                        <stop offset="45%" stop-color="#C68E17" stop-opacity="0.1" />
+                        <stop offset="50%" stop-color="white" stop-opacity="${0.8 * factor}" />
+                        <stop offset="55%" stop-color="#C68E17" stop-opacity="0.1" />
+                        <stop offset="100%" stop-color="#C68E17" stop-opacity="0" />
+                    </linearGradient>
+                    <mask id="shimmerMask">
+                        <rect x="-150%" y="-150%" width="400%" height="400%" fill="url(#shimmerGradient)">
+                            <animateTransform 
+                                attributeName="transform" 
+                                type="translate" 
+                                from="-800 -800" 
+                                to="800 800" 
+                                dur="${duration}s" 
+                                repeatCount="indefinite" 
+                            />
+                        </rect>
+                    </mask>
+                `;
+                extraStyles = `
+                    .shimmer-overlay {
+                        mix-blend-mode: plus-lighter;
+                    }
+                `;
+            } else if (animationSettings.type === 'drift') {
+                cssKeyframes = `
+                    0% { transform: translate(${-40 * factor}px, ${-20 * factor}px); }
+                    50% { transform: translate(${40 * factor}px, ${20 * factor}px); }
+                    100% { transform: translate(${-40 * factor}px, ${-20 * factor}px); }
+                `;
+            } else if (animationSettings.type === 'spin') {
+                const spinVal = 360 * (factor < 0.2 ? 1 : factor * 3);
+                if (animationSettings.spinAxis === 'x') {
+                    cssKeyframes = `
+                        0% { transform: perspective(1000px) rotateX(0deg); }
+                        100% { transform: perspective(1000px) rotateX(${spinVal}deg); }
+                    `;
+                } else if (animationSettings.spinAxis === 'y') {
+                    cssKeyframes = `
+                        0% { transform: perspective(1000px) rotateY(0deg); }
+                        100% { transform: perspective(1000px) rotateY(${spinVal}deg); }
+                    `;
+                } else {
+                    cssKeyframes = `
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(${spinVal}deg); }
+                    `;
                 }
-                
-                return new Promise<void>((resolve) => {
-                    canvas.toBlob((b) => {
-                        if (b) {
-                            const url = URL.createObjectURL(b);
-                            const link = document.createElement('a');
-                            link.href = url;
-                            link.download = fileName + ".png"; // Use PNG for transparency preservation
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                            URL.revokeObjectURL(url);
-                        }
-                        setIsRendering(false);
-                        resolve();
-                    }, 'image/png');
-                });
+            } else if (animationSettings.type === 'wobble') {
+                cssKeyframes = `
+                    0% { transform: rotate(0deg); }
+                    25% { transform: rotate(${5 * factor}deg); }
+                    75% { transform: rotate(${-5 * factor}deg); }
+                    100% { transform: rotate(0deg); }
+                `;
+            } else {
+                cssKeyframes = `
+                    0% { transform: scale(1); }
+                    50% { transform: scale(${1 + (0.1 * factor)}); }
+                    100% { transform: scale(1); }
+                `;
             }
 
-            // Trigger Download (For Lottie/SVG)
+            const finalAssetUrl = assetUrl || `data:image/svg+xml;base64,${btoa(svgContent || '')}`;
+            const animatedSvg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" style="background: transparent;">
+                    <defs>
+                        ${extraSvgDefs}
+                    </defs>
+                    <style>
+                        @keyframes ${animId} { ${cssKeyframes} }
+                        .${targetClass} { 
+                            transform-origin: center; 
+                            ${cssKeyframes ? `animation: ${animId} ${duration}s infinite cubic-bezier(0.45, 0, 0.55, 1);` : ''}
+                            animation-delay: ${delay}s;
+                        }
+                        ${extraStyles}
+                    </style>
+                    <g class="${targetClass}">
+                        <image href="${finalAssetUrl}" width="100%" height="100%" />
+                        ${animationSettings.type === 'shimmer' ? `<rect width="100%" height="100%" mask="url(#shimmerMask)" class="shimmer-overlay" />` : ''}
+                    </g>
+                </svg>
+            `;
+            const blob = new Blob([animatedSvg], { type: 'image/svg+xml' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = fileName;
+            link.download = fileName + ".svg";
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-
+            
+            setRenderProgress(100);
             setTimeout(() => setIsRendering(false), 500);
-        }, 2000);
+        } catch (error) {
+            console.error("Export Error:", error);
+            alert("Export failed. Please check the console.");
+            setIsRendering(false);
+        }
     };
 
     const onDrop = (e: React.DragEvent) => {
@@ -571,10 +610,12 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                     ] : [
                                         { id: "ken-burns", label: "Ken Burns", icon: <LucideImage className="w-3 h-3" /> },
                                         { id: "pan", label: "Smooth Pan", icon: <ArrowRight className="w-3 h-3" /> },
-                                        { id: "parallax", label: "Parallax", icon: <Zap className="w-3 h-3" /> },
-                                        { id: "shimmer", label: "Shimmer", icon: <Zap className="w-3 h-3" /> },
-                                        { id: "pulse", label: "Pulse", icon: <LucideImage className="w-3 h-3" /> },
-                                        { id: "bounce-in", label: "Bounce In", icon: <Zap className="w-3 h-3" /> }
+                                        { id: "drift", label: "Cinematic Drift", icon: <LucideImage className="w-3 h-3" /> },
+                                        { id: "shimmer", label: "Lux Shimmer", icon: <Zap className="w-3 h-3" /> },
+                                        { id: "spin", label: "Infinite Spin", icon: <RefreshCcw className="w-3 h-3" /> },
+                                        { id: "wobble", label: "Subtle Wobble", icon: <Zap className="w-3 h-3" /> },
+                                        { id: "pulse", label: "Rhythmic Pulse", icon: <LucideImage className="w-3 h-3" /> },
+                                        { id: "bounce-in", label: "Bounce Reveal", icon: <Zap className="w-3 h-3" /> }
                                     ]).map((preset) => (
                                         <button
                                             key={preset.id}
@@ -627,8 +668,28 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${animationSettings.intensity}%, #F4EBE1 ${animationSettings.intensity}%, #F4EBE1 100%)`
                                     }}
                                 />
-
                             </div>
+
+                            {animationSettings.type === 'spin' && (
+                                <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                                    <span className="text-[10px] font-medium text-black/40 uppercase">Spin Axis</span>
+                                    <div className="flex gap-2 mt-2 p-1 bg-black/[0.03] rounded-lg border border-black/5">
+                                        {(['x', 'y', 'z'] as const).map((axis) => (
+                                            <button
+                                                key={axis}
+                                                onClick={() => setAnimationSettings(s => ({ ...s, spinAxis: axis }))}
+                                                className={`flex-1 py-1.5 rounded-md text-[12px] font-archivo font-medium transition-all ${
+                                                    animationSettings.spinAxis === axis 
+                                                    ? "bg-white ring-1 ring-black/5 text-black" 
+                                                    : "text-black/50 hover:text-black"
+                                                }`}
+                                            >
+                                                {axis.toUpperCase()}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="grid grid-cols-2 gap-5 pt-6">
                                 {/* Duration Slider */}
@@ -683,9 +744,7 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         value={exportConfig.format}
                                         onChange={(val) => setExportConfig(s => ({ ...s, format: val }))}
                                         options={[
-                                            { id: 'Lottie', label: 'Lottie (JSON)' },
-                                            { id: 'GIF', label: 'GIF Image' },
-                                            { id: 'SVG', label: 'SVG Frame' }
+                                            { id: 'SVG', label: 'SVG Animated' }
                                         ]}
                                     />
                                     <CustomSelect 
@@ -748,6 +807,12 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                     onDrop={onDrop}
                     className="w-full aspect-[21/9] max-h-[300px] border-1 border-dashed border-black/10 hover:border-[#C68E17]/10 rounded-xl bg-[#f9f9f9] flex flex-col items-center justify-center gap-6 cursor-pointer group relative overflow-hidden"
                 >
+                    {errorMsg && (
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-[#C68E17] text-white px-4 py-2 rounded-full text-[11px] font-archivo font-semibold shadow-lg animate-in fade-in slide-in-from-top-4 duration-500">
+                            {errorMsg}
+                        </div>
+                    )}
+
                     {isProcessing ? (
                         <div className="flex flex-col items-center gap-4">
                             <Loader2 className="w-8 h-8 text-[#C68E17] animate-spin" />
@@ -762,7 +827,7 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                             </div>
 
                             <div className="text-center space-y-1 z-10">
-                                <h3 className="text-md font-archivo font-medium text-black">Drag your PNG, JPG, or SVG logo</h3>
+                                <h3 className="text-md font-archivo font-medium text-black">Drag your PNG, JPG, or WEBP images</h3>
                                 <p className="text-sm text-black/30">Maximum file size 25MB. Transparent assets recommended.</p>
                             </div>
 
@@ -776,7 +841,7 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                         type="file" 
                         ref={fileInputRef} 
                         onChange={handleFileUpload} 
-                        accept="image/*,.svg" 
+                        accept="image/png,image/jpeg,image/webp" 
                         className="hidden"
                     />
                 </div>
