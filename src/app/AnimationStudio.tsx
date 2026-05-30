@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Upload, X, Zap, LucideImage, FileCode, ArrowRight, Loader2, Play, Pause, ChevronDown, RefreshCcw } from "lucide-react";
+import { X, Zap, LucideImage, FileCode, ArrowRight, Loader2, Play, Pause, ChevronDown, RefreshCcw } from "lucide-react";
 
 const CustomSelect = ({ value, options, onChange, label, className = "" }: { value: string, options: { id: string, label: string }[], onChange: (val: string) => void, label?: string, className?: string }) => {
     const [isOpen, setIsOpen] = useState(false);
