@@ -926,11 +926,16 @@ export default function WorkspaceDashboard() {
                             if (line.startsWith("data: ")) {
                                 const dataStr = line.slice(6);
                                 if (dataStr === "[DONE]") {
+                                    // Obliterate any <think> tags from the final code
+                                    const finalCode = accumulatedCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+                                    
+                                    // Update the streaming code state with the cleaned version immediately
+                                    // to avoid rendering dirty code during the transition re-render
+                                    setVideoCode(finalCode);
+
                                     setIsThinking(false);
                                     setThinkingStage(null);
                                     
-                                    // Obliterate any <think> tags from the final code
-                                    const finalCode = accumulatedCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
                                     const currentEditingId = editingVideo?.id;
                                     const finalDuration = selectedDuration;
 
@@ -1022,6 +1027,7 @@ export default function WorkspaceDashboard() {
                 console.error("Video generation error:", err);
                 setIsThinking(false);
                 setThinkingStage(null);
+                setVideoCode(null);
                 setMessages(prev => [...prev, { type: "assistant", content: "Failed to generate video code. Please try again." }]);
             }
             return;
