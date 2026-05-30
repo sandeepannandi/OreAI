@@ -67,7 +67,7 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
     const [currentTime, setCurrentTime] = useState(0);
     const [loopCount, setLoopCount] = useState(1);
     const [exportConfig, setExportConfig] = useState({
-        format: "MP4",
+        format: "Lottie",
         resolution: "1080p"
     });
     const [isRendering, setIsRendering] = useState(false);
@@ -112,11 +112,17 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                 timelineRef.current = tl;
 
                 const target = assetRef.current;
+                if (!target) return;
+
                 const factor = animationSettings.intensity / 100;
                 const dur = animationSettings.duration;
                 const ease = animationSettings.easing;
 
                 gsap.set(target, { clearProps: "all" });
+                
+                // Cleanup any existing shimmer overlays
+                const existingShimmers = target.querySelectorAll('.shimmer-overlay');
+                existingShimmers.forEach(s => s.remove());
 
                 switch (animationSettings.type) {
                     case "ken-burns":
@@ -154,16 +160,27 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                         });
                         break;
                     case "shimmer":
-                        // Create a gradient overlay for shimmer
                         const shimmer = document.createElement('div');
-                        shimmer.className = "absolute inset-0 pointer-events-none overflow-hidden z-10";
-                        shimmer.innerHTML = `<div class="shimmer-sweep w-[200%] h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full rotate-12" />`;
+                        shimmer.className = "shimmer-overlay absolute inset-0 pointer-events-none overflow-hidden z-10 rounded-inherit";
+                        // Calculate diagonal for perfect coverage
+                        const width = target.clientWidth;
+                        const height = target.clientHeight;
+                        const diagonal = Math.sqrt(width * width + height * height);
+                        
+                        shimmer.innerHTML = `<div class="shimmer-sweep bg-gradient-to-r from-transparent via-white/80 to-transparent absolute" style="width: ${diagonal * 0.7}px; height: ${diagonal * 2}px; top: 50%; left: 50%; transform: translate(-150%, -50%) rotate(25deg); filter: blur(25px); mix-blend-mode: plus-lighter;"></div>`;
                         target.appendChild(shimmer);
-                        tl.to(shimmer.querySelector('.shimmer-sweep'), {
-                            x: '200%',
-                            duration: dur,
-                            ease: "none"
-                        });
+                        
+                        const sweep = shimmer.querySelector('.shimmer-sweep') as HTMLElement;
+                        if (sweep) {
+                            tl.to(sweep, {
+                                x: diagonal * 1.5,
+                                duration: dur,
+                                ease: "power2.inOut"
+                            });
+                            if (animationSettings.loop) {
+                                tl.set(sweep, { x: -diagonal * 1.5 });
+                            }
+                        }
                         break;
                     case "bounce-in":
                         tl.from(target, {
@@ -263,24 +280,166 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
         }
     };
 
-    const handleExport = () => {
+    const handleExport = async () => {
         setIsRendering(true);
         setRenderProgress(0);
         
+        // Step 1: Simulate "Rendering" / Frame Capture
         const interval = setInterval(() => {
             setRenderProgress(prev => {
-                if (prev >= 100) {
+                if (prev >= 90) {
                     clearInterval(interval);
-                    setTimeout(() => {
-                        setIsRendering(false);
-                        // In a real implementation, we would trigger a download here
-                        alert("Animation rendered successfully! Generating download link...");
-                    }, 500);
-                    return 100;
+                    return 90;
                 }
-                return prev + 2;
+                return prev + 5;
             });
-        }, 50);
+        }, 100);
+
+        // Step 2: Prepare the Data
+        setTimeout(async () => {
+            setRenderProgress(100);
+            
+            let blob: Blob;
+            let fileName: string = `ore-animation-${Date.now()}`;
+
+            if (exportConfig.format === 'Lottie') {
+                const base64Asset = assetUrl || `data:image/svg+xml;base64,${btoa(svgContent || '')}`;
+                const fps = 30;
+                const totalFrames = animationSettings.duration * fps;
+                const lottieData = {
+                    v: "5.7.1",
+                    fr: fps,
+                    ip: 0,
+                    op: totalFrames,
+                    w: 1080,
+                    h: 1080,
+                    nm: "Ore Animation",
+                    assets: [{
+                        id: "image_0",
+                        w: 1080,
+                        h: 1080,
+                        u: "",
+                        p: base64Asset,
+                        e: 1
+                    }],
+                    layers: [{
+                        ddd: 0,
+                        ind: 1,
+                        ty: 2,
+                        nm: "Asset Layer",
+                        refId: "image_0",
+                        sr: 1,
+                        ks: {
+                            o: { a: 0, k: 100 },
+                            r: { 
+                                a: 1, 
+                                k: [
+                                    { t: 0, s: [0], i: { x: [0.833], y: [0.833] }, o: { x: [0.167], y: [0.167] } },
+                                    { t: totalFrames, s: [animationSettings.type === 'rotate' ? 360 : 0] }
+                                ] 
+                            },
+                            p: { 
+                                a: 1, 
+                                k: [
+                                    { t: 0, s: [540, 540, 0], i: { x: [0.833, 0.833, 0.833], y: [0.833, 0.833, 0.833] }, o: { x: [0.167, 0.167, 0.167], y: [0.167, 0.167, 0.167] } },
+                                    { t: totalFrames, s: [animationSettings.type === 'ken-burns' ? 560 : 540, animationSettings.type === 'ken-burns' ? 550 : 540, 0] }
+                                ]
+                            },
+                            a: { a: 0, k: [540, 540, 0] },
+                            s: { 
+                                a: 1, 
+                                k: [
+                                    { t: 0, s: [100, 100, 100], i: { x: [0.833, 0.833, 0.833], y: [0.833, 0.833, 0.833] }, o: { x: [0.167, 0.167, 0.167], y: [0.167, 0.167, 0.167] } },
+                                    { t: totalFrames / 2, s: [animationSettings.type === 'ken-burns' || animationSettings.type === 'pulse' ? 120 : 100, animationSettings.type === 'ken-burns' || animationSettings.type === 'pulse' ? 120 : 100, 100] },
+                                    { t: totalFrames, s: [100, 100, 100] }
+                                ]
+                            }
+                        },
+                        ao: 0,
+                        ip: 0,
+                        op: totalFrames,
+                        st: 0,
+                        bm: 0
+                    }]
+                };
+                blob = new Blob([JSON.stringify(lottieData, null, 2)], { type: 'application/json' });
+                fileName += ".json";
+            } else if (exportConfig.format === 'SVG') {
+                // Generate a standalone animated SVG with CSS keyframes (Transparent)
+                const svgBase = assetType === 'svg' ? svgContent : `<image href="${assetUrl}" width="100%" height="100%" />`;
+                const animatedSvg = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" style="background: transparent;">
+                        <style>
+                            @keyframes motion {
+                                0% { transform: scale(1); }
+                                50% { transform: scale(1.1); }
+                                100% { transform: scale(1); }
+                            }
+                            .animated-target { transform-origin: center; animation: motion ${animationSettings.duration}s infinite; }
+                        </style>
+                        <g class="animated-target">
+                            ${svgBase}
+                        </g>
+                    </svg>
+                `;
+                blob = new Blob([animatedSvg], { type: 'image/svg+xml' });
+                fileName += ".svg";
+            } else {
+                // GIF Export (Transparent PNG for quality and asset readiness)
+                const canvas = document.createElement('canvas');
+                canvas.width = 1080;
+                canvas.height = 1080;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    ctx.clearRect(0, 0, 1080, 1080);
+                    // Draw image at center
+                    const drawImg = async () => {
+                        return new Promise<void>((resolve) => {
+                            const img = new Image();
+                            img.crossOrigin = "anonymous";
+                            img.onload = () => {
+                                const scale = Math.min(800 / img.width, 800 / img.height);
+                                const x = (1080 - img.width * scale) / 2;
+                                const y = (1080 - img.height * scale) / 2;
+                                ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+                                resolve();
+                            };
+                            img.src = assetUrl || `data:image/svg+xml;base64,${btoa(svgContent || '')}`;
+                        });
+                    };
+                    await drawImg();
+                }
+                
+                return new Promise<void>((resolve) => {
+                    canvas.toBlob((b) => {
+                        if (b) {
+                            const url = URL.createObjectURL(b);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = fileName + ".png"; // Use PNG for transparency preservation
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(url);
+                        }
+                        setIsRendering(false);
+                        resolve();
+                    }, 'image/png');
+                });
+            }
+
+            // Trigger Download (For Lottie/SVG)
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            setTimeout(() => setIsRendering(false), 500);
+        }, 2000);
     };
 
     const onDrop = (e: React.DragEvent) => {
@@ -305,7 +464,7 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         />
                                     </div>
                                     <div className="flex flex-col items-center gap-1">
-                                        <span className="text-xs font-archivo font-bold text-black uppercase tracking-widest">Rendering Animation</span>
+                                        <span className="text-sm font-archivo font-semibold text-black">Rendering Animation</span>
                                         <span className="text-[10px] font-archivo font-medium text-black/40">{renderProgress}% Complete</span>
                                     </div>
                                 </div>
@@ -318,27 +477,20 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                 <X className="w-4 h-4" />
                             </button>
 
-                            <div className="absolute top-4 left-4 flex items-center gap-2 z-20">
-                                <div className="px-3 py-1.5 rounded-full bg-black/5 border border-black/5 flex items-center gap-2">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-[#A52A2A] animate-pulse" />
-                                    <span className="text-[10px] font-archivo font-bold text-black/40 uppercase tracking-widest">
-                                        Loop {loopCount} of {animationSettings.loop ? '∞' : '1'}
-                                    </span>
-                                </div>
-                            </div>
+                            
 
                             {assetType === 'svg' && svgContent ? (
-                                <div className="relative max-w-full max-h-full group p-8">
+                                <div className="relative max-w-full max-h-full group p-12">
                                     <div 
                                         ref={assetRef} 
-                                        className="will-change-transform flex items-center justify-center max-w-full max-h-[500px]"
+                                        className="will-change-transform flex items-center justify-center max-w-full max-h-[400px]"
                                         dangerouslySetInnerHTML={{ __html: svgContent }}
                                     />
                                 </div>
                             ) : assetUrl && (
-                                <div className="relative max-w-full max-h-full overflow-hidden group p-8">
-                                    <div ref={assetRef} className="will-change-transform">
-                                        <img src={assetUrl} alt="Asset" className="max-w-full max-h-[500px] object-contain" />
+                                <div className="relative max-w-full max-h-full group p-12">
+                                    <div ref={assetRef} className="will-change-transform flex items-center justify-center">
+                                        <img src={assetUrl} alt="Asset" className="max-w-full max-h-[400px] object-contain" />
                                     </div>
                                 </div>
                             )}
@@ -368,14 +520,14 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                             onChange={(e) => handleScrub(parseFloat(e.target.value))}
                                             className="absolute inset-0 w-full h-full opacity-0 z-10 cursor-pointer"
                                         />
-                                        <div className="h-1.5 w-full bg-black/5 rounded-full absolute top-1/2 -translate-y-1/2 overflow-hidden">
+                                        <div className="h-1.5 w-full bg-[#f4ebe1] rounded-full absolute top-1/2 -translate-y-1/2 overflow-hidden">
                                             <div 
-                                                className="h-full bg-[#C68E17] transition-all duration-75"
+                                                className="h-full bg-[#C68E17]"
                                                 style={{ width: `${currentTime * 100}%` }}
                                             />
                                         </div>
                                         <div 
-                                            className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white border-2 border-black rounded-full shadow-lg pointer-events-none transition-transform group-hover/scrub:grow"
+                                            className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-[#C68E17] border-2 border-white rounded-full shadow-lg pointer-events-none"
                                             style={{ left: `calc(${currentTime * 100}% - 8px)` }}
                                         />
                                     </div>
@@ -391,14 +543,13 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                         </div>
                     </div>
 
-                    {/* Control Panel (Phase 2 & 3) */}
-                    <div className="w-full lg:w-80 p-4 flex flex-col gap-6">
-                        <div className="space-y-1">
-                            <h2 className="text-lg font-archivo font-semibold text-black">Animation Studio</h2>
-                            <p className="text-sm text-black/50 font-archivo leading-tight">Adjust parameters for manual motion.</p>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto scroll-hidden space-y-4">
+                    {/* Control Panel */}
+                    <div className="w-full lg:w-80 flex flex-col h-full bg-white">
+                        <div className="flex-1 overflow-y-auto scroll-hidden p-4 space-y-6">
+                            <div className="space-y-1">
+                                <h2 className="text-lg font-archivo font-semibold text-black leading-tight">Animation Studio</h2>
+                                <p className="text-sm text-black/50 font-archivo leading-tight">Adjust parameters for manual motion.</p>
+                            </div>
                             <div className="space-y-4">
                                 <span className="text-xs font-medium text-black/60">Pipeline : {assetType} animation</span>
                                     <div className="flex-1">
@@ -470,10 +621,10 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                     max="100" 
                                     value={animationSettings.intensity} 
                                     onChange={(e) => setAnimationSettings(s => ({ ...s, intensity: parseInt(e.target.value) }))} 
-                                    className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#C68E17] bg-[#F4EBE1]"
+                                    className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
                                     style={{
                                         WebkitAppearance: 'none',
-                                        MozAppearance: 'none'
+                                        background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${animationSettings.intensity}%, #F4EBE1 ${animationSettings.intensity}%, #F4EBE1 100%)`
                                     }}
                                 />
 
@@ -493,7 +644,11 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         step="0.5"
                                         value={animationSettings.duration}
                                         onChange={(e) => setAnimationSettings(s => ({ ...s, duration: parseFloat(e.target.value) }))}
-                                        className="w-full h-1.5 bg-black/5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                        className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                        style={{
+                                            WebkitAppearance: 'none',
+                                            background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${(animationSettings.duration / 10) * 100}%, #F4EBE1 ${(animationSettings.duration / 10) * 100}%, #F4EBE1 100%)`
+                                        }}
                                     />
                                 </div>
 
@@ -510,7 +665,11 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         step="0.5"
                                         value={animationSettings.delay}
                                         onChange={(e) => setAnimationSettings(s => ({ ...s, delay: parseFloat(e.target.value) }))}
-                                        className="w-full h-1.5 bg-black/5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                        className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                        style={{
+                                            WebkitAppearance: 'none',
+                                            background: `linear-gradient(to right, #C68E17 0%, #C68E17 ${(animationSettings.delay / 5) * 100}%, #F4EBE1 ${(animationSettings.delay / 5) * 100}%, #F4EBE1 100%)`
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -524,9 +683,8 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                         value={exportConfig.format}
                                         onChange={(val) => setExportConfig(s => ({ ...s, format: val }))}
                                         options={[
-                                            { id: 'MP4', label: 'MP4 Video' },
-                                            { id: 'GIF', label: 'GIF Image' },
                                             { id: 'Lottie', label: 'Lottie (JSON)' },
+                                            { id: 'GIF', label: 'GIF Image' },
                                             { id: 'SVG', label: 'SVG Frame' }
                                         ]}
                                     />
@@ -539,9 +697,6 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                             { id: '2K', label: 'Ultra (2K)' }
                                         ]}
                                     />
-                                </div>
-                                <div className="text-[12px] text-black/50 font-archivo text-center pt-1">
-                                    Est. Size: {exportConfig.resolution === '2K' ? '8.4MB' : exportConfig.resolution === '1080p' ? '3.2MB' : '1.1MB'}
                                 </div>
                             </div>
 
@@ -559,13 +714,15 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                             </div>
                         </div>
 
-                        <button 
-                            onClick={handleExport}
-                            disabled={isRendering}
-                            className="w-full py-2 bg-[#C68E17] text-white rounded-lg font-archivo font-medium text-sm shadow-sm shadow-[#C68E17]/20 flex items-center justify-center hover:bg-[#B07D14] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            <span>{isRendering ? 'Processing...' : 'Export Asset'}</span>
-                        </button>
+                        <div className="p-4 pt-0">
+                            <button 
+                                onClick={handleExport}
+                                disabled={isRendering}
+                                className="w-full py-3 bg-[#C68E17] text-white rounded-lg font-archivo font-medium text-sm shadow-sm shadow-[#C68E17]/20 flex items-center justify-center hover:bg-[#B07D14] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <span>{isRendering ? 'Processing...' : 'Export Asset'}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
