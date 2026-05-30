@@ -15,7 +15,91 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
     const [assetType, setAssetType] = useState<AssetType | null>(null);
     const [assetUrl, setAssetUrl] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [animationSettings, setAnimationSettings] = useState({
+        type: "none",
+        intensity: 50,
+        duration: 3,
+        loop: true
+    });
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const assetRef = useRef<HTMLDivElement>(null);
+    const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+    // Initial load of GSAP
+    React.useEffect(() => {
+        if (typeof window !== "undefined") {
+            import("gsap").then((gsapModule) => {
+                const gsap = gsapModule.default;
+                // Keep a reference if needed
+            });
+        }
+    }, []);
+
+    // Animation Logic
+    React.useEffect(() => {
+        if (view !== "editor" || !assetRef.current) return;
+        
+        import("gsap").then((gsapModule) => {
+            const gsap = gsapModule.default;
+            
+            // Kill previous timeline
+            if (timelineRef.current) {
+                timelineRef.current.kill();
+            }
+
+            const ctx = gsap.context(() => {
+                const tl = gsap.timeline({ repeat: animationSettings.loop ? -1 : 0 });
+                timelineRef.current = tl;
+
+                const target = assetRef.current;
+                const factor = animationSettings.intensity / 100;
+                const dur = animationSettings.duration;
+
+                gsap.set(target, { clearProps: "all" });
+
+                switch (animationSettings.type) {
+                    case "ken-burns":
+                        tl.fromTo(target, 
+                            { scale: 1, x: 0, y: 0 },
+                            { scale: 1 + (0.3 * factor), x: 20 * factor, y: 10 * factor, duration: dur, ease: "none" }
+                        ).to(target, { scale: 1, x: 0, y: 0, duration: dur, ease: "none" });
+                        break;
+                    case "pan":
+                        tl.fromTo(target,
+                            { x: -30 * factor },
+                            { x: 30 * factor, duration: dur, ease: "power1.inOut" }
+                        ).to(target, { x: -30 * factor, duration: dur, ease: "power1.inOut" });
+                        break;
+                    case "pulse":
+                        tl.to(target, {
+                            scale: 1 + (0.15 * factor),
+                            duration: dur / 2,
+                            ease: "sine.inOut"
+                        }).to(target, {
+                            scale: 1,
+                            duration: dur / 2,
+                            ease: "sine.inOut"
+                        });
+                        break;
+                    case "float":
+                        tl.to(target, {
+                            y: -20 * factor,
+                            duration: dur / 2,
+                            ease: "sine.inOut"
+                        }).to(target, {
+                            y: 0,
+                            duration: dur / 2,
+                            ease: "sine.inOut"
+                        });
+                        break;
+                    default:
+                        gsap.set(target, { scale: 1, x: 0, y: 0 });
+                }
+            });
+
+            return () => ctx.revert();
+        });
+    }, [view, animationSettings, assetType]);
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -62,7 +146,9 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                         </button>
                         {assetUrl && (
                             <div className="relative max-w-full max-h-full rounded-md overflow-hidden group">
-                                <img src={assetUrl} alt="Asset" className="max-w-full max-h-[500px] object-contain" />
+                                <div ref={assetRef} className="will-change-transform">
+                                    <img src={assetUrl} alt="Asset" className="max-w-full max-h-[500px] object-contain" />
+                                </div>
                             </div>
                         )}
                         
@@ -81,20 +167,81 @@ export default function AnimationStudio({ onBack }: AnimationStudioProps) {
                                 <span className="text-xs font-medium text-black/60">Pipeline : {assetType} animation</span>
                                     <div className="flex-1">
                                         <div className="text-xs font-medium text-black/60">Status : Ready to animate</div>
-                                    </div>
+                                </div>
                             </div>
 
-                            {/* Placeholders for upcoming Phase 2/3 controls */}
-                            <div className="space-y-4 opacity-50 cursor-not-allowed">
-                                <div className="h-[1px] bg-black/5" />
-                                <div className="text-[10px] font-bold text-black/40 uppercase tracking-wider">Animation Presets</div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {['Float', 'Zoom', 'Draw', 'Fade'].map(p => (
-                                        <div key={p} className="p-3 rounded-lg border border-black/5 flex items-center justify-center text-[10px] font-archivo font-bold">
-                                            {p}
-                                        </div>
+                            <div className="h-[1px] bg-black/5" />
+
+                            {/* Preset Selection */}
+                            <div className="space-y-3">
+                                <span className="text-[10px] font-medium text-black/50 uppercase">Animation Preset</span>
+                                <div className="grid grid-cols-2 gap-2 mt-4">
+                                    {[
+                                        { id: "ken-burns", label: "Ken Burns", icon: <LucideImage className="w-3 h-3" /> },
+                                        { id: "pan", label: "Smooth Pan", icon: <ArrowRight className="w-3 h-3" /> },
+                                        { id: "pulse", label: "Gentle Pulse", icon: <Zap className="w-3 h-3" /> },
+                                        { id: "float", label: "Float", icon: <FileCode className="w-3 h-3" /> }
+                                    ].map((preset) => (
+                                        <button
+                                            key={preset.id}
+                                            onClick={() => setAnimationSettings(s => ({ ...s, type: preset.id }))}
+                                            className={`p-3 rounded-md border transition-all flex flex-col items-start gap-2 group ${
+                                                animationSettings.type === preset.id 
+                                                ? "border-[#C68E17] bg-[#C68E17]/5 text-black" 
+                                                : "border-black/5 hover:border-black/10 text-black/40 hover:text-black/60"
+                                            }`}
+                                        >
+                                            <div className={`p-1.5 rounded-sm transition-colors ${animationSettings.type === preset.id ? 'bg-[#C68E17] text-white' : 'bg-black/5 group-hover:bg-black/10'}`}>
+                                                {preset.icon}
+                                            </div>
+                                            <span className="text-[12px] font-archivo font-semibold">{preset.label}</span>
+                                        </button>
                                     ))}
                                 </div>
+                            </div>
+
+                            {/* Intensity Slider */}
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-bold text-black/30 uppercase tracking-widest">Intensity</span>
+                                    <span className="text-[11px] font-archivo font-bold text-[#C68E17]">{animationSettings.intensity}%</span>
+                                </div>
+                                <input 
+                                    type="range" 
+                                    min="0" 
+                                    max="100" 
+                                    value={animationSettings.intensity}
+                                    onChange={(e) => setAnimationSettings(s => ({ ...s, intensity: parseInt(e.target.value) }))}
+                                    className="w-full h-1.5 bg-black/5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                />
+                            </div>
+
+                            {/* Duration Slider */}
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-bold text-black/30 uppercase tracking-widest">Speed</span>
+                                    <span className="text-[11px] font-archivo font-bold text-[#C68E17]">{animationSettings.duration}s</span>
+                                </div>
+                                <input 
+                                    type="range" 
+                                    min="1" 
+                                    max="10" 
+                                    step="0.5"
+                                    value={animationSettings.duration}
+                                    onChange={(e) => setAnimationSettings(s => ({ ...s, duration: parseFloat(e.target.value) }))}
+                                    className="w-full h-1.5 bg-black/5 rounded-full appearance-none cursor-pointer accent-[#C68E17]"
+                                />
+                            </div>
+
+                            {/* Loop Toggle */}
+                            <div className="flex items-center justify-between p-3 rounded-lg bg-black/[0.02] border border-black/5">
+                                <span className="text-[11px] font-archivo font-bold text-black/60">Infinite Loop</span>
+                                <button 
+                                    onClick={() => setAnimationSettings(s => ({ ...s, loop: !s.loop }))}
+                                    className={`w-10 h-5 rounded-full transition-colors relative ${animationSettings.loop ? 'bg-[#C68E17]' : 'bg-black/10'}`}
+                                >
+                                    <div className={`absolute top-1 w-3 h-3 rounded-full bg-white transition-all ${animationSettings.loop ? 'left-6' : 'left-1'}`} />
+                                </button>
                             </div>
                         </div>
 
