@@ -358,6 +358,7 @@ export default function WorkspaceDashboard() {
     const [vectorizingStages, setVectorizingStages] = useState<Record<string, string>>({});
     
     const [isUsageOpen, setIsUsageOpen] = useState(false);
+    const [selectedImageForAnimate, setSelectedImageForAnimate] = useState<string | null>(null);
     const [activeResizeId, setActiveResizeId] = useState<string | null>(null);
     const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
@@ -2734,7 +2735,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Content Groups */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-20">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 pb-52">
                                             {/* Social Media */}
                                             <div className="space-y-6">
                                                 <div className="flex items-center gap-2 px-1">
@@ -2917,7 +2918,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Grid */}
-                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 pb-20">
+                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 pb-52">
                                             {aesthetics.map((item, index) => (
                                                 <button
                                                     key={index}
@@ -3093,7 +3094,7 @@ export default function WorkspaceDashboard() {
                                     </div>
                                 </div>
                               ) : activeSidebarTab === "skills" ? (
-                                <div className="w-full max-w-5xl mx-auto p-4 md:pt-4 md:px-8 md:pb-8 space-y-6">
+                                <div className="w-full max-w-5xl mx-auto p-4 md:pt-4 md:px-8 md:pb-62 space-y-6">
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                         <div className="space-y-2">
                                             <h2 className="text-2xl font-playfair font-medium text-black">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
@@ -3177,7 +3178,13 @@ export default function WorkspaceDashboard() {
                                     </div>
                                 </div>
                                ) : activeSidebarTab === "animation" ? (
-                               <AnimationStudio onBack={() => setActiveSidebarTab("overview")} />
+                               <AnimationStudio 
+                                    onBack={() => {
+                                        setActiveSidebarTab("overview");
+                                        setSelectedImageForAnimate(null);
+                                    }} 
+                                    initialAssetUrl={selectedImageForAnimate}
+                                />
                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'skills', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
@@ -3192,42 +3199,57 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     ) : (
                                         <div className="columns-1 sm:columns-2 gap-3 space-y-3">
-                                            {/* Currently streaming video (only for NEW generations) */}
-                                            {isThinking && !editingVideo && (
-                                                thinkingStage === "thinking" ? (
-                                                    <GridLoadingArea dimension={selectedDimension} />
-                                                ) : (
-                                                    <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
-                                                        <VideoPreview 
-                                                            code={videoCode || ""} 
-                                                            isGenerating={true}
-                                                            width={
-                                                                selectedDimension.includes("(9:16)") ? 1080 : 
-                                                                selectedDimension.includes("(1:1)") ? 1080 : 1920
-                                                            }
-                                                            height={
-                                                                selectedDimension.includes("(9:16)") ? 1920 : 
-                                                                selectedDimension.includes("(1:1)") ? 1080 : 1080
-                                                            }
-                                                            duration={selectedDuration}
-                                                        />
-                                                    </div>
-                                                )
-                                            )}
-                                            
+
                                             {/* Video History Grid */}
                                             {(() => {
                                                 let lastMonthLabel = '';
-                                                return videos.map((vid) => {
+                                                const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                const items = [];
+                                                 let hasItemsAbove = false;
+
+                                                 if (isThinking && !editingVideo) {
+                                                    items.push(
+                                                        <React.Fragment key="thinking-state">
+                                                            <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
+                                                                <div className="flex items-center">
+                                                                    <h3 className="font-archivo text-sm font-semibold text-black/40">{currentMonthLabel}</h3>
+                                                                </div>
+                                                            </div>
+                                                            {thinkingStage === "thinking" ? (
+                                                                <GridLoadingArea dimension={selectedDimension} />
+                                                            ) : (
+                                                                <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                                    <VideoPreview 
+                                                                        code={videoCode || ""} 
+                                                                        isGenerating={true}
+                                                                        width={
+                                                                            selectedDimension.includes("(9:16)") ? 1080 : 
+                                                                            selectedDimension.includes("(1:1)") ? 1080 : 1920
+                                                                        }
+                                                                        height={
+                                                                            selectedDimension.includes("(9:16)") ? 1920 : 
+                                                                            selectedDimension.includes("(1:1)") ? 1080 : 1080
+                                                                        }
+                                                                        duration={selectedDuration}
+                                                                    />
+                                                                </div>
+                                                            )}
+                                                        </React.Fragment>
+                                                    );
+                                                    lastMonthLabel = currentMonthLabel;
+                                                     hasItemsAbove = true;
+                                                 }
+
+                                                const videoItems = videos.map((vid) => {
                                                     const date = vid.created_at ? new Date(vid.created_at) : new Date();
                                                     const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                                     const showHeader = monthLabel !== lastMonthLabel;
                                                     if (showHeader) lastMonthLabel = monthLabel;
                                                     const vidDim = vid.dimensions || 'Widescreen (16:9)';
-                                                    return (
+                                                     const result = (
                                                         <React.Fragment key={vid.id}>
                                                             {showHeader && (
-                                                                <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
+                                                                <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
                                                                     <div className="flex items-center">
                                                                         <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
                                                                     </div>
@@ -3324,8 +3346,11 @@ export default function WorkspaceDashboard() {
                                                                 </div>
                                                             </div>
                                                         </React.Fragment>
-                                                    );
-                                                });
+                                                     );
+                                                     hasItemsAbove = true;
+                                                     return result;
+                                                 });
+                                                return [...items, ...videoItems];
                                             })()}
                                         </div>
                                     )}
@@ -3337,21 +3362,36 @@ export default function WorkspaceDashboard() {
                                 <div className="w-full max-w-7xl mx-auto">
                                     {(images.length > 0 || isGenerating) ? (
                                          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
-                                             {isGenerating && (
-                                                 <GridLoadingArea dimension={selectedDimension} />
-                                             )}
                                              {(() => {
                                                  let lastMonthLabel = '';
-                                                 return images.map((img) => {
+                                                 const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                 const items = [];
+                                                 let hasItemsAbove = false;
+                                                  if (isGenerating) {
+                                                     items.push(
+                                                         <React.Fragment key="generating-state">
+                                                             <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
+                                                                 <div className="flex items-center">
+                                                                     <h3 className="font-archivo text-sm font-semibold text-black/40">{currentMonthLabel}</h3>
+                                                                 </div>
+                                                             </div>
+                                                             <GridLoadingArea dimension={selectedDimension} />
+                                                         </React.Fragment>
+                                                     );
+                                                     lastMonthLabel = currentMonthLabel;
+                                                     hasItemsAbove = true;
+                                                 }
+
+                                                 const imageItems = images.map((img) => {
                                                      const date = img.created_at ? new Date(img.created_at) : new Date();
                                                      const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                                      const showHeader = monthLabel !== lastMonthLabel;
-                                                     if (showHeader) lastMonthLabel = monthLabel;
-                                                     
-                                                     return (
+                                                      if (showHeader) lastMonthLabel = monthLabel;
+                                                      
+                                                      const result = (
                                                          <React.Fragment key={img.id}>
                                                              {showHeader && (
-                                                                 <div className="w-full pb-1" style={{ columnSpan: 'all' } as any}>
+                                                                 <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
                                                                      <div className="flex items-center">
                                                                          <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
                                                                      </div>
@@ -3389,13 +3429,30 @@ export default function WorkspaceDashboard() {
                                                                                  setTimeout(() => setCopiedPromptId(null), 2000);
                                                                              }}
                                                                              className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
-                                                                         >
-                                                                             {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                                                                         </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                             {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
-                                                                         </div>
-                                                                     </div>
+                                                                          >
+                                                                              {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                                          </button>
+                                                                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                              {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
+                                                                          </div>
+                                                                      </div>
+
+                                                                      <div className="relative group/tooltip">
+                                                                          <button 
+                                                                              onClick={() => {
+                                                                                  setSelectedImageForAnimate(img.url);
+                                                                                  setActiveSidebarTab("animation");
+                                                                              }}
+                                                                              className="p-1.5 bg-purple-500 hover:bg-purple-600 rounded-md text-white transition-colors"
+                                                                          >
+                                                                              <Zap className="w-3.5 h-3.5" />
+                                                                          </button>
+                                                                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize">
+                                                                              animate
+                                                                          </div>
+                                                                      </div>
+                                                                         
+                                                                             
 
                                                                      <div className="relative">
                                                                          <div className="relative group/tooltip">
@@ -3517,19 +3574,15 @@ export default function WorkspaceDashboard() {
                                                                      </div>
                                                                  </div>
 
-                                                                 {activeResizeId === img.id && (
-                                                                     <ResizeModal 
-                                                                         isOpen={true}
-                                                                         onClose={() => setActiveResizeId(null)}
-                                                                         onResize={(ratio) => handleGenerativeResize(img, ratio)}
-                                                                         imageUrl={img.url}
-                                                                         currentRatio={getAspectRatioFromDimensions(img.dimensions || selectedDimension)}
-                                                                     />
-                                                                 )}
+
                                                              </div>
                                                          </React.Fragment>
                                                      );
+                                                     hasItemsAbove = true;
+                                                      return result;
                                                  });
+                                                 return [...items, ...imageItems];
+
                                              })()}
                                          </div>
                                     ) : (
@@ -3823,6 +3876,11 @@ export default function WorkspaceDashboard() {
                                                     }
                                                     const nextMode = !isVideoMode;
                                                     setIsVideoMode(nextMode);
+                                                    
+                                                    if (!nextMode && activeSidebarTab === "videos") {
+                                                        setActiveSidebarTab("images");
+                                                    }
+
                                                     if (nextMode) {
                                                         const videoOptions = ["Widescreen (16:9)", "Mobile (9:16)", "Square (1:1)"];
                                                         if (!videoOptions.includes(selectedDimension)) {
@@ -4207,7 +4265,7 @@ export default function WorkspaceDashboard() {
                             />
                             <button
                                 onClick={() => setSelectedImageForExpand(null)}
-                                className="absolute top-4 right-4 p-1.5 bg-black/5 hover:bg-black/10 rounded-full text-black backdrop-blur-md transition-all border border-black/5 group"
+                                className="absolute top-4 right-4 p-1.5 bg-black/5 hover:bg-black/10 rounded-full text-white backdrop-blur-md transition-all border border-black/5 group"
                             >
                                 <X className="w-3.5 h-3.5 transition-transform" />
                             </button>
@@ -4244,6 +4302,24 @@ export default function WorkspaceDashboard() {
                     setUserTeams(prev => prev.map(t => t.id === activeTeamId ? { ...t, name: newName } : t));
                 }}
             />
+
+            {/* Global Resize Modal */}
+            {(() => {
+                const currentImage = images.find(img => img.id === activeResizeId);
+                return (
+                    <ResizeModal 
+                        isOpen={!!activeResizeId}
+                        onClose={() => setActiveResizeId(null)}
+                        onResize={(ratio) => {
+                            if (currentImage) handleGenerativeResize(currentImage, ratio);
+                            setActiveResizeId(null);
+                        }}
+                        imageUrl={currentImage?.url || null}
+                        currentRatio={getAspectRatioFromDimensions(currentImage?.dimensions || selectedDimension)}
+                    />
+                );
+            })()}
+
             {/* Workspace Transition Overlay */}
             {isSwitching && !isTeamEmpty && (
                 <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">

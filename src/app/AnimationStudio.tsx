@@ -44,15 +44,24 @@ const CustomSelect = ({ value, options, onChange, label, className = "" }: { val
 
 interface AnimationStudioProps {
     onBack: () => void;
+    initialAssetUrl?: string | null;
 }
 
 type StudioView = "upload" | "editor";
 type AssetType = "image" | "svg";
 
-export default function AnimationStudio({ onBack }: AnimationStudioProps) {
+export default function AnimationStudio({ onBack, initialAssetUrl }: AnimationStudioProps) {
     const [view, setView] = useState<StudioView>("upload");
     const [assetType, setAssetType] = useState<AssetType | null>(null);
     const [assetUrl, setAssetUrl] = useState<string | null>(null);
+
+    React.useEffect(() => {
+        if (initialAssetUrl) {
+            setAssetUrl(initialAssetUrl);
+            setAssetType("image");
+            setView("editor");
+        }
+    }, [initialAssetUrl]);
     const [svgContent, setSvgContent] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [animationSettings, setAnimationSettings] = useState({

@@ -44,19 +44,6 @@ export default function ResizeDropdown({ isOpen, onClose, onResize, imageUrl, cu
     const [selectedRatio, setSelectedRatio] = useState("4:3");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const [isRendered, setIsRendered] = useState(false);
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-        if (isOpen) {
-            setIsRendered(true);
-            setTimeout(() => setIsVisible(true), 10);
-        } else {
-            setIsVisible(false);
-            const timer = setTimeout(() => setIsRendered(false), 300);
-            return () => clearTimeout(timer);
-        }
-    }, [isOpen]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -70,32 +57,25 @@ export default function ResizeDropdown({ isOpen, onClose, onResize, imageUrl, cu
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [isDropdownOpen]);
 
-    if (!isRendered) return null;
-
     const selectedLabel = ratios.find(r => r.id === selectedRatio)?.label || "Landscape (4:3)";
     const dims = getRatioDims(selectedRatio);
     const currentDims = getRatioDims(currentRatio);
 
     return (
         <div
-            className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-300 ${
-                isVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-            }`}
+            className={`fixed inset-0 z-[200] flex items-center justify-center px-4 transition-all duration-200 ${isOpen
+                ? "pointer-events-auto opacity-100 backdrop-blur-sm"
+                : "pointer-events-none opacity-0"
+                } bg-black/40`}
             role="dialog"
             aria-modal="true"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) onClose();
+            }}
         >
-            {/* Backdrop */}
-            <div
-                className={`absolute inset-0 bg-black/30 backdrop-blur-md transition-opacity duration-300 ${
-                    isVisible ? "opacity-100" : "opacity-0"
-                }`}
-                onClick={onClose}
-            />
-
             {/* Modal Content */}
             <div
-                className={`relative w-[340px] transform rounded-xl bg-[#fff]/98 border border-[#e5e5e5] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 z-10 ${
-                    isVisible ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                className={`relative w-full max-w-[360px] transform rounded-xl bg-white p-6 shadow-[0_32px_80px_rgba(0,0,0,0.3)] border border-black/5 transition-all duration-300 z-10 ${isOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
                 }`}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -111,15 +91,9 @@ export default function ResizeDropdown({ isOpen, onClose, onResize, imageUrl, cu
                     </div>
 
                     {/* Visualization */}
-                    <div className="flex items-center justify-center gap-3 py-2">
-                        <div className="flex flex-col items-center gap-1.5 w-16">
-                            <div className="w-12 h-12 flex items-center justify-center">
-                                <div className={`${currentDims.w} ${currentDims.h} border-2 border-[#C68E17] rounded-sm`} />
-                            </div>
-                            <span className="text-xs text-[#C68E17] font-archivo font-bold">{currentRatio}</span>
-                        </div>
+                    <div className="flex items-center justify-center gap-4 py-2">
+                        <span className="text-sm font-archivo font-medium text-black/50">Resize to</span>
                         
-                        <ArrowRight className="w-3 h-3 text-[#999]" />
                         
                         <div className="flex flex-col items-center gap-1.5 w-16">
                             <div className="w-12 h-12 flex items-center justify-center">
