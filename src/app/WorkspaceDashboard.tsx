@@ -4512,7 +4512,7 @@ function IdeaTag({ name, icon, description, onClick, activeIdea, isThinking }: {
                 } ${isThinking && !isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
             <div className="w-8 h-8 rounded-lg bg-black/[0.03] flex items-center justify-center flex-shrink-0 mb-3">
-                {isActive ? <Loader2 className="w-4 h-4 animate-spin" /> : React.cloneElement(icon, { className: "w-4 h-4" })}
+                {isActive ? <Loader2 className="w-4 h-4 animate-spin" /> : React.cloneElement(icon as React.ReactElement<any>, { className: "w-4 h-4" })}
             </div>
             <div className="space-y-1.5">
                 <h3 className="font-semibold text-sm leading-tight">{name}</h3>
