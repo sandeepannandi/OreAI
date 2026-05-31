@@ -1,13 +1,35 @@
 "use client";
 
 import React from 'react';
-import { UsersRound, Plus, Move, ArrowLeft, Import } from 'lucide-react';
+import { Plus, ArrowLeft, Import } from 'lucide-react';
+import Image from 'next/image';
 
 interface TeamEmptyStateProps {
     isAdmin: boolean;
     onCreateNew: () => void;
     onImport: () => void;
     onBack: () => void;
+}
+
+function DottedPattern() {
+    return (
+        <div className="absolute inset-x-0 bottom-0 h-[450px] pointer-events-none overflow-hidden">
+            {/* The Dots: 2.5px circles, 14px spacing, early fade */}
+            <div 
+                className="absolute inset-0"
+                style={{
+                    background: 'linear-gradient(to top, #C68E17 0%, rgba(198, 142, 23, 0.4) 15%, transparent 55%)',
+                    maskImage: 'radial-gradient(circle at center, black 1.5px, transparent 1.35px)',
+                    maskSize: '14px 14px',
+                    WebkitMaskImage: 'radial-gradient(circle at center, black 1.5px, transparent 1.35px)',
+                    WebkitMaskSize: '14px 14px'
+                }}
+            />
+            
+            {/* Bottom-most highlight line */}
+            <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#C68E17]/40 to-transparent" />
+        </div>
+    );
 }
 
 export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({ 
@@ -17,25 +39,34 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
     onBack 
 }) => {
     return (
-        <div className="flex items-center justify-center w-full h-full bg-[#000]">
-            <div className="text-center max-w-xl mx-auto px-6">
-                {/* Back Button */}
-                <div className="flex justify-start mb-12">
-                    <button
-                        onClick={onBack}
-                        className="flex items-center gap-2 text-[#555] hover:text-[#888] transition-colors duration-300"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span className="font-archivo text-xs font-semibold">Back to Personal</span>
-                    </button>
-                </div>
+        <div className="relative flex items-start justify-center w-full h-full bg-white overflow-hidden">
+            <DottedPattern />
 
-                <div className="w-14 h-14 mx-auto mb-6 rounded-xl bg-[#111] border border-[#222] flex items-center justify-center">
-                    <UsersRound className="w-6 h-6 text-[#444]" />
+            {/* Back Button - Top Left */}
+            <div className="absolute top-8 left-8 z-20">
+                <button
+                    onClick={onBack}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group"
+                    aria-label="Go back to Personal"
+                >
+                    <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                    <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back to Personal</span>
+                </button>
+            </div>
+
+            <div className="text-center max-w-xl mx-auto px-6 pt-[18vh] relative z-10">
+                <div className="mb-8 flex justify-center">
+                    <Image
+                        src="/icon.webp"
+                        alt="Ore logo"
+                        width={48}
+                        height={48}
+                        priority
+                    />
                 </div>
                 
-                <h2 className="font-playfair text-3xl font-semibold text-white mb-3">Team Workspace</h2>
-                <p className="font-archivo text-sm text-[#888] mb-8 leading-relaxed max-w-lg mx-auto">
+                <h2 className="font-playfair text-3xl font-semibold text-black mb-3">Team Workspace</h2>
+                <p className="font-archivo text-sm text-black/50 mb-8 leading-relaxed max-w-lg mx-auto">
                     This team doesn't have any brands yet.<br/> Create a new brand or import one from your personal workspace.
                 </p>
 
@@ -44,7 +75,7 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
                         <>
                             <button
                                 onClick={onCreateNew}
-                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg font-archivo text-sm font-medium transition-all duration-300"
+                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg font-archivo text-sm font-medium transition-all duration-300 shadow-sm"
                             >
                                 <div className="flex items-center gap-2">
                                     <Plus className="w-4 h-4" />
@@ -53,7 +84,7 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
                             </button>
                             <button
                                 onClick={onImport}
-                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-4 py-2.5 bg-[#111] border border-[#222] text-white hover:bg-[#1a1a1a] rounded-lg font-archivo text-sm font-medium transition-all duration-300"
+                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-6 py-2.5 bg-white border border-black/10 text-black/80 hover:bg-black/5 rounded-lg font-archivo text-sm font-medium transition-all duration-300 shadow-sm"
                             >
                                 <div className="flex items-center gap-2">
                                     <Import className="w-4 h-4" />
@@ -62,9 +93,11 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
                             </button>
                         </>
                     ) : (
-                        <div className="px-6 py-3 bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl flex items-center gap-4">
-                             <UsersRound className="w-4 h-4 text-[#C68E17]" />
-                             <p className="font-archivo text-sm text-[#777]">
+                        <div className="px-6 py-4 bg-black/[0.02] border border-black/10 rounded-xl flex items-center gap-4">
+                             <div className="w-8 h-8 rounded-full bg-[#C68E17]/10 flex items-center justify-center">
+                                <Plus className="w-4 h-4 text-[#C68E17]" />
+                             </div>
+                             <p className="font-archivo text-sm text-black/60 text-left">
                                 Ask a team admin to add brands to this workspace.
                              </p>
                         </div>

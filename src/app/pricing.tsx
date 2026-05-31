@@ -292,9 +292,12 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                                 type="button"
                                 onClick={() => handleUpgrade(tier.id)}
                                 disabled={!!isLoading || (isAuthed && tier.id === currentPlanId)}
-                                className={`w-full py-3 rounded-xl text-sm font-medium transition-all duration-300 font-archivo ${tier.badge
-                                    ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
-                                    : "bg-black/5 text-black hover:bg-black/10 border border-black/5"
+                                className={`w-full py-3 rounded-xl text-sm font-medium transition-all duration-300 font-archivo ${
+                                    isAuthed && tier.id === currentPlanId
+                                        ? "bg-black/[0.05] text-black"
+                                        : tier.badge
+                                            ? "bg-[#C68E17] text-white hover:bg-[#b07d14] shadow-lg"
+                                            : "bg-black/5 text-black hover:bg-black/10 border border-black/5"
                                     } ${(isLoading === tier.id || (isAuthed && tier.id === currentPlanId)) ? "opacity-50 cursor-not-allowed" : ""}`}
                             >
                                 {getButtonText(tier.id)}
@@ -391,10 +394,10 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                             <button 
                                 onClick={() => handleUpgrade(`scale_${scaleCredits}`)}
                                 disabled={!!isLoading || (isAuthed && `scale_${scaleCredits}` === currentPlanId)}
-                                className={`w-full py-3 rounded-xl text-white font-archivo font-medium text-sm transition-all duration-300 shadow-lg ${
+                                className={`w-full py-3 rounded-xl font-archivo font-medium text-sm transition-all duration-300 shadow-lg ${
                                     (isAuthed && `scale_${scaleCredits}` === currentPlanId) 
-                                    ? "bg-white/10 cursor-not-allowed opacity-50" 
-                                    : "bg-[#C68E17] hover:bg-[#b07d14]"
+                                    ? "bg-black/[0.03] text-black cursor-not-allowed opacity-50" 
+                                    : "bg-[#C68E17] text-white hover:bg-[#b07d14]"
                                 }`}
                             >
                                 {getButtonText(`scale_${scaleCredits}`)}

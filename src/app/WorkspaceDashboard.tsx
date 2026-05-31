@@ -2202,9 +2202,9 @@ export default function WorkspaceDashboard() {
                                                             setIsProfileOpen(false);
                                                             setIsTeamSettingsOpen(true);
                                                         }}
-                                                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                                                        className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                     >
-                                                        <Cog className="w-4 h-4 text-[#cfcfcf]" /> Team Settings
+                                                        <Cog className="w-4 h-4 text-black/50" /> Team Settings
                                                     </button>
                                                 )
                                             ) : (
