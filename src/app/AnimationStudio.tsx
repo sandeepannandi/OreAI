@@ -604,7 +604,7 @@ export default function AnimationStudio({ onBack, initialAssetUrl }: AnimationSt
                                         <div className="text-xs font-medium text-black/60">Status : Ready to animate</div>
                                 </div>
                             </div>
-
+                            
                             <div className="h-[1px] bg-black/5" />
 
                             {/* Preset Selection */}
