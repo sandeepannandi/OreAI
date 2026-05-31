@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseClient } from "../../lib/supabaseClient";
 import ExtractingAssets from "../extractingassets";
 import NewUserCreateNew from "../newusercreatenew";
 
 export default function BrandOnboardingRedirector() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [authChecking, setAuthChecking] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [isNewUserModalOpen, setIsNewUserModalOpen] = useState(false);
@@ -28,6 +29,17 @@ export default function BrandOnboardingRedirector() {
 
       const profile = data.session.user;
       setUserId(profile.id);
+
+      // Check if we have an extraction URL in the query params
+      const urlParam = searchParams.get("extractUrl");
+      if (urlParam) {
+        if (isMounted) {
+            setExtractionUrl(urlParam);
+            setIsExtracting(true);
+            setAuthChecking(false);
+        }
+        return; // Don't redirect if we are extracting
+      }
 
       // Fetch workspaces to decide redirection or modal
       const { data: workspaces, error: wsError } = await supabaseClient

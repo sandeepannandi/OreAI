@@ -520,6 +520,23 @@ export default function WorkspaceDashboard() {
         }
     }, [authChecking, searchParams]);
 
+    // Sync extraction state to URL for reload persistence
+    useEffect(() => {
+        if (authChecking) return;
+        
+        const params = new URLSearchParams(searchParams?.toString() || "");
+        if (isExtracting && extractionUrl) {
+            if (params.get("extractUrl") !== extractionUrl) {
+                params.set("extractUrl", extractionUrl);
+                router.replace(`${window.location.pathname}?${params.toString()}`);
+            }
+        } else if (!isExtracting && params.has("extractUrl")) {
+            params.delete("extractUrl");
+            const search = params.toString();
+            router.replace(`${window.location.pathname}${search ? `?${search}` : ""}`);
+        }
+    }, [isExtracting, extractionUrl, searchParams, authChecking, router]);
+
     useEffect(() => {
         if (!isProfileOpen) return;
         const handler = (e: MouseEvent) => {
