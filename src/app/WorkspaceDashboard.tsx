@@ -398,6 +398,14 @@ export default function WorkspaceDashboard() {
     
     const router = useRouter();
 
+    const getNavigationPath = (view: string) => {
+        const brandId = id || "be64e454-89c2-4e80-8da4-93dbd3fb9c17";
+        if (activeTeamId) {
+            return `/team/${activeTeamId}/brand/${brandId}?view=${view}`;
+        }
+        return `/brand/${brandId}?view=${view}`;
+    };
+
     const clearTimers = () => {
         timersRef.current.forEach(clearTimeout);
         timersRef.current = [];
@@ -1893,7 +1901,7 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("overview");
-                                    router.push(`/brand/${id}?view=overview`, { scroll: false });
+                                    router.push(getNavigationPath("overview"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1906,7 +1914,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("images");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=images`, { scroll: false });
+                                    router.push(getNavigationPath("images"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1919,7 +1927,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("videos");
                                     setIsVideoMode(true);
                                     setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=videos`, { scroll: false });
+                                    router.push(getNavigationPath("videos"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1932,7 +1940,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("animation");
                                     setIsAnimationMode(false);
                                     setIsVideoMode(false);
-                                    router.push(`/brand/${id}?view=animation`, { scroll: false });
+                                    router.push(getNavigationPath("animation"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1945,7 +1953,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("ideas");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=ideas`, { scroll: false });
+                                    router.push(getNavigationPath("ideas"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -1958,7 +1966,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("curated");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=curated`, { scroll: false });
+                                    router.push(getNavigationPath("curated"), { scroll: false });
                                 }} 
                             />
                              <SidebarTab 
@@ -1971,7 +1979,7 @@ export default function WorkspaceDashboard() {
                                     setActiveSidebarTab("ad-library");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=ad-library`, { scroll: false });
+                                    router.push(getNavigationPath("ad-library"), { scroll: false });
                                 }} 
                             />
 
@@ -1989,8 +1997,7 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("uploads");
-                                    const brandId = id || "be64e454-89c2-4e80-8da4-93dbd3fb9c17";
-                                    router.push(`/brand/${brandId}?view=uploads`, { scroll: false });
+                                    router.push(getNavigationPath("uploads"), { scroll: false });
                                 }} 
                             />
                             <SidebarTab 
@@ -2001,8 +2008,7 @@ export default function WorkspaceDashboard() {
                                 activeTab={activeSidebarTab} 
                                 onClick={() => {
                                     setActiveSidebarTab("brand");
-                                    const brandId = id || "be64e454-89c2-4e80-8da4-93dbd3fb9c17";
-                                    router.push(`/brand/${brandId}?view=brand_details`, { scroll: false });
+                                    router.push(getNavigationPath("brand_details"), { scroll: false });
                                 }} 
                             />
                         </div>
@@ -4211,7 +4217,7 @@ export default function WorkspaceDashboard() {
                             setShowWalkthrough(false);
                             localStorage.setItem("ore_walkthrough_seen", "true");
                             // Optionally clear the query param without refreshing
-                            router.replace(activeTeamId ? `/team/${activeTeamId}/brand/${id}` : `/brand/${id}`);
+                            router.replace(getNavigationPath(activeSidebarTab));
                         }}
                     />
                 )
