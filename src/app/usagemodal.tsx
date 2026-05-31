@@ -82,9 +82,8 @@ export default function UsageModal({
                 onClick={onClose}
             />
 
-            {/* Modal Content */}
             <div
-                className={`relative w-full max-w-xl transform rounded-xl bg-[#fff]/98 border border-[#222] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition-all duration-300 max-h-[80vh] overflow-y-auto scroll-hidden ${
+                className={`relative w-full max-w-xl transform rounded-xl bg-white border border-black/10 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.1)] transition-all duration-300 max-h-[80vh] overflow-y-auto scroll-hidden ${
                     isVisible ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
                 }`}
                 onClick={(e) => e.stopPropagation()}

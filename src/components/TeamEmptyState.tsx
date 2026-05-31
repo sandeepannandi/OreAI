@@ -93,7 +93,7 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
                             </button>
                         </>
                     ) : (
-                        <div className="px-6 py-4 bg-black/[0.02] border border-black/10 rounded-xl flex items-center gap-4">
+                        <div className="px-6 py-3 bg-black/[0.02] border border-black/10 rounded-xl flex items-center gap-4">
                              <div className="w-8 h-8 rounded-full bg-[#C68E17]/10 flex items-center justify-center">
                                 <Plus className="w-4 h-4 text-[#C68E17]" />
                              </div>

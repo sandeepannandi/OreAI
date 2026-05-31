@@ -497,6 +497,7 @@ export default function WorkspaceDashboard() {
         }
     }, [isSwitching, id, brandData, loadingWorkspaces, authChecking]);
 
+
     // Walkthrough Trigger
     useEffect(() => {
         if (!brandData) return;
@@ -508,90 +509,6 @@ export default function WorkspaceDashboard() {
             setShowWalkthrough(true);
         }
     }, [brandData, searchParams]);
-
-    // Driver.js Walkthrough Trigger
-    useEffect(() => {
-        const isFirstExtraction = searchParams?.get("new") === "true";
-        if (!authChecking && workspaces.length === 1 && isFirstExtraction) {
-            const hasSeenWorkspaceTour = localStorage.getItem("ore_walkthrough_final_completed");
-            if (!hasSeenWorkspaceTour) {
-                const workspaceTarget = document.getElementById("workspace-selector");
-                if (workspaceTarget) {
-                    const driverObj = driver({
-                        stagePadding: 4,
-                        showProgress: true,
-                        progressText: '{{current}} / {{total}}',
-                        allowClose: false,
-                        popoverClass: "driverjs-theme-dark",
-                        nextBtnText: 'Next',
-                        prevBtnText: 'Previous',
-                        doneBtnText: 'Done',
-                        showButtons: ['next', 'previous'],
-                        onPopoverRender: (popover: any) => {
-                            const popoverEl = popover.wrapper || popover;
-                            if (popoverEl && !popoverEl.querySelector('.custom-driver-close')) {
-                                const closeBtn = document.createElement('button');
-                                closeBtn.className = 'custom-driver-close absolute top-3 right-3 text-[#555] hover:text-white transition-colors flex items-center justify-center p-1 cursor-pointer z-[100]';
-                                closeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
-                                closeBtn.onclick = (e) => {
-                                    e.preventDefault();
-                                    driverObj.destroy();
-                                };
-                                popoverEl.appendChild(closeBtn);
-                            }
-                        },
-                        steps: [
-                            {
-                                element: '#workspace-selector',
-                                popover: { title: 'Manage Your Workspaces', description: 'Manage or delete your brand workspaces.', side: "bottom", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-library',
-                                popover: { title: 'Brand Library', description: 'Access all your uploaded assets here.', side: "right", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-add-assets',
-                                popover: { title: 'Add Assets', description: 'Upload reference images for generation.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-ideas',
-                                popover: { title: 'Ideas', description: 'Get inspiration for your brand assets.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-curated',
-                                popover: { title: 'Curated Aesthetics', description: 'Apply ready-to-use premium aesthetic styles.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-ad-library',
-                                popover: { title: 'Ad Library', description: 'Browse several advertisements to recreate.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-video-mode',
-                                popover: { title: 'Video Mode', description: 'Toggle video mode to generate videos using Remotion.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-quality',
-                                popover: { title: 'Quality', description: 'Choose the resolution for your generated visuals.', side: "top", align: 'start' }
-                            },
-                            {
-                                element: '#walkthrough-dimensions',
-                                popover: { title: 'Dimensions', description: 'Select the aspect ratio for your assets.', side: "top", align: 'end' }
-                            }
-                        ],
-                        onDestroyStarted: () => {
-                            localStorage.setItem("ore_walkthrough_final_completed", "true");
-                            driverObj.destroy();
-                        }
-                    });
-                    
-                    // Small timeout to let UI render properly
-                    setTimeout(() => {
-                        driverObj.drive();
-                    }, 500);
-                }
-            }
-        }
-    }, [authChecking, workspaces, activeTeamId]);
 
     useEffect(() => {
         if (!isProfileOpen) return;
@@ -1748,7 +1665,7 @@ export default function WorkspaceDashboard() {
 
     if (isTeamEmpty) {
         return (
-            <div className="h-screen w-full bg-black overflow-hidden relative">
+            <div className="h-screen w-full bg-white overflow-hidden relative">
                 <TeamEmptyState 
                     isAdmin={isAdmin}
                     onCreateNew={() => setIsCreateTeamBrandOpen(true)}
@@ -4210,18 +4127,6 @@ export default function WorkspaceDashboard() {
             />
 
 
-            {
-                showWalkthrough && (
-                    <Walkthrough
-                        onClose={() => {
-                            setShowWalkthrough(false);
-                            localStorage.setItem("ore_walkthrough_seen", "true");
-                            // Optionally clear the query param without refreshing
-                            router.replace(getNavigationPath(activeSidebarTab));
-                        }}
-                    />
-                )
-            }
 
             {/* Image Expansion Modal */}
             <div
@@ -4300,7 +4205,19 @@ export default function WorkspaceDashboard() {
                 );
             })()}
 
-            {/* Workspace Transition Overlay */}
+            {
+                showWalkthrough && (
+                    <Walkthrough
+                        onClose={() => {
+                            setShowWalkthrough(false);
+                            localStorage.setItem("ore_walkthrough_seen", "true");
+                            // Optionally clear the query param without refreshing
+                            router.replace(getNavigationPath(activeSidebarTab));
+                        }}
+                    />
+                )
+            }
+
             {isSwitching && !isTeamEmpty && (
                 <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">
                     <div className="animate-pulse">
