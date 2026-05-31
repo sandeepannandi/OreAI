@@ -3,7 +3,7 @@
 import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 
 type ScrapedData = {
     title?: string;
@@ -244,16 +244,30 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
 
     if (error) {
         return (
-            <div className="flex-1 flex items-center justify-center bg-white text-center p-10">
-                <div className="max-w-md">
-                    <h2 className="text-2xl font-playfair text-black mb-4">Mined into a hard rock</h2>
-                    <p className="font-archivo text-black/60 mb-6">{error}</p>
-                    <button
-                        onClick={() => window.location.reload()}
-                        className="px-6 py-2 bg-[#C68E17] text-white rounded-lg hover:bg-[#b07d14] transition-colors"
-                    >
-                        Try again
-                    </button>
+            <div className="flex-1 flex flex-col items-center justify-center bg-white text-center min-h-screen">
+                <div className="max-w-md w-full flex flex-col items-center">
+                    {/* Failure Visual */}
+                    <div className="w-80 h-80 mb-8 flex items-center justify-center">
+                        <Image
+                            src="/uploads/failed.svg"
+                            alt="Extraction failed"
+                            width={320}
+                            height={320}
+                            className="object-contain"
+                        />
+                    </div>
+
+                    <h2 className="text-3xl font-playfair font-medium text-black mb-4">Mined into a hard rock</h2>
+                    <p className="font-archivo text-base text-black/60 mb-2">Service is down temporarily due to issues. We are sorry.</p>
+                    
+                    <div className="flex flex-col sm:flex-row mt-8">
+                        <button
+                            onClick={() => window.history.back()}
+                            className="flex items-center justify-center gap-2 px-6 py-2 bg-[#C68E17] text-white rounded-lg hover:bg-[#b07d14] transition-all font-archivo font-medium"
+                        >
+                            <span>Go Back</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         );

@@ -164,6 +164,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                         <nav className="flex flex-col gap-2">
                             <Link href="/terms" className="text-black/40! hover:text-black! transition-colors text-[14px] text-left">Terms of Service</Link>
                             <Link href="/privacy" className="text-black/40! hover:text-black! transition-colors text-[14px] text-left">Privacy Policy</Link>
+                            <Link href="/licenses" className="text-black/40! hover:text-black! transition-colors text-[14px] text-left">Licenses</Link>
                         </nav>
                     </div>
                 </div>

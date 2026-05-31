@@ -510,6 +510,16 @@ export default function WorkspaceDashboard() {
         }
     }, [brandData, searchParams]);
 
+    // Handle extractUrl from landing page
+    useEffect(() => {
+        if (authChecking) return;
+        const url = searchParams?.get("extractUrl");
+        if (url) {
+            setExtractionUrl(url);
+            setIsExtracting(true);
+        }
+    }, [authChecking, searchParams]);
+
     useEffect(() => {
         if (!isProfileOpen) return;
         const handler = (e: MouseEvent) => {

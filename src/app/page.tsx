@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Images, Layout, Video, Zap } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
 import FAQ from "./faq";
@@ -146,6 +146,7 @@ function HeroImageSlider() {
 
 export default function Home() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialSignInOpen = searchParams.get("signin") === "1";
 
   const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
@@ -231,7 +232,7 @@ export default function Home() {
         onSignInClick={() => setIsModalOpen(true)}
       />
 
-      <div className="relative min-h-screen overflow-x-clip text-[#000] pt-[110px]">
+      <div className="relative min-h-screen overflow-x-clip text-[#000] pt-[140px]">
         <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col px-5 pb-20 pt-6 md:px-10 lg:px-10">
           <main className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center">
@@ -286,6 +287,8 @@ export default function Home() {
                     const { data } = await supabaseClient.auth.getSession();
                     if (!data.session) {
                       setIsModalOpen(true);
+                    } else {
+                      router.push(`/brand?extractUrl=${encodeURIComponent(value)}`);
                     }
                   }}
                 >
