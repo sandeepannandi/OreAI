@@ -58,7 +58,6 @@ import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "./usagemodal";
 import FeedbackModal from "./feedbackmodal";
 import AdLibraryModal from "./adlibrarymodal";
-import SkillsModal, { PREDEFINED_SKILLS, IMAGE_SKILLS, type Skill } from "./SkillsModal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
@@ -254,9 +253,6 @@ export default function WorkspaceDashboard() {
 
     const [isVideoMode, setIsVideoMode] = useState(false);
     const [isAnimationMode, setIsAnimationMode] = useState(false);
-    const [selectedSkillId, setSelectedSkillId] = useState("cinematic");
-    const [selectedImageSkillId, setSelectedImageSkillId] = useState("photographic");
-    const [skillTab, setSkillTab] = useState<"video" | "image">("video");
     const [adLibraryActiveCategory, setAdLibraryActiveCategory] = useState("All");
     const [isAdLibraryMoreOpen, setIsAdLibraryMoreOpen] = useState(false);
     const [adLibraryData, setAdLibraryData] = useState<AdLibraryData>(adLibraryRawData as AdLibraryData);
@@ -270,10 +266,6 @@ export default function WorkspaceDashboard() {
             setAdLibraryMixedImages(mixed);
         }
     }, [adLibraryData, adLibraryMixedImages.length]);
-
-    useEffect(() => {
-        setSkillTab(isVideoMode ? "video" : "image");
-    }, [isVideoMode]);
 
     const getAdLibraryPrompt = (categoryLabel: string, categoryKey?: string) => {
         if (!adLibraryData) return "";
@@ -595,8 +587,7 @@ export default function WorkspaceDashboard() {
             "ideas": "ideas",
             "curated": "curated",
             "ad-library": "ad-library",
-            "skills": "skills",
-            "animation": "animation"
+            "animation": "animation",
         };
 
         if (viewMap[view]) {
@@ -747,10 +738,7 @@ export default function WorkspaceDashboard() {
                     assets: img.reference_assets || [],
                     isRegeneration: true,
                     teamId: activeTeamId || null,
-                    skill: {
-                        id: selectedImageSkillId,
-                    }
-                }),
+                    }),
             });
 
             if (!response.ok) throw new Error("Failed to regenerate");
@@ -898,11 +886,8 @@ export default function WorkspaceDashboard() {
                         duration: selectedDuration,
                         dimensions: selectedDimension,
                         teamId: activeTeamId || null,
-                        skill: {
-                            id: selectedSkillId
-                        }
-                    }),
-                });
+                        }),
+                        });
 
                 if (!response.ok) {
                     const errorData = await response.json();
@@ -1048,9 +1033,6 @@ export default function WorkspaceDashboard() {
                     resolution: selectedResolution,
                     assets: selectedImages,
                     teamId: activeTeamId || null,
-                    skill: {
-                        id: selectedImageSkillId,
-                    }
                 }),
             });
 
@@ -1970,19 +1952,7 @@ export default function WorkspaceDashboard() {
                                     router.push(`/brand/${id}?view=ad-library`, { scroll: false });
                                 }} 
                             />
-                            <SidebarTab 
-                                id="skills" 
-                                icon={<Brain className="w-[16px] h-[16px]" />} 
-                                label="Skills" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
-                                onClick={() => {
-                                    setActiveSidebarTab("skills");
-                                    setIsVideoMode(false);
-                                    setIsAnimationMode(false);
-                                    router.push(`/brand/${id}?view=skills`, { scroll: false });
-                                }} 
-                            />
+
                         </div>
 
                         <div className="h-[1px] bg-black/5 mx-2 my-4" />
@@ -2459,7 +2429,7 @@ export default function WorkspaceDashboard() {
                                                         <span className="text-xl font-archivo font-medium text-black">&</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-xl font-archivo font-medium text-black">animation</span>
+                                                        <span className="text-xl font-archivo font-medium text-black">animations</span>
                                                         <img src="/uploads/animation.svg" className="w-6 h-6" />
                                                     </div>
                                                     <div className="flex items-center gap-2">
@@ -3099,90 +3069,6 @@ export default function WorkspaceDashboard() {
                                         )}
                                     </div>
                                 </div>
-                              ) : activeSidebarTab === "skills" ? (
-                                <div className="w-full max-w-5xl mx-auto p-4 md:pt-4 md:px-8 md:pb-62 space-y-6">
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                        <div className="space-y-2">
-                                            <h2 className="text-2xl font-playfair font-medium text-black">{skillTab === "video" ? "Video Skills" : "Image Skills"}</h2>
-                                            <p className="text-sm text-[#888] font-archivo">
-                                                {skillTab === "video" 
-                                                    ? "Select a specialized creative director to guide your video generation." 
-                                                    : "Select a unique artistic style to guide your image generation."
-                                                }
-                                            </p>
-                                        </div>
-                                        
-                                        {/* Skill Type Toggle */}
-                                        <div className="flex p-1 bg-[#f4f4f4] rounded-lg border border-black/5 w-fit">
-                                            <button
-                                                onClick={() => {
-                                                    setSkillTab("video");
-                                                }}
-                                                className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
-                                                    skillTab === "video" 
-                                                        ? "bg-[#C68E17] text-white" 
-                                                        : "text-black/40 hover:text-black"
-                                                }`}
-                                            >
-                                                Video Skills
-                                            </button>
-                                            <button
-                                                onClick={() => {
-                                                    setSkillTab("image");
-                                                }}
-                                                className={`px-4 py-2 rounded-md text-xs font-archivo font-medium transition-all ${
-                                                    skillTab === "image" 
-                                                        ? "bg-[#C68E17] text-white" 
-                                                        : "text-black/40 hover:text-black"
-                                                }`}
-                                            >
-                                                Image Skills
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {(skillTab === "video" ? PREDEFINED_SKILLS : IMAGE_SKILLS).map((skill) => {
-                                            const isSelected = skillTab === "video" 
-                                                ? selectedSkillId === skill.id 
-                                                : selectedImageSkillId === skill.id;
-                                            return (
-                                                <div 
-                                                    key={skill.id}
-                                                    onClick={() => {
-                                                        if (skillTab === "video") {
-                                                            setSelectedSkillId(skill.id);
-                                                        } else {
-                                                            setSelectedImageSkillId(skill.id);
-                                                        }
-
-                                                    }}
-                                                    className={`group relative rounded-lg border p-4 pl-5 cursor-pointer ${
-                                                        isSelected 
-                                                            ? "bg-[#C68E17]/10 border-[#C68E17]/40" 
-                                                            : "border-black/5 hover:border-[#C68E17]/20 hover:bg-black/[0.02]"
-                                                    }`}
-                                                >
-                                                    <div className="flex-1 min-w-0 pr-8">
-                                                        <h3 className={`text-sm font-medium font-archivo mb-1 ${isSelected ? 'text-[#C68E17]' : 'text-black'}`}>
-                                                            {skill.name}
-                                                        </h3>
-                                                        <p className="text-[12px] leading-relaxed text-black/40 group-hover:text-black/60 transition-colors">
-                                                            {skill.description}
-                                                        </p>
-                                                    </div>
-                                                    {isSelected && (
-                                                        <div className="absolute top-5 right-5">
-                                                            <div className="w-5 h-5 rounded-full bg-[#C68E17] flex items-center justify-center">
-                                                                <Check className="w-3 h-3 text-white" strokeWidth={3} />
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
                                ) : activeSidebarTab === "animation" ? (
                                <AnimationStudio 
                                     onBack={() => {
@@ -3191,7 +3077,7 @@ export default function WorkspaceDashboard() {
                                     }} 
                                     initialAssetUrl={selectedImageForAnimate}
                                 />
-                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'skills', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
+                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
                                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
@@ -3797,20 +3683,7 @@ export default function WorkspaceDashboard() {
                                                 Ad Library
                                             </div>
                                         </div>
-                                        <div className="relative group" id="walkthrough-skills">
-                                            <button
-                                                type="button"
-                                                onClick={() => setActiveSidebarTab("skills")}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${activeSidebarTab === "skills" ? 'bg-black/5 text-[#C68E17]' : 'hover:bg-black/5 text-black/60 hover:text-black'}`}
-                                                aria-label="AI Skills"
-                                            >
-                                                <Brain className="w-4 h-4" strokeWidth={2} />
-                                            </button>
-                                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-[5px] bg-white border border-black/10 text-black text-[10px] rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-sm">
-                                                Skills
-                                            </div>
                                         </div>
-                                    </div>
                                     <div className="flex items-center gap-3">
                                         {isVideoMode && (
                                             <div className="relative" ref={durationRef}>
