@@ -2531,6 +2531,41 @@ export default function WorkspaceDashboard() {
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {/* Curated Aesthetics Card - Full Width at the bottom */}
+                                        <div 
+                                            onClick={() => setActiveSidebarTab("curated")}
+                                            className="md:col-span-3 h-66 bg-white border border-black/10 rounded-xl p-0 flex flex-col md:flex-row group overflow-hidden"
+                                        >
+                                            <div className="flex-1 flex flex-col justify-end pl-6 pb-6 space-y-4 relative z-10">
+                                                <div className="space-y-1">
+                                                    <div className="flex items-center gap-1 text-black/40 text-xs font-archivo">
+                                                        <Sparkles className="w-3 h-3"/> Curated Aesthetics
+                                                    </div>
+                                                    <h2 className="text-2xl font-playfair font-medium text-black">
+                                                        Apply premium <span className="text-[#C68E17]">aesthetic styles</span>
+                                                    </h2>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 text-black/50 font-archivo text-sm group-hover:text-[#C68E17] transition-colors mt-4 cursor-pointer">
+                                                    Browse styles <ArrowRight className="w-4 h-4" />
+                                                </div>
+                                            </div>
+
+                                            <div className="flex-1 flex gap-1 h-full overflow-hidden">
+                                                <div className="flex-1 flex flex-col gap-1 -translate-y-4">
+                                                    <img src="/uploads/risograph.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                    <img src="/uploads/vaporwave.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                </div>
+                                                <div className="flex-1 flex flex-col gap-1 -translate-y-12">
+                                                    <img src="/uploads/psychedelic.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                    <img src="/uploads/ukiyo.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                </div>
+                                                <div className="flex-1 flex flex-col gap-1 -translate-y-8">
+                                                    <img src="/uploads/vintage.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                    <img src="/uploads/blueprint.webp" className="w-full h-auto object-cover rounded-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             ) : activeSidebarTab === "uploads" ? (() => {
@@ -3613,7 +3648,7 @@ export default function WorkspaceDashboard() {
                                         }}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
-                                        className="w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none"
+                                        className="w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
                                     />
                                 </div>
                                 <div className="flex items-center justify-between">
