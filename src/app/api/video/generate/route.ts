@@ -171,7 +171,7 @@ You are a Remotion Video Engine. Output ONLY high-fidelity React code.
 - TEXT RENDERING: Do NOT use a <Text> component. Use standard HTML tags: <div>, <h1>, <p>, <span> etc.
 - ANIMATION: When using \`interpolate\`, ALWAYS ensure \`inputRange\` and \`outputRange\` have at least 2 values (e.g., [0, 1]).
 - SPRING: \`spring\` returns a value from 0 to 1. ALWAYS use it as the first argument in \`interpolate\`.
-- USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
+- USE ASSETS: All images/videos are passed via the 'assets' prop: { logoUrl: string, userImages: string[] }.
 - FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
 
 ## AVAILABLE LIBRARIES (ONLY)
@@ -204,12 +204,13 @@ ${prompt}
 
 ## REFERENCE PATTERN
 import { useVideoConfig, spring, useCurrentFrame, AbsoluteFill, Img } from 'remotion';
-export default function Scene() {
+export default function Scene({ assets }) {
   const { fps = 30 } = useVideoConfig();
   const frame = useCurrentFrame();
   const scale = spring({ frame, fps });
   return <AbsoluteFill style={{ background: '${brandData?.colors?.[0] || "#000"}' }}>
-    <Img src="ASSET_IMAGE_1" style={{ transform: \`scale(\${scale})\` }} />
+    <Img src={assets.userImages[0]} style={{ transform: \`scale(\${scale})\` }} />
+    <Img src={assets.logoUrl} style={{ width: 100, position: 'absolute', top: 40, left: 40 }} />
   </AbsoluteFill>;
 }
 `;

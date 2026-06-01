@@ -162,6 +162,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 compositionWidth={width}
                 compositionHeight={height}
                 fps={30}
+                inputProps={{ assets }}
                 style={{
                     width: '100%',
                     height: '100%',
