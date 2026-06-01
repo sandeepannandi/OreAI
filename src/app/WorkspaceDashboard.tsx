@@ -3121,6 +3121,8 @@ export default function WorkspaceDashboard() {
                                         setSelectedImageForAnimate(null);
                                     }} 
                                     initialAssetUrl={selectedImageForAnimate}
+                                    brandData={brandData}
+                                    teamId={activeTeamId}
                                 />
                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">

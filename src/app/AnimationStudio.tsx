@@ -45,12 +45,14 @@ const CustomSelect = ({ value, options, onChange, label, className = "" }: { val
 interface AnimationStudioProps {
     onBack: () => void;
     initialAssetUrl?: string | null;
+    brandData?: any;
+    teamId?: string | null;
 }
 
 type StudioView = "upload" | "editor";
 type AssetType = "image" | "svg";
 
-export default function AnimationStudio({ onBack, initialAssetUrl }: AnimationStudioProps) {
+export default function AnimationStudio({ onBack, initialAssetUrl, brandData, teamId }: AnimationStudioProps) {
     const [view, setView] = useState<StudioView>("upload");
     const [assetType, setAssetType] = useState<AssetType | null>(null);
     const [assetUrl, setAssetUrl] = useState<string | null>(null);
@@ -471,6 +473,34 @@ export default function AnimationStudio({ onBack, initialAssetUrl }: AnimationSt
                     </g>
                 </svg>
             `;
+            // Deduct credits for animation (0.2)
+            if (teamId) {
+                try {
+                    const deductResponse = await fetch('/api/credits/deduct', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            team_id: teamId,
+                            amount: 0.2,
+                            description: 'Animation Download'
+                        })
+                    });
+
+                    if (!deductResponse.ok) {
+                        const errorData = await deductResponse.json();
+                        throw new Error(errorData.error || 'Failed to deduct credits');
+                    }
+                    
+                    // Trigger balance update event (if your app uses it)
+                    window.dispatchEvent(new CustomEvent('updateBalance'));
+                } catch (creditError) {
+                    console.error("Credit Deduction Failed:", creditError);
+                    alert("Insufficient credits or error deducting credits.");
+                    setIsRendering(false);
+                    return;
+                }
+            }
+
             const blob = new Blob([animatedSvg], { type: 'image/svg+xml' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');

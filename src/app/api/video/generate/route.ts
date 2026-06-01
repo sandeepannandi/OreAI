@@ -13,6 +13,30 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        // --- RATE LIMITING CHECK ---
+        const sixtySecondsAgo = new Date(Date.now() - 60000).toISOString();
+        const { count, error: countError } = await supabase
+            .from("rate_limits")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .eq("identifier", "video_gen")
+            .gte("created_at", sixtySecondsAgo);
+
+        if (countError) {
+            console.error("Rate limit check error:", countError);
+        } else if (count !== null && count >= 5) {
+            return NextResponse.json({ 
+                error: "Too many requests", 
+                details: "You have reached the rate limit (5/min). Please wait a minute." 
+            }, { status: 429 });
+        }
+
+        // Log the current request
+        await supabase.from("rate_limits").insert({
+            user_id: user.id,
+            identifier: "video_gen"
+        });
+
         const body = await req.json();
         const { prompt, brandData, selectedImages, referenceCode, referencePrompt, duration, dimensions, teamId } = body;
         const finalDuration = duration || 300;
@@ -24,7 +48,7 @@ export async function POST(req: Request) {
         else if (finalDuration >= 900) timeCredits = 2;    // 30s (Starter)
         else timeCredits = 1;                              // 5s/10s/15s
 
-        const requiredCredits = timeCredits + 1; // 1 dimension credit
+        const requiredCredits = Math.max(timeCredits, 1); // Max logic: duration vs base dimension
 
         // Upfront credit balance check
         let balanceQuery = supabase.from("credit_balances").select("balance");
@@ -214,8 +238,8 @@ export default function Scene() {
                             p_team_id: teamId || null,
                             p_brand_id: brandData?.id,
                             p_action: referenceCode ? 'video_refine' : 'video_generate',
-                            p_quality_credits: timeCredits,
-                            p_dimension_credits: 1, // All video formats are 1 dimension credit
+                            p_quality_credits: requiredCredits,
+                            p_dimension_credits: 0, 
                             p_request_meta: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode }
                         });
 

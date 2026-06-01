@@ -1,6 +1,7 @@
 import { bundle } from "@remotion/bundler";
 import { getCompositions, renderMedia } from "@remotion/renderer";
 import { NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
 import path from "path";
 import fs from "fs/promises";
 import net from "net";
@@ -30,8 +31,63 @@ export async function POST(req: Request) {
     let bundleOutDir = "";
 
     try {
+        const supabase = await createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        // --- RATE LIMITING CHECK ---
+        const sixtySecondsAgo = new Date(Date.now() - 60000).toISOString();
+        const { count, error: countError } = await supabase
+            .from("rate_limits")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .eq("identifier", "video_render")
+            .gte("created_at", sixtySecondsAgo);
+
+        if (countError) {
+            console.error("Rate limit check error:", countError);
+        } else if (count !== null && count >= 5) {
+            return NextResponse.json({ 
+                error: "Too many requests", 
+                details: "You have reached the rate limit (5/min). Please wait a minute." 
+            }, { status: 429 });
+        }
+
+        // Log the current request
+        await supabase.from("rate_limits").insert({
+            user_id: user.id,
+            identifier: "video_render"
+        });
+
         const body = await req.json();
-        const { code, assets, duration, width, height } = body;
+        const { code, assets, duration, width, height, teamId, brandId } = body;
+
+        // --- CREDIT CALCULATION & DEDUCTION ---
+        // Fixed costs for video rendering (Exporting)
+        // Flat 0.5 credits for all durations
+        const requiredCredits = 0.5;
+
+        // Upfront credit balance check
+        let balanceQuery = supabase.from("credit_balances").select("balance");
+        if (teamId) {
+            balanceQuery = balanceQuery.eq("team_id", teamId);
+        } else {
+            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
+        }
+
+        const { data: balanceData, error: balanceError } = await balanceQuery.single();
+        const currentBalance = balanceData?.balance ?? 0;
+
+        if (balanceError || currentBalance < requiredCredits) {
+            return NextResponse.json({ 
+                error: "Insufficient credits", 
+                details: `Rendering this video costs ${requiredCredits} credits. Your balance is ${currentBalance}.` 
+            }, { status: 402 });
+        }
+        // --- END CREDIT CHECK ---
 
         if (!code) {
             return NextResponse.json({ error: "No code provided" }, { status: 400 });
@@ -158,6 +214,21 @@ export default RemotionRoot;
 
         // ── 5. Stream MP4 back ────────────────────────────────────────────────
         const videoBuffer = await fs.readFile(outputLocation);
+
+        // --- PERFORM DEFERRED CREDIT DEDUCTION ---
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+            p_user_id: user.id,
+            p_team_id: teamId || null,
+            p_brand_id: brandId || null,
+            p_action: 'video_render',
+            p_quality_credits: requiredCredits,
+            p_dimension_credits: 0,
+            p_request_meta: { duration, width, height }
+        });
+
+        if (creditError || !creditResult?.success) {
+            console.error("Deferred Video Credit Deduction failed:", creditError || creditResult?.error);
+        }
 
         return new Response(videoBuffer, {
             headers: {

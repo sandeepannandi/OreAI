@@ -33,6 +33,30 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        // --- RATE LIMITING CHECK ---
+        const sixtySecondsAgo = new Date(Date.now() - 60000).toISOString();
+        const { count, error: countError } = await supabase
+            .from("rate_limits")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .eq("identifier", "image_gen")
+            .gte("created_at", sixtySecondsAgo);
+
+        if (countError) {
+            console.error("Rate limit check error:", countError);
+        } else if (count !== null && count >= 10) {
+            return NextResponse.json({ 
+                error: "Too many requests", 
+                details: "You have reached the rate limit (10/min). Please wait a minute." 
+            }, { status: 429 });
+        }
+
+        // Log the current request
+        await supabase.from("rate_limits").insert({
+            user_id: user.id,
+            identifier: "image_gen"
+        });
+
         const body = await req.json();
         const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId, skill } = body;
         const mappedSize = mapDimensionsToSize(dimensions);
@@ -79,7 +103,7 @@ export async function POST(req: Request) {
         // Match UI dimension costs
         const dim2CreditPatterns = ["4:5", "5:4", "21:9"];
         const dimensionCredits = dim2CreditPatterns.some(p => dimensions?.includes(p)) ? 2 : 1;
-        const requiredCredits = qualityCredits + dimensionCredits;
+        const requiredCredits = Math.max(qualityCredits, dimensionCredits);
 
         // Upfront credit balance check
         let balanceQuery = supabase.from("credit_balances").select("balance");
