@@ -331,6 +331,50 @@ export default function WorkspaceDashboard() {
     const [teamRole, setTeamRole] = useState<string | null>(null);
     const isAdmin = !activeTeamId || teamRole === 'Admin';
     const [brandData, setBrandData] = useState<any | null>(null);
+    const [editingSection, setEditingSection] = useState<string | null>(null);
+    const [editValue, setEditValue] = useState<any>(null);
+    const [brandError, setBrandError] = useState<string | null>(null);
+
+    const updateBrandDetail = async (field: string, newValue: any) => {
+        if (!isAdmin || !brandData?.id) return;
+        setBrandError(null);
+        
+        // Constraints
+        if (field === 'summary' || field === 'tagline') {
+            if (!newValue || newValue.trim().length === 0) {
+                setBrandError(`${field.charAt(0).toUpperCase() + field.slice(1)} cannot be empty.`);
+                return;
+            }
+        }
+        
+        if (field === 'fonts' && (!newValue || newValue.length < 1)) {
+            setBrandError("At least one font is required.");
+            return;
+        }
+
+        if ((field === 'tone' || field === 'aesthetic') && (!newValue || newValue.length < 2)) {
+            setBrandError(`At least 2 brand ${field}s are required.`);
+            return;
+        }
+
+        try {
+            const { error } = await supabaseClient
+                .from('brands')
+                .update({ [field]: newValue })
+                .eq('id', brandData.id);
+            
+            if (error) throw error;
+            
+            setBrandData((prev: any) => ({ ...prev, [field]: newValue }));
+            setEditingSection(null);
+            setEditValue(null);
+            setBrandError(null);
+        } catch (error) {
+            console.error('Error updating brand:', error);
+            setBrandError('Failed to update brand detail.');
+        }
+    };
+
     const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
 
     const [userName, setUserName] = useState<string>("Name");
@@ -1867,7 +1911,12 @@ export default function WorkspaceDashboard() {
                                 label="Videos" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
+                                showStarterTag={true}
                                 onClick={() => {
+                                    if (currentPlanId === 'free') {
+                                        setIsPricingOpen(true);
+                                        return;
+                                    }
                                     setActiveSidebarTab("videos");
                                     setIsVideoMode(true);
                                     setIsAnimationMode(false);
@@ -1880,7 +1929,12 @@ export default function WorkspaceDashboard() {
                                 label="Animation" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
+                                showStarterTag={true}
                                 onClick={() => {
+                                    if (currentPlanId === 'free' || !currentPlanId) {
+                                        setIsPricingOpen(true);
+                                        return;
+                                    }
                                     setActiveSidebarTab("animation");
                                     setIsAnimationMode(false);
                                     setIsVideoMode(false);
@@ -2597,26 +2651,115 @@ export default function WorkspaceDashboard() {
                                                         )}
                                                     </div>
                                                     <div className="flex-1 space-y-6">
-                                                        <div className="space-y-2">
-                                                            <a 
-                                                                href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`} 
-                                                                target="_blank" 
-                                                                rel="noopener noreferrer"
-                                                                className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-black hover:text-[#C68E17] transition-all tracking-tight"
-                                                            >
-                                                                {brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                                                                <ArrowUpRight className="w-4 h-4 text-black/20 opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#888] transition-all transform translate-y-1 -translate-x-1 group-hover/link:translate-y-0 group-hover/link:translate-x-0" />
-                                                            </a>
-                                                            <p className="text-sm font-medium text-black/60 max-w-lg font-archivo">
-                                                                {brandData.summary || "No description available."}
-                                                            </p>
-                                                        </div>
-                                                        {brandData.tagline && (
-                                                            <div className="space-y-2">
-                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Tagline</div>
-                                                                <div className="text-sm text-black/70 font-archivo font-medium">"{brandData.tagline}"</div>
+                                                        <div className="space-y-2 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <a 
+                                                                    href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`} 
+                                                                    target="_blank" 
+                                                                    rel="noopener noreferrer"
+                                                                    className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-black hover:text-[#C68E17] transition-all tracking-tight"
+                                                                >
+                                                                    {brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                                                                    <ArrowUpRight className="w-4 h-4 text-black/20 opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#888] transition-all transform translate-y-1 -translate-x-1 group-hover/link:translate-y-0 group-hover/link:translate-x-0" />
+                                                                </a>
                                                             </div>
-                                                        )}
+                                                            {editingSection === 'summary' ? (
+                                                                <div className="space-y-2">
+                                                                    <textarea 
+                                                                        className="w-full text-sm font-archivo p-3 rounded-lg border border-black/10 focus:border-black/20 outline-none min-h-[80px] bg-[#fbfbfb]"
+                                                                        value={editValue}
+                                                                        onChange={(e) => setEditValue(e.target.value)}
+                                                                        maxLength={200}
+                                                                        autoFocus
+                                                                    />
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <button 
+                                                                                onClick={() => updateBrandDetail('summary', editValue)}
+                                                                                className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                            >
+                                                                                Save
+                                                                            </button>
+                                                                            <button 
+                                                                                onClick={() => setEditingSection(null)}
+                                                                                className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                            >
+                                                                                Cancel
+                                                                            </button>
+                                                                        </div>
+                                                                        {brandError && editingSection === 'summary' && (
+                                                                            <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <p className="text-sm font-medium text-black/60 max-w-lg font-archivo relative">
+                                                                    {brandData.summary || "No description available."}
+                                                                    {isAdmin && (
+                                                                        <button 
+                                                                            onClick={() => {
+                                                                                setEditingSection('summary');
+                                                                                setEditValue(brandData.summary || "");
+                                                                            }}
+                                                                            className="inline-flex ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                        >
+                                                                            <Pencil className="w-3 h-3" />
+                                                                        </button>
+                                                                    )}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                        <div className="space-y-2 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Tagline</div>
+                                                                {isAdmin && editingSection !== 'tagline' && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            setEditingSection('tagline');
+                                                                            setEditValue(brandData.tagline || "");
+                                                                        }}
+                                                                        className="p-1 opacity-0 group-hover:opacity-100 text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                    >
+                                                                        <Pencil className="w-3 h-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                            {editingSection === 'tagline' ? (
+                                                                <div className="space-y-2">
+                                                                    <input 
+                                                                        type="text"
+                                                                        className="w-full text-sm font-archivo px-3 py-2 rounded-md border border-black/10 focus:border-black/20 outline-none bg-[#fbfbfb]"
+                                                                        value={editValue}
+                                                                        onChange={(e) => setEditValue(e.target.value)}
+                                                                        maxLength={150}
+                                                                        autoFocus
+                                                                    />
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <button 
+                                                                                onClick={() => updateBrandDetail('tagline', editValue)}
+                                                                                className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                            >
+                                                                                Save
+                                                                            </button>
+                                                                            <button 
+                                                                                onClick={() => setEditingSection(null)}
+                                                                                className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                            >
+                                                                                Cancel
+                                                                            </button>
+                                                                        </div>
+                                                                        {brandError && editingSection === 'tagline' && (
+                                                                            <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="text-sm text-black/70 font-archivo font-medium italic">
+                                                                    {brandData.tagline ? `"${brandData.tagline}"` : "No tagline defined."}
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -2630,54 +2773,306 @@ export default function WorkspaceDashboard() {
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                                     {/* LEFT COLUMN: Colors & Fonts */}
                                                     <div className="space-y-8">
-                                                        <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Colors</div>
+                                                        <div className="space-y-4 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Colors</div>
+                                                                {isAdmin && editingSection !== 'colors' && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            setEditingSection('colors');
+                                                                            setEditValue([...(brandData.colors || [])]);
+                                                                        }}
+                                                                        className="p-1 opacity-0 group-hover:opacity-100 text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                    >
+                                                                        <Pencil className="w-3 h-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                             <div className="flex flex-wrap gap-2">
-                                                                {brandData.colors?.map((color: string, idx: number) => (
-                                                                    <div key={idx} className="group relative">
-                                                                        <div 
-                                                                            className="w-12 h-12 rounded-md border border-black/5" 
-                                                                            style={{ backgroundColor: color }}
-                                                                        />
+                                                                {editingSection === 'colors' ? (
+                                                                    <div className="w-full space-y-3">
+                                                                        <div className="flex flex-wrap gap-2">
+                                                                            {editValue.map((color: string, idx: number) => (
+                                                                                <div key={idx} className="w-12 h-12 rounded-md border border-black/5 relative cursor-pointer overflow-hidden" style={{ backgroundColor: color }}>
+                                                                                    <input 
+                                                                                        type="color"
+                                                                                        value={color}
+                                                                                        onChange={(e) => {
+                                                                                            const newColors = [...editValue];
+                                                                                            newColors[idx] = e.target.value;
+                                                                                            setEditValue(newColors);
+                                                                                        }}
+                                                                                        className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
+                                                                                    />
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                        <div className="flex items-center gap-3">
+                                                                            <div className="flex items-center gap-2">
+                                                                                <button 
+                                                                                    onClick={() => updateBrandDetail('colors', editValue)}
+                                                                                    className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                                <button 
+                                                                                    onClick={() => {
+                                                                                     setEditingSection(null);
+                                                                                     setBrandError(null);
+                                                                                 }}
+                                                                                    className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                            </div>
+                                                                            {brandError && editingSection === 'colors' && (
+                                                                                <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                            )}
+                                                                        </div>
                                                                     </div>
-                                                                ))}
+                                                                ) : (
+                                                                    brandData.colors?.map((color: string, idx: number) => (
+                                                                        <div key={idx} className="group relative">
+                                                                            <div 
+                                                                                className="w-12 h-12 rounded-md border border-black/5" 
+                                                                                style={{ backgroundColor: color }}
+                                                                            />
+                                                                        </div>
+                                                                    ))
+                                                                )}
                                                             </div>
                                                         </div>
 
-                                                        <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Typography</div>
+                                                        <div className="space-y-4 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Typography</div>
+                                                                {isAdmin && editingSection !== 'fonts' && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            setEditingSection('fonts');
+                                                                            setEditValue([...(brandData.fonts || [])]);
+                                                                        }}
+                                                                        className="p-1 opacity-0 group-hover:opacity-100 text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                    >
+                                                                        <Pencil className="w-3 h-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                             <div className="flex flex-wrap gap-2">
-                                                                {brandData.fonts?.map((font: string, idx: number) => (
-                                                                    <div key={idx} className="border border-black/5 bg-[#fbfbfb] rounded-lg px-3 py-1.5 flex items-center gap-1">
-                                                                        <span className="text-[13px] font-archivo text-black">{font}</span>
+                                                                {editingSection === 'fonts' ? (
+                                                                    <div className="w-full space-y-3">
+                                                                        <div className="flex flex-wrap gap-2">
+                                                                            {editValue.map((font: string, idx: number) => (
+                                                                                <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
+                                                                                    <input 
+                                                                                        type="text"
+                                                                                        value={font}
+                                                                                        onChange={(e) => {
+                                                                                            const next = [...editValue];
+                                                                                            next[idx] = e.target.value;
+                                                                                            setEditValue(next);
+                                                                                        }}
+                                                                                        className="text-[13px] font-archivo text-black border-none outline-none bg-transparent w-24"
+                                                                                    />
+                                                                                    {editValue.length > 1 && (
+                                                                                        <button onClick={() => setEditValue(editValue.filter((_: any, i: number) => i !== idx))} className="text-black/30 hover:text-red-500">
+                                                                                            <X className="w-3 h-3" />
+                                                                                        </button>
+                                                                                    )}
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                        <div className="flex items-center gap-3">
+                                                                            <div className="flex items-center gap-2">
+                                                                                <button 
+                                                                                    onClick={() => updateBrandDetail('fonts', editValue)}
+                                                                                    className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                                <button 
+                                                                                    onClick={() => {
+                                                                                     setEditingSection(null);
+                                                                                     setBrandError(null);
+                                                                                 }}
+                                                                                    className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                            </div>
+                                                                            {brandError && editingSection === 'fonts' && (
+                                                                                <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                            )}
+                                                                        </div>
                                                                     </div>
-                                                                ))}
+                                                                ) : (
+                                                                    brandData.fonts?.map((font: string, idx: number) => (
+                                                                        <div key={idx} className="border border-black/5 bg-[#fbfbfb] rounded-lg px-3 py-1.5 flex items-center gap-1">
+                                                                            <span className="text-[13px] font-archivo text-black">{font}</span>
+                                                                        </div>
+                                                                    ))
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
 
                                                     {/* RIGHT COLUMN: Tone & Aesthetic */}
                                                     <div className="space-y-8">
-                                                        <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Tone</div>
+                                                        <div className="space-y-4 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Tone</div>
+                                                                {isAdmin && editingSection !== 'tone' && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            setEditingSection('tone');
+                                                                            setEditValue([...(brandData.tone || [])]);
+                                                                        }}
+                                                                        className="p-1 opacity-0 group-hover:opacity-100 text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                    >
+                                                                        <Pencil className="w-3 h-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                             <div className="flex flex-wrap gap-1.5">
-                                                                {brandData.tone?.map((t: string, idx: number) => (
-                                                                    <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
-                                                                        {t}
-                                                                    </span>
-                                                                ))}
+                                                                {editingSection === 'tone' ? (
+                                                                    <div className="w-full space-y-3">
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {editValue.map((t: string, idx: number) => (
+                                                                                <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
+                                                                                    <input 
+                                                                                        type="text"
+                                                                                        value={t}
+                                                                                        onChange={(e) => {
+                                                                                            const next = [...editValue];
+                                                                                            next[idx] = e.target.value;
+                                                                                            setEditValue(next);
+                                                                                        }}
+                                                                                        className="text-[13px] font-archivo text-black border-none outline-none bg-transparent w-20 capitalize"
+                                                                                    />
+                                                                                    {editValue.length > 2 && (
+                                                                                        <button onClick={() => setEditValue(editValue.filter((_: any, i: number) => i !== idx))} className="text-black/30 hover:text-red-500">
+                                                                                            <X className="w-3 h-3" />
+                                                                                        </button>
+                                                                                    )}
+                                                                                </div>
+                                                                            ))}
+                                                                            {editValue.length < 5 && (
+                                                                                <button 
+                                                                                    onClick={() => setEditValue([...editValue, "new tone"])}
+                                                                                    className="flex items-center gap-1.5 px-3 py-1 text-[12px] font-archivo text-[#C68E17] border border-dashed border-[#C68E17]/30 rounded-lg hover:bg-[#C68E17]/5"
+                                                                                >
+                                                                                    <Plus className="w-3 h-3" /> Add
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="flex items-center gap-3">
+                                                                            <div className="flex items-center gap-2">
+                                                                                <button 
+                                                                                    onClick={() => updateBrandDetail('tone', editValue)}
+                                                                                    className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                                <button 
+                                                                                    onClick={() => {
+                                                                                     setEditingSection(null);
+                                                                                     setBrandError(null);
+                                                                                 }}
+                                                                                    className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                            </div>
+                                                                            {brandError && editingSection === 'tone' && (
+                                                                                <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                ) : (
+                                                                    brandData.tone?.map((t: string, idx: number) => (
+                                                                        <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
+                                                                            {t}
+                                                                        </span>
+                                                                    ))
+                                                                )}
                                                             </div>
                                                         </div>
 
-                                                        <div className="space-y-4">
-                                                            <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Visual Aesthetic</div>
+                                                        <div className="space-y-4 group">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Visual Aesthetic</div>
+                                                                {isAdmin && editingSection !== 'aesthetic' && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            setEditingSection('aesthetic');
+                                                                            setEditValue([...(Array.isArray(brandData.aesthetic) ? brandData.aesthetic : [])]);
+                                                                        }}
+                                                                        className="p-1 opacity-0 group-hover:opacity-100 text-black/60 hover:bg-black/10 rounded-sm p-1"
+                                                                    >
+                                                                        <Pencil className="w-3 h-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
                                                             <div className="flex flex-wrap gap-1.5">
-                                                                {(Array.isArray(brandData.aesthetic) ? brandData.aesthetic : []).map((a: string, idx: number) => (
-                                                                    <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
-                                                                        {a}
-                                                                    </span>
-                                                                ))}
-                                                                {(!brandData.aesthetic || brandData.aesthetic.length === 0) && (
+                                                                {editingSection === 'aesthetic' ? (
+                                                                    <div className="w-full space-y-3">
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {editValue.map((a: string, idx: number) => (
+                                                                                <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
+                                                                                    <input 
+                                                                                        type="text"
+                                                                                        value={a}
+                                                                                        onChange={(e) => {
+                                                                                            const next = [...editValue];
+                                                                                            next[idx] = e.target.value;
+                                                                                            setEditValue(next);
+                                                                                        }}
+                                                                                        className="text-[13px] font-archivo text-black border-none outline-none bg-transparent w-24 capitalize"
+                                                                                    />
+                                                                                    {editValue.length > 2 && (
+                                                                                        <button onClick={() => setEditValue(editValue.filter((_: any, i: number) => i !== idx))} className="text-black/30 hover:text-red-500">
+                                                                                            <X className="w-3 h-3" />
+                                                                                        </button>
+                                                                                    )}
+                                                                                </div>
+                                                                            ))}
+                                                                            {editValue.length < 5 && (
+                                                                                <button 
+                                                                                    onClick={() => setEditValue([...editValue, "new aesthetic"])}
+                                                                                    className="flex items-center gap-1.5 px-3 py-1 text-[12px] font-archivo text-[#C68E17] border border-dashed border-[#C68E17]/30 rounded-lg hover:bg-[#C68E17]/5"
+                                                                                >
+                                                                                    <Plus className="w-3 h-3" /> Add
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="flex items-center gap-3">
+                                                                            <div className="flex items-center gap-2">
+                                                                                <button 
+                                                                                    onClick={() => updateBrandDetail('aesthetic', editValue)}
+                                                                                    className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                                <button 
+                                                                                    onClick={() => setEditingSection(null)}
+                                                                                    className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                            </div>
+                                                                            {brandError && editingSection === 'aesthetic' && (
+                                                                                <span className="text-xs text-red-500 font-archivo font-medium">{brandError}</span>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                ) : (
+                                                                    (Array.isArray(brandData.aesthetic) ? brandData.aesthetic : []).map((a: string, idx: number) => (
+                                                                        <span key={idx} className="px-3 py-1.5 border border-black/5 bg-[#fbfbfb] rounded-lg text-[13px] font-archivo text-black capitalize">
+                                                                            {a}
+                                                                        </span>
+                                                                    ))
+                                                                )}
+                                                                {!editingSection && (!brandData.aesthetic || brandData.aesthetic.length === 0) && (
                                                                     <p className="text-[13px] text-black/20 font-archivo italic">No aesthetic tags defined.</p>
                                                                 )}
                                                             </div>
@@ -3818,13 +4213,6 @@ export default function WorkspaceDashboard() {
                                             >
                                                 <Video className="w-3.5 h-3.5" />
                                                 <span>Video Mode</span>
-                                                {currentPlanId === 'free' && (
-                                                    <div className="absolute -top-1 -right-1">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
-                                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
-                                                        </svg>
-                                                    </div>
-                                                )}
                                             </button>
                                         )}
                                         {/* Animation Mode Toggle */}
@@ -3842,13 +4230,6 @@ export default function WorkspaceDashboard() {
                                             >
                                                 <Zap className="w-3.5 h-3.5" />
                                                 <span>Animation Mode</span>
-                                                {currentPlanId === 'free' && (
-                                                    <div className="absolute -top-1 -right-1">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" className="w-3.5 h-3.5">
-                                                            <path fill="white" d="M341.5 45.1C337.4 37.1 329.1 32 320.1 32C311.1 32 302.8 37.1 298.7 45.1L225.1 189.3L65.2 214.7C56.3 216.1 48.9 222.4 46.1 231C43.3 239.6 45.6 249 51.9 255.4L166.3 369.9L141.1 529.8C139.7 538.7 143.4 547.7 150.7 553C158 558.3 167.6 559.1 175.7 555L320.1 481.6L464.4 555C472.4 559.1 482.1 558.3 489.4 553C496.7 547.7 500.4 538.8 499 529.8L473.7 369.9L588.1 255.4C594.5 249 596.7 239.6 593.9 231C591.1 222.4 583.8 216.1 574.8 214.7L415 189.3L341.5 45.1z"/>
-                                                        </svg>
-                                                    </div>
-                                                )}
                                             </button>
                                         )}
 
@@ -4559,13 +4940,14 @@ function PinterestIcon({ className = "w-3 h-3" }: { className?: string }) {
     );
 }
 
-function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
+function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick, showStarterTag }: {
     id: string;
     icon: React.ReactNode;
     label: string;
     isExpanded: boolean;
     activeTab: string;
     onClick: () => void;
+    showStarterTag?: boolean;
 }) {
     const isActive = activeTab === id;
     return (
@@ -4585,8 +4967,13 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick }: {
                 <div className={`${isActive ? "text-black" : "text-black/50 group-hover:text-black"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
                     {icon}
                 </div>
-                <div className={`overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto ml-1" : "opacity-0 w-0 ml-0"}`}>
+                <div className={`overflow-hidden transition-all duration-200 flex items-center gap-2 ${isExpanded ? "opacity-100 w-auto ml-1" : "opacity-0 w-0 ml-0"}`}>
                     <span className="text-[14px] font-medium font-archivo whitespace-nowrap">{label}</span>
+                    {showStarterTag && isExpanded && (
+                        <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[8px] font-medium uppercase tracking-tight flex-shrink-0">
+                            Starter
+                        </span>
+                    )}
                 </div>
             </button>
             {!isExpanded && (
