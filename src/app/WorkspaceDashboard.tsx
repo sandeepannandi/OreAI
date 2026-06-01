@@ -376,6 +376,7 @@ export default function WorkspaceDashboard() {
     };
 
     const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
+    const [isPromptGuideOpen, setIsPromptGuideOpen] = useState(false);
 
     const [userName, setUserName] = useState<string>("Name");
     const [userEmail, setUserEmail] = useState<string>("example@email.com");
@@ -3983,7 +3984,7 @@ export default function WorkspaceDashboard() {
                                         </button>
                                     </div>
                                 )}
-                                <div>
+                                <div className="relative group">
                                     <textarea
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
@@ -3995,8 +3996,20 @@ export default function WorkspaceDashboard() {
                                         }}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
-                                        className="w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                                        className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 pt-3 pb-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                                            (activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
+                                        }`}
                                     />
+                                    {(activeSidebarTab === "videos" || isVideoMode) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsPromptGuideOpen(true)}
+                                            className="absolute top-3 right-3 p-1 text-black/20 hover:text-[#C68E17] transition-colors"
+                                            title="Best Practices"
+                                        >
+                                            <HelpCircle className="w-4 h-4" />
+                                        </button>
+                                    )}
                                 </div>
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1">
@@ -4318,6 +4331,8 @@ export default function WorkspaceDashboard() {
                                                                 { label: "Widescreen (16:9)", credits: "1 credit" },
                                                                 { label: "Mobile (9:16)", credits: "1 credit" },
                                                                 { label: "Square (1:1)", credits: "1 credit" },
+                                                                { label: "Social (4:5)", credits: "1 credit" },
+                                                                { label: "Cinematic (21:9)", credits: "1 credit" },
                                                             ].map((item) => (
                                                                 <button
                                                                     key={item.label}
@@ -4340,13 +4355,13 @@ export default function WorkspaceDashboard() {
                                                                 { label: "Square (1:1)", credits: "1 credit" },
                                                                 { label: "Portrait (2:3)", credits: "1 credit" },
                                                                 { label: "Portrait (3:4)", credits: "1 credit" },
-                                                                { label: "Social (4:5)", credits: "2 credits" },
+                                                                { label: "Social (4:5)", credits: "1 credit" },
                                                                 { label: "Mobile (9:16)", credits: "1 credit" },
                                                                 { label: "Landscape (3:2)", credits: "1 credit" },
                                                                 { label: "Landscape (4:3)", credits: "1 credit" },
                                                                 { label: "Classic (5:4)", credits: "2 credits" },
                                                                 { label: "Widescreen (16:9)", credits: "1 credits" },
-                                                                { label: "Cinematic (21:9)", credits: "2 credits" },
+                                                                { label: "Cinematic (21:9)", credits: "1 credit" },
                                                                 { label: "Auto (AI decides)", credits: "1-2 credits" },
                                                             ].map((item) => (
                                                                 <button
@@ -4491,6 +4506,51 @@ export default function WorkspaceDashboard() {
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={handleDeleteWorkspace}
             />
+
+            {/* Prompt Best Practices Modal */}
+            <div
+                className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-300 ${isPromptGuideOpen
+                    ? "pointer-events-auto opacity-100 backdrop-blur-md"
+                    : "pointer-events-none opacity-0"
+                    } bg-black/60`}
+                onClick={() => setIsPromptGuideOpen(false)}
+            >
+                <div
+                    className={`w-full max-w-2xl transform rounded-2xl bg-white border border-black/5 p-6 shadow-xl transition-all duration-300 ${isPromptGuideOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                        }`}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <div className="space-y-6">
+                        <div className="space-y-1">
+                            <h3 className="text-2xl font-playfair font-medium text-black">Video Generation Best Practices</h3>
+                            <p className="text-sm text-black/50 font-archivo">How to get the most out of Ore&apos;s motion design engine.</p>
+                        </div>
+
+                        <div className="space-y-4 text-sm text-black/80 leading-relaxed font-archivo">
+                            <p>
+                                When generating videos with Ore, think of your prompt as a creative brief rather than a simple command. The most effective videos come from prompts that define a clear structure. Instead of just asking for a video, try breaking it down into timecodes or beats. For example, describing what should happen in the first 5 seconds versus the final payoff helps the AI understand the rhythm and pacing of the motion.
+                            </p>
+                            
+                            <p>
+                                Be specific about the visual physics and brand alignment. Ore already knows your brand&apos;s color palette, typography, and logo behavior. Words like &quot;kinetic,&quot; &quot;minimal,&quot; or &quot;editorial&quot; go a long way in defining the aesthetic. Ore is built for high-end, premium motion, so focusing on smooth transitions and deliberate easing will always yield better results than overcomplicating the scene.
+                            </p>
+
+                            <p>
+                                For product launches or explainer videos, always end with a strong &quot;lockup.&quot; This means holding your logo, tagline, and call-to-action on the screen long enough for the viewer to read it twice. This ensures your brand identity sticks even after the dynamic animations conclude. Remember, social-first videos perform best when the &quot;hook&quot; happens in the first 3 seconds—keep your opening intense and your resolution clear.
+                            </p>
+                        </div>
+
+                        <div className="pt-6 border-t border-black/5">
+                            <div className="flex flex-col gap-2">
+                                <span className="text-xs font-semibold text-[#C68E17] uppercase tracking-normal">Future Tasks</span>
+                                <p className="text-xs text-black/70 font-archivo">
+                                    We are working on integrating full-scale AI video generation and professional AI voiceovers to move from static motion graphics to true, high-fidelity motion design and storytelling.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <MoveToTeamModal
                 open={!!moveTeamBrandId}
