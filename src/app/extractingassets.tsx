@@ -4,6 +4,7 @@ import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, ArrowLeft } from "lucide-react";
+import { supabaseClient } from "../lib/supabaseClient";
 
 type ScrapedData = {
     title?: string;
@@ -30,6 +31,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
     const [isDataReady, setIsDataReady] = useState(false);
     const [showLoader, setShowLoader] = useState(false);
     const [completedSteps, setCompletedSteps] = useState(0);
+    const [isCacheHit, setIsCacheHit] = useState(false);
     const analysisStartedRef = useRef(false);
 
 
@@ -61,6 +63,25 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
         // Fetch scraper data
         const fetchData = async () => {
             try {
+                // 1. Check Cache First
+                const { data: cached, error: cacheError } = await supabaseClient
+                    .from("brand_extraction_cache")
+                    .select("scraped_data, analysis_data")
+                    .eq("url", extractionUrl)
+                    .maybeSingle();
+
+                if (cached && !cacheError) {
+                    console.log("Extraction cache hit!");
+                    const mergedData = {
+                        ...cached.scraped_data,
+                        ...(cached.analysis_data || {})
+                    };
+                    setData(mergedData);
+                    setIsDataReady(true);
+                    setIsCacheHit(true);
+                    return; 
+                }
+
                 let scraperUrl = process.env.NEXT_PUBLIC_SCRAPER_URL?.trim();
 
                 if (!scraperUrl) {
@@ -86,8 +107,6 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                     body: body
                 });
 
-                console.log("Response status:", response.status);
-
                 if (!response.ok) {
                     const errorText = await response.text();
                     console.error("Scraper error response:", errorText);
@@ -99,20 +118,21 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                 const result = await response.json();
                 console.log("Scraped data received:", result);
 
-                // Result structure is { success: true, data: brandData }
                 if (result.success && result.data) {
                     const scrapedData = result.data;
                     setData(scrapedData);
                     setIsDataReady(true);
 
-                    // The phase will transition to "revealed" via the other useEffect
+                    // Insert into cache
+                    await supabaseClient
+                        .from("brand_extraction_cache")
+                        .upsert({ url: extractionUrl, scraped_data: scrapedData }, { onConflict: 'url' });
                 } else {
                     throw new Error("Failed to extract brand data from response");
                 }
             } catch (err) {
                 if (!isMounted) return;
                 console.error("Scraping error:", err);
-                // Only show error if we don't have data yet
                 if (!isDataReady) {
                     setError(err instanceof Error ? err.message : "Something went wrong");
                 }
@@ -169,6 +189,17 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                             };
                             setData(consolidated);
 
+                            // Update cache with analysis
+                            await supabaseClient
+                                .from("brand_extraction_cache")
+                                .update({
+                                    analysis_data: {
+                                        tone: result.data.tone,
+                                        aesthetic: result.data.aesthetic
+                                    }
+                                })
+                                .eq("url", extractionUrl);
+
                             // Call onDataReady with the FULL consolidated data for DB insertion
                             if (onDataReady) {
                                 onDataReady(consolidated);
@@ -198,21 +229,20 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
         if (phase === "revealed") {
             const timers: NodeJS.Timeout[] = [];
 
-            // Steps 1 to 5 (5s each)
+            // Steps 1 to 5
             for (let i = 1; i <= 5; i++) {
                 timers.push(setTimeout(() => {
                     setCompletedSteps(i);
-                }, i * 5000));
+                }, i * (isCacheHit ? 1000 : 5000))); // 5x faster if cached
             }
 
-            // Step 6 (Final one takes 10s after the 5th step)
+            // Step 6 (Final step)
             timers.push(setTimeout(() => {
                 setCompletedSteps(6);
-                // Trigger onComplete ONLY when everything is finished
                 if (onComplete && data) {
-                    timers.push(setTimeout(() => onComplete(data), 2000));
+                    timers.push(setTimeout(() => onComplete(data), isCacheHit ? 500 : 2000));
                 }
-            }, 35000));
+            }, isCacheHit ? 7000 : 35000));
 
             return () => timers.forEach(clearTimeout);
         }

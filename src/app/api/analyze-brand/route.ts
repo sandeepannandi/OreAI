@@ -13,6 +13,23 @@ export async function POST(req: Request) {
 
         const body = await req.json();
         const { site_url, colors, fonts, description } = body;
+
+        if (!site_url) {
+            return NextResponse.json({ error: "Site URL is required" }, { status: 400 });
+        }
+
+        // 1. Check Cache
+        const { data: cached, error: cacheError } = await supabase
+            .from("brand_extraction_cache")
+            .select("analysis_data")
+            .eq("url", site_url)
+            .maybeSingle();
+
+        if (cached?.analysis_data && (cached.analysis_data as any).tone) {
+            console.log("Analyze-brand cache hit for:", site_url);
+            return NextResponse.json({ success: true, data: cached.analysis_data });
+        }
+
         console.log("Analyzing brand with Groq for URL:", site_url);
 
         if (!process.env.GROQ_API_KEY) {
@@ -21,10 +38,6 @@ export async function POST(req: Request) {
         }
 
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-        if (!site_url) {
-            return NextResponse.json({ error: "Site URL is required" }, { status: 400 });
-        }
 
         const prompt = `
       You are a brand analysis expert. Analyze the following brand details and provide a list of exactly 3 tags for its "Tone" and exactly 3 tags for its "Aesthetic".
@@ -56,6 +69,12 @@ export async function POST(req: Request) {
 
         const text = chatCompletion.choices[0]?.message?.content || "{}";
         const analysis = JSON.parse(text);
+
+        // 2. Update Cache
+        await supabase
+            .from("brand_extraction_cache")
+            .update({ analysis_data: analysis })
+            .eq("url", site_url);
 
         return NextResponse.json({ success: true, data: analysis });
     } catch (error: any) {
