@@ -8,15 +8,15 @@ export async function GET(request: Request) {
   const code = searchParams.get('code')
   const next = searchParams.get('next') ?? '/'
 
-  // 1. IP-Based Signup Throttling (3 per hour)
+  // 1. IP-Based Signup Throttling (3 per day)
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
-  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const oneDayAgo = new Date(Date.now() - 86400000).toISOString();
   
   const { count: signupCount } = await supabaseAdmin
     .from('signup_attempts')
     .select('*', { count: 'exact', head: true })
     .eq('ip_address', ip)
-    .gte('created_at', oneHourAgo);
+    .gte('created_at', oneDayAgo);
 
   if (signupCount !== null && signupCount >= 3) {
     console.warn(`Rate limit exceeded for IP: ${ip}`);
