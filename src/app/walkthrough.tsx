@@ -189,7 +189,7 @@ export default function Walkthrough({ onClose }: WalkthroughProps) {
                                 </button>
                                 <button
                                     onClick={step === 3 ? onClose : nextStep}
-                                    className="px-5 py-2 rounded-lg bg-[#C68E17] hover:bg-[#b07d14] text-white font-archivo font-medium text-sm transition-all flex items-center gap-1.5 active:scale-95"
+                                    className="px-5 py-2 rounded-lg bg-[#C68E17] hover:bg-[#b07d14] text-white font-archivo font-medium text-sm transition-all flex items-center gap-1.5"
                                 >
                                     <span>{step === 3 ? "Start Creating" : "Next"}</span>
                                     {step !== 3}

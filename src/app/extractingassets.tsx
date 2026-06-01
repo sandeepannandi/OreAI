@@ -159,10 +159,17 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
         }
     }, [phase, isDataReady]);
 
-    // Start AI Analysis once revealed
+    // Start AI Analysis once revealed, or call onDataReady directly on full cache hit
     useEffect(() => {
-        if (phase === "revealed" && data && !data.tone && !analysisStartedRef.current) {
+        if (phase === "revealed" && data && !analysisStartedRef.current) {
             analysisStartedRef.current = true;
+
+            // Full cache hit: tone already present, skip analysis and notify parent directly
+            if (data.tone) {
+                if (onDataReady) onDataReady(data);
+                return;
+            }
+
             const runAnalysis = async () => {
 
                 try {
@@ -229,20 +236,20 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
         if (phase === "revealed") {
             const timers: NodeJS.Timeout[] = [];
 
-            // Steps 1 to 5
+            // Steps 1 to 5 (5s each)
             for (let i = 1; i <= 5; i++) {
                 timers.push(setTimeout(() => {
                     setCompletedSteps(i);
-                }, i * (isCacheHit ? 1000 : 5000))); // 5x faster if cached
+                }, i * 5000));
             }
 
-            // Step 6 (Final step)
+            // Step 6 (Final one takes 10s after the 5th step)
             timers.push(setTimeout(() => {
                 setCompletedSteps(6);
                 if (onComplete && data) {
-                    timers.push(setTimeout(() => onComplete(data), isCacheHit ? 500 : 2000));
+                    timers.push(setTimeout(() => onComplete(data), 2000));
                 }
-            }, isCacheHit ? 7000 : 35000));
+            }, 35000));
 
             return () => timers.forEach(clearTimeout);
         }
