@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         }
 
         // 2. Perform Atomic Deduction
-        const { data: result, error: creditError } = await supabase.rpc('deduct_credits', {
+        const { data: result, error: creditError } = await supabase.rpc('deduct_credits_v2', {
             p_user_id: user.id,
             p_team_id: teamId || null,
             p_brand_id: brandId || null,

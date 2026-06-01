@@ -216,7 +216,7 @@ export default RemotionRoot;
         const videoBuffer = await fs.readFile(outputLocation);
 
         // --- PERFORM DEFERRED CREDIT DEDUCTION ---
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
             p_user_id: user.id,
             p_team_id: teamId || null,
             p_brand_id: brandId || null,

@@ -166,18 +166,31 @@ You are a Remotion Video Engine. Output ONLY high-fidelity React code.
 ## STRICT RULES
 - NO CONVERSATION. NO MARKDOWN FENCES. Dont think or reasoning.
 - START with imports immediately. Return ONLY pure code.
+- ALL sub-components (like Logo, Intro, etc.) MUST be defined within the same output.
+- NEVER assume external components exist. If you need a helper, write it.
+- TEXT RENDERING: Do NOT use a <Text> component. Use standard HTML tags: <div>, <h1>, <p>, <span> etc.
+- ANIMATION: When using \`interpolate\`, ALWAYS ensure \`inputRange\` and \`outputRange\` have at least 2 values (e.g., [0, 1]).
+- SPRING: \`spring\` returns a value from 0 to 1. ALWAYS use it as the first argument in \`interpolate\`.
 - USE TOKENS: 'ASSET_LOGO' and 'ASSET_IMAGE_1', 'ASSET_IMAGE_2' etc. as src.
 - FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
 
-## EXPERT SKILL INSTRUCTIONS
-${activeSkillInstruction ? `Applying Skill [${skill?.id}]: ${activeSkillInstruction}` : "Apply general premium video production standards."}
+## AVAILABLE LIBRARIES (ONLY)
+- 'remotion': (AbsoluteFill, Sequence, Img, useVideoConfig, useCurrentFrame, spring, interpolate, etc.)
+- 'gsap': (Extremely precise timelines and complex sequence control)
+- '@remotion/shapes': (High-end vector shapes: Star, Triangle, Rect, Circle, etc.)
+- '@remotion/lottie': (Lottie component for complex JSON animations)
+- 'framer-motion': (motion)
+- 'lucide-react': (All Icons)
+- 'react': (Common hooks)
 
 ## TARGET DIMENSIONS
 - Aspect Ratio: ${targetDimension}
 - Layout: ${
-    targetDimension.includes("9:16") ? "VERTICAL (Mobile Layout). Optimize for portrait viewing. Center elements vertically and use larger typography." :
+    targetDimension.includes("9:16") ? "VERTICAL (Mobile Layout). Optimize for portrait viewing. Center elements vertically." :
     targetDimension.includes("1:1") ? "SQUARE. Balanced, centered composition." :
-    "WIDESCREEN (16:9). Use full horizontal cinematic space."
+    targetDimension.includes("21:9") ? "ULTRA-WIDE CINEMATIC. Use the vast horizontal space for cinematic depth." :
+    targetDimension.includes("4:5") ? "SOCIAL PORTRAIT. Optimize for Instagram/Social feeds." :
+    "WIDESCREEN (16:9). Standard horizontal composition."
 }
 
 ## CONTEXT
@@ -233,7 +246,7 @@ export default function Scene() {
                         }
 
                         // Stream finished successfully! Deduct credits here.
-                        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+                        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
                             p_user_id: user.id,
                             p_team_id: teamId || null,
                             p_brand_id: brandData?.id,

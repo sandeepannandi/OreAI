@@ -249,7 +249,7 @@ export async function POST(req: Request) {
         if (dbError) throw new Error(`Database save failed: ${dbError.message}`);
 
         // --- PERFORM DEFERRED CREDIT DEDUCTION ---
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits', {
+        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
             p_user_id: user.id,
             p_team_id: teamId || null,
             p_brand_id: brandData?.id,

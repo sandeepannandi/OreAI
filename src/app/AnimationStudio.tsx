@@ -480,9 +480,10 @@ export default function AnimationStudio({ onBack, initialAssetUrl, brandData, te
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            team_id: teamId,
+                            teamId: teamId,
                             amount: 0.2,
-                            description: 'Animation Download'
+                            action: 'animation_download',
+                            metadata: { description: 'Animation Download' }
                         })
                     });
 

@@ -1797,8 +1797,8 @@ export default function WorkspaceDashboard() {
                         userImages: vid.assets || []
                     },
                     duration: vid.duration || 300,
-                    width: vid.dimensions?.includes("(9:16)") ? 1080 : vid.dimensions?.includes("(1:1)") ? 1080 : 1920,
-                    height: vid.dimensions?.includes("(9:16)") ? 1920 : vid.dimensions?.includes("(1:1)") ? 1080 : 1080
+                    width: vid.dimensions?.includes("(9:16)") ? 1080 : vid.dimensions?.includes("(1:1)") ? 1080 : vid.dimensions?.includes("(4:5)") ? 1080 : vid.dimensions?.includes("(21:9)") ? 1920 : 1920,
+                    height: vid.dimensions?.includes("(9:16)") ? 1920 : vid.dimensions?.includes("(1:1)") ? 1080 : vid.dimensions?.includes("(4:5)") ? 1350 : vid.dimensions?.includes("(21:9)") ? 822 : 1080
                 })
             });
 
@@ -3553,17 +3553,21 @@ export default function WorkspaceDashboard() {
                                                             {thinkingStage === "thinking" ? (
                                                                 <GridLoadingArea dimension={selectedDimension} />
                                                             ) : (
-                                                                <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                                <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : selectedDimension.includes("4:5") ? 'aspect-[4/5]' : selectedDimension.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
                                                                     <VideoPreview 
                                                                         code={videoCode || ""} 
                                                                         isGenerating={true}
                                                                         width={
                                                                             selectedDimension.includes("(9:16)") ? 1080 : 
-                                                                            selectedDimension.includes("(1:1)") ? 1080 : 1920
+                                                                            selectedDimension.includes("(1:1)") ? 1080 : 
+                                                                            selectedDimension.includes("(4:5)") ? 1080 :
+                                                                            selectedDimension.includes("(21:9)") ? 1920 : 1920
                                                                         }
                                                                         height={
                                                                             selectedDimension.includes("(9:16)") ? 1920 : 
-                                                                            selectedDimension.includes("(1:1)") ? 1080 : 1080
+                                                                            selectedDimension.includes("(1:1)") ? 1080 : 
+                                                                            selectedDimension.includes("(4:5)") ? 1350 :
+                                                                            selectedDimension.includes("(21:9)") ? 822 : 1080
                                                                         }
                                                                         duration={selectedDuration}
                                                                     />
@@ -3590,17 +3594,21 @@ export default function WorkspaceDashboard() {
                                                                     </div>
                                                                 </div>
                                                             )}
-                                                            <div className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : 'aspect-video'}`}>
+                                                            <div className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : vidDim.includes("4:5") ? 'aspect-[4/5]' : vidDim.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
                                                                 <VideoPreview 
                                                                     code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
                                                                     isGenerating={isThinking && editingVideo?.id === vid.id}
                                                                     width={
                                                                         vidDim.includes("(9:16)") ? 1080 : 
-                                                                        vidDim.includes("(1:1)") ? 1080 : 1920
+                                                                        vidDim.includes("(1:1)") ? 1080 : 
+                                                                        vidDim.includes("(4:5)") ? 1080 :
+                                                                        vidDim.includes("(21:9)") ? 1920 : 1920
                                                                     }
                                                                     height={
                                                                         vidDim.includes("(9:16)") ? 1920 : 
-                                                                        vidDim.includes("(1:1)") ? 1080 : 1080
+                                                                        vidDim.includes("(1:1)") ? 1080 : 
+                                                                        vidDim.includes("(4:5)") ? 1350 :
+                                                                        vidDim.includes("(21:9)") ? 822 : 1080
                                                                     }
                                                                     duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
                                                                     assets={{

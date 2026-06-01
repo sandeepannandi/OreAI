@@ -2,9 +2,16 @@
 
 import React, { useMemo } from 'react';
 import { Player } from '@remotion/player';
+import {
+    AbsoluteFill, Sequence, Img, Audio, Video as RemotionVideo,
+    useCurrentFrame, useVideoConfig, spring, interpolate,
+    Easing, staticFile, continueRender, delayRender, random,
+    interpolateColors, measureSpring
+} from 'remotion';
 import * as Remotion from 'remotion';
 import { transform } from 'sucrase';
 import { Video } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import { GridLoadingArea } from './GridLoadingArea';
 
 interface VideoPreviewProps {
@@ -29,28 +36,22 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
 }) => {
     const GeneratedComponent = useMemo(() => {
         if (!code) return null;
-        if (isGenerating) return null; // Avoid partial AST syntax errors on incomplete streaming code
+        if (isGenerating) return null;
         console.log("VideoPreview: Received new code. length:", code.length);
 
-        // 1. Clean the code (extract contents between markdown fences if they exist)
         const match = code.match(/```(?:tsx|typescript|javascript|js)?\n([\s\S]*?)```/);
         let cleanCode = match ? match[1].trim() : code.replace(/```tsx?|```/g, '').trim();
 
-        // 2. Obliterate any <think> tags from the code
         cleanCode = cleanCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
-        // 3. Extra cleaning: Strip everything before the first REAL import
-        // Look for the specific structural pattern: 'import { ... } from 'remotion''
         const importMatch = cleanCode.match(/import\s+[\{\*a-zA-Z]/);
         if (importMatch && importMatch.index !== undefined) {
              const slice = cleanCode.substring(importMatch.index);
-             // Ensure it's not a conversational sentence by checking for structural characters
              if (slice.includes('from') && (slice.includes('"') || slice.includes("'"))) {
                  cleanCode = slice;
              }
         }
 
-        // 4. Asset Replacement (Swap tokens for real URLs/Base64)
         if (assets) {
             if (assets.logoUrl) {
                 cleanCode = cleanCode.split('ASSET_LOGO').join(assets.logoUrl);
@@ -63,7 +64,6 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             }
         }
 
-        // 4. Fallback: If AI forgot 'export default' but wrote a function named 'RemotionVideo' or similar
         if (!cleanCode.includes('export default') && cleanCode.includes('function')) {
             const funcMatch = cleanCode.match(/function\s+([a-zA-Z0-9_]+)/);
             if (funcMatch) {
@@ -72,48 +72,58 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         }
 
         try {
-            // 2. Transpile TSX -> JS
-            // 'imports' transform turns imports into require() calls
             const transpiled = transform(cleanCode, {
                 transforms: ['typescript', 'jsx', 'imports'],
             }).code;
 
-            // 3. Create a module context
             const exports: { default?: React.ComponentType<any> } = {};
             const module = { exports };
             
-            // Mock require function to provide dependencies
-            // IMPORTANT: sucrase's imports transform converts default imports
-            // (e.g. `import React from 'react'`) into `_react.default.createElement(...)`,
-            // so mock modules MUST have a `.default` property.
-            const requireMock = (name: string) => {
-                if (name === 'react') {
-                    return { ...React, default: React, __esModule: true };
-                }
-                if (name === 'remotion') {
-                    const remotionMod = {
-                        ...Remotion,
-                        useVideoConfig: () => {
-                            const config = Remotion.useVideoConfig();
-                            return {
-                                ...config,
-                                fps: config.fps || 30,
-                                width: config.width || width,
-                                height: config.height || height,
-                                durationInFrames: config.durationInFrames || duration
-                            };
-                        }
-                    };
-                    return { ...remotionMod, default: remotionMod, __esModule: true };
-                }
-                // Return empty module for unknown packages to avoid crash on property access
-                console.warn(`Module not found: ${name}`);
-                return { default: {}, __esModule: true };
+            // Build explicit remotion module with every function directly referenced
+            const remotionMod: Record<string, any> = {
+                ...Remotion,
+                AbsoluteFill, Sequence, Img, Audio, Video: RemotionVideo,
+                useCurrentFrame, useVideoConfig: () => {
+                    const config = useVideoConfig();
+                    return { ...config, fps: config.fps || 30, width: config.width || width, height: config.height || height, durationInFrames: config.durationInFrames || duration };
+                },
+                spring, interpolate, Easing, staticFile, 
+                continueRender, delayRender, random,
+                interpolateColors, measureSpring,
+                default: Remotion,
+                __esModule: true,
             };
 
-            // 4. Execute the code
-            // Wrap in an IIFE-like function to provide require, exports, etc.
-            /* eslint-disable no-new-func */
+            // Proxy catches any missing named export and returns a silent dummy
+            const proxyHandler = {
+                get: (target: any, prop: string) => {
+                    if (prop === '__esModule') return true;
+                    if (prop in target) return target[prop];
+                    if (typeof prop === 'string' && /^[A-Z]/.test(prop)) {
+                        const Dummy = () => null;
+                        // @ts-ignore
+                        Dummy.displayName = `Missing_${prop}`;
+                        return Dummy;
+                    }
+                    return undefined;
+                }
+            };
+
+            const requireMock = (name: string) => {
+                if (name === 'remotion') return new Proxy(remotionMod, proxyHandler);
+                if (name === 'react') return new Proxy({ ...React, default: React, __esModule: true }, proxyHandler);
+                if (name === 'lucide-react') return new Proxy({ ...LucideIcons, default: LucideIcons, __esModule: true }, proxyHandler);
+                try {
+                    if (name === 'framer-motion') return new Proxy({ ...require('framer-motion'), __esModule: true }, proxyHandler);
+                    if (name === '@remotion/shapes') return new Proxy({ ...require('@remotion/shapes'), __esModule: true }, proxyHandler);
+                    if (name === '@remotion/lottie') return new Proxy({ ...require('@remotion/lottie'), __esModule: true }, proxyHandler);
+                    if (name === 'gsap') return new Proxy({ ...require('gsap'), default: require('gsap').default, __esModule: true }, proxyHandler);
+                } catch (e) { /* library not installed, fall through */ }
+                // Unknown module — return safe proxy
+                console.warn(`Module not found: ${name}`);
+                return new Proxy({ default: {}, __esModule: true }, proxyHandler);
+            };
+
             const factory = new Function('require', 'exports', 'module', 'React', transpiled);
             factory(requireMock, exports, module, React);
 
@@ -139,7 +149,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     if (!GeneratedComponent) {
         return (
             <div className="relative w-full h-full overflow-hidden rounded-xl bg-black/5">
-                <GridLoadingArea dimension="Landscape (16:9)" />
+                <GridLoadingArea dimension={(width === 1080 && height === 1920) ? "Mobile (9:16)" : (width === 1080 && height === 1080) ? "Square (1:1)" : (width === 1080 && height === 1350) ? "Social (4:5)" : (width === 1920 && height === 822) ? "Cinematic (21:9)" : "Widescreen (16:9)"} />
             </div>
         );
     }
@@ -147,7 +157,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     return (
         <div className="w-full h-full flex items-center justify-center bg-black/5 rounded-xl overflow-hidden shadow-sm">
             <Player
-                component={GeneratedComponent}
+                component={GeneratedComponent || (() => null)}
                 durationInFrames={duration}
                 compositionWidth={width}
                 compositionHeight={height}
@@ -159,6 +169,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 }}
                 controls
                 loop
+                errorFallback={({ error }) => (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 p-6 text-center">
+                        <div className="text-red-500 text-6xl font-semibold mb-2">Render Error</div>
+                        
+                    </div>
+                )}
             />
         </div>
     );
