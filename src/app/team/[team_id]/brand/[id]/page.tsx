@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import WorkspaceDashboard from "../../../../WorkspaceDashboard";
 
 export default function TeamBrandDashboardPage() {
-    return <WorkspaceDashboard />;
+    return (
+        <Suspense>
+            <WorkspaceDashboard />
+        </Suspense>
+    );
 }

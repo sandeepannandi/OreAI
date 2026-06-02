@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Images, Layout, Video, Zap } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { supabaseClient } from "../lib/supabaseClient";
 import SignInModal from "./signinmodal";
@@ -144,10 +144,10 @@ function HeroImageSlider() {
   );
 }
 
-export default function Home() {
+function HomeContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const initialSignInOpen = searchParams.get("signin") === "1";
+  const initialSignInOpen = searchParams?.get("signin") === "1";
 
   const [isModalOpen, setIsModalOpen] = useState(initialSignInOpen);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -336,6 +336,20 @@ export default function Home() {
       <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <PricingModal id={"pricing-modal"} open={false} onClose={() => { }} />
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen bg-white items-center justify-center">
+        <div className="animate-pulse">
+          <Image src="/icon.webp" alt="Ore Loader" width={50} height={50} />
+        </div>
+      </div>
+    }>
+      <HomeContent />
+    </Suspense>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -7,7 +8,7 @@ import { supabaseClient } from "../../lib/supabaseClient";
 import ExtractingAssets from "../extractingassets";
 import NewUserCreateNew from "../newusercreatenew";
 
-export default function BrandOnboardingRedirector() {
+function BrandOnboardingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [authChecking, setAuthChecking] = useState(true);
@@ -66,7 +67,7 @@ export default function BrandOnboardingRedirector() {
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, [router, searchParams]); // Added searchParams to dependency array
 
   const handleDataReady = async (data: any) => {
     if (userId) {
@@ -154,5 +155,19 @@ export default function BrandOnboardingRedirector() {
         }}
       />
     </div>
+  );
+}
+
+export default function BrandOnboardingRedirector() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen bg-white items-center justify-center">
+        <div className="animate-pulse">
+          <Image src="/icon.webp" alt="Ore Loader" width={50} height={50} />
+        </div>
+      </div>
+    }>
+      <BrandOnboardingContent />
+    </Suspense>
   );
 }
