@@ -802,7 +802,7 @@ export default function WorkspaceDashboard() {
 
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `ore-ai-${id}.svg`;
+                link.download = `itsore-${id}.svg`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -827,7 +827,7 @@ export default function WorkspaceDashboard() {
             
             const link = document.createElement('a');
             link.href = dataUrl;
-            link.download = `ore-ai-${id}.${format}`;
+            link.download = `itsore-${id}.${format}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

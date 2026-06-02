@@ -1,4 +1,4 @@
-# robots.txt for https://tryore.ai
+# robots.txt for https://itsore.com
 
 # Allow all standard crawlers
 User-agent: *
@@ -28,4 +28,4 @@ User-agent: CCBot
 Allow: /
 
 # Sitemap
-Sitemap: https://tryore.ai/sitemap.xml
+Sitemap: https://itsore.com/sitemap.xml

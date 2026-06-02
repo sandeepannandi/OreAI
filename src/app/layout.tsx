@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ore — Generate On-Brand Images and Videos in Seconds",
     description: "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
-    url: "https://tryore.ai", // Adjust if needed
+    url: "https://itsore.com", // Adjust if needed
     siteName: "Ore",
     images: [
       {
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   alternates: {
-    canonical: "https://tryore.ai",
+    canonical: "https://itsore.com",
   },
   icons: {
     icon: "/icon.svg",
@@ -88,7 +88,7 @@ export default function RootLayout({
               "applicationCategory": "DesignApplication",
               "operatingSystem": "Web",
               "description": "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
-              "url": "https://tryore.ai",
+              "url": "https://itsore.com",
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -108,8 +108,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               "name": "Ore",
-              "url": "https://tryore.ai",
-              "logo": "https://tryore.ai/icon.svg",
+              "url": "https://itsore.com",
+              "logo": "https://itsore.com/icon.svg",
               "description": "An AI-powered branding platform that automates asset creation.",
               "address": {
                 "@type": "PostalAddress",

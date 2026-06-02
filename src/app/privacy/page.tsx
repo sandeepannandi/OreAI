@@ -118,7 +118,7 @@ export default function PrivacyPolicyPage() {
                   Depending on your location (including GDPR and CCPA jurisdictions), you have the right to access, export, or request the deletion of your personal data. 
                 </p>
                 <p className="mt-4">
-                  To exercise these rights, including requests for data deletion or access to the information we hold about you, please email us directly at: <a href="mailto:support@ore.ai" className="hover:underline! font-semibold">support@ore.ai</a>
+                  To exercise these rights, including requests for data deletion or access to the information we hold about you, please email us directly at: <a href="mailto:support@itsore.com" className="hover:underline! font-semibold">support@itsore.com</a>
                 </p>
                 <p className="mt-4">
                   We will process your request within the timeframe required by applicable law (typically 30 days for GDPR).

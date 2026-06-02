@@ -116,7 +116,7 @@ export default function TermsOfServicePage() {
               <section>
                 <h2 className="font-playfair text-2xl font-semibold mb-4 text-black">10. Contact Us</h2>
                 <p>
-                  For legal inquiries or questions regarding these terms, please contact: <a href="mailto:support@ore.ai" className="hover:underline! font-semibold">support@ore.ai</a>
+                  For legal inquiries or questions regarding these terms, please contact: <a href="mailto:support@itsore.com" className="hover:underline! font-semibold">support@itsore.com</a>
                 </p>
               </section>
 

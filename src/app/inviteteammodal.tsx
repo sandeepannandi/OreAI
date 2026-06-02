@@ -562,12 +562,12 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 
                                 <div className="flex gap-2 items-center bg-[#fcfcfc] border border-[#e1e1e1] rounded-xl p-1 mb-8 shadow-sm">
                                     <div className="flex-1 overflow-x-auto whitespace-nowrap px-3 text-sm text-[#444] font-medium text-left scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                                        {typeof window !== 'undefined' ? window.location.origin : 'https://ore-ai.com'}/join/{teamId ?? id}
+                                        {typeof window !== 'undefined' ? window.location.origin : 'https://itsore.com'}/join/{teamId ?? id}
                                     </div>
                                     <button 
                                         type="button"
                                         onClick={(e) => {
-                                            const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://ore-ai.com';
+                                            const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://itsore.com';
                                             navigator.clipboard.writeText(`${baseUrl}/join/${teamId ?? id}`);
                                             const btn = e.currentTarget;
                                             btn.innerHTML = 'Copied!';

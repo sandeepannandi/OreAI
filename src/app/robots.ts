@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
             userAgent: "*",
             allow: "/",
         },
-        sitemap: "https://tryore.ai/sitemap.xml",
+        sitemap: "https://itsore.com/sitemap.xml",
     };
 }

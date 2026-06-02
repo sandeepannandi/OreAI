@@ -53,7 +53,7 @@ export default function CTA({ isAuthed, onGetStarted }: CTAProps) {
                         </button>
                     )}
                     <a
-                        href="mailto:hello@tryore.ai"
+                        href="mailto:hello@itsore.com"
                         className="flex items-center gap-2 bg-black/5! hover:bg-black/10! border border-black/10! text-black px-8 py-2.5 rounded-full font-archivo font-semibold text-sm transition-all duration-300"
                     >
                         Contact Us

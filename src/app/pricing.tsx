@@ -402,7 +402,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                             >
                                 {getButtonText(`scale_${scaleCredits}`)}
                             </button>
-                            <a href="mailto:support@ore.ai" className="inline-block !text-black text-xs hover:underline! transition-opacity">
+                            <a href="mailto:support@itsore.com" className="inline-block !text-black text-xs hover:underline! transition-opacity">
                                 Contact us for more credits
                             </a>
                         </div>
