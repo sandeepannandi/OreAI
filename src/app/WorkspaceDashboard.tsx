@@ -5162,45 +5162,59 @@ const VideoPropertyEditor = ({ metadata, values, onChange, onSave, isSaving }: {
                     className="px-3 py-2 bg-[#C68E17] text-white text-xs font-medium rounded-md hover:bg-[#b07d14] transition-all disabled:opacity-50 flex items-center"
                 >
                     {isSaving ? (
-                        <>
-                            <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        </>
+                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
-                        <>
-                            <span>Save Changes</span>
-                        </>
+                        <span>Save Changes</span>
                     )}
                 </button>
             </div>
             <div className="grid grid-cols-2 gap-4">
-                {Object.entries(metadata.schema).map(([key, type]) => (
-                    <div key={key} className="space-y-1.5">
-                        <label className="text-[10px] font-medium uppercase tracking-tight text-black/50 ml-0.5">
-                            {key.replace(/([A-Z])/g, ' $1').trim()}
-                        </label>
-                        {type === 'text' ? (
-                            <input
-                                type="text"
-                                value={values[key] !== undefined ? values[key] : (metadata.props?.[key] || '')}
-                                onChange={(e) => onChange(key, e.target.value)}
-                                className="w-full bg-black/[0.03] border border-black/5 px-3 py-2 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#C68E17]/20 transition-all font-archivo text-black"
-                                placeholder={`Enter ${key}...`}
-                            />
-                        ) : type === 'color' ? (
-                            <div className="flex items-center gap-2 bg-black/[0.03] p-1.5 rounded-lg border border-black/5">
+                {Object.entries(metadata.schema).map(([key, type]) => {
+                    if (key === 'durationInFrames') return null;
+                    const currentValue = values[key] !== undefined ? values[key] : (metadata.props?.[key]);
+                    return (
+                        <div key={key} className="space-y-1.5">
+                            <label className="text-[10px] font-medium uppercase tracking-tight text-black/50 ml-0.5">
+                                {key.replace(/([A-Z])/g, ' $1').trim()}
+                            </label>
+                            {(type === 'text' || type === 'string') ? (
                                 <input
-                                    type="color"
-                                    value={values[key] || metadata.props?.[key] || '#000000'}
+                                    type="text"
+                                    value={currentValue !== undefined ? currentValue : ''}
                                     onChange={(e) => onChange(key, e.target.value)}
-                                    className="h-6 w-9 rounded-sm border-none bg-transparent p-0 cursor-pointer overflow-hidden"
+                                    className="w-full bg-black/[0.03] border border-black/5 px-3 py-2 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#C68E17]/20 transition-all font-archivo text-black"
+                                    placeholder={`Enter ${key}...`}
                                 />
-                                <span className="text-[10px] font-mono text-black/40 uppercase font-medium">
-                                    {values[key] || metadata.props?.[key] || '#000000'}
-                                </span>
-                            </div>
-                        ) : null}
-                    </div>
-                ))}
+                            ) : type === 'color' ? (
+                                <div className="flex items-center gap-2 bg-black/[0.03] p-1.5 rounded-lg border border-black/5">
+                                    <input
+                                        type="color"
+                                        value={currentValue || '#000000'}
+                                        onChange={(e) => onChange(key, e.target.value)}
+                                        className="h-6 w-9 rounded-sm border-none bg-transparent p-0 cursor-pointer overflow-hidden"
+                                    />
+                                    <span className="text-[10px] font-mono text-black/40 uppercase font-medium">
+                                        {currentValue || '#000000'}
+                                    </span>
+                                </div>
+                            ) : (type === 'number' || type === 'position') ? (
+                                <div className="space-y-1">
+                                    <input
+                                        type="range"
+                                        min="-1000"
+                                        max="1000"
+                                        value={currentValue || 0}
+                                        onChange={(e) => onChange(key, Number(e.target.value))}
+                                        className="w-full h-1 bg-black/5 rounded-lg appearance-none cursor-pointer accent-[#C68E17]"
+                                    />
+                                    <div className="flex justify-between items-center text-[8px] font-mono text-black/30">
+                                        <span>Pos: {currentValue || 0}</span>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    );
+                })}
             </div>
         </div>
     );

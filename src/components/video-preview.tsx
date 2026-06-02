@@ -161,6 +161,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 spring,
                 useCurrentFrame,
                 useVideoConfig: remotionMod.useVideoConfig,
+                getInputProps: remotionMod.getInputProps,
                 AbsoluteFill,
                 Sequence,
                 Img,
