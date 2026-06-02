@@ -5,9 +5,22 @@ export const VIDEO_TEMPLATES = [
         code: `
 import { AbsoluteFill, Sequence, Img, useVideoConfig, useCurrentFrame, spring, interpolate, Easing } from 'remotion';
 
-export default function Scene({ assets }) {
+export const schema = {
+  title: 'text',
+  subtitle: 'text',
+  accentColor: 'color'
+};
+
+export const props = {
+  title: 'ELEVATE YOUR BRAND IDENTITY',
+  subtitle: 'CRAFTED WITH PRECISION',
+  accentColor: '#C68E17'
+};
+
+export default function Scene({ assets, ...rest }) {
   const { fps, width, height } = useVideoConfig();
   const frame = useCurrentFrame();
+  const configProps = { ...props, ...rest };
 
   // Master timing and animations
   const moveIn = spring({ frame, fps, config: { damping: 14 } });
@@ -33,16 +46,16 @@ export default function Scene({ assets }) {
             lineHeight: 1.1,
             textShadow: '0 10px 30px rgba(0,0,0,0.5)'
           }}>
-            ELEVATE YOUR<br/>BRAND IDENTITY
+            {configProps.title}
           </h1>
           <p style={{ 
-            color: '#C68E17', 
+            color: configProps.accentColor, 
             fontSize: width > height ? '2.5vw' : '4vw', 
             fontWeight: 500, 
             marginTop: 20, 
             letterSpacing: '0.05em' 
           }}>
-            CRAFTED WITH PRECISION
+            {configProps.subtitle}
           </p>
         </div>
       </AbsoluteFill>
@@ -64,7 +77,7 @@ export default function Scene({ assets }) {
         bottom: '40px', 
         width: \`\${interpolate(moveIn, [0, 1], [0, 200])}px\`, 
         height: '2px', 
-        backgroundColor: '#C68E17', 
+        backgroundColor: configProps.accentColor, 
         left: '50%', 
         transform: 'translateX(-50%)' 
       }} />

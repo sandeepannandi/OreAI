@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Player } from '@remotion/player';
-import {
+import * as Remotion from 'remotion';
+import { 
     AbsoluteFill, Sequence, Img, Audio, Video as RemotionVideo,
-    useCurrentFrame, useVideoConfig, spring, interpolate,
-    Easing, staticFile, continueRender, delayRender, random,
+    useCurrentFrame, useVideoConfig, 
+    spring, interpolate, Easing, staticFile, 
+    continueRender, delayRender, random,
     interpolateColors, measureSpring
 } from 'remotion';
-import * as Remotion from 'remotion';
 import { transform } from 'sucrase';
-import { Video } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 import { GridLoadingArea } from './GridLoadingArea';
 
 interface VideoPreviewProps {
@@ -24,6 +25,8 @@ interface VideoPreviewProps {
         logoUrl?: string;
         userImages?: string[];
     };
+    liveProps?: Record<string, any>;
+    onMetadataLoaded?: (metadata: { schema: any; props: any }) => void;
 }
 
 export const VideoPreview: React.FC<VideoPreviewProps> = ({ 
@@ -32,7 +35,9 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     width = 1280, 
     height = 720,
     duration = 300,
-    assets
+    assets,
+    liveProps = {},
+    onMetadataLoaded
 }) => {
     const GeneratedComponent = useMemo(() => {
         if (!code) return null;
@@ -76,7 +81,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 transforms: ['typescript', 'jsx', 'imports'],
             }).code;
 
-            const exports: { default?: React.ComponentType<any> } = {};
+            const exports: { default?: React.ComponentType<any>; schema?: any; props?: any } = {};
             const module = { exports };
             
             // Build explicit remotion module with every function directly referenced
@@ -155,7 +160,13 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 return null;
             }
 
-            return component;
+            // Extract metadata if available
+            const schema = exports.schema || module.exports.schema;
+            const initialProps = exports.props || module.exports.props;
+            
+            console.log("VideoPreview: Metadata Extracted:", { hasSchema: !!schema, hasProps: !!initialProps });
+
+            return { component, schema, props: initialProps };
         } catch (err) {
             console.error('Transpilation error:', err);
             console.error('Failing original code:', cleanCode);
@@ -163,14 +174,25 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             if (typeof transpiled !== 'undefined') console.error('Failing transpiled code:', transpiled);
             return null;
         }
-    }, [code, isGenerating]);
+    }, [code, isGenerating, width, height, duration]);
 
-    // Prop duration is used below
+    useEffect(() => {
+        if (GeneratedComponent?.schema && onMetadataLoaded) {
+            onMetadataLoaded({ schema: GeneratedComponent.schema, props: GeneratedComponent.props });
+        } else if (onMetadataLoaded) {
+            onMetadataLoaded(null as any);
+        }
+    }, [GeneratedComponent, onMetadataLoaded]);
 
-    if (!GeneratedComponent) {
+    const Component = GeneratedComponent?.component;
+
+    if (isGenerating || !Component) {
         return (
-            <div className="relative w-full h-full overflow-hidden rounded-xl bg-black/5">
-                <GridLoadingArea dimension={(width === 1080 && height === 1920) ? "Mobile (9:16)" : (width === 1080 && height === 1080) ? "Square (1:1)" : (width === 1080 && height === 1350) ? "Social (4:5)" : (width === 1920 && height === 822) ? "Cinematic (21:9)" : "Widescreen (16:9)"} />
+            <div className="w-full h-full bg-black/5 flex items-center justify-center rounded-xl border border-black/5">
+                <div className="flex flex-col items-center gap-4">
+                    <Loader2 className="w-8 h-8 text-[#C68E17] animate-spin" />
+                    <p className="text-xs font-archivo text-black/40 animate-pulse uppercase tracking-widest font-bold">Assembling Scene...</p>
+                </div>
             </div>
         );
     }
@@ -178,12 +200,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     return (
         <div className="w-full h-full flex items-center justify-center bg-black/5 rounded-xl overflow-hidden shadow-sm">
             <Player
-                component={GeneratedComponent || (() => null)}
+                component={Component as any}
                 durationInFrames={duration}
                 compositionWidth={width}
                 compositionHeight={height}
                 fps={30}
-                inputProps={{ assets }}
+                inputProps={{ assets, ...liveProps }}
                 style={{
                     width: '100%',
                     height: '100%',

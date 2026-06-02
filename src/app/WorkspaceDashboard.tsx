@@ -1,10 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef, useId, useCallback } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { VideoPreview } from '@/components/video-preview';
 import { driver } from "driver.js";
@@ -33,7 +32,7 @@ import {
     Image as LucideImage,
     MessageSquare, HelpCircle, Code,
     Zap, Palette,
-    Upload,
+    Upload, Save,
     SwatchBook,
     LayoutDashboard,
     Brain,
@@ -318,6 +317,9 @@ export default function WorkspaceDashboard() {
     const [activeIdea, setActiveIdea] = useState<string | null>(null);
     const [videoCode, setVideoCode] = useState<string | null>(null);
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; dimensions?: string; assets?: string[] } | null>(null);
+    const [videoMetadata, setVideoMetadata] = useState<{ schema: any; props: any } | null>(null);
+    const [videoLiveProps, setVideoLiveProps] = useState<Record<string, any>>({});
+    const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
 
@@ -593,6 +595,21 @@ export default function WorkspaceDashboard() {
         return () => document.removeEventListener("mousedown", handler);
     }, [isProfileOpen]);
     
+    const handleVideoMetadataLoaded = useCallback((meta: { schema: any; props: any } | null) => {
+        console.log("Dashboard: handleVideoMetadataLoaded called with:", meta);
+        setVideoMetadata(meta);
+        if (!meta) {
+            setVideoLiveProps({});
+            return;
+        }
+        setVideoLiveProps(prev => {
+            // Only merge if the schema/props have actually changed or if prev is empty
+            const hasExisting = Object.keys(prev).length > 0;
+            if (!hasExisting) return { ...meta.props };
+            return prev;
+        });
+    }, []);
+
     useEffect(() => {
         const view = searchParams?.get("view");
         if (!view) return;
@@ -3570,6 +3587,12 @@ export default function WorkspaceDashboard() {
                                                                             selectedDimension.includes("(21:9)") ? 822 : 1080
                                                                         }
                                                                         duration={selectedDuration}
+                                                                        assets={{
+                                                                            logoUrl: brandData?.logo_url || brandData?.logo,
+                                                                            userImages: selectedImages || []
+                                                                        }}
+                                                                        liveProps={videoLiveProps}
+                                                                        onMetadataLoaded={handleVideoMetadataLoaded}
                                                                     />
                                                                 </div>
                                                             )}
@@ -3612,9 +3635,11 @@ export default function WorkspaceDashboard() {
                                                                     }
                                                                     duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
                                                                     assets={{
-                                                                        logoUrl: brandData?.logo_url,
+                                                                        logoUrl: brandData?.logo_url || brandData?.logo,
                                                                         userImages: vid.assets || []
                                                                     }}
+                                                                    liveProps={editingVideo?.id === vid.id ? videoLiveProps : {}}
+                                                                    onMetadataLoaded={editingVideo?.id === vid.id ? handleVideoMetadataLoaded : undefined}
                                                                 />
                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                     {vid.prompt}
@@ -3658,6 +3683,8 @@ export default function WorkspaceDashboard() {
                                                                         <button
                                                                             onClick={() => {
                                                                                 setEditingVideo(vid);
+                                                                                setVideoMetadata(null);
+                                                                                setVideoLiveProps({});
                                                                                 setSelectedDuration(vid.duration || 300);
                                                                                 setInput(vid.prompt);
                                                                             }}
@@ -3952,6 +3979,53 @@ export default function WorkspaceDashboard() {
                 {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library', 'animation'].includes(activeSidebarTab) && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
+                            {editingVideo && videoMetadata && (
+                                <VideoPropertyEditor 
+                                    metadata={videoMetadata} 
+                                    values={videoLiveProps} 
+                                    onChange={(k, v) => setVideoLiveProps(prev => ({ ...prev, [k]: v }))} 
+                                    onSave={async () => {
+                                        if (!editingVideo) return;
+                                        setIsSavingVideoProps(true);
+                                        try {
+                                            let updatedCode = editingVideo.code;
+                                            
+                                            // For each changed prop, replace its value inside `export const props = { ... }`
+                                            Object.entries(videoLiveProps).forEach(([key, value]) => {
+                                                const oldVal = videoMetadata?.props?.[key];
+                                                if (oldVal === undefined || oldVal === value) return;
+                                                
+                                                // Escape special regex chars in the old value
+                                                const escOld = String(oldVal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                                
+                                                // Match key: 'oldValue' or key: "oldValue" in the props block
+                                                const re = new RegExp(
+                                                    `(${key}\\s*:\\s*)(['"])${escOld}\\2`,
+                                                    'g'
+                                                );
+                                                updatedCode = updatedCode.replace(re, `$1$2${String(value).replace(/\$/g, '$$$$')}$2`);
+                                                
+                                                // Also replace any hardcoded usage like >'oldValue'< or >"oldValue"< in JSX
+                                                // (only if the value was used literally in the component body)
+                                            });
+                                            
+                                            await supabaseClient
+                                                .from('brand_videos')
+                                                .update({ code: updatedCode })
+                                                .eq('id', editingVideo.id);
+                                            // Update local state so gallery reflects changes immediately
+                                            setVideos(prev => prev.map(v => v.id === editingVideo.id ? { ...v, code: updatedCode } : v));
+                                            setEditingVideo(prev => prev ? { ...prev, code: updatedCode } : prev);
+                                            setVideoMetadata(prev => prev ? { ...prev, props: { ...prev.props, ...videoLiveProps } } : prev);
+                                        } catch (err) {
+                                            console.error('Failed to save video props:', err);
+                                        } finally {
+                                            setIsSavingVideoProps(false);
+                                        }
+                                    }}
+                                    isSaving={isSavingVideoProps}
+                                />
+                            )}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 {editingVideo && (
                                     <div className="flex items-center justify-between px-1 pb-1">
@@ -3963,6 +4037,8 @@ export default function WorkspaceDashboard() {
                                             type="button"
                                             onClick={() => {
                                                 setEditingVideo(null);
+                                                setVideoMetadata(null);
+                                                setVideoLiveProps({});
                                                 setInput("");
                                             }}
                                             className="text-[10px] text-black/40 hover:text-black transition-colors flex items-center gap-1"
@@ -5063,3 +5139,61 @@ function DiscordIcon({ className }: { className?: string }) {
         </svg>
     );
 }
+
+const VideoPropertyEditor = ({ metadata, values, onChange, onSave, isSaving }: { metadata: any; values: any; onChange: (key: string, val: any) => void; onSave: () => void; isSaving?: boolean }) => {
+    if (!metadata || !metadata.schema) return null;
+    return (
+        <div className="space-y-4 p-4 bg-white border border-black/10 rounded-xl mb-4">
+            <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-medium text-black/60">Live Editor</h4>
+                </div>
+                <button
+                    onClick={onSave}
+                    disabled={isSaving}
+                    className="px-3 py-2 bg-[#C68E17] text-white text-xs font-medium rounded-md hover:bg-[#b07d14] transition-all disabled:opacity-50 flex items-center"
+                >
+                    {isSaving ? (
+                        <>
+                            <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        </>
+                    ) : (
+                        <>
+                            <span>Save Changes</span>
+                        </>
+                    )}
+                </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                {Object.entries(metadata.schema).map(([key, type]) => (
+                    <div key={key} className="space-y-1.5">
+                        <label className="text-[10px] font-medium uppercase tracking-tight text-black/50 ml-0.5">
+                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                        </label>
+                        {type === 'text' ? (
+                            <input
+                                type="text"
+                                value={values[key] !== undefined ? values[key] : (metadata.props?.[key] || '')}
+                                onChange={(e) => onChange(key, e.target.value)}
+                                className="w-full bg-black/[0.03] border border-black/5 px-3 py-2 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#C68E17]/20 transition-all font-archivo text-black"
+                                placeholder={`Enter ${key}...`}
+                            />
+                        ) : type === 'color' ? (
+                            <div className="flex items-center gap-2 bg-black/[0.03] p-1.5 rounded-lg border border-black/5">
+                                <input
+                                    type="color"
+                                    value={values[key] || metadata.props?.[key] || '#000000'}
+                                    onChange={(e) => onChange(key, e.target.value)}
+                                    className="h-6 w-9 rounded-sm border-none bg-transparent p-0 cursor-pointer overflow-hidden"
+                                />
+                                <span className="text-[10px] font-mono text-black/40 uppercase font-medium">
+                                    {values[key] || metadata.props?.[key] || '#000000'}
+                                </span>
+                            </div>
+                        ) : null}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
