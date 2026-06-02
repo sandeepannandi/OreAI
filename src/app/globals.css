@@ -416,3 +416,9 @@ a {
     scroll-behavior: smooth;
   }
 }
+
+/* Rotate logo 180 degrees as requested */
+img[src*="icon.webp"], 
+img[src*="icon.svg"] {
+  transform: rotate(180deg);
+}
