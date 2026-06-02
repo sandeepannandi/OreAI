@@ -57,16 +57,26 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
              }
         }
 
-        if (assets) {
-            if (assets.logoUrl) {
-                cleanCode = cleanCode.split('ASSET_LOGO').join(assets.logoUrl);
-            }
-            if (assets.userImages && assets.userImages.length > 0) {
-                assets.userImages.forEach((img, i) => {
-                    const token = `ASSET_IMAGE_${i + 1}`;
-                    cleanCode = cleanCode.split(token).join(img);
-                });
-            }
+        const TRANSPARENT_PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+        
+        // --- SURGICAL FIXER ---
+        // 1. Fix missing fragments for siblings in return
+        cleanCode = cleanCode.replace(/return\s*\(\s*(<Sequence[\s\S]*?<Sequence[\s\S]*?)\s*\);/g, (match, p1) => {
+            if (!p1.trim().startsWith('<>')) return `return (<>${p1}</>);`;
+            return match;
+        });
+        // 2. Fix non-existent lucide dots
+        cleanCode = cleanCode.replace(/<lucide\.([a-zA-Z0-9]+)\s*\/?>/g, '<$1 />');
+        // 3. Fix the common translateY hallucination
+        cleanCode = cleanCode.replace(/translateY\(([^)]*)\}/g, 'translateY($1)');
+        
+        // Always replace tokens with a valid string (actual URL or fallback)
+        cleanCode = cleanCode.split('ASSET_LOGO').join(assets?.logoUrl || TRANSPARENT_PIXEL);
+        
+        for (let i = 0; i < 5; i++) {
+            const token = `ASSET_IMAGE_${i + 1}`;
+            const imgUrl = assets?.userImages?.[i] || TRANSPARENT_PIXEL;
+            cleanCode = cleanCode.split(token).join(imgUrl);
         }
 
         if (!cleanCode.includes('export default') && cleanCode.includes('function')) {
@@ -79,6 +89,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         try {
             const transpiled = transform(cleanCode, {
                 transforms: ['typescript', 'jsx', 'imports'],
+                jsxRuntime: 'classic',
             }).code;
 
             const exports: { default?: React.ComponentType<any>; schema?: any; props?: any } = {};
@@ -147,6 +158,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 staticFile,
                 random,
                 interpolateColors,
+                Fragment: React.Fragment,
                 measureSpring
             };
 
@@ -187,12 +199,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     const Component = GeneratedComponent?.component;
 
     if (isGenerating || !Component) {
+        // Construct a dimension string from width/height if possible to keep GridLoadingArea happy
+        const dimStr = width > height ? "Landscape (16:9)" : width < height ? "Portrait (9:16)" : "Square (1:1)";
+        
         return (
-            <div className="w-full h-full bg-black/5 flex items-center justify-center rounded-xl border border-black/5">
-                <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="w-8 h-8 text-[#C68E17] animate-spin" />
-                    <p className="text-xs font-archivo text-black/40 animate-pulse uppercase tracking-widest font-bold">Assembling Scene...</p>
-                </div>
+            <div className="w-full h-full relative rounded-xl overflow-hidden">
+                <GridLoadingArea dimension={dimStr} isOverlay={true} />
             </div>
         );
     }
@@ -205,7 +217,18 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 compositionWidth={width}
                 compositionHeight={height}
                 fps={30}
-                inputProps={{ assets, ...liveProps }}
+                inputProps={{ 
+                    assets: {
+                        logoUrl: assets?.logoUrl || "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+                        userImages: [
+                            ...(assets?.userImages || []),
+                            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+                            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+                            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+                        ]
+                    }, 
+                    ...liveProps 
+                }}
                 style={{
                     width: '100%',
                     height: '100%',

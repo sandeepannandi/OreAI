@@ -139,6 +139,10 @@ ${selectedImages.map((img: string, i: number) => {
 - Visual Content (from Vision Analysis): ${imageDescriptions || "Use visual context from description."}
 - Usage: To show this image, you MUST use <Img src="${assetId}" />. We will swap this token for the real data during render.`;
 }).join('\n\n')}
+
+### TOKEN: ASSET_LOGO
+- Visual Content: The official brand logo/icon provided in the brand settings.
+- Usage: To show the brand logo, you MUST use <Img src="ASSET_LOGO" />. We will swap this token for the real data during render. Use this whenever the user mentions a logo or brand icon.
 ` : "";
 
     const skill = body.skill;
@@ -164,27 +168,23 @@ ${selectedImages.map((img: string, i: number) => {
 
 const templatesContext = VIDEO_TEMPLATES.map(t => `STYLE: ${t.name}\nDescription: ${t.description}\nPattern:\n${t.code}`).join('\n\n');
 
-    const systemPrompt = `
-You are a Remotion Video Engine. Output ONLY high-fidelity React code.
+const systemPrompt = `
+You are a Remotion Video Engine. Output ONLY high-fidelity React code. No prose. No commentary.
 
-## RULES
-- NO PROSE/MARKDOWN. Return pure code starting with imports.
-- Access assets via 'assets' prop: { logoUrl: string, userImages: string[] }.
-- EDITABLE PROPS: ALWAYS export a \`schema\` object and a default \`props\` object at the top.
-- TEXT: Use standard HTML tags (div, h1, p). NO <Text> components.
-- ANIMATION: interpolate outputRange MUST be NUMERIC ONLY. Template units afterward (e.g., \`\${v}px\`).
-- LIBS: remotion, gsap, @remotion/shapes, @remotion/lottie, framer-motion, lucide-react.
-
-## REFERENCE STYLES (ADAPT TO USER REQUEST)
-${templatesContext}
+## CORE RULES
+1. SINGLE FILE: Return exactly one "export default function Scene()". Use <Sequence /> for multi-scene timing.
+2. JSX: Wrap sibling elements in Fragments (<>...</>). Use <AbsoluteFill> as root.
+3. ICONS: Use Lucide components directly (<Activity />), NOT as properties (<lucide.Activity />).
+4. ASSETS: Use tokens "ASSET_LOGO" and "ASSET_IMAGE_1", "ASSET_IMAGE_2", etc. in <Img src="..." />.
+5. TECHNICAL: interpolate() outputRange MUST be numeric only. Use plain HTML (div, h1, p) for text.
 
 ## CONTEXT
 - Ratio: ${targetDimension}
-- Brand: ${brandData?.site_title} | Colors: ${brandData?.colors?.join(", ")} | Aesthetic: ${brandData?.aesthetic}
+- Brand: ${brandData?.site_title} | Colors: ${brandData?.colors?.join(", ")}
 ${imagesContext}
 
 ## TASK
-Generate high-fidelity Remotion code for: "${prompt}"
+Generate Remotion code for: "${prompt}"
 `;
 
         try {
@@ -203,7 +203,7 @@ Generate high-fidelity Remotion code for: "${prompt}"
                         content: userMessage,
                     },
                 ],
-                model: "qwen/qwen3-32b",
+                model: "llama-3.1-8b-instant",
                 stream: true,
             });
 

@@ -26,13 +26,24 @@ export default function Features() {
         <section className="bg-white pt-30 pb-10 relative overflow-visible">
             {/* Header Section */}
             <div className="max-w-6xl mx-auto px-6 mb-20 text-center overflow-visible">
-                <h2 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6">
+                <motion.h2 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6"
+                >
                     Your entire brand, <br />
                     <span className="italic text-[#C68E17]">automated by AI.</span>
-                </h2>
-                <p className="font-archivo text-black/70 text-sm max-w-lg mx-auto">
+                </motion.h2>
+                <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.1 }}
+                    className="font-archivo text-black/70 text-sm max-w-lg mx-auto"
+                >
                     Stop wasting weeks on design. Ore transforms your website URL into a production-ready brand library in seconds.
-                </p>
+                </motion.p>
             </div>
 
             {/* Scroll Track Container */}
@@ -79,7 +90,10 @@ const IndividualCard = ({ title, description, category, image, index }: CardProp
             }}
             className="w-full mb-[40vh] last:mb-[10vh]"
         >
-            <div
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
                 className="w-full h-[440px] items-start md:h-[320px] bg-[#f6f6f5] border border-black/5 rounded-2xl p-6 md:p-0 flex flex-col md:flex-row items-center justify-between gap-10 text-black relative origin-top overflow-hidden"
             >
                 {/* Left Side: Typography */}
@@ -107,7 +121,7 @@ const IndividualCard = ({ title, description, category, image, index }: CardProp
                         priority={index < 2}
                     />
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 };

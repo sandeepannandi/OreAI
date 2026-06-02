@@ -30,7 +30,7 @@ export default function FAQ() {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <section id="faq" className="py-22 px-5 md:px-10 lg:px-20 bg-white border-t border-black/5">
+        <section id="faq" className="py-22 px-5 md:px-10 lg:px-20 bg-white">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{

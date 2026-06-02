@@ -33,7 +33,13 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                 {/* Features Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 md:gap-6 px-4 md:px-12">
                     {/* Box 1: Shared Brand System */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team1.webp" 
@@ -48,10 +54,16 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                                 Share the same brand system, references, and generated assets across your entire organization.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Box 2: Unlimited members */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.2 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team2.webp" 
@@ -66,10 +78,16 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                                 Add as many designers, marketers, or engineers as you need. At no extra cost.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Box 3: Unified billing & credits */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.3 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/team3.webp" 
@@ -84,7 +102,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
                                 One subscription, one invoice. Pooled credits for the whole team, no per-member caps.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </div>
         </section>

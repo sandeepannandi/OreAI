@@ -32,7 +32,13 @@ export default function HowItWorks() {
                 {/* Steps Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 md:gap-6 px-4 md:px-12">
                     {/* Step 1: Connect & Scan */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/work1.webp" 
@@ -50,10 +56,16 @@ export default function HowItWorks() {
                                 Enter your URL and our AI agent mines your website for every visual nuance.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Step 2: Build Your System */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.2 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/work2.webp" 
@@ -71,10 +83,16 @@ export default function HowItWorks() {
                                 AI constructs a living brand system and style guides automatically, ensuring everything stays on-brand.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* Step 3: Scale Your Creative */}
-                    <div className="flex flex-col gap-8">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.3 }}
+                        className="flex flex-col gap-8"
+                    >
                         <div className="relative aspect-[1.4/1] rounded-2xl border border-black/5 bg-black/[0.02] overflow-hidden flex items-center justify-center group">
                             <Image 
                                 src="/uploads/work3.webp" 
@@ -92,7 +110,7 @@ export default function HowItWorks() {
                                 Generate professional-grade assets, ads, and videos in seconds that perfectly match your brand.
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </div>
         </section>

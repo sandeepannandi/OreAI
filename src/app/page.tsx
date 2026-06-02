@@ -241,7 +241,7 @@ function HomeContent() {
                 <BlurShimmerText
                   texts={words}
                   as={motion.span}
-                  className="text-[#C68E17] italic md:whitespace-nowrap"
+                  className="text-[#C68E17] md:whitespace-nowrap"
                   interval={3}
                   transition={{ duration: 0.4 }}
                   blur={4}

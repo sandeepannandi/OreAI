@@ -4009,10 +4009,18 @@ export default function WorkspaceDashboard() {
                                                 // (only if the value was used literally in the component body)
                                             });
                                             
-                                            await supabaseClient
+                                            console.log("Saving video props to DB for ID:", editingVideo.id);
+                                            const { data: updateData, error: updateError } = await supabaseClient
                                                 .from('brand_videos')
-                                                .update({ code: updatedCode })
-                                                .eq('id', editingVideo.id);
+                                                .update({ component_code: updatedCode })
+                                                .eq('id', editingVideo.id)
+                                                .select();
+
+                                            if (updateError) {
+                                                console.error("Supabase Video Update Error:", updateError);
+                                                throw updateError;
+                                            }
+                                            console.log("Supabase Video Update Success:", updateData);
                                             // Update local state so gallery reflects changes immediately
                                             setVideos(prev => prev.map(v => v.id === editingVideo.id ? { ...v, code: updatedCode } : v));
                                             setEditingVideo(prev => prev ? { ...prev, code: updatedCode } : prev);

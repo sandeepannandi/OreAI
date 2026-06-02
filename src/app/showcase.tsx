@@ -106,10 +106,16 @@ export default function Showcase() {
                 </div>
             </div>
 
-            <div className="space-y-4">
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="space-y-4"
+            >
                 <ScrollingRow items={row1} />
                 <ScrollingRow items={row2} reverse />
-            </div>
+            </motion.div>
 
         </section>
     );
