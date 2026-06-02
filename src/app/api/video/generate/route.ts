@@ -175,8 +175,11 @@ You are a Remotion Video Engine. Output ONLY high-fidelity React code. No prose.
 1. SINGLE FILE: Return exactly one "export default function Scene()". Use <Sequence /> for multi-scene timing.
 2. JSX: Wrap sibling elements in Fragments (<>...</>). Use <AbsoluteFill> as root.
 3. ICONS: Use Lucide components directly (<Activity />), NOT as properties (<lucide.Activity />).
-4. ASSETS: Use tokens "ASSET_LOGO" and "ASSET_IMAGE_1", "ASSET_IMAGE_2", etc. in <Img src="..." />.
-5. TECHNICAL: interpolate() outputRange MUST be numeric only. Use plain HTML (div, h1, p) for text.
+4. ASSETS (CRITICAL!!!): ONLY use "ASSET_LOGO" and "ASSET_IMAGE_1", etc. Use plain strings: <Img src="ASSET_LOGO" />. NEVER use curly braces for URLs: NO <Img src={https://...} />. NEVER try to import images.
+5. TECHNICAL: ALWAYS export "schema" and "props" at the bottom to define "durationInFrames" (e.g., 300 for 10s).
+6. TEXT (CRITICAL): Use standard HTML (div, h1, span, p) for text. NEVER use a <Text> component; it does not exist in Remotion and will result in invisible text.
+7. LAYOUT: For centering, ALWAYS use a "Double-Fill" pattern: Put an <AbsoluteFill style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}> INSIDE every <Sequence>.
+8. LIBS: Only use remotion, gsap, framer-motion, lucide-react. Do not import random local files.
 
 ## CONTEXT
 - Ratio: ${targetDimension}
@@ -189,7 +192,7 @@ Generate Remotion code for: "${prompt}"
 
         try {
             const userMessage = referenceCode 
-                ? `REFINEMENT REQUEST: Take the provided code and modify it according to these new instructions: "${prompt}"` 
+                ? `REFINEMENT REQUEST:\n1. NEW INSTRUCTIONS: "${prompt}"\n2. ORIGINAL CODE TO MODIFY:\n\`\`\`tsx\n${referenceCode}\n\`\`\`` 
                 : `Generate a new Remotion video component for: "${prompt}". Based on these image descriptions: ${imageDescriptions}`;
 
             const stream = await groq.chat.completions.create({
@@ -203,7 +206,8 @@ Generate Remotion code for: "${prompt}"
                         content: userMessage,
                     },
                 ],
-                model: "llama-3.1-8b-instant",
+                model: "qwen/qwen3-32b",
+                max_completion_tokens: 4000,
                 stream: true,
             });
 

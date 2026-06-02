@@ -1017,7 +1017,7 @@ export default function WorkspaceDashboard() {
                                     });
 
                                     setVideoCode(null); // Clear streaming state
-                                    setEditingVideo(null); // Clear editing state
+                                    // Keep editingVideo state so refinement panel stays open
 
                                     setMessages((prev) => [
                                         ...prev,

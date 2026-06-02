@@ -57,17 +57,28 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
              }
         }
 
+        // --- NEW: Strip leading language markers like "jsx" or "tsx" ---
+        cleanCode = cleanCode.replace(/^(jsx|react|typescript|tsx|javascript|js|javascript|typescript)\s*\n/i, '').trim();
+
         const TRANSPARENT_PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
         
         // --- SURGICAL FIXER ---
-        // 1. Fix missing fragments for siblings in return
+        // 1. Fix raw URL in curly braces hallucination (src={https://...} -> src="https://...")
+        cleanCode = cleanCode.replace(/src=\{\s*(https?:\/\/[^ }]+)\s*\}/g, 'src="$1"');
+        // 2. Strip impossible URL-based imports (common 70b hallucination)
+        cleanCode = cleanCode.replace(/import\s+\{\s*https?:\/\/[^ }]+\s*\}\s*from\s*['"][^'"]+['"];?/g, '');
+        // 3. Fix malformed lucide imports
+        cleanCode = cleanCode.replace(/from\s*['"]lucide(\.es|-react)?['"]/g, "from 'lucide-react'");
+        // 4. Convert <Text> to <div>
+        cleanCode = cleanCode.replace(/<Text(.*?)>([\s\S]*?)<\/Text>/g, '<div$1>$2</div>');
+        // 5. Fix missing fragments for siblings in return
         cleanCode = cleanCode.replace(/return\s*\(\s*(<Sequence[\s\S]*?<Sequence[\s\S]*?)\s*\);/g, (match, p1) => {
             if (!p1.trim().startsWith('<>')) return `return (<>${p1}</>);`;
             return match;
         });
-        // 2. Fix non-existent lucide dots
+        // 6. Fix non-existent lucide dots
         cleanCode = cleanCode.replace(/<lucide\.([a-zA-Z0-9]+)\s*\/?>/g, '<$1 />');
-        // 3. Fix the common translateY hallucination
+        // 6. Fix the common translateY hallucination
         cleanCode = cleanCode.replace(/translateY\(([^)]*)\}/g, 'translateY($1)');
         
         // Always replace tokens with a valid string (actual URL or fallback)
@@ -157,8 +168,23 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 Easing,
                 staticFile,
                 random,
-                interpolateColors,
                 Fragment: React.Fragment,
+                // React Hooks (direct access for AI convenience)
+                useState: React.useState,
+                useEffect: React.useEffect,
+                useRef: React.useRef,
+                useMemo: React.useMemo,
+                useCallback: React.useCallback,
+                // Hallucination Fallbacks
+                ref: React.useRef,
+                setRefValue: (refObj: any, val: any) => { if (refObj) refObj.current = val; },
+                useCurrentTime: (cb: any) => { 
+                    const f = useCurrentFrame();
+                    if (cb) cb(f / 30); // Approximate time
+                },
+                // Safety net for jsx runtime
+                jsx: React.createElement,
+                jsxs: React.createElement,
                 measureSpring
             };
 
