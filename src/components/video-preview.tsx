@@ -124,8 +124,29 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 return new Proxy({ default: {}, __esModule: true }, proxyHandler);
             };
 
-            const factory = new Function('require', 'exports', 'module', 'React', transpiled);
-            factory(requireMock, exports, module, React);
+            // Inject commonly used Remotion functions into the scope so they are available even if not imported correctly
+            const scopeParams = {
+                require: requireMock,
+                exports,
+                module,
+                React,
+                interpolate,
+                spring,
+                useCurrentFrame,
+                useVideoConfig: remotionMod.useVideoConfig,
+                AbsoluteFill,
+                Sequence,
+                Img,
+                Audio,
+                Easing,
+                staticFile,
+                random,
+                interpolateColors,
+                measureSpring
+            };
+
+            const factory = new Function(...Object.keys(scopeParams), transpiled);
+            factory(...Object.values(scopeParams));
 
             const component = exports.default || module.exports.default || module.exports;
             
