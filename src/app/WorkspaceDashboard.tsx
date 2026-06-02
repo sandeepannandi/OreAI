@@ -1724,7 +1724,7 @@ export default function WorkspaceDashboard() {
             <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center">
                 <div className="animate-pulse">
                     <Image
-                        src="/icon.webp"
+                        src="/icon2.webp"
                         alt="Ore loader"
                         width={50}
                         height={50}
@@ -1769,7 +1769,7 @@ export default function WorkspaceDashboard() {
                 {isSwitching && (
                     <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center animate-out fade-out duration-500 fill-mode-forwards">
                         <div className="animate-pulse">
-                            <Image src="/icon.webp" alt="Ore loader" width={50} height={50} />
+                            <Image src="/icon2.webp" alt="Ore loader" width={50} height={50} />
                         </div>
                     </div>
                 )}
@@ -1844,7 +1844,7 @@ export default function WorkspaceDashboard() {
                                     className="p-0"
                                 >
                                     <Image
-                                        src="/icon.webp"
+                                        src="/icon2.webp"
                                         alt="Ore logo"
                                         width={28}
                                         height={28}
@@ -1869,7 +1869,7 @@ export default function WorkspaceDashboard() {
                                 className="transition-transform"
                             >
                                 <Image
-                                    src="/icon.webp"
+                                    src="/icon2.webp"
                                     alt="Ore logo"
                                     width={28}
                                     height={28}
@@ -4700,7 +4700,7 @@ export default function WorkspaceDashboard() {
                 <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">
                     <div className="animate-pulse">
                         <Image
-                            src="/icon.webp"
+                            src="/icon2.webp"
                             alt="Ore loader"
                             width={50}
                             height={50}

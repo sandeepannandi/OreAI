@@ -57,7 +57,7 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
             <div className="text-center max-w-xl mx-auto px-6 pt-[18vh] relative z-10">
                 <div className="mb-8 flex justify-center">
                     <Image
-                        src="/icon.webp"
+                        src="/icon2.webp"
                         alt="Ore logo"
                         width={48}
                         height={48}

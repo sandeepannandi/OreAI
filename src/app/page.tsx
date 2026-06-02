@@ -344,7 +344,7 @@ export default function Home() {
     <Suspense fallback={
       <div className="flex h-screen bg-white items-center justify-center">
         <div className="animate-pulse">
-          <Image src="/icon.webp" alt="Ore Loader" width={50} height={50} />
+          <Image src="/icon2.webp" alt="Ore Loader" width={50} height={50} />
         </div>
       </div>
     }>

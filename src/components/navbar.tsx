@@ -73,7 +73,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                 <div className="flex items-center gap-3">
                     <Link href="/" className="flex items-center gap-1">
                         <Image
-                            src="/icon.webp"
+                            src="/icon2.webp"
                             alt="Ore logo"
                             width={28}
                             height={28}
@@ -235,7 +235,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                             <div className="flex items-center justify-between mb-8">
                                 <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-1">
                                     <Image
-                                        src="/icon.webp"
+                                        src="/icon2.webp"
                                         alt="Ore logo"
                                         width={28}
                                         height={28}

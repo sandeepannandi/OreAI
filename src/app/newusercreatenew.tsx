@@ -104,7 +104,7 @@ export default function NewUserCreateNew({
                     <div className="flex flex-col items-center text-center space-y-10">
                         <div className="space-y-3 flex flex-col items-center">
                             <Image
-                                src="/icon.webp"
+                                src="/icon2.webp"
                                 alt="Ore logo"
                                 width={48}
                                 height={48}
