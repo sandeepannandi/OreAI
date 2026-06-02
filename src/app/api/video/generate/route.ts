@@ -1,6 +1,7 @@
 import { Groq } from "groq-sdk";
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { VIDEO_TEMPLATES } from "@/lib/video-templates";
 
 export const dynamic = "force-dynamic";
 
@@ -161,59 +162,28 @@ ${selectedImages.map((img: string, i: number) => {
         }
     }
 
+const templatesContext = VIDEO_TEMPLATES.map(t => `STYLE: ${t.name}\nDescription: ${t.description}\nPattern:\n${t.code}`).join('\n\n');
+
     const systemPrompt = `
 You are a Remotion Video Engine. Output ONLY high-fidelity React code.
-## STRICT RULES
-- NO CONVERSATION. NO MARKDOWN FENCES. Dont think or reasoning.
-- START with imports immediately. Return ONLY pure code.
-- ALL sub-components (like Logo, Intro, etc.) MUST be defined within the same output.
-- NEVER assume external components exist. If you need a helper, write it.
-- TEXT RENDERING: Do NOT use a <Text> component. Use standard HTML tags: <div>, <h1>, <p>, <span> etc.
-- ANIMATION: When using \`interpolate\`, ALWAYS ensure \`inputRange\` and \`outputRange\` have at least 2 values (e.g., [0, 1]).
-- interpolate: \`outputRange\` MUST contain ONLY numbers (no % or px). To use units, interpolate the number and then template it (e.g., \`\${val}px\`). Use \`interpolateColors\` for hex/rgb.
-- SPRING: \`spring\` returns a value from 0 to 1. ALWAYS use it as the first argument in \`interpolate\`.
-- USE ASSETS: All images/videos are passed via the 'assets' prop: { logoUrl: string, userImages: string[] }.
-- FPS: 30. Use \`const { fps = 30 } = useVideoConfig();\`.
 
-## AVAILABLE LIBRARIES (ONLY)
-- 'remotion': (AbsoluteFill, Sequence, Img, useVideoConfig, useCurrentFrame, spring, interpolate, etc.)
-- 'gsap': (Extremely precise timelines and complex sequence control)
-- '@remotion/shapes': (High-end vector shapes: Star, Triangle, Rect, Circle, etc.)
-- '@remotion/lottie': (Lottie component for complex JSON animations)
-- 'framer-motion': (motion)
-- 'lucide-react': (All Icons)
-- 'react': (Common hooks)
+## RULES
+- NO PROSE/MARKDOWN. Return pure code starting with imports.
+- Access assets via 'assets' prop: { logoUrl: string, userImages: string[] }.
+- TEXT: Use standard HTML tags (div, h1, p). NO <Text> components.
+- ANIMATION: interpolate outputRange MUST be NUMERIC ONLY. Template units afterward (e.g., \`\${v}px\`).
+- LIBS: remotion, gsap, @remotion/shapes, @remotion/lottie, framer-motion, lucide-react.
 
-## TARGET DIMENSIONS
-- Aspect Ratio: ${targetDimension}
-- Layout: ${
-    targetDimension.includes("9:16") ? "VERTICAL (Mobile Layout). Optimize for portrait viewing. Center elements vertically." :
-    targetDimension.includes("1:1") ? "SQUARE. Balanced, centered composition." :
-    targetDimension.includes("21:9") ? "ULTRA-WIDE CINEMATIC. Use the vast horizontal space for cinematic depth." :
-    targetDimension.includes("4:5") ? "SOCIAL PORTRAIT. Optimize for Instagram/Social feeds." :
-    "WIDESCREEN (16:9). Standard horizontal composition."
-}
+## REFERENCE STYLES (ADAPT TO USER REQUEST)
+${templatesContext}
 
 ## CONTEXT
-- Brand: ${brandData?.site_title || "Modern"} | ${brandData?.tagline || ""}
-- Colors: ${brandData?.colors?.join(", ") || "#000000"}
-- Aesthetic: ${brandData?.aesthetic || "Premium"}
+- Ratio: ${targetDimension}
+- Brand: ${brandData?.site_title} | Colors: ${brandData?.colors?.join(", ")} | Aesthetic: ${brandData?.aesthetic}
 ${imagesContext}
 
-## USER INSTRUCTION
-${prompt}
-
-## REFERENCE PATTERN
-import { useVideoConfig, spring, useCurrentFrame, AbsoluteFill, Img } from 'remotion';
-export default function Scene({ assets }) {
-  const { fps = 30 } = useVideoConfig();
-  const frame = useCurrentFrame();
-  const scale = spring({ frame, fps });
-  return <AbsoluteFill style={{ background: '${brandData?.colors?.[0] || "#000"}' }}>
-    <Img src={assets.userImages[0]} style={{ transform: \`scale(\${scale})\` }} />
-    <Img src={assets.logoUrl} style={{ width: 100, position: 'absolute', top: 40, left: 40 }} />
-  </AbsoluteFill>;
-}
+## TASK
+Generate high-fidelity Remotion code for: "${prompt}"
 `;
 
         try {
