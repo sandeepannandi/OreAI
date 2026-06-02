@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from "next";
 import { Archivo, Doto, Inter, Playfair_Display, Noto_Sans } from "next/font/google";
 import "./globals.css";
@@ -65,6 +66,9 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
     apple: "/icon.svg",
+  },
+  verification: {
+    google: "u57BaZopXgGthmUT149yI64s-TOh1zduPzicdukXBp8",
   },
 };
 
@@ -207,6 +211,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <GoogleAnalytics gaId="G-R2C9T5VRJ2" />
       </body>
     </html>
   );
