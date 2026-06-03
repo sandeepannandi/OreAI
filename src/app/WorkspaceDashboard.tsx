@@ -58,7 +58,8 @@ import {
     Heart,
     ShoppingBag,
     Crown,
-    Pin
+    Pin, AlertCircle,
+    ChevronUp
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -439,6 +440,79 @@ export default function WorkspaceDashboard() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [loadingWorkspaces, setLoadingWorkspaces] = useState(true);
     
+    // Video Error & Refund State
+    const [videoErrorNotification, setVideoErrorNotification] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
+    const [failedVideoIds, setFailedVideoIds] = useState<Set<string>>(new Set());
+    const [isLiveEditorOpen, setIsLiveEditorOpen] = useState(false);
+
+    const handleVideoError = async (videoId: string, errorMsg: string) => {
+        // Prevent double-processing same error
+        if (failedVideoIds.has(videoId)) return;
+        setFailedVideoIds(prev => new Set(prev).add(videoId));
+        
+        console.error(`Handling Video Error for ${videoId}:`, errorMsg);
+        
+        const isRefinement = !!editingVideo && editingVideo.id === videoId;
+        const targetVideo = videos.find(v => v.id === videoId);
+
+        // 1. Show Notification
+        setVideoErrorNotification({ 
+            message: isRefinement ? "Video refinement failed. Reverting changes..." : "Video generation failed. Removing broken video...",
+            type: 'error' 
+        });
+
+        // 2. Logic Cleanup
+        if (isRefinement) {
+            // Revert state for refinement
+            setIsThinking(false);
+            setThinkingStage(null);
+            // Optionally revert the code if we track history, but usually refinement is just a local state change until save
+        } else {
+            // New generation failure: Remove from UI and DB
+            setVideos(prev => prev.filter(v => v.id !== videoId));
+            
+            // Delete from Supabase
+            if (videoId.length > 20) { // Check if it's a UUID
+                await supabaseClient.from('brand_videos').delete().eq('id', videoId);
+            }
+        }
+
+        // 3. Process Refund
+        try {
+            // Logic to calculate amount based on duration (matching generation logic)
+            let creditsToRefund = 1;
+            if (targetVideo) {
+                if (targetVideo.duration >= 1800) creditsToRefund = 3;
+                else if (targetVideo.duration >= 900) creditsToRefund = 2;
+            }
+
+            const response = await fetch("/api/video/refund", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    amount: creditsToRefund,
+                    teamId: activeTeamId,
+                    brandId: id as string,
+                    reason: `Rendering Error: ${errorMsg}`
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setCredits(data.newBalance);
+                setVideoErrorNotification({ 
+                    message: `Success! ${creditsToRefund} credits were refunded to your account.`,
+                    type: 'success'
+                });
+            }
+        } catch (refundErr) {
+            console.error("Failed to process refund:", refundErr);
+        }
+
+        // Auto-dismiss notification
+        setTimeout(() => setVideoErrorNotification(null), 6000);
+    };
+    
     // Derived state for empty team view
     const isTeamEmpty = !!activeTeamId && !id && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
     const isPersonalEmpty = !activeTeamId && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
@@ -596,16 +670,28 @@ export default function WorkspaceDashboard() {
     }, [isProfileOpen]);
     
     const handleVideoMetadataLoaded = useCallback((meta: { schema: any; props: any } | null) => {
-        console.log("Dashboard: handleVideoMetadataLoaded called with:", meta);
-        setVideoMetadata(meta);
         if (!meta) {
+            setVideoMetadata(null);
             setVideoLiveProps({});
             return;
         }
+
+        setVideoMetadata(prev => {
+            // Strict value comparison to avoid infinite update loops
+            const isSame = prev && 
+                JSON.stringify(prev.schema) === JSON.stringify(meta.schema) && 
+                JSON.stringify(prev.props) === JSON.stringify(meta.props);
+            
+            if (isSame) return prev;
+            console.log("Dashboard: handleVideoMetadataLoaded updated state");
+            return meta;
+        });
+
         setVideoLiveProps(prev => {
-            // Only merge if the schema/props have actually changed or if prev is empty
             const hasExisting = Object.keys(prev).length > 0;
             if (!hasExisting) return { ...meta.props };
+            // If already has props, check if they are the same as meta.props to avoid loop
+            if (JSON.stringify(prev) === JSON.stringify(meta.props)) return prev;
             return prev;
         });
     }, []);
@@ -904,6 +990,7 @@ export default function WorkspaceDashboard() {
         setInput("");
         clearTimers();
 
+        setIsLiveEditorOpen(false);
         setIsThinking(true);
         setThinkingStage("thinking");
 
@@ -3640,6 +3727,7 @@ export default function WorkspaceDashboard() {
                                                                     }}
                                                                     liveProps={editingVideo?.id === vid.id ? videoLiveProps : {}}
                                                                     onMetadataLoaded={editingVideo?.id === vid.id ? handleVideoMetadataLoaded : undefined}
+                                                                    onError={(msg) => handleVideoError(vid.id, msg)}
                                                                 />
                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                     {vid.prompt}
@@ -3980,59 +4068,76 @@ export default function WorkspaceDashboard() {
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
                             {editingVideo && videoMetadata && (
-                                <VideoPropertyEditor 
-                                    metadata={videoMetadata} 
-                                    values={videoLiveProps} 
-                                    onChange={(k, v) => setVideoLiveProps(prev => ({ ...prev, [k]: v }))} 
-                                    onSave={async () => {
-                                        if (!editingVideo) return;
-                                        setIsSavingVideoProps(true);
-                                        try {
-                                            let updatedCode = editingVideo.code;
+                                <div className="mb-4">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsLiveEditorOpen(!isLiveEditorOpen)}
+                                        className="w-full py-2 px-3 bg-white hover:bg-white/90 border border-black/5 rounded-lg flex items-center justify-between group"
+                                    >
+                                        <div className="flex items-center">
                                             
-                                            // For each changed prop, replace its value inside `export const props = { ... }`
-                                            Object.entries(videoLiveProps).forEach(([key, value]) => {
-                                                const oldVal = videoMetadata?.props?.[key];
-                                                if (oldVal === undefined || oldVal === value) return;
-                                                
-                                                // Escape special regex chars in the old value
-                                                const escOld = String(oldVal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                                                
-                                                // Match key: 'oldValue' or key: "oldValue" in the props block
-                                                const re = new RegExp(
-                                                    `(${key}\\s*:\\s*)(['"])${escOld}\\2`,
-                                                    'g'
-                                                );
-                                                updatedCode = updatedCode.replace(re, `$1$2${String(value).replace(/\$/g, '$$$$')}$2`);
-                                                
-                                                // Also replace any hardcoded usage like >'oldValue'< or >"oldValue"< in JSX
-                                                // (only if the value was used literally in the component body)
-                                            });
-                                            
-                                            console.log("Saving video props to DB for ID:", editingVideo.id);
-                                            const { data: updateData, error: updateError } = await supabaseClient
-                                                .from('brand_videos')
-                                                .update({ component_code: updatedCode })
-                                                .eq('id', editingVideo.id)
-                                                .select();
+                                            <span className={`text-xs font-medium ${isLiveEditorOpen ? 'text-black' : 'text-black group-hover:text-black/70'}`}>
+                                                {isLiveEditorOpen ? 'Hide Video Editor' : 'Open Video Editor'}
+                                            </span>
+                                        </div>
+                                        <ChevronUp className={`w-3.5 h-3.5 text-black group-hover:text-black/70 ${isLiveEditorOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+                                    
+                                    {isLiveEditorOpen && (
+                                        <div className="mt-3">
+                                            <VideoPropertyEditor 
+                                                metadata={videoMetadata} 
+                                                values={videoLiveProps} 
+                                                onChange={(k, v) => setVideoLiveProps(prev => ({ ...prev, [k]: v }))} 
+                                                onSave={async () => {
+                                                    if (!editingVideo) return;
+                                                    setIsSavingVideoProps(true);
+                                                    try {
+                                                        let updatedCode = editingVideo.code;
+                                                        
+                                                        // For each changed prop, replace its value inside `export const props = { ... }`
+                                                        Object.entries(videoLiveProps).forEach(([key, value]) => {
+                                                            const oldVal = videoMetadata?.props?.[key];
+                                                            if (oldVal === undefined || oldVal === value) return;
+                                                            
+                                                            // Escape special regex chars in the old value
+                                                            const escOld = String(oldVal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                                            
+                                                            // Match key: 'oldValue' or key: "oldValue" in the props block
+                                                            const re = new RegExp(
+                                                                `(${key}\\s*:\\s*)(['"])${escOld}\\2`,
+                                                                'g'
+                                                            );
+                                                            updatedCode = updatedCode.replace(re, `$1$2${String(value).replace(/\$/g, '$$$$')}$2`);
+                                                        });
+                                                        
+                                                        console.log("Saving video props to DB for ID:", editingVideo.id);
+                                                        const { data: updateData, error: updateError } = await supabaseClient
+                                                            .from('brand_videos')
+                                                            .update({ component_code: updatedCode })
+                                                            .eq('id', editingVideo.id)
+                                                            .select();
 
-                                            if (updateError) {
-                                                console.error("Supabase Video Update Error:", updateError);
-                                                throw updateError;
-                                            }
-                                            console.log("Supabase Video Update Success:", updateData);
-                                            // Update local state so gallery reflects changes immediately
-                                            setVideos(prev => prev.map(v => v.id === editingVideo.id ? { ...v, code: updatedCode } : v));
-                                            setEditingVideo(prev => prev ? { ...prev, code: updatedCode } : prev);
-                                            setVideoMetadata(prev => prev ? { ...prev, props: { ...prev.props, ...videoLiveProps } } : prev);
-                                        } catch (err) {
-                                            console.error('Failed to save video props:', err);
-                                        } finally {
-                                            setIsSavingVideoProps(false);
-                                        }
-                                    }}
-                                    isSaving={isSavingVideoProps}
-                                />
+                                                        if (updateError) {
+                                                            console.error("Supabase Video Update Error:", updateError);
+                                                            throw updateError;
+                                                        }
+                                                        console.log("Supabase Video Update Success:", updateData);
+                                                        // Update local state so gallery reflects changes immediately
+                                                        setVideos(prev => prev.map(v => v.id === editingVideo.id ? { ...v, code: updatedCode } : v));
+                                                        setEditingVideo(prev => prev ? { ...prev, code: updatedCode } : prev);
+                                                        setVideoMetadata(prev => prev ? { ...prev, props: { ...prev.props, ...videoLiveProps } } : prev);
+                                                    } catch (err) {
+                                                        console.error('Failed to save video props:', err);
+                                                    } finally {
+                                                        setIsSavingVideoProps(false);
+                                                    }
+                                                }}
+                                                isSaving={isSavingVideoProps}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
                             )}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 {editingVideo && (
@@ -4779,6 +4884,43 @@ export default function WorkspaceDashboard() {
                     />
                 )
             }
+
+            <AnimatePresence>
+                {videoErrorNotification && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: -20, x: 20 }}
+                        animate={{ opacity: 1, y: 0, x: 0 }}
+                        exit={{ opacity: 0, y: -20, x: 20 }}
+                        className="fixed top-6 right-6 z-[9999] max-w-sm w-full"
+                    >
+                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red-50 border-red-200' : 'bg-[#C68E17]/10 border-[#C68E17]/20'} border p-4 rounded-xl shadow-2xl backdrop-blur-md flex items-start gap-3`}>
+                            {videoErrorNotification.type === 'error' ? (
+                                <div className="p-2 bg-red-500 rounded-lg text-white">
+                                    <AlertCircle className="w-4 h-5" />
+                                </div>
+                            ) : (
+                                <div className="p-2 bg-[#C68E17] rounded-lg text-white">
+                                    <CheckCircle className="w-4 h-5" />
+                                </div>
+                            )}
+                            <div className="flex-1">
+                                <h3 className={`text-[11px] font-bold uppercase tracking-wider ${videoErrorNotification.type === 'error' ? 'text-red-800' : 'text-[#C68E17]'}`}>
+                                    {videoErrorNotification.type === 'error' ? 'System Notice' : 'Credits Restored'}
+                                </h3>
+                                <p className={`text-xs mt-1 font-archivo leading-relaxed ${videoErrorNotification.type === 'error' ? 'text-red-700/80' : 'text-[#C68E17]/80'}`}>
+                                    {videoErrorNotification.message}
+                                </p>
+                            </div>
+                            <button 
+                                onClick={() => setVideoErrorNotification(null)}
+                                className="p-1 hover:bg-black/5 rounded-md transition-colors"
+                            >
+                                <X className="w-4 h-4 text-black/40" />
+                            </button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {isSwitching && !isTeamEmpty && (
                 <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">

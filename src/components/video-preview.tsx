@@ -27,6 +27,7 @@ interface VideoPreviewProps {
     };
     liveProps?: Record<string, any>;
     onMetadataLoaded?: (metadata: { schema: any; props: any }) => void;
+    onError?: (error: string) => void;
 }
 
 export const VideoPreview: React.FC<VideoPreviewProps> = ({ 
@@ -37,15 +38,18 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     duration = 300,
     assets,
     liveProps = {},
-    onMetadataLoaded
+    onMetadataLoaded,
+    onError
 }) => {
     const GeneratedComponent = useMemo(() => {
-        if (!code) return null;
-        if (isGenerating) return null;
-        console.log("VideoPreview: Received new code. length:", code.length);
+        let cleanCode = "";
+        try {
+            if (!code) return null;
+            if (isGenerating) return null;
+            console.log("VideoPreview: Received new code. length:", code.length);
 
-        const match = code.match(/```(?:tsx|typescript|javascript|js)?\n([\s\S]*?)```/);
-        let cleanCode = match ? match[1].trim() : code.replace(/```tsx?|```/g, '').trim();
+            const match = code.match(/```(?:tsx|typescript|javascript|js)?\n([\s\S]*?)```/);
+            cleanCode = match ? match[1].trim() : code.replace(/```tsx?|```/g, '').trim();
 
         cleanCode = cleanCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
@@ -97,8 +101,8 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             }
         }
 
-        try {
-            const transpiled = transform(cleanCode, {
+
+        const transpiled = transform(cleanCode, {
                 transforms: ['typescript', 'jsx', 'imports'],
                 jsxRuntime: 'classic',
             }).code;
@@ -206,14 +210,17 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             console.log("VideoPreview: Metadata Extracted:", { hasSchema: !!schema, hasProps: !!initialProps });
 
             return { component, schema, props: initialProps };
-        } catch (err) {
+        } catch (err: any) {
             console.error('Transpilation error:', err);
             console.error('Failing original code:', cleanCode);
-            // @ts-ignore
-            if (typeof transpiled !== 'undefined') console.error('Failing transpiled code:', transpiled);
+            // Notify parent of error
+            if (onError) {
+                // Use setTimeout to avoid triggering state update during render
+                setTimeout(() => onError(err.message || "Failed to parse video code"), 0);
+            }
             return null;
         }
-    }, [code, isGenerating, width, height, duration]);
+    }, [code, isGenerating, width, height, duration, onError]);
 
     useEffect(() => {
         if (GeneratedComponent?.schema && onMetadataLoaded) {
@@ -263,12 +270,20 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 }}
                 controls
                 loop
-                errorFallback={({ error }) => (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 p-6 text-center">
-                        <div className="text-red-500 text-6xl font-semibold mb-2">Render Error</div>
-                        
-                    </div>
-                )}
+                errorFallback={({ error }) => {
+                    // Trigger error callback for runtime crashes
+                    React.useEffect(() => {
+                        console.error("Player runtime error detected:", error);
+                        onError?.(error.message || "Video rendering error");
+                    }, [error]);
+                    
+                    return (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 p-6 text-center">
+                            <div className="text-red-500 text-lg font-semibold mb-2">Video Rendering Failed</div>
+                            <p className="text-xs text-black/50">Your credits are being refunded automatically.</p>
+                        </div>
+                    );
+                }}
             />
         </div>
     );
