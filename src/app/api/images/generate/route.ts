@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { supabaseClient } from "@/lib/supabaseClient";
+import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
 
@@ -210,13 +211,18 @@ export async function POST(req: Request) {
         }
         
         const timestamp = Date.now();
-        const fileName = `images/${brandData?.id || 'default'}/${timestamp}.png`;
+        const fileName = `images/${brandData?.id || 'default'}/${timestamp}.webp`;
+
+        // Convert to WebP for storage optimization
+        const optimizedBuffer = await sharp(buffer)
+            .webp({ quality: 100 })
+            .toBuffer();
         
         const { data: storageData, error: storageError } = await supabaseClient
             .storage
             .from("generated-images")
-            .upload(fileName, buffer, {
-                contentType: 'image/png',
+            .upload(fileName, optimizedBuffer, {
+                contentType: 'image/webp',
                 upsert: true
             });
 
