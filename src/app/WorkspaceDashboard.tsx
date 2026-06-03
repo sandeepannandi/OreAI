@@ -3726,7 +3726,7 @@ export default function WorkspaceDashboard() {
                                                                     }}
                                                                     liveProps={editingVideo?.id === vid.id ? videoLiveProps : {}}
                                                                     onMetadataLoaded={editingVideo?.id === vid.id ? handleVideoMetadataLoaded : undefined}
-                                                                    onError={(msg) => handleVideoError(vid.id, msg)}
+                                                                    onError={(msg, videoId) => handleVideoError(videoId || vid.id, msg)}
                                                                 />
                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                     {vid.prompt}
@@ -4892,27 +4892,27 @@ export default function WorkspaceDashboard() {
                         exit={{ opacity: 0, y: -20, x: 20 }}
                         className="fixed top-6 right-6 z-[9999] max-w-sm w-full"
                     >
-                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red-50 border-red-200' : 'bg-[#C68E17]/10 border-[#C68E17]/20'} border p-4 rounded-xl shadow-2xl backdrop-blur-md flex items-start gap-3`}>
+                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red' : 'bg-[#C68E17]'} border p-3 rounded-md flex items-start gap-3`}>
                             {videoErrorNotification.type === 'error' ? (
-                                <div className="p-2 bg-red-500 rounded-lg text-white">
-                                    <AlertCircle className="w-4 h-5" />
+                                <div className="p-2 rounded-md text-white">
+                                    <AlertCircle className="w-5 h-5" />
                                 </div>
                             ) : (
-                                <div className="p-2 bg-[#C68E17] rounded-lg text-white">
-                                    <CheckCircle className="w-4 h-5" />
+                                <div className="p-2 rounded-md text-white">
+                                    <CheckCircle className="w-5 h-5" />
                                 </div>
                             )}
                             <div className="flex-1">
-                                <h3 className={`text-[11px] font-bold uppercase tracking-wider ${videoErrorNotification.type === 'error' ? 'text-red-800' : 'text-[#C68E17]'}`}>
-                                    {videoErrorNotification.type === 'error' ? 'System Notice' : 'Credits Restored'}
+                                <h3 className={`text-sm font-medium ${videoErrorNotification.type === 'error' ? 'text-white' : 'text-white'}`}>
+                                    {videoErrorNotification.type === 'error' ? 'Video Generation Failed' : 'Credits Restored'}
                                 </h3>
-                                <p className={`text-xs mt-1 font-archivo leading-relaxed ${videoErrorNotification.type === 'error' ? 'text-red-700/80' : 'text-[#C68E17]/80'}`}>
+                                <p className={`text-xs mt-0.5 font-archivo ${videoErrorNotification.type === 'error' ? 'text-white/80' : 'text-white/80'}`}>
                                     {videoErrorNotification.message}
                                 </p>
                             </div>
                             <button 
                                 onClick={() => setVideoErrorNotification(null)}
-                                className="p-1 hover:bg-black/5 rounded-md transition-colors"
+                                className="p-1 hover:bg-black/5 rounded-full transition-colors"
                             >
                                 <X className="w-4 h-4 text-black/40" />
                             </button>

@@ -16,39 +16,24 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Invalid refund amount" }, { status: 400 });
         }
 
-        console.log(`Processing refund for user ${user.id}: ${amount} credits. Reason: ${reason}`);
+        console.log(`Processing atomic refund for user ${user.id}: ${amount} credits. Reason: ${reason}`);
+        
+        // Use the new atomic RPC to update balance AND transaction log in one step
+        const { data: refundResult, error: refundError } = await supabase.rpc('refund_credits', {
+            p_user_id: user.id,
+            p_team_id: teamId || null,
+            p_amount: amount,
+            p_description: reason || 'Video rendering failure refund',
+            p_reference_type: 'video_generation',
+            p_reference_id: brandId // mapping brandId to reference_id for tracking
+        });
 
-        // Call the same RPC or a simplified version to increment credits
-        // We leverage a direct update here for speed, but ideally use an RPC for atomic safety
-        let query = supabase.from("credit_balances").select("balance");
-        if (teamId) {
-            query = query.eq("team_id", teamId);
-        } else {
-            query = query.eq("user_id", user.id).is("team_id", null);
+        if (refundError || !refundResult?.success) {
+            console.error("RPC Refund Error:", refundError || refundResult?.error);
+            return NextResponse.json({ error: "Failed to process database refund" }, { status: 500 });
         }
 
-        const { data: balanceData, error: balanceError } = await query.single();
-        if (balanceError || !balanceData) {
-            return NextResponse.json({ error: "Balance not found" }, { status: 404 });
-        }
-
-        const newBalance = (balanceData.balance || 0) + amount;
-
-        let updateQuery = supabase.from("credit_balances").update({ balance: newBalance });
-        if (teamId) {
-            updateQuery = updateQuery.eq("team_id", teamId);
-        } else {
-            updateQuery = updateQuery.eq("user_id", user.id).is("team_id", null);
-        }
-
-        const { error: updateError } = await updateQuery;
-
-        if (updateError) {
-            console.error("Refund update error:", updateError);
-            return NextResponse.json({ error: "Failed to process refund" }, { status: 500 });
-        }
-
-        return NextResponse.json({ success: true, newBalance });
+        return NextResponse.json({ success: true, newBalance: refundResult.newBalance });
     } catch (error: any) {
         console.error("Refund API Error:", error);
         return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
