@@ -444,6 +444,7 @@ export default function WorkspaceDashboard() {
     const [videoErrorNotification, setVideoErrorNotification] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
     const [failedVideoIds, setFailedVideoIds] = useState<Set<string>>(new Set());
     const [isLiveEditorOpen, setIsLiveEditorOpen] = useState(false);
+    const lastMetadataRef = useRef<string>("");
 
     const handleVideoError = async (videoId: string, errorMsg: string) => {
         // Prevent double-processing same error
@@ -671,28 +672,26 @@ export default function WorkspaceDashboard() {
     
     const handleVideoMetadataLoaded = useCallback((meta: { schema: any; props: any } | null) => {
         if (!meta) {
-            setVideoMetadata(null);
-            setVideoLiveProps({});
+            if (lastMetadataRef.current !== "null") {
+                lastMetadataRef.current = "null";
+                setVideoMetadata(null);
+                setVideoLiveProps({});
+            }
             return;
         }
 
-        setVideoMetadata(prev => {
-            // Strict value comparison to avoid infinite update loops
-            const isSame = prev && 
-                JSON.stringify(prev.schema) === JSON.stringify(meta.schema) && 
-                JSON.stringify(prev.props) === JSON.stringify(meta.props);
-            
-            if (isSame) return prev;
-            console.log("Dashboard: handleVideoMetadataLoaded updated state");
-            return meta;
-        });
-
+        const metaString = JSON.stringify({ s: meta.schema, p: meta.props });
+        if (metaString === lastMetadataRef.current) return;
+        
+        lastMetadataRef.current = metaString;
+        console.log("Dashboard: Metadata changed, updating state...");
+        
+        setVideoMetadata(meta);
         setVideoLiveProps(prev => {
             const hasExisting = Object.keys(prev).length > 0;
-            if (!hasExisting) return { ...meta.props };
-            // If already has props, check if they are the same as meta.props to avoid loop
-            if (JSON.stringify(prev) === JSON.stringify(meta.props)) return prev;
-            return prev;
+            // Only overwrite if it's the first time or if we have no existing props
+            // This prevents overwriting user's live edits if the video re-renders
+            return hasExisting ? prev : { ...meta.props };
         });
     }, []);
 
