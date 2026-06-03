@@ -65,6 +65,8 @@ export default function UsageModal({
     if (!isRendered) return null;
 
     const usedCredits = Math.max(0, maxCredits - credits);
+    const usedCreditsDisplay = parseFloat(usedCredits.toFixed(2));
+    const creditsDisplay = parseFloat(credits.toFixed(2));
     const creditUsagePercentage = Math.min(100, Math.max(0, (usedCredits / maxCredits) * 100));
     const assetUsagePercentage = Math.min(100, Math.max(0, (assetsCount / maxAssets) * 100));
 
@@ -108,11 +110,11 @@ export default function UsageModal({
                     <div>
                         <div className="flex items-end justify-between mb-3">
                             <div>
-                                <span className="text-3xl font-archivo font-bold text-black">{credits}</span>
+                                <span className="text-3xl font-archivo font-bold text-black">{creditsDisplay}</span>
                                 <span className="text-sm font-archivo text-[#666] ml-2">credits remaining</span>
                             </div>
                             <div className="text-sm font-archivo font-medium text-[#444]">
-                                {usedCredits} / {maxCredits} used
+                                {usedCreditsDisplay} / {maxCredits} used
                             </div>
                         </div>
                         
@@ -142,7 +144,7 @@ export default function UsageModal({
                                 <Zap className="w-4 h-4 text-black" />
                                 <span>Credits Used</span>
                             </div>
-                            <span className="text-black text-sm font-semibold">{usedCredits} Credits</span>
+                            <span className="text-black text-sm font-semibold">{usedCreditsDisplay} Credits</span>
                         </div>
 
                         <div className="h-[1px] w-full bg-gray-200" />
@@ -189,7 +191,7 @@ export default function UsageModal({
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="text-sm font-bold text-black">{m.credits_spent}</div>
+                                                    <div className="text-sm font-bold text-black">{parseFloat(m.credits_spent.toFixed(2))}</div>
                                                     <div className="text-[10px] text-gray-400 font-archivo">credits used</div>
                                                 </div>
                                             </div>
