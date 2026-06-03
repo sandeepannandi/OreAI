@@ -136,7 +136,7 @@ function HeroImageSlider() {
   }, []);
 
   return (
-    <div className="mt-6 w-full max-w-full aspect-[16/9] overflow-hidden rounded-md">
+    <div className="w-full max-w-full aspect-[16/9] overflow-hidden rounded-md">
       <img
         src={heroImages[currentIndex]}
         className="w-full h-full object-cover"

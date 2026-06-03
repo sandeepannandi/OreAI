@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { SectionTag } from "../components/section-tag";
 
 const showcaseItems = [
     { image: "/uploads/nike.jpg" },
@@ -85,6 +86,7 @@ export default function Showcase() {
         <section className="pb-30 bg-white overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-5 mb-16">
                 <div className="text-center">
+                    <SectionTag text="Showcase" />
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}

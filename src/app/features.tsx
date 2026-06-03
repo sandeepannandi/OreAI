@@ -3,6 +3,8 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
 
+import { SectionTag } from "../components/section-tag";
+
 const features = [
     { id: "create", category: "CREATE IMAGES", title: "Studio Quality Visuals.", description: "Generate scroll-stopping product shots, sale banners, and carousels that look like they came from a professional studio.", image: "/uploads/f1.webp" },
     { id: "video", category: "VIDEO ENGINE", title: "Motion That Converts.", description: "Turn static brand assets into cinematic video content ready for ads, reels, and stories, fully on-brand, every frame.", image: "/uploads/f2.webp" },
@@ -26,6 +28,7 @@ export default function Features() {
         <section className="bg-white pt-30 pb-10 relative overflow-visible">
             {/* Header Section */}
             <div className="max-w-6xl mx-auto px-6 mb-20 text-center overflow-visible">
+                <SectionTag text="Features" />
                 <motion.h2 
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}

@@ -5,6 +5,7 @@ import { Coins } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabaseClient } from "../lib/supabaseClient";
 import DowngradeModal from "./downgrademodal";
+import { SectionTag } from "../components/section-tag";
 
 type Tier = {
     id: string;
@@ -188,6 +189,7 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
         <section id="pricing" className="py-32 px-5 md:px-10 lg:px-20">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
+                    <SectionTag text="Pricing" />
                     <motion.h2 
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}

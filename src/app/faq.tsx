@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SectionTag } from "../components/section-tag";
 
 const faqs = [
     {
@@ -50,6 +51,7 @@ export default function FAQ() {
             />
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-16">
+                    <SectionTag text="FAQ" />
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}

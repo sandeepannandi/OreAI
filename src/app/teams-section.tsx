@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { SectionTag } from "../components/section-tag";
 
 export default function TeamsSection({ onGetStarted }: { onGetStarted: () => void }) {
     return (
@@ -10,6 +11,7 @@ export default function TeamsSection({ onGetStarted }: { onGetStarted: () => voi
             <div className="max-w-7xl mx-auto px-5">
                 {/* Header Section */}
                 <div className="text-center mb-16">
+                    <SectionTag text="Teams" />
                     <motion.h2 
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
