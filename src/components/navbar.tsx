@@ -193,7 +193,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                         {isAuthed ? (
                             <Link
                                 href="/brand"
-                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
+                                className="font-archivo rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
                             >
                                 Go to Dashboard
                             </Link>
@@ -201,7 +201,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                             <button
                                 type="button"
                                 onClick={onSignInClick}
-                                className="font-archivo rounded-full cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
+                                className="font-archivo rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 text-sm font-semibold text-white! hover:bg-[#b07d14] transition-all duration-300"
                             >
                                 Start Creating
                             </button>
@@ -372,7 +372,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                     <Link
                                         href="/brand"
                                         onClick={() => setIsMenuOpen(false)}
-                                        className="font-archivo w-full text-center rounded-full bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
+                                        className="font-archivo w-full text-center rounded-lg bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
                                     >
                                         Go to Dashboard
                                     </Link>
@@ -383,7 +383,7 @@ export default function Navbar({ isAuthed, isResourcesOpen, setIsResourcesOpen, 
                                             setIsMenuOpen(false);
                                             onSignInClick();
                                         }}
-                                        className="font-archivo w-full text-center rounded-full bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
+                                        className="font-archivo w-full text-center rounded-lg bg-[#C68E17] text-white! py-3 font-semibold hover:bg-[#b07d14] transition-all shadow-[0_0_20px_rgba(198,142,23,0.1)]"
                                     >
                                         Start Creating
                                     </button>

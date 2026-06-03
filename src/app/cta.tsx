@@ -40,21 +40,21 @@ export default function CTA({ isAuthed, onGetStarted }: CTAProps) {
                     {isAuthed ? (
                         <Link
                             href="/brand"
-                            className="group flex items-center gap-2 bg-[#C68E17] hover:bg-[#b07d14] text-white! px-8 py-2.5 rounded-full font-archivo font-semibold text-sm transition-all duration-300"
+                            className="group flex items-center gap-2 bg-[#C68E17] hover:bg-[#b07d14] text-white! px-8 py-2.5 rounded-lg font-archivo font-semibold text-sm transition-all duration-300"
                         >
                             Go to Brands
                         </Link>
                     ) : (
                         <button
                             onClick={onGetStarted}
-                            className="group flex items-center gap-2 bg-[#C68E17] hover:bg-[#b07d14] text-white! px-8 py-2.5 rounded-full font-archivo font-semibold text-sm transition-all duration-300"
+                            className="group flex items-center gap-2 bg-[#C68E17] hover:bg-[#b07d14] text-white! px-8 py-2.5 rounded-lg font-archivo font-semibold text-sm transition-all duration-300"
                         >
                             Get Started
                         </button>
                     )}
                     <a
                         href="mailto:hello@itsore.com"
-                        className="flex items-center gap-2 bg-black/5! hover:bg-black/10! border border-black/10! text-black px-8 py-2.5 rounded-full font-archivo font-semibold text-sm transition-all duration-300"
+                        className="flex items-center gap-2 bg-black/5! hover:bg-black/10! border border-black/10! text-black px-8 py-2.5 rounded-lg font-archivo font-semibold text-sm transition-all duration-300"
                     >
                         Contact Us
                     </a>
