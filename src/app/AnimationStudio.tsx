@@ -474,32 +474,30 @@ export default function AnimationStudio({ onBack, initialAssetUrl, brandData, te
                 </svg>
             `;
             // Deduct credits for animation (0.2)
-            if (teamId) {
-                try {
-                    const deductResponse = await fetch('/api/credits/deduct', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            teamId: teamId,
-                            amount: 0.2,
-                            action: 'animation_download',
-                            metadata: { description: 'Animation Download' }
-                        })
-                    });
+            try {
+                const deductResponse = await fetch('/api/credits/deduct', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        teamId: teamId || null,
+                        amount: 0.2,
+                        action: 'animation_download',
+                        metadata: { description: 'Animation Download' }
+                    })
+                });
 
-                    if (!deductResponse.ok) {
-                        const errorData = await deductResponse.json();
-                        throw new Error(errorData.error || 'Failed to deduct credits');
-                    }
-                    
-                    // Trigger balance update event (if your app uses it)
-                    window.dispatchEvent(new CustomEvent('updateBalance'));
-                } catch (creditError) {
-                    console.error("Credit Deduction Failed:", creditError);
-                    alert("Insufficient credits or error deducting credits.");
-                    setIsRendering(false);
-                    return;
+                if (!deductResponse.ok) {
+                    const errorData = await deductResponse.json();
+                    throw new Error(errorData.error || 'Failed to deduct credits');
                 }
+                
+                // Trigger balance update event (if your app uses it)
+                window.dispatchEvent(new CustomEvent('updateBalance'));
+            } catch (creditError) {
+                console.error("Credit Deduction Failed:", creditError);
+                alert("Insufficient credits or error deducting credits.");
+                setIsRendering(false);
+                return;
             }
 
             const blob = new Blob([animatedSvg], { type: 'image/svg+xml' });
