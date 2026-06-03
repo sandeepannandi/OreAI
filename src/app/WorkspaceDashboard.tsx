@@ -261,11 +261,11 @@ export default function WorkspaceDashboard() {
     const [isGenerating, setIsGenerating] = useState(false);
     const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
     const [dimensionOpen, setDimensionOpen] = useState(false);
-    const [selectedDimension, setSelectedDimension] = useState("Auto (AI decides)");
+    const [selectedDimension, setSelectedDimension] = useState("Widescreen (16:9)");
     const [resolutionOpen, setResolutionOpen] = useState(false);
     const [selectedResolution, setSelectedResolution] = useState("2K");
     const [durationOpen, setDurationOpen] = useState(false);
-    const [selectedDuration, setSelectedDuration] = useState(300);
+    const [selectedDuration, setSelectedDuration] = useState(150);
     const [selectedImages, setSelectedImages] = useState<string[]>([]);
     const [longHoveredImage, setLongHoveredImage] = useState<string | null>(null);
     const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
