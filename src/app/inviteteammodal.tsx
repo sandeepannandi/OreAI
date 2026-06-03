@@ -114,14 +114,9 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                     } overflow-hidden`}
             >
                 <div className="relative p-6 md:p-6">
-                    <AnimatePresence mode="wait">
                         {step === 1 ? (
-                            <motion.div
+                            <div
                                 key="step1"
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -20 }}
-                                transition={{ duration: 0.2 }}
                             >
                                 <div className="text-left mb-8">
                                     <h2 className="font-playfair text-2xl font-semibold text-black mb-2">
@@ -135,11 +130,11 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <div className="space-y-6 mb-8">
                                     {features.map((feature, index) => (
                                         <div key={index} className="flex items-start gap-4">
-                                            <div className={`${feature.bg} p-2.5 rounded-xl flex-shrink-0`}>
+                                            <div className={`${feature.bg} p-2.5 rounded-lg flex-shrink-0`}>
                                                 {feature.icon}
                                             </div>
                                             <div className="space-y-0">
-                                                <h3 className="font-archivo text-base font-semibold text-black">
+                                                <h3 className="font-archivo text-base font-medium text-black">
                                                     {feature.title}
                                                 </h3>
                                                 <p className="font-archivo text-sm text-[#888] leading-relaxed">
@@ -166,14 +161,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                         Get Started
                                     </button>
                                 </div>
-                            </motion.div>
+                            </div>
                         ) : step === 2 ? (
-                            <motion.div
+                            <div
                                 key="step2"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -20 }}
-                                transition={{ duration: 0.2 }}
                             >
                                 {/* Progress Indicator */}
                                 <div className="flex justify-center gap-2 mb-8">
@@ -186,10 +177,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <button
                                     type="button"
                                     onClick={() => setStep(1)}
-                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group mb-6"
                                 >
-                                    <ArrowLeft className="w-3.5 h-3.5" />
-                                    Back
+                                    <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                                    <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back</span>
                                 </button>
 
                                 <div className="text-left mb-8">
@@ -238,14 +229,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                         Continue
                                     </button>
                                 </div>
-                            </motion.div>
+                            </div>
                         ) : step === 3 ? (
-                            <motion.div
+                            <div
                                 key="step3"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ duration: 0.2 }}
                             >
                                 {/* Progress Indicator */}
                                 <div className="flex justify-center gap-2 mb-8">
@@ -258,10 +245,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <button
                                     type="button"
                                     onClick={() => setStep(2)}
-                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group mb-6"
                                 >
-                                    <ArrowLeft className="w-3.5 h-3.5" />
-                                    Back
+                                    <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                                    <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back</span>
                                 </button>
 
                                 <div className="text-left mb-8">
@@ -395,14 +382,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                         Continue
                                     </button>
                                 </div>
-                            </motion.div>
+                            </div>
                         ) : step === 4 ? (
-                            <motion.div
+                            <div
                                 key="step4"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ duration: 0.2 }}
                                 className="font-archivo"
                             >
                                 {/* Progress Indicator */}
@@ -416,10 +399,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <button
                                     type="button"
                                     onClick={() => setStep(3)}
-                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group mb-6"
                                 >
-                                    <ArrowLeft className="w-3.5 h-3.5" />
-                                    Back
+                                    <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                                    <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back</span>
                                 </button>
 
                                 <div className="flex flex-col md:flex-row gap-8">
@@ -525,14 +508,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                         </div>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         ) : (
-                            <motion.div
+                            <div
                                 key="step5"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ duration: 0.2 }}
                             >
                                 {/* Progress Indicator */}
                                 <div className="flex justify-center gap-2 mb-8">
@@ -545,10 +524,10 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                 <button
                                     type="button"
                                     onClick={() => setStep(4)}
-                                    className="flex items-center gap-1 text-xs font-archivo text-[#666] hover:text-[#111] transition-colors mb-6"
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group mb-6"
                                 >
-                                    <ArrowLeft className="w-3.5 h-3.5" />
-                                    Back
+                                    <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                                    <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back</span>
                                 </button>
 
                                 <div className="text-left mb-8">
@@ -596,9 +575,8 @@ export default function InviteTeamModal({ id, open, onClose }: InviteTeamModalPr
                                         Done
                                     </button>
                                 </div>
-                            </motion.div>
+                            </div>
                         )}
-                    </AnimatePresence>
                 </div>
             </div>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 type CreateNewModalProps = {
   id: string;
@@ -88,9 +88,10 @@ export default function CreateNewModal({
                 <button
                   type="button"
                   onClick={() => setStep("confirm")}
-                  className="flex items-center text-[#666] hover:bg-[#f4f4f4] rounded-full px-[2px] py-[2px] text-sm mb-3 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-black/5 transition-all duration-300 group mb-3"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ArrowLeft className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                  <span className="text-sm font-archivo font-medium text-black/60 group-hover:text-black transition-colors">Back</span>
                 </button>
                 <h2
                   className="font-playfair text-xl font-semibold text-[#111]"
