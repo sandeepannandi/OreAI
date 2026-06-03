@@ -4,12 +4,15 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { supabaseClient } from "@/lib/supabaseClient";
+import SignInModal from "../signinmodal";
 
 export default function LicensesPage() {
     const [isAuthed, setIsAuthed] = useState(false);
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const modalId = useId();
 
     useEffect(() => {
         const fetchSession = async () => {
@@ -25,7 +28,7 @@ export default function LicensesPage() {
                 isAuthed={isAuthed} 
                 isResourcesOpen={isResourcesOpen} 
                 setIsResourcesOpen={setIsResourcesOpen} 
-                onSignInClick={() => {}}
+                onSignInClick={() => setIsModalOpen(true)}
             />
 
             <main className="flex-1 flex flex-col items-center pt-40 pb-24 px-5">
@@ -129,6 +132,7 @@ export default function LicensesPage() {
             </main>
 
             <Footer />
+            <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
         </div>
     );
 }

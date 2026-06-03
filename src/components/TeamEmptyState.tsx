@@ -84,7 +84,7 @@ export const TeamEmptyState: React.FC<TeamEmptyStateProps> = ({
                             </button>
                             <button
                                 onClick={onImport}
-                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-6 py-2.5 bg-white border border-black/10 text-black/80 hover:bg-black/5 rounded-lg font-archivo text-sm font-medium transition-all duration-300 shadow-sm"
+                                className="w-full sm:w-auto flex flex-col items-center justify-center gap-1.5 px-6 py-2.5 bg-white border border-black/10 text-black/80 hover:bg-black/5 rounded-lg font-archivo text-sm font-medium transition-all duration-300"
                             >
                                 <div className="flex items-center gap-2">
                                     <Import className="w-4 h-4" />

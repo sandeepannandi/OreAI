@@ -4,10 +4,13 @@ import React, { useState, useEffect } from "react";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { supabaseClient } from "@/lib/supabaseClient";
+import SignInModal from "../signinmodal";
 
 export default function PrivacyPolicyPage() {
   const [isAuthed, setIsAuthed] = useState(false);
   const [isResourcesOpen, setIsResourcesOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const modalId = React.useId();
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -23,7 +26,7 @@ export default function PrivacyPolicyPage() {
         isAuthed={isAuthed} 
         isResourcesOpen={isResourcesOpen} 
         setIsResourcesOpen={setIsResourcesOpen} 
-        onSignInClick={() => {}} // Handle redirection if needed
+        onSignInClick={() => setIsModalOpen(true)}
       />
 
       <main className="flex-grow pt-24 pb-20 px-6 md:px-10">
@@ -140,6 +143,7 @@ export default function PrivacyPolicyPage() {
       </main>
 
       <Footer onTermsClick={() => {}} onPrivacyClick={() => {}} />
+      <SignInModal id={modalId} open={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }
