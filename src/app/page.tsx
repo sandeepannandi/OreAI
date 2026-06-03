@@ -121,6 +121,8 @@ const heroImages = [
   "/uploads/hero4.webp",
   "/uploads/hero5.webp",
   "/uploads/hero6.webp",
+  "/uploads/hero7.webp",
+  "/uploads/hero8.webp",
 ];
 
 function HeroImageSlider() {
@@ -134,7 +136,7 @@ function HeroImageSlider() {
   }, []);
 
   return (
-    <div className="mt-10 w-full max-w-6xl aspect-[16/9] overflow-hidden rounded-2xl">
+    <div className="mt-6 w-full max-w-7xl aspect-[16/9] overflow-hidden rounded-2xl">
       <img
         src={heroImages[currentIndex]}
         className="w-full h-full object-cover"
