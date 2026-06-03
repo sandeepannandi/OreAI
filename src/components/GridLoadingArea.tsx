@@ -98,7 +98,7 @@ export function GridLoadingArea({ dimension, isOverlay = false }: GridLoadingAre
     }, [aspectRatio, isOverlay]);
 
     return (
-        <div className={`w-full flex items-center justify-center overflow-hidden ${isOverlay ? 'absolute inset-0 z-50 bg-white/60 backdrop-blur-sm' : 'relative break-inside-avoid mb-4 rounded-lg bg-[#f4f4f4]'}`}>
+        <div className={`w-full flex items-center justify-center overflow-hidden ${isOverlay ? 'absolute inset-0 z-50 bg-[#f4f4f4] rounded-lg' : 'relative break-inside-avoid mb-4 rounded-lg bg-[#f4f4f4]'}`}>
             {/* The canvas container needs to maintain the aspect ratio */}
             <div 
                 className={isOverlay ? 'w-full h-full absolute inset-0' : 'w-full'}
