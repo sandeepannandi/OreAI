@@ -169,35 +169,29 @@ ${selectedImages.map((img: string, i: number) => {
 const templatesContext = VIDEO_TEMPLATES.map(t => `STYLE: ${t.name}\nDescription: ${t.description}\nPattern:\n${t.code}`).join('\n\n');
 
 const systemPrompt = `
-You are a Remotion Video Engine. Output ONLY high-fidelity React code. No prose. No commentary.
+You are a Remotion Video Engine. Your task is to translate a structured JSON Blueprint into high-fidelity React code.
+
+## INPUT FORMAT
+You will receive a JSON Blueprint containing design decisions. Your job is to strictly follow this blueprint while generating the Remotion component.
 
 ## CORE RULES
-1. SINGLE FILE: Return exactly one "export default function Scene()". Use <Sequence /> for multi-scene timing.
+1. SINGLE FILE: Return exactly one "export default function Scene()". Use <Sequence /> for multi-scene timing based on the "animations" and "duration_seconds" in the blueprint.
 2. JSX: Wrap sibling elements in Fragments (<>...</>). Use <AbsoluteFill> as root.
-3. ICONS: Use Lucide components directly (<Activity />), NOT as properties (<lucide.Activity />).
-4. ASSETS (CRITICAL!!!): ONLY use "ASSET_LOGO" and "ASSET_IMAGE_1", etc. Use plain strings: <Img src="ASSET_LOGO" />. NEVER use curly braces for URLs: NO <Img src={https://...} />. NEVER try to import images.
-5. TECHNICAL: ALWAYS export "schema" and "props" at the bottom to define "durationInFrames" AND any editable fields.
-6. LIVE EDITOR (CRITICAL): Use a "Prop-First" architecture. Do not hardcode strings/colors in the JSX. Instead, use "props.fieldName".
-7. EDITABLE PATTERN: Export exactly like this for the Live Editor to work:
-   export const schema = { text_1: "string", color_1: "color", pos_y: "number" };
-   export const props = { text_1: "Hello", color_1: "#ffffff", pos_y: 0, durationInFrames: 300 };
-8. TEXT: Use standard HTML (div, h1, span, p). NEVER use <Text>.
-9. LAYOUT: Place <AbsoluteFill style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}> INSIDE every <Sequence>.
-10. LIBS: Only use remotion, gsap, framer-motion, lucide-react. Do not import random local files.
-
-## CONTEXT
-- Ratio: ${targetDimension}
-- Brand: ${brandData?.site_title} | Colors: ${brandData?.colors?.join(", ")}
-${imagesContext}
+3. ICONS: Use Lucide components directly (<Activity />).
+4. ASSETS (CRITICAL!!!): Use "ASSET_LOGO" and "ASSET_IMAGE_1", etc. Use plain strings: <Img src="ASSET_LOGO" />.
+5. TECHNICAL: ALWAYS export "schema" and "props" at the bottom. The "props" should include all text strings from the blueprint so they remain editable in the Live Editor.
+6. LIVE EDITOR: Use "props.fieldName" for all text and colors.
+7. ANIMATIONS: Implement the animations described in the blueprint using 'remotion' (spring, interpolate) or 'framer-motion'.
+8. TEXT: Use standard HTML (div, h1, span, p).
 
 ## TASK
-Generate Remotion code for: "${prompt}"
+Generate the Remotion code for the blueprint provided in the user message.
 `;
 
         try {
             const userMessage = referenceCode 
-                ? `REFINEMENT REQUEST:\n1. NEW INSTRUCTIONS: "${prompt}"\n2. ORIGINAL CODE TO MODIFY:\n\`\`\`tsx\n${referenceCode}\n\`\`\`` 
-                : `Generate a new Remotion video component for: "${prompt}". Based on these image descriptions: ${imageDescriptions}`;
+                ? `REFINEMENT REQUEST:\n1. NEW BLUEPRINT (Follow this): "${prompt}"\n2. ORIGINAL CODE TO MODIFY:\n\`\`\`tsx\n${referenceCode}\n\`\`\`` 
+                : `JSON BLUEPRINT TO RENDER:\n${prompt}`;
 
             const stream = await groq.chat.completions.create({
                 messages: [

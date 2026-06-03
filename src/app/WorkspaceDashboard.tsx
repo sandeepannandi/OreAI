@@ -996,11 +996,30 @@ export default function WorkspaceDashboard() {
         if (isVideoMode) {
             setVideoCode(""); // Reset previous code
             try {
-                const response = await fetch("/api/video/generate", {
+                // PHASE 1: Thinking / Strategic Blueprint
+                setThinkingStage("thinking");
+                const blueprintRes = await fetch("/api/video/generate-blueprint", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ 
                         prompt: userPrompt, 
+                        brandData,
+                        selectedImages,
+                        duration: selectedDuration,
+                        dimensions: selectedDimension,
+                    }),
+                });
+
+                if (!blueprintRes.ok) throw new Error("Failed to generate strategic blueprint");
+                const { blueprint } = await blueprintRes.json();
+                
+                // PHASE 2: Creation / Code Generation
+                setThinkingStage("creating");
+                const response = await fetch("/api/video/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        prompt: JSON.stringify(blueprint), // Pass the blueprint as the prompt
                         brandData,
                         selectedImages,
                         referenceCode: editingVideo?.code,
