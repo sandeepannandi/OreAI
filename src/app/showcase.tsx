@@ -83,7 +83,7 @@ const ScrollingRow = ({ items, reverse = false }: { items: typeof showcaseItems,
 
 export default function Showcase() {
     return (
-        <section className="pb-30 bg-white overflow-hidden">
+        <section className="pb-30 pt-20 bg-white overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-5 mb-16">
                 <div className="text-center">
                     <SectionTag text="Showcase" />
