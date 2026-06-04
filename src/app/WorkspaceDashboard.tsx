@@ -3633,49 +3633,61 @@ export default function WorkspaceDashboard() {
                                     </div>
                                 </div>
                                ) : activeSidebarTab === "animation" ? (
-                                <div className="w-full h-full flex items-start justify-start overflow-y-auto scroll-hidden">
-                                    <div className="flex flex-col items-start justify-start text-left space-y-0">
-                                        
-                                        <div className="space-y-2 mb-6">
-                                            <h3 className="text-lg font-archivo font-medium text-black/40">Motion Graphics & Animations</h3>
-                                            <p className="text-sm text-black/30 max-w-xs">
-                                                Bring your brand images to life with AI-powered motion — smooth animations, on-brand styling, and instant results.
-                                            </p>
+                                <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-18">
+                                        {/* Header */}
+                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                            <div className="space-y-1">
+                                                <h2 className="text-2xl font-playfair font-medium text-black">Animation Studio</h2>
+                                                <p className="text-sm text-black/50 font-archivo">
+                                                    Bring your vision to life with motion graphics and smooth animations
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <div className="flex flex-col items-start gap-2.5 mb-6">
-                                            {[
-                                                { icon: <Video className="w-3.5 h-3.5" />, text: "Animate any brand image instantly" },
-                                                { icon: <Wand2 className="w-3.5 h-3.5" />, text: "AI-powered motion presets" },
-                                                { icon: <Palette className="w-3.5 h-3.5" />, text: "On-brand colors & typography" },
-                                            ].map((feature, i) => (
-                                                <div key={i} className="flex items-center gap-2 text-left">
-                                                    <span className="text-black/30">{feature.icon}</span>
-                                                    <span className="text-[13px] font-archivo text-black/40">{feature.text}</span>
+                                        <div className="flex flex-col items-start gap-16 max-w-3xl">
+                                            <div className="space-y-4">
+                                                
+                                                
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-10 pl-1">
+                                                    {[
+                                                        { title: "Keyframe Animation Studio", text: "Drag elements, set keyframes, and let the tool interpolate motion automatically" },
+                                                        { title: "Multi-element Timeline", text: "Every text, image, shape and logo gets its own track — animate each independently" },
+                                                        { title: "Rich Media Canvas", text: "Add text, images, logos, shapes and stickers to your scene — position, scale and rotate anything" },
+                                                        { title: "Export Ready", text: "Render your motion graphic as MP4, GIF or WebM in up to 2K resolution" }
+                                                    ].map((feature, i) => (
+                                                        <div key={i} className="flex flex-col gap-1.5">
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-md font-medium font-archivo text-black/80">{feature.title}</span>
+                                                            </div>
+                                                            <span className="text-sm font-archivo text-black/50 leading-relaxed">{feature.text}</span>
+                                                        </div>
+                                                    ))}
                                                 </div>
-                                            ))}
+                                            </div>
+
+                                            <div className="space-y-6 pt-10">
+                                                <div className="flex flex-col gap-3">
+                                                    <button
+                                                        onClick={() => {
+                                                            window.open("https://animation.itsore.com", "_blank");
+                                                        }}
+                                                        className="w-fit px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all flex items-center"
+                                                    >
+                                                        Launch Animation Studio
+                                                    </button>
+                                                    <div className="flex items-center gap-2 px-1 text-emerald-600">
+                                                        <span className="text-xs font-archivo">
+                                                            Free for you • Included in your plan
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-xs font-archivo text-black/50 pl-1">
+                                                    No extra credits required • Unlimited usage
+                                                </p>
+                                            </div>
                                         </div>
-
-                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 mb-5">
-                                            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-                                            <span className="text-[11px] font-archivo font-semibold text-emerald-600 tracking-wide uppercase">
-                                                Free with your plan
-                                            </span>
-                                        </div>
-
-                                        <button
-                                            onClick={() => {
-                                                window.open("https://itsore.com/animation", "_blank");
-                                            }}
-                                            className="px-5 py-2.5 rounded-lg bg-black text-white font-archivo text-sm font-medium hover:bg-black/80 transition-colors flex items-center gap-2"
-                                        >
-                                            Open Animation Studio
-                                            <ArrowRight className="w-4 h-4" />
-                                        </button>
-
-                                        <p className="text-[11px] font-archivo text-black/20 mt-3">
-                                            No extra credits needed · Unlimited use
-                                        </p>
                                     </div>
                                 </div>
                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
