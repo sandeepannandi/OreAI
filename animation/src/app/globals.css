@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ore-gold: #C68E17;
+  --color-ore-gold-light: #D4A128;
+  --color-ore-gold-dark: #B07D14;
+  
+  --font-archivo: var(--font-archivo);
+  --font-playfair: var(--font-playfair);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-archivo), sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

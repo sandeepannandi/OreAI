@@ -3633,7 +3633,7 @@ export default function WorkspaceDashboard() {
                                 </div>
                                ) : activeSidebarTab === "animation" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
-                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-18">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-16">
                                         {/* Header */}
                                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                             <div className="space-y-1">
