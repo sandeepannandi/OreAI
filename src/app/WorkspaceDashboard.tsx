@@ -3633,15 +3633,51 @@ export default function WorkspaceDashboard() {
                                     </div>
                                 </div>
                                ) : activeSidebarTab === "animation" ? (
-                               <AnimationStudio 
-                                    onBack={() => {
-                                        setActiveSidebarTab("overview");
-                                        setSelectedImageForAnimate(null);
-                                    }} 
-                                    initialAssetUrl={selectedImageForAnimate}
-                                    brandData={brandData}
-                                    teamId={activeTeamId}
-                                />
+                                <div className="w-full h-full flex items-start justify-start overflow-y-auto scroll-hidden">
+                                    <div className="flex flex-col items-start justify-start text-left space-y-0">
+                                        
+                                        <div className="space-y-2 mb-6">
+                                            <h3 className="text-lg font-archivo font-medium text-black/40">Motion Graphics & Animations</h3>
+                                            <p className="text-sm text-black/30 max-w-xs">
+                                                Bring your brand images to life with AI-powered motion — smooth animations, on-brand styling, and instant results.
+                                            </p>
+                                        </div>
+
+                                        <div className="flex flex-col items-start gap-2.5 mb-6">
+                                            {[
+                                                { icon: <Video className="w-3.5 h-3.5" />, text: "Animate any brand image instantly" },
+                                                { icon: <Wand2 className="w-3.5 h-3.5" />, text: "AI-powered motion presets" },
+                                                { icon: <Palette className="w-3.5 h-3.5" />, text: "On-brand colors & typography" },
+                                            ].map((feature, i) => (
+                                                <div key={i} className="flex items-center gap-2 text-left">
+                                                    <span className="text-black/30">{feature.icon}</span>
+                                                    <span className="text-[13px] font-archivo text-black/40">{feature.text}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 mb-5">
+                                            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+                                            <span className="text-[11px] font-archivo font-semibold text-emerald-600 tracking-wide uppercase">
+                                                Free with your plan
+                                            </span>
+                                        </div>
+
+                                        <button
+                                            onClick={() => {
+                                                window.open("https://itsore.com/animation", "_blank");
+                                            }}
+                                            className="px-5 py-2.5 rounded-lg bg-black text-white font-archivo text-sm font-medium hover:bg-black/80 transition-colors flex items-center gap-2"
+                                        >
+                                            Open Animation Studio
+                                            <ArrowRight className="w-4 h-4" />
+                                        </button>
+
+                                        <p className="text-[11px] font-archivo text-black/20 mt-3">
+                                            No extra credits needed · Unlimited use
+                                        </p>
+                                    </div>
+                                </div>
                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
