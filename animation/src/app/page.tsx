@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useRef, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import Lottie from "lottie-react";
+import sparkleData from "../../public/sparkle.json";
 import { 
   ArrowRight, 
   Video, 
@@ -115,8 +117,33 @@ function DotMatrix() {
 }
 
 export default function LandingPage() {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHoveringLaunch, setIsHoveringLaunch] = useState(false);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
   return (
     <div className="min-h-screen bg-white text-black font-archivo">
+      <AnimatePresence>
+        {isHoveringLaunch && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.5 }}
+            className="pointer-events-none fixed z-[9999] w-40 h-40 overflow-hidden rotate-180"
+            style={{ left: mousePos.x - 45, top: mousePos.y - 35 }}
+          >
+            <Lottie animationData={sparkleData} loop={true} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Navigation */}
       <header className="fixed top-0 left-0 z-[500] w-full flex items-center justify-center bg-transparent transition-all duration-300 pointer-events-none">
         <div className="flex items-center justify-between w-full backdrop-blur-lg bg-white/70 px-6 py-4 pointer-events-auto">
@@ -140,7 +167,11 @@ export default function LandingPage() {
             <a href="#pricing" className="hover:text-black/60 transition-colors duration-300">Pricing</a>
           </nav>
 
-          <button className="rounded-lg cursor-pointer bg-[#C68E17] text-sm px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]">
+          <button 
+            onMouseEnter={() => setIsHoveringLaunch(true)}
+            onMouseLeave={() => setIsHoveringLaunch(false)}
+            className="rounded-lg cursor-pointer bg-[#C68E17] text-sm px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]"
+          >
             Launch Studio
           </button>
         </div>
@@ -177,7 +208,11 @@ export default function LandingPage() {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
           >
-            <button className="rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]">
+            <button 
+              onMouseEnter={() => setIsHoveringLaunch(true)}
+              onMouseLeave={() => setIsHoveringLaunch(false)}
+              className="rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]"
+            >
               Launch Studio
             </button>
           </motion.div>
@@ -286,7 +321,11 @@ export default function LandingPage() {
                 </ul>
              </div>
 
-             <button className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300 font-archivo bg-[#C68E17] text-white hover:bg-[#b07d14]">
+             <button 
+                onMouseEnter={() => setIsHoveringLaunch(true)}
+                onMouseLeave={() => setIsHoveringLaunch(false)}
+                className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300 font-archivo bg-[#C68E17] text-white hover:bg-[#b07d14]"
+             >
                 Get Lifetime Studio
              </button>
              
