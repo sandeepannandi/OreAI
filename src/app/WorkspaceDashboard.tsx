@@ -87,7 +87,6 @@ import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
-import AnimationStudio from "./AnimationStudio";
 import adLibraryRawData from "@/data/ad-library.json";
 
 const PLAN_LEVELS: Record<string, number> = {
