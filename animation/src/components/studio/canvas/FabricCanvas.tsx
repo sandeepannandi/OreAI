@@ -3,14 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 // @ts-ignore - fabric v5 types not fully compatible
 import { fabric } from "fabric";
-import { useStudioStore } from "../../../lib/store/useStudioStore";
+import { useStudioStore, StudioState } from "../../../lib/store/useStudioStore";
 
 export function FabricCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null);
-  const setCanvas = useStudioStore((state) => state.setCanvas);
-  const backgroundColor = useStudioStore((state) => state.backgroundColor);
+  const setCanvas = useStudioStore((state: StudioState) => state.setCanvas);
+  const backgroundColor = useStudioStore((state: StudioState) => state.backgroundColor);
 
   // Sync background color with store
   useEffect(() => {
