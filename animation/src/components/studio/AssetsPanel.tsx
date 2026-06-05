@@ -42,7 +42,7 @@ export function AssetsPanel() {
   }, [activeTab, debouncedSearch, fetchVideos]);
 
   return (
-    <div className="w-80 bg-white flex flex-col h-full overflow-hidden border-r border-black/5">
+    <div className="w-80 bg-white flex flex-col h-full overflow-hidden">
       {/* Search Header */}
       <div className="p-4 pt-6 space-y-3">
         <h2 className="text-sm font-semibold text-black/80">{activeTab}</h2>
