@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-interface StudioState {
+export interface StudioState {
   fps: number;
   duration: number; // in seconds
   currentTime: number; // in seconds
