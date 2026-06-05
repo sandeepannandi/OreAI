@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Search, Play, Pause, Music, Loader2, Volume2 } from "lucide-react";
+import { Search, Play, Pause, Music, Volume2 } from "lucide-react";
 import { useStudioStore, StudioState } from "../../lib/store/useStudioStore";
 import { cn } from "../../lib/utils";
 
@@ -10,7 +10,6 @@ function VideoPreview({ video }: { video: any }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Pexels video files structure
   const previewFile = video.video_files?.find((f: any) => f.quality === "sd" || f.width < 1000) || video.video_files?.[0];
 
   if (!previewFile) return null;
@@ -64,6 +63,13 @@ function VideoPreview({ video }: { video: any }) {
   );
 }
 
+// Format duration from seconds to mm:ss
+function formatDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
 export function AssetsPanel() {
   const activeTab = useStudioStore((state: StudioState) => state.activeTab);
   const [items, setItems] = useState<any[]>([]);
@@ -71,8 +77,8 @@ export function AssetsPanel() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   
-  const [audioSubTab, setAudioSubTab] = useState<"music" | "sound-effects">("music");
-  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [audioSubTab, setAudioSubTab] = useState<"music" | "sfx">("music");
+  const [playingTrackId, setPlayingTrackId] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -83,17 +89,34 @@ export function AssetsPanel() {
   const fetchData = useCallback(async (tab: string, query: string, subTab: string) => {
     setLoading(true);
     setItems([]); 
+    // Stop any playing audio when switching tabs
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingTrackId(null);
+    }
     try {
       let endpoint = "/api/pexels/videos";
       if (tab === "Photos") endpoint = "/api/pexels/photos";
-      if (tab === "Audio") endpoint = `/api/pixabay?type=${subTab}`;
+      if (tab === "Audio") {
+        // Use Freesound API. For "music", search with music-related terms. For "sfx", search with sfx terms.
+        const audioQuery = query || (subTab === "music" ? "ambient music" : "sound effect");
+        const filterParam = subTab === "music" ? "&filter=duration:[10 TO *]" : "&filter=duration:[0 TO 10]";
+        endpoint = `/api/freesound?query=${encodeURIComponent(audioQuery)}&per_page=20${filterParam}`;
+      }
 
-      const res = await fetch(`${endpoint}${endpoint.includes("?") ? "&" : "?"}query=${query || (tab === "Audio" ? "lofi" : "nature")}&per_page=20`);
+      let res;
+      if (tab === "Audio") {
+        res = await fetch(endpoint);
+      } else {
+        res = await fetch(`${endpoint}?query=${query || "nature"}&per_page=20`);
+      }
+
       const data = await res.json();
       
       if (tab === "Videos") setItems(data.videos || []);
       else if (tab === "Photos") setItems(data.photos || []);
-      else if (tab === "Audio") setItems(data.hits || []);
+      else if (tab === "Audio") setItems(data.results || []);
     } catch (err) {
       console.error("Error fetching data:", err);
     } finally {
@@ -106,11 +129,11 @@ export function AssetsPanel() {
   }, [activeTab, debouncedSearch, audioSubTab, fetchData]);
 
   const toggleAudio = async (track: any) => {
-    // Pixabay music/SFX URL logic: it can be 'preview', 'audio', or 'url'
-    const trackUrl = track.preview || track.audio || track.url; 
+    // Freesound preview URL: track.previews["preview-hq-mp3"] or track.previews["preview-lq-mp3"]
+    const trackUrl = track.previews?.["preview-hq-mp3"] || track.previews?.["preview-lq-mp3"];
     
     if (!trackUrl) {
-      console.warn("No audio URL found for this track structure:", track);
+      console.warn("No audio URL found for track:", track);
       return;
     }
     
@@ -142,6 +165,7 @@ export function AssetsPanel() {
     }
   };
 
+  // Cleanup audio on unmount
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -179,10 +203,10 @@ export function AssetsPanel() {
                 MUSIC
                </button>
                <button 
-                onClick={() => setAudioSubTab("sound-effects")}
+                onClick={() => setAudioSubTab("sfx")}
                 className={cn(
                   "flex-1 py-1.5 text-[10px] font-bold rounded-md transition-all",
-                  audioSubTab === "sound-effects" ? "bg-white text-black shadow-sm" : "text-black/40 hover:text-black/60"
+                  audioSubTab === "sfx" ? "bg-white text-black shadow-sm" : "text-black/40 hover:text-black/60"
                 )}
                >
                 EFFECTS
@@ -195,8 +219,8 @@ export function AssetsPanel() {
       <div className="flex-1 overflow-y-auto px-4 pb-4 no-scrollbar">
         {loading ? (
           <div className="space-y-3 animate-pulse">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-video w-full bg-black/[0.03] rounded-xl" />
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-14 w-full bg-black/[0.03] rounded-xl" />
             ))}
           </div>
         ) : (
@@ -231,23 +255,30 @@ export function AssetsPanel() {
                 )}
               >
                 <div className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center transition-all",
+                  "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all",
                   playingTrackId === track.id ? "bg-[#C68E17] text-white" : "bg-white text-black/40 shadow-sm group-hover:bg-[#C68E17]/10"
                 )}>
                    {playingTrackId === track.id ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Music className="w-4 h-4 group-hover:text-[#C68E17]" />}
                 </div>
                 <div className="flex-1 min-w-0">
                    <p className={cn(
-                    "text-[10px] font-bold truncate uppercase tracking-wider",
+                    "text-[11px] font-semibold truncate",
                     playingTrackId === track.id ? "text-[#C68E17]" : "text-black"
                    )}>
-                      {typeof track.tags === "string" ? track.tags.split(",")[0] : "Audio Track"}
+                      {track.name || "Untitled"}
                    </p>
-                   <p className="text-[10px] text-black/40 truncate">
-                      {typeof track.user === "string" ? track.user : "Pixabay"}
-                   </p>
+                   <div className="flex items-center gap-2">
+                     <p className="text-[10px] text-black/40 truncate">
+                        {track.username || "Unknown"}
+                     </p>
+                     {track.duration && (
+                       <span className="text-[9px] text-black/30 font-mono shrink-0">
+                         {formatDuration(track.duration)}
+                       </span>
+                     )}
+                   </div>
                 </div>
-                {playingTrackId === track.id ? <Pause className="w-4 h-4 text-[#C68E17]" /> : <Play className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />}
+                {playingTrackId === track.id ? <Pause className="w-4 h-4 text-[#C68E17] shrink-0" /> : <Play className="w-4 h-4 text-black/20 group-hover:text-black transition-colors shrink-0" />}
               </div>
             ))}
             

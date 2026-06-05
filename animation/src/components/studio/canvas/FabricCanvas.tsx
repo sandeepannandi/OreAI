@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+// @ts-ignore - fabric v5 types not fully compatible
 import { fabric } from "fabric";
 import { useStudioStore } from "../../../lib/store/useStudioStore";
 
