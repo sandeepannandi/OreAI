@@ -51,8 +51,6 @@ export default function LandingPage() {
       </AnimatePresence>
 
       <Header 
-        onMouseEnter={() => setIsHoveringLaunch(true)} 
-        onMouseLeave={() => setIsHoveringLaunch(false)} 
       />
 
       {/* Hero Section */}
@@ -72,8 +70,6 @@ export default function LandingPage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <button 
-              onMouseEnter={() => setIsHoveringLaunch(true)}
-              onMouseLeave={() => setIsHoveringLaunch(false)}
               className="rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]"
             >
               Launch Studio
@@ -224,9 +220,7 @@ export default function LandingPage() {
              </div>
 
              <button 
-                onMouseEnter={() => setIsHoveringLaunch(true)}
-                onMouseLeave={() => setIsHoveringLaunch(false)}
-                className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300 font-archivo bg-[#C68E17] text-white hover:bg-[#b07d14]"
+                className="w-full py-3 rounded-xl text-sm cursor-pointer font-semibold transition-all duration-300 font-archivo bg-[#C68E17] text-white hover:bg-[#b07d14]"
              >
                 Get Lifetime Studio
              </button>
