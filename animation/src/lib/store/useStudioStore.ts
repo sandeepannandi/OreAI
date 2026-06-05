@@ -8,6 +8,7 @@ interface StudioState {
   selectedElementId: string | null;
   canvas: any | null; 
   backgroundColor: string;
+  activeTab: string;
   
   // Actions
   setFps: (fps: number) => void;
@@ -16,6 +17,7 @@ interface StudioState {
   setSelectedElementId: (id: string | null) => void;
   setCanvas: (canvas: any) => void;
   setBackgroundColor: (color: string) => void;
+  setActiveTab: (tab: string) => void;
   togglePlay: () => void;
 }
 
@@ -27,6 +29,7 @@ export const useStudioStore = create<StudioState>((set) => ({
   selectedElementId: null,
   canvas: null,
   backgroundColor: "#ffffff",
+  activeTab: "Videos",
 
   setFps: (fps) => set({ fps }),
   setCurrentTime: (currentTime) => set({ currentTime }),
@@ -34,5 +37,6 @@ export const useStudioStore = create<StudioState>((set) => ({
   setSelectedElementId: (selectedElementId) => set({ selectedElementId }),
   setCanvas: (canvas) => set({ canvas }),
   setBackgroundColor: (backgroundColor) => set({ backgroundColor }),
+  setActiveTab: (activeTab) => set({ activeTab }),
   togglePlay: () => set((state) => ({ isPlaying: !state.isPlaying })),
 }));
