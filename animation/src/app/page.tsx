@@ -69,11 +69,12 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-            <button 
+            <Link 
+              href="/studio"
               className="rounded-lg cursor-pointer bg-[#C68E17] px-5 py-2 font-medium text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_4px_12px_rgba(198,142,23,0.2)]"
             >
               Launch Studio
-            </button>
+            </Link>
           </div>
         </div>
       </section>
