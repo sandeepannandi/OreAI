@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Search, Play, Pause, Music, ImageIcon, Film, Loader2 } from "lucide-react";
+import { Search, Play, Pause, Music, Loader2, Volume2 } from "lucide-react";
 import { useStudioStore, StudioState } from "../../lib/store/useStudioStore";
 import { cn } from "../../lib/utils";
 
@@ -10,11 +10,14 @@ function VideoPreview({ video }: { video: any }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  const previewFile = video.video_files.find((f: any) => f.quality === "sd" || f.width < 1000) || video.video_files[0];
+  // Pexels video files structure
+  const previewFile = video.video_files?.find((f: any) => f.quality === "sd" || f.width < 1000) || video.video_files?.[0];
+
+  if (!previewFile) return null;
 
   return (
     <div 
-      className="group relative aspect-video rounded-lg overflow-hidden bg-black/[0.02] border border-black/[0.03] cursor-pointer"
+      className="group relative rounded-lg overflow-hidden bg-black/[0.02] border border-black/[0.03] cursor-pointer"
       onMouseEnter={() => {
         setIsHovered(true);
         videoRef.current?.play().catch(() => {});
@@ -31,21 +34,22 @@ function VideoPreview({ video }: { video: any }) {
         src={video.image} 
         alt="" 
         className={cn(
-          "w-full h-full object-cover transition-opacity duration-300",
+          "w-full h-auto object-contain block transition-opacity duration-300",
           isHovered ? "opacity-0" : "opacity-100"
         )} 
       />
       
-      {isHovered && (
-        <video
-          ref={videoRef}
-          src={previewFile.link}
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-      )}
+      <video
+        ref={videoRef}
+        src={previewFile.link}
+        muted
+        loop
+        playsInline
+        className={cn(
+          "absolute inset-0 w-full h-full object-cover transition-opacity duration-300",
+          isHovered ? "opacity-100" : "opacity-0"
+        )}
+      />
 
       <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center pointer-events-none">
          <div className="w-10 h-10 rounded-full bg-white/60 backdrop-blur-lg flex items-center justify-center">
@@ -66,20 +70,25 @@ export function AssetsPanel() {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  
+  const [audioSubTab, setAudioSubTab] = useState<"music" | "sound-effects">("music");
+  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 500);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const fetchData = useCallback(async (tab: string, query: string) => {
+  const fetchData = useCallback(async (tab: string, query: string, subTab: string) => {
     setLoading(true);
+    setItems([]); 
     try {
       let endpoint = "/api/pexels/videos";
       if (tab === "Photos") endpoint = "/api/pexels/photos";
-      if (tab === "Audio") endpoint = "/api/pixabay/audio";
+      if (tab === "Audio") endpoint = `/api/pixabay?type=${subTab}`;
 
-      const res = await fetch(`${endpoint}?query=${query || (tab === "Audio" ? "lofi" : "nature")}&per_page=20`);
+      const res = await fetch(`${endpoint}${endpoint.includes("?") ? "&" : "?"}query=${query || (tab === "Audio" ? "lofi" : "nature")}&per_page=20`);
       const data = await res.json();
       
       if (tab === "Videos") setItems(data.videos || []);
@@ -93,22 +102,93 @@ export function AssetsPanel() {
   }, []);
 
   useEffect(() => {
-    fetchData(activeTab, debouncedSearch);
-  }, [activeTab, debouncedSearch, fetchData]);
+    fetchData(activeTab, debouncedSearch, audioSubTab);
+  }, [activeTab, debouncedSearch, audioSubTab, fetchData]);
+
+  const toggleAudio = async (track: any) => {
+    // Pixabay music/SFX URL logic: it can be 'preview', 'audio', or 'url'
+    const trackUrl = track.preview || track.audio || track.url; 
+    
+    if (!trackUrl) {
+      console.warn("No audio URL found for this track structure:", track);
+      return;
+    }
+    
+    if (playingTrackId === track.id) {
+      audioRef.current?.pause();
+      setPlayingTrackId(null);
+    } else {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      
+      const audio = new Audio(trackUrl);
+      audioRef.current = audio;
+      
+      try {
+        setPlayingTrackId(track.id);
+        await audio.play();
+        
+        audio.onended = () => {
+          if (audioRef.current === audio) {
+            setPlayingTrackId(null);
+          }
+        };
+      } catch (err) {
+        if (audioRef.current === audio) {
+          setPlayingTrackId(null);
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
 
   return (
     <div className="w-80 bg-white flex flex-col h-full overflow-hidden border-r border-black/5">
-      <div className="p-4 pt-6 space-y-3">
+      <div className="p-4 pt-6 space-y-4">
         <h2 className="text-sm font-semibold text-black/80">{activeTab}</h2>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40" />
-          <input 
-            type="text" 
-            placeholder={`Search ${activeTab.toLowerCase()}...`}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#f6f6f6] border border-transparent rounded-xl py-2.5 pl-10 pr-4 text-xs font-medium outline-none focus:border-[#C68E17]/20 focus:bg-[#f3f3f3] transition-all"
-          />
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40" />
+            <input 
+              type="text" 
+              placeholder={`Search ${activeTab.toLowerCase()}...`}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-[#f6f6f6] border border-transparent rounded-xl py-2.5 pl-10 pr-4 text-xs font-medium outline-none focus:border-[#C68E17]/20 focus:bg-[#f3f3f3] transition-all"
+            />
+          </div>
+
+          {activeTab === "Audio" && (
+            <div className="flex bg-black/[0.03] p-1 rounded-lg">
+               <button 
+                onClick={() => setAudioSubTab("music")}
+                className={cn(
+                  "flex-1 py-1.5 text-[10px] font-bold rounded-md transition-all",
+                  audioSubTab === "music" ? "bg-white text-black shadow-sm" : "text-black/40 hover:text-black/60"
+                )}
+               >
+                MUSIC
+               </button>
+               <button 
+                onClick={() => setAudioSubTab("sound-effects")}
+                className={cn(
+                  "flex-1 py-1.5 text-[10px] font-bold rounded-md transition-all",
+                  audioSubTab === "sound-effects" ? "bg-white text-black shadow-sm" : "text-black/40 hover:text-black/60"
+                )}
+               >
+                EFFECTS
+               </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -126,23 +206,56 @@ export function AssetsPanel() {
             ))}
 
             {activeTab === "Photos" && items.map((photo) => (
-              <div key={photo.id} className="group relative aspect-video rounded-lg overflow-hidden bg-black/[0.02] border border-black/[0.03] cursor-pointer">
-                <img src={photo.src.large} alt="" className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+              <div 
+                key={photo.id} 
+                className="group relative rounded-lg overflow-hidden bg-black/[0.02] border border-black/[0.03] cursor-pointer transition-all hover:border-[#C68E17]/20"
+              >
+                {photo.src?.large && (
+                  <img 
+                    src={photo.src.large} 
+                    alt="" 
+                    className="w-full h-auto object-contain block hover:scale-[1.02] transition-transform duration-500" 
+                  />
+                )}
+                <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             ))}
 
             {activeTab === "Audio" && items.map((track) => (
-              <div key={track.id} className="p-3 bg-[#f9f9f9] border border-black/[0.02] rounded-xl flex items-center gap-3 group hover:bg-[#f0f0f0] transition-all cursor-pointer">
-                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm group-hover:bg-[#C68E17]/10">
-                   <Music className="w-4 h-4 text-black/40 group-hover:text-[#C68E17]" />
+              <div 
+                key={track.id} 
+                onClick={() => toggleAudio(track)}
+                className={cn(
+                  "p-3 border rounded-xl flex items-center gap-3 group transition-all cursor-pointer",
+                  playingTrackId === track.id ? "bg-[#C68E17]/5 border-[#C68E17]/20 shadow-sm" : "bg-[#f9f9f9] border-black/[0.02] hover:bg-[#f0f0f0]"
+                )}
+              >
+                <div className={cn(
+                  "w-10 h-10 rounded-full flex items-center justify-center transition-all",
+                  playingTrackId === track.id ? "bg-[#C68E17] text-white" : "bg-white text-black/40 shadow-sm group-hover:bg-[#C68E17]/10"
+                )}>
+                   {playingTrackId === track.id ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Music className="w-4 h-4 group-hover:text-[#C68E17]" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                   <p className="text-[10px] font-bold text-black truncate uppercase tracking-wider">{track.tags}</p>
-                   <p className="text-[10px] text-black/40 truncate">{track.user}</p>
+                   <p className={cn(
+                    "text-[10px] font-bold truncate uppercase tracking-wider",
+                    playingTrackId === track.id ? "text-[#C68E17]" : "text-black"
+                   )}>
+                      {typeof track.tags === "string" ? track.tags.split(",")[0] : "Audio Track"}
+                   </p>
+                   <p className="text-[10px] text-black/40 truncate">
+                      {typeof track.user === "string" ? track.user : "Pixabay"}
+                   </p>
                 </div>
-                <Play className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />
+                {playingTrackId === track.id ? <Pause className="w-4 h-4 text-[#C68E17]" /> : <Play className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />}
               </div>
             ))}
+            
+            {!loading && items.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-20 text-black/20 uppercase tracking-widest text-[10px] font-bold">
+                No items found
+              </div>
+            )}
           </div>
         )}
       </div>

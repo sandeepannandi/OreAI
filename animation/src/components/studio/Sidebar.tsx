@@ -12,7 +12,7 @@ import {
   Webcam, 
 } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { useStudioStore } from "../../lib/store/useStudioStore";
+import { useStudioStore, StudioState } from "../../lib/store/useStudioStore";
 
 const sidebarItems = [
   { icon: <Video />, label: "Videos" },
@@ -24,8 +24,8 @@ const sidebarItems = [
 ];
 
 export function StudioSidebar() {
-  const activeTab = useStudioStore((state) => state.activeTab);
-  const setActiveTab = useStudioStore((state) => state.setActiveTab);
+  const activeTab = useStudioStore((state: StudioState) => state.activeTab);
+  const setActiveTab = useStudioStore((state: StudioState) => state.setActiveTab);
 
   return (
     <aside className="w-22 bg-white flex flex-col items-center py-6 gap-10 z-50">
