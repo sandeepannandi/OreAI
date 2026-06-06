@@ -283,7 +283,7 @@ export default function WorkspaceDashboard() {
         if (adLibraryData && adLibraryMixedImages.length === 0) {
             const mixed = Object.entries(adLibraryData.categoriesData).flatMap(([key, cat]) => 
                 cat.images.map(img => ({ name: img, category: key }))
-            ).sort(() => 0.5 - Math.random());
+            );
             setAdLibraryMixedImages(mixed);
         }
     }, [adLibraryData, adLibraryMixedImages.length]);

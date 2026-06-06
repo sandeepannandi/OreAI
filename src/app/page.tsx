@@ -112,7 +112,7 @@ export function BlurShimmerText({
   );
 }
 
-const words = ["Product Shots", "Marketing Content", "Social Posts", "Meta Ads", "Animations", "Brand Videos", "Merchandise", "Website Content", "Brand Identity"];
+const words = ["Product Shots", "Website Content", "Brand Assets", "Social Posts", "Meta Ads", "Animations", "Brand Videos", "Merchandise", "Brand Identity"];
 
 const heroImages = [
   "/uploads/hero1.webp",
