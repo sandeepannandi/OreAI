@@ -59,7 +59,8 @@ import {
     ShoppingBag,
     Crown,
     Pin, AlertCircle,
-    ChevronUp
+    ChevronUp,
+    Clapperboard
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -2379,6 +2380,20 @@ export default function WorkspaceDashboard() {
                                     router.push(getNavigationPath("ad-library"), { scroll: false });
                                 }} 
                             />
+                             <SidebarTab 
+                                id="video-templates" 
+                                icon={<Clapperboard className="w-[16px] h-[16px]" />} 
+                                label="Motion Styles" 
+                                isExpanded={isSidebarOpen} 
+                                activeTab={activeSidebarTab} 
+                                onClick={() => {
+                                    setActiveSidebarTab("video-templates");
+                                    setIsVideoMode(false);
+                                    setIsAnimationMode(false);
+                                    router.push(getNavigationPath("video-templates"), { scroll: false });
+                                }} 
+                            />
+
 
                         </div>
 
@@ -3914,8 +3929,64 @@ export default function WorkspaceDashboard() {
                                         )}
                                     </div>
                                 </div>
+                              ) : activeSidebarTab === "video-templates" ? (
+                                <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
+                                        {/* Header */}
+                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                            <div className="space-y-1">
+                                                <h2 className="text-2xl font-playfair font-medium text-black">Motion Styles</h2>
+                                                <p className="text-sm text-black/50 font-archivo">
+                                                    High-fidelity motion templates designed for your brand identity. Click to customize and generate.
+                                                </p>
+                                            </div>
+                                        </div>
 
-                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
+                                        {/* Grid */}
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                            {[
+                                                { id: 1, title: "Product Launch", description: "Cinematic reveal with dynamic typography", thumbnail: "/uploads/activewear/1467633874982194.webp", prompt: "A cinematic product launch video with dynamic typography and smooth transitions." },
+                                                { id: 2, title: "Brand Story", description: "Minimalist editorial style brand overview", thumbnail: "/uploads/software/1238141341576372.webp", prompt: "A minimalist editorial style brand story video with clean UI elements." },
+                                                { id: 3, title: "Social Reel", description: "Fast-paced kinetic motion for social media", thumbnail: "/uploads/education/1000144255862341.webp", prompt: "A fast-paced social media reel with kinetic typography and vibrant colors." },
+                                                { id: 4, title: "Event Promo", description: "Energetic motion graphics for upcoming events", thumbnail: "/uploads/finance/1114771890778114.webp", prompt: "An energetic event promo video with bold motion graphics and high-contrast visuals." },
+                                                { id: 5, title: "Testimonial", description: "Elegant quote reveal with subtle animation", thumbnail: "/uploads/software/1413754367167994.webp", prompt: "An elegant testimonial video featuring a smooth quote reveal and subtle background motion." },
+                                                { id: 6, title: "Service Showcase", description: "Feature-focused walkthrough for your services", thumbnail: "/uploads/software/1906726983537035.webp", prompt: "A feature-focused service showcase video with clear step-by-step visualizations." },
+                                            ].map((template) => (
+                                                <div 
+                                                    key={template.id}
+                                                    onClick={() => {
+                                                        setInput(template.prompt);
+                                                        setActiveSidebarTab("videos");
+                                                        setIsVideoMode(true);
+                                                    }}
+                                                    className="group relative bg-white border border-black/10 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer"
+                                                >
+                                                    <div className="aspect-video relative overflow-hidden">
+                                                        <img 
+                                                            src={template.thumbnail} 
+                                                            alt={template.title}
+                                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                                                            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                <Plus className="w-6 h-6 text-white" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="p-4 space-y-1">
+                                                        <div className="flex items-center justify-between">
+                                                            <h3 className="font-archivo font-semibold text-black">{template.title}</h3>
+                                                            <ArrowUpRight className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />
+                                                        </div>
+                                                        <p className="text-xs text-black/50 line-clamp-1">{template.description}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'ideas', 'curated', 'video-templates'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
                                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
@@ -4355,7 +4426,7 @@ export default function WorkspaceDashboard() {
                 ) : null}
 
                 {/* Floating Input Area */}
-                {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library', 'animation'].includes(activeSidebarTab) && (
+                {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'video-templates'].includes(activeSidebarTab) && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
                             {editingVideo && videoMetadata && (
