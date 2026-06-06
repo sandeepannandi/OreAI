@@ -2339,24 +2339,7 @@ export default function WorkspaceDashboard() {
                                     router.push(getNavigationPath("videos"), { scroll: false });
                                 }} 
                             />
-                            <SidebarTab 
-                                id="animation" 
-                                icon={<Zap className="w-[16px] h-[16px]" />} 
-                                label="Animation" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
-                                showStarterTag={true}
-                                onClick={() => {
-                                    if (currentPlanId === 'free' || !currentPlanId) {
-                                        setIsPricingOpen(true);
-                                        return;
-                                    }
-                                    setActiveSidebarTab("animation");
-                                    setIsAnimationMode(false);
-                                    setIsVideoMode(false);
-                                    router.push(getNavigationPath("animation"), { scroll: false });
-                                }} 
-                            />
+
                             <SidebarTab 
                                 id="ideas" 
                                 icon={<Lightbulb className="w-[16px] h-[16px]" />} 
@@ -2871,7 +2854,7 @@ export default function WorkspaceDashboard() {
                                                         <span className="text-xl font-archivo font-medium text-black">&</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-xl font-archivo font-medium text-black">animations</span>
+                                                        <span className="text-xl font-archivo font-medium text-black">motion</span>
                                                         <img src="/uploads/animation.svg" className="w-6 h-6" />
                                                     </div>
                                                     <div className="flex items-center gap-2">
@@ -3931,65 +3914,8 @@ export default function WorkspaceDashboard() {
                                         )}
                                     </div>
                                 </div>
-                               ) : activeSidebarTab === "animation" ? (
-                                <div className="w-full h-full overflow-y-auto scroll-hidden">
-                                    <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-16">
-                                        {/* Header */}
-                                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-                                            <div className="space-y-1">
-                                                <h2 className="text-2xl font-playfair font-medium text-black">Animation Studio</h2>
-                                                <p className="text-sm text-black/50 font-archivo">
-                                                    Bring your vision to life with motion graphics and smooth animations
-                                                </p>
-                                            </div>
-                                        </div>
 
-                                        <div className="flex flex-col items-start gap-16 max-w-3xl">
-                                            <div className="space-y-4">
-                                                
-                                                
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-10 pl-1">
-                                                    {[
-                                                        { title: "Keyframe Animation Studio", text: "Drag elements, set keyframes, and let the tool interpolate motion automatically" },
-                                                        { title: "Multi-element Timeline", text: "Every text, image, shape and logo gets its own track — animate each independently" },
-                                                        { title: "Rich Media Canvas", text: "Add text, images, logos, shapes and stickers to your scene — position, scale and rotate anything" },
-                                                        { title: "Export Ready", text: "Render your motion graphic as MP4, GIF or WebM in up to 2K resolution" }
-                                                    ].map((feature, i) => (
-                                                        <div key={i} className="flex flex-col gap-1.5">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-md font-medium font-archivo text-black/80">{feature.title}</span>
-                                                            </div>
-                                                            <span className="text-sm font-archivo text-black/50 leading-relaxed">{feature.text}</span>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="space-y-6 pt-10">
-                                                <div className="flex flex-col gap-3">
-                                                    <button
-                                                        onClick={() => {
-                                                            window.open("https://animation.itsore.com", "_blank");
-                                                        }}
-                                                        className="w-fit px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all flex items-center"
-                                                    >
-                                                        Launch Animation Studio
-                                                    </button>
-                                                    <div className="flex items-center gap-2 px-1 text-emerald-600">
-                                                        <span className="text-xs font-archivo">
-                                                            Free for you • Included in your plan
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <p className="text-xs font-archivo text-black/50 pl-1">
-                                                    No extra credits required • Unlimited usage
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
+                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'ideas', 'curated'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
                                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
@@ -5626,10 +5552,10 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick, showStart
                 <div className={`${isActive ? "text-black" : "text-black/50 group-hover:text-black"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
                     {icon}
                 </div>
-                <div className={`overflow-hidden transition-all duration-200 flex items-center gap-2 ${isExpanded ? "opacity-100 w-auto ml-1" : "opacity-0 w-0 ml-0"}`}>
+                <div className={`overflow-hidden transition-all duration-200 flex items-center gap-2 ${isExpanded ? "opacity-100 flex-1 ml-1" : "opacity-0 w-0 ml-0"}`}>
                     <span className="text-[14px] font-medium font-archivo whitespace-nowrap">{label}</span>
                     {showStarterTag && isExpanded && (
-                        <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[8px] font-medium uppercase tracking-tight flex-shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-sm bg-[#c68e17] text-[#fff] text-[8px] font-medium uppercase tracking-tight flex-shrink-0 ml-auto mr-1">
                             Starter
                         </span>
                     )}
