@@ -377,6 +377,300 @@ export default function WorkspaceDashboard() {
         }
     };
 
+    const handleExportBrandKit = async () => {
+        if (!brandData) return;
+
+        try {
+            const { default: jsPDF } = await import('jspdf');
+            // @ts-ignore
+            const { formatHex, parse } = await import('culori');
+
+            const oreColor = '#C68E17';
+            const sidebarWidth = 100;
+            
+            // High-precision color conversion helper
+            const getRgb = (colorStr: string): [number, number, number] => {
+                if (!colorStr) return [0, 0, 0];
+                const s = colorStr.trim();
+                
+                try {
+                    // Try Culori converter first (high precision for oklab/oklch)
+                    const { converter, rgb: culoriRgb } = require('culori');
+                    const toRgb = converter('rgb');
+                    const converted = toRgb(s);
+                    if (converted) {
+                        return [
+                            Math.round(Math.max(0, Math.min(1, converted.r)) * 255),
+                            Math.round(Math.max(0, Math.min(1, converted.g)) * 255),
+                            Math.round(Math.max(0, Math.min(1, converted.b)) * 255)
+                        ];
+                    }
+                } catch (e) {
+                    console.warn('Culori conv error:', e);
+                }
+
+                // Fallback to Canvas for browser-level resolution (handles vars, etc.)
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1; canvas.height = 1;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    if (ctx) {
+                        ctx.fillStyle = s;
+                        ctx.fillRect(0, 0, 1, 1);
+                        const data = ctx.getImageData(0, 0, 1, 1).data;
+                        return [data[0], data[1], data[2]];
+                    }
+                } catch (e) {}
+                
+                return [0, 0, 0];
+            };
+
+            const getRoundedLogo = async (url: string) => {
+                try {
+                    const img = new window.Image();
+                    img.crossOrigin = "Anonymous";
+                    await new Promise((resolve, reject) => {
+                        img.onload = resolve;
+                        img.onerror = reject;
+                        img.src = url;
+                    });
+                    const size = Math.min(img.width, img.height);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size; canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.beginPath();
+                        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                        ctx.clip();
+                        ctx.drawImage(img, (size - img.width) / 2, (size - img.height) / 2, img.width, img.height);
+                    }
+                    return { data: canvas.toDataURL('image/png'), ratio: 1 };
+                } catch (e) { return null; }
+            };
+            
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const brandName = brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '') || "Brand";
+            
+            // --- Page 1: COVER ---
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, 297, 210, 'F');
+            
+            const logoObj = brandData.logo_url ? await getRoundedLogo(brandData.logo_url) : null;
+            if (logoObj) {
+                doc.addImage(logoObj.data, 'PNG', 20, 20, 25, 25);
+            }
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(82);
+            doc.text('BRAND', 20, 100);
+            doc.text('GUIDELINE', 20, 135);
+            
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(18);
+            doc.text(`A complete guideline of ${brandName}`, 20, 155);
+            
+            doc.setLineWidth(1.5);
+            doc.setDrawColor(255, 255, 255);
+            doc.line(20, 165, 120, 165); // Increased line width
+            
+            doc.setFontSize(16);
+            doc.text('A brand study by Ore', 20, 175);
+            
+            // --- Page 2: TOC ---
+            doc.addPage();
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, 120, 210, 'F'); // Increased width
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(42);
+            doc.text('TABLE OF\nCONTENT', 15, 45);
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(16);
+            const contents = [
+                '01  Brand Overview',
+                '02  Brand Colors',
+                '03  Typography',
+                '04  Voice, Aesthetic & Usage'
+            ];
+            contents.forEach((item, i) => {
+                doc.text(item, 140, 70 + (i * 20));
+                doc.setDrawColor(230, 230, 230);
+                doc.setLineWidth(0.5);
+                doc.line(140, 75 + (i * 20), 270, 75 + (i * 20));
+            });
+
+            // --- Page 3: BRAND OVERVIEW ---
+            doc.addPage();
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, sidebarWidth, 210, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(42);
+            doc.text('BRAND\nOVERVIEW', 15, 45);
+            
+            doc.setTextColor(0, 0, 0);
+            if (logoObj) {
+                doc.addImage(logoObj.data, 'PNG', 120, 20, 20, 20);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(18);
+                doc.text(brandName.toUpperCase(), 145, 33);
+            }
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(13); // Increased from 11
+            const overviewIntro = "The brand identity is the soul of our organization. It encompasses everything from the way we communicate to the visual elements that represent us in the world. This overview sets the foundation for our shared understanding and future growth.";
+            const introLines = doc.splitTextToSize(overviewIntro, 160);
+            doc.text(introLines, 120, 55);
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text('SUMMARY', 120, 105);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(14);
+            const summaryLines = doc.splitTextToSize(brandData.summary || 'Empowering your identity.', 160);
+            doc.text(summaryLines, 120, 115);
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text('TAGLINE', 120, 145);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(14);
+            const taglineLines = doc.splitTextToSize(`"${brandData.tagline || ''}"`, 160);
+            doc.text(taglineLines, 120, 155);
+
+            // --- Page 4: COLOR PALETTE ---
+            doc.addPage();
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, sidebarWidth, 210, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(42);
+            doc.text('COLOR\nPALETTE', 15, 45);
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(13); // Increased from 11
+            const colorIntro = "Color is one of our most recognizable brand assets. It creates emotion, drives recognition, and differentiates us in the marketplace. Accurate reproduction of these colors across all media is essential for maintaining brand consistency.";
+            const colorIntroLines = doc.splitTextToSize(colorIntro, 160);
+            doc.text(colorIntroLines, 120, 40);
+            
+            if (brandData.colors) {
+                for (let i = 0; i < brandData.colors.length && i < 9; i++) {
+                    const colorString = brandData.colors[i];
+                    const row = Math.floor(i / 3);
+                    const col = i % 3;
+                    
+                    const [r, g, b] = getRgb(colorString);
+                    const x = 120 + (col * 55);
+                    const y = 70 + (row * 45);
+                    
+                    doc.setFillColor(r, g, b);
+                    doc.rect(x, y, 45, 30, 'F');
+                    
+                    doc.setFontSize(7);
+                    doc.setTextColor(0, 0, 0);
+                    const wrappedLabel = doc.splitTextToSize(colorString, 45);
+                    doc.text(wrappedLabel, x, y + 35);
+                }
+            }
+
+            // --- Page 5: TYPOGRAPHY ---
+            doc.addPage();
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, sidebarWidth, 210, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(42);
+            doc.text('TYPO\nGRAPHY', 15, 45);
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(13); // Increased from 11
+            const typoIntro = "Our typography conveys clear communication and sets the visual tone of our messages. Using our designated typefaces consistently helps reinforce our brand's character and ensures readability across all standard and digital platforms.";
+            const typoIntroLines = doc.splitTextToSize(typoIntro, 160);
+            doc.text(typoIntroLines, 120, 40);
+            
+            if (brandData.fonts && brandData.fonts.length > 0) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(52);
+                doc.text(brandData.fonts[0].toUpperCase(), 120, 100);
+                if (brandData.fonts[1]) {
+                    doc.text(brandData.fonts[1].toUpperCase(), 120, 150); // Same font size 52
+                }
+            }
+
+            // --- Page 6: VOICE, AESTHETIC & USAGE ---
+            doc.addPage();
+            
+            // Row 1: Brand Voice
+            doc.setFillColor(oreColor);
+            doc.rect(0, 0, sidebarWidth, 70, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(28);
+            doc.text('BRAND\nVOICE', 15, 30);
+            doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(16); // Tag is bold
+            const voiceText = Array.isArray(brandData.tone) ? brandData.tone.join(', ') : brandData.tone;
+            doc.text(voiceText?.toUpperCase() || 'CONSISTENT AND CLEAR', 120, 35);
+            
+            // Row 2: Aesthetic
+            doc.setFillColor(oreColor);
+            doc.rect(0, 70, sidebarWidth, 70, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(28);
+            doc.text('VISUAL\nAESTHETIC', 15, 100);
+            doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(16); // Tag is bold
+            const aestText = Array.isArray(brandData.aesthetic) ? brandData.aesthetic.join(', ') : brandData.aesthetic;
+            const aestLines = doc.splitTextToSize(aestText?.toUpperCase() || 'CLEAN AND MODERN', 160);
+            doc.text(aestLines, 120, 105);
+            
+            // Row 3: Usage
+            doc.setFillColor(oreColor);
+            doc.rect(0, 140, sidebarWidth, 70, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold"); doc.setFontSize(28);
+            doc.text('USAGE\nRULES', 15, 170);
+            
+            // Dos Green BG
+            doc.setFillColor(220, 252, 231); // light green
+            doc.rect(115, 145, 80, 60, 'F');
+            doc.setTextColor(22, 101, 52); // dark green
+            doc.setFont("helvetica", "bold"); doc.setFontSize(14);
+            doc.text("DO'S", 120, 155);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+            const dosItems = [
+                '• Use primary logo on clean backgrounds',
+                '• Maintain consistent white space',
+                '• Express the brand character'
+            ];
+            dosItems.forEach((text, i) => {
+                const lines = doc.splitTextToSize(text, 70);
+                doc.text(lines, 120, 165 + (i * 12)); // Adjust spacing for wrapped lines
+            });
+            
+            // Donts Red BG
+            doc.setFillColor(254, 226, 226); // light red
+            doc.rect(205, 145, 80, 60, 'F');
+            doc.setTextColor(153, 27, 27); // dark red
+            doc.setFont("helvetica", "bold"); doc.setFontSize(14);
+            doc.text("DON'TS", 210, 155);
+            doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+            const dontsItems = [
+                '• Do not stretch or distort',
+                '• Avoid unapproved colors',
+                '• Do not overlay on busy images'
+            ];
+            dontsItems.forEach((text, i) => {
+                const lines = doc.splitTextToSize(text, 70);
+                doc.text(lines, 210, 165 + (i * 12));
+            });
+
+            doc.save(`${brandName.replace(/\s+/g, '_')}_Style_Guide.pdf`);
+        } catch (error) { console.error('Failed to export PDF:', error); }
+    };
+
     const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
     const [isPromptGuideOpen, setIsPromptGuideOpen] = useState(false);
 
@@ -2752,6 +3046,12 @@ export default function WorkspaceDashboard() {
                                             <div className="space-y-6">
                                                 <div className="flex items-center justify-between">
                                                     <h2 className="text-2xl font-playfair font-medium text-black">Brand Identity</h2>
+                                                    <button 
+                                                        onClick={handleExportBrandKit}
+                                                        className="flex items-center gap-2 px-4 py-2 bg-[#C68E17] text-white rounded-lg text-sm font-medium hover:bg-[#b07d14] transition-all"
+                                                    >
+                                                        Export Brand Kit
+                                                    </button>
                                                 </div>
                                                 <div className="flex flex-col md:flex-row gap-8 items-start">
                                                     <div className="w-full md:w-[200px] rounded-lg flex items-center justify-center p-2 border border-black/5 group relative overflow-hidden bg-[#fbfbfb]">
