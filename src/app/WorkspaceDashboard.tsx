@@ -323,6 +323,8 @@ export default function WorkspaceDashboard() {
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
+    const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string }>>([]);
+    const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
     const [selectedWorkspace, setSelectedWorkspace] = useState<{ id: string; url: string; title: string; logo?: string } | null>(null);
@@ -1771,6 +1773,27 @@ export default function WorkspaceDashboard() {
             console.error("Error fetching teams:", err);
         }
     };
+
+    const fetchVideoTemplates = async () => {
+        setIsLoadingTemplates(true);
+        try {
+            const { data, error } = await supabaseClient
+                .from('video_templates')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            if (error) throw error;
+            setVideoTemplates(data || []);
+        } catch (err) {
+            console.error('Error fetching video templates:', err);
+        } finally {
+            setIsLoadingTemplates(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchVideoTemplates();
+    }, []);
 
     const fetchCredits = async (uid: string) => {
         if (!uid) return;
@@ -3985,44 +4008,67 @@ export default function WorkspaceDashboard() {
 
                                         {/* Grid */}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                            {[
-                                                { id: 1, title: "Product Launch", description: "Cinematic reveal with dynamic typography", thumbnail: "/uploads/activewear/1467633874982194.webp", prompt: "A cinematic product launch video with dynamic typography and smooth transitions." },
-                                                { id: 2, title: "Brand Story", description: "Minimalist editorial style brand overview", thumbnail: "/uploads/software/1238141341576372.webp", prompt: "A minimalist editorial style brand story video with clean UI elements." },
-                                                { id: 3, title: "Social Reel", description: "Fast-paced kinetic motion for social media", thumbnail: "/uploads/education/1000144255862341.webp", prompt: "A fast-paced social media reel with kinetic typography and vibrant colors." },
-                                                { id: 4, title: "Event Promo", description: "Energetic motion graphics for upcoming events", thumbnail: "/uploads/finance/1114771890778114.webp", prompt: "An energetic event promo video with bold motion graphics and high-contrast visuals." },
-                                                { id: 5, title: "Testimonial", description: "Elegant quote reveal with subtle animation", thumbnail: "/uploads/software/1413754367167994.webp", prompt: "An elegant testimonial video featuring a smooth quote reveal and subtle background motion." },
-                                                { id: 6, title: "Service Showcase", description: "Feature-focused walkthrough for your services", thumbnail: "/uploads/software/1906726983537035.webp", prompt: "A feature-focused service showcase video with clear step-by-step visualizations." },
-                                            ].map((template) => (
-                                                <div 
-                                                    key={template.id}
-                                                    onClick={() => {
-                                                        setInput(template.prompt);
-                                                        setActiveSidebarTab("videos");
-                                                        setIsVideoMode(true);
-                                                    }}
-                                                    className="group relative bg-white border border-black/10 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer"
-                                                >
-                                                    <div className="aspect-video relative overflow-hidden">
-                                                        <img 
-                                                            src={template.thumbnail} 
-                                                            alt={template.title}
-                                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                        />
-                                                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                                                            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                <Plus className="w-6 h-6 text-white" />
-                                                            </div>
-                                                        </div>
+                                            {isLoadingTemplates ? (
+                                                <div className="col-span-full flex items-center justify-center py-20">
+                                                    <Loader2 className="w-8 h-8 text-black/20 animate-spin" />
+                                                </div>
+                                            ) : videoTemplates.length === 0 ? (
+                                                <div className="col-span-full flex flex-col items-center justify-center py-20 text-center space-y-4">
+                                                    <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center">
+                                                        <Clapperboard className="w-8 h-8 text-black/20" />
                                                     </div>
-                                                    <div className="p-4 space-y-1">
-                                                        <div className="flex items-center justify-between">
-                                                            <h3 className="font-archivo font-semibold text-black">{template.title}</h3>
-                                                            <ArrowUpRight className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />
-                                                        </div>
-                                                        <p className="text-xs text-black/50 line-clamp-1">{template.description}</p>
+                                                    <div className="space-y-1">
+                                                        <p className="text-black font-archivo font-medium">No styles found</p>
+                                                        <p className="text-sm text-black/40">You haven't added any motion styles yet.</p>
                                                     </div>
                                                 </div>
-                                            ))}
+                                            ) : (
+                                                videoTemplates.map((template) => (
+                                                    <div 
+                                                        key={template.id}
+                                                        onClick={() => {
+                                                            // When selected, we pass the component code as context for the AI
+                                                            const p = `Use the dynamic motion styles from the ${template.title} template.`;
+                                                            setInput(p);
+                                                            // We can store the selected template code in a state if needed to pass to API
+                                                            // For now, following the user's "select and generate" request
+                                                            setActiveSidebarTab("videos");
+                                                            setIsVideoMode(true);
+                                                        }}
+                                                        className="group relative bg-white border border-black/10 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer"
+                                                    >
+                                                        <div className="aspect-video relative overflow-hidden bg-black/5">
+                                                            <VideoPreview 
+                                                                code={template.component_code} 
+                                                                width={1920} 
+                                                                height={1080}
+                                                                duration={300}
+                                                                liveProps={{
+                                                                    primaryColor: brandData?.colors?.[0] || '#2563eb',
+                                                                    secondaryColor: brandData?.colors?.[1] || '#60a5fa',
+                                                                    backgroundColor: '#000000',
+                                                                    textColor: '#ffffff',
+                                                                    title: template.title,
+                                                                    subtitle: template.subtitle,
+                                                                    logoUrl: brandData?.logo
+                                                                }}
+                                                            />
+                                                            <div className="absolute inset-0 bg-transparent flex items-center justify-center pointer-events-none">
+                                                                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                    <Plus className="w-6 h-6 text-white" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="p-4 space-y-1">
+                                                            <div className="flex items-center justify-between">
+                                                                <h3 className="font-archivo font-semibold text-black">{template.title}</h3>
+                                                                <ArrowUpRight className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />
+                                                            </div>
+                                                            <p className="text-xs text-black/50 line-clamp-1">{template.subtitle || "Custom brand motion style"}</p>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            )}
                                         </div>
                                     </div>
                                 </div>

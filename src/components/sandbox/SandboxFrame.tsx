@@ -53,6 +53,7 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                     window.LucideIcons = window.parent.LucideIcons;
                     window.FramerMotion = window.parent.FramerMotion;
                     window.GSAP = window.parent.GSAP;
+                    window.Zod = window.parent.Zod;
 
                     // Support modern React JSX runtime calls manually if they leak out
                     window.jsx = window.React.createElement;
@@ -78,7 +79,17 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                             script.text = \`
                                 try {
                                     \${code}
-                                    window.__TargetComp = VideoComponent.default || VideoComponent;
+                                    const exports = VideoComponent;
+                                    let TargetComp = exports.default || exports;
+                                    
+                                    // If TargetComp is an object (bundle exports) but not a function/class,
+                                    // attempt to find the first exported function which is likely the component.
+                                    if (typeof TargetComp !== 'function' && typeof TargetComp === 'object' && TargetComp !== null) {
+                                        const firstExportedFunc = Object.values(TargetComp).find(v => typeof v === 'function');
+                                        if (firstExportedFunc) TargetComp = firstExportedFunc;
+                                    }
+
+                                    window.__TargetComp = TargetComp;
                                 } catch (e) {
                                     window.__Error = e.message;
                                 }
@@ -103,9 +114,9 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                                 loop: true,
                                 style: { width: '100%', height: '100%' },
                                 errorFallback: ({ error }) => {
-                                    return React.createElement('div', { className: 'error-container' }, [
-                                        React.createElement('h3', null, 'Runtime error in video'),
-                                        React.createElement('pre', null, error.message)
+                                    return React.createElement('div', { className: 'error-container', key: 'error-wrap' }, [
+                                        React.createElement('h3', { key: 'error-h' }, 'Runtime error in video'),
+                                        React.createElement('pre', { key: 'error-p' }, error.message)
                                     ]);
                                 }
                             });

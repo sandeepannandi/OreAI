@@ -7,6 +7,7 @@ import * as RemotionPlayer from '@remotion/player';
 import * as LucideIcons from 'lucide-react';
 import * as FramerMotion from 'framer-motion';
 import { gsap as GSAP } from 'gsap';
+import { z as Zod } from 'zod';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { GridLoadingArea } from './GridLoadingArea';
 import { compileCode } from '../lib/compiler';
@@ -21,6 +22,7 @@ if (typeof window !== 'undefined') {
     (window as any).LucideIcons = LucideIcons;
     (window as any).FramerMotion = FramerMotion;
     (window as any).GSAP = GSAP;
+    (window as any).Zod = Zod;
 }
 
 interface VideoPreviewProps {

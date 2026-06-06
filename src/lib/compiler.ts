@@ -42,6 +42,8 @@ export const compileCode = async (code: string): Promise<string> => {
                         args.path === 'lucide-react' ||
                         args.path === 'framer-motion' ||
                         args.path === 'gsap' ||
+                        args.path === 'zod' ||
+                        args.path.startsWith('@remotion/google-fonts/') ||
                         args.path === '@remotion/shapes' ||
                         args.path === '@remotion/lottie' ||
                         args.path === '@remotion/player') {
@@ -80,8 +82,15 @@ export const compileCode = async (code: string): Promise<string> => {
                         case 'gsap':
                             contents = 'export const gsap = window.GSAP; export default window.GSAP;';
                             break;
+                        case 'zod':
+                            contents = 'export const z = window.Zod; export default window.Zod;';
+                            break;
                         default:
-                            contents = `export default window["${args.path}"];`;
+                            if (args.path.startsWith('@remotion/google-fonts/')) {
+                                contents = 'export const loadFont = () => ({ fontFamily: "sans-serif" });';
+                            } else {
+                                contents = `export default window["${args.path}"];`;
+                            }
                     }
                     return { contents, loader: 'js' };
                 });
