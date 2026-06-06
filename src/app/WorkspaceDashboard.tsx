@@ -2995,45 +2995,86 @@ export default function WorkspaceDashboard() {
                                 const estimatedSizeMB = (totalCount * 0.15).toFixed(1);
                                 
                                 return (
-                                    <div className="w-full max-w-5xl mx-auto p-4 md:p-4 space-y-6">
-                                        {/* Header */}
-                                        <div className="flex items-center justify-end">
-                                            <div className="flex items-center gap-4">
-                                                <div className="flex items-center gap-3 text-black/50 font-archivo text-xs">
-                                                    <span>{totalCount} image{totalCount !== 1 ? 's' : ''}</span>
-                                                    <span className="w-[3px] h-[3px] rounded-full bg-black/20" />
-                                                    <span>~{estimatedSizeMB} MB</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {totalCount === 0 ? (
-                                            <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
-                                                <div className="w-40 h-40 flex items-center justify-center">
-                                                    <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <h3 className="text-lg font-archivo font-medium text-black/40">No uploads yet</h3>
-                                                    <p className="text-sm text-black/30 max-w-xs">Images you upload as references for generation will appear here.</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="columns-2 sm:columns-3 md:columns-4 gap-3 space-y-3">
-                                                {uploadedImages.map((img, i) => (
-                                                    <div
-                                                        key={i}
-                                                        className="break-inside-avoid rounded-lg overflow-hidden border border-black/5 bg-[#fbfbfb] group cursor-pointer transition-all hover:bg-black/5"
-                                                        onClick={() => setSelectedImageForExpand(img)}
-                                                    >
-                                                        <img
-                                                            src={img}
-                                                            alt={`Upload ${i + 1}`}
-                                                            className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                                                        />
+                                    <div className="w-full h-full overflow-y-auto scroll-hidden">
+                                        <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
+                                            {/* Header */}
+                                            <div className="flex items-center justify-end">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="flex items-center gap-3 text-black/50 font-archivo text-xs">
+                                                        <span>{totalCount} image{totalCount !== 1 ? 's' : ''}</span>
+                                                        <span className="w-[3px] h-[3px] rounded-full bg-black/20" />
+                                                        <span>~{estimatedSizeMB} MB</span>
                                                     </div>
-                                                ))}
+                                                </div>
                                             </div>
-                                        )}
+
+                                            {totalCount === 0 ? (
+                                                <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
+                                                    <div className="w-40 h-40 flex items-center justify-center">
+                                                        <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <h3 className="text-lg font-archivo font-medium text-black/40">No uploads yet</h3>
+                                                        <p className="text-sm text-black/30 max-w-xs">Images you upload as references for generation will appear here.</p>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
+                                                    {uploadedImages.map((img, i) => (
+                                                        <div
+                                                            key={i}
+                                                            className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
+                                                        >
+                                                            <div onClick={() => setSelectedImageForExpand(img)}>
+                                                                <img
+                                                                    src={img}
+                                                                    alt={`Upload ${i + 1}`}
+                                                                    className="w-full h-auto transition-transform duration-500"
+                                                                />
+                                                            </div>
+                                                            
+                                                            {/* Hover Overlay */}
+                                                            <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                                <div className="relative group/tooltip">
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setSelectedImages(prev => prev.includes(img) ? prev : [...prev, img]);
+                                                                            setActiveSidebarTab("images");
+                                                                            router.push(getNavigationPath("images"), { scroll: false });
+                                                                        }}
+                                                                        className="p-2 bg-[#C68E17] hover:bg-[#b07d14] cursor-pointer rounded-md text-white transition-colors"
+                                                                    >
+                                                                        <Plus className="w-4 h-4" />
+                                                                    </button>
+                                                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-50 font-archivo">
+                                                                        Add to Prompt
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="relative group/tooltip">
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setImages(prev => prev.map(item => ({
+                                                                                ...item,
+                                                                                reference_assets: item.reference_assets?.filter(a => a !== img)
+                                                                            })));
+                                                                        }}
+                                                                        className="p-2 bg-red-500 hover:bg-red-600 cursor-pointer rounded-md text-white transition-colors"
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" />
+                                                                    </button>
+                                                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-50 font-archivo">
+                                                                        Delete
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 );
                             })() : activeSidebarTab === "brand" ? (
