@@ -52,15 +52,15 @@ const features = [
         ]
     },
     { 
-        id: "animations", 
-        title: "Animations", 
+        id: "motion", 
+        title: "Motion Styles", 
         description: "Make image-to-motion loops and logo animations without complex tools.", 
         type: "short",
         image: null,
         bullets: [
-            "Timeline-based animation editor",
-            "Animate anything",
-            "Ditch complex tools like After Effects",
+            "Access to 100+ motion style templates",
+            "Choose and alter anything",
+            "No complex tools like After Effects",
             "Export anywhere"
         ]
     },
