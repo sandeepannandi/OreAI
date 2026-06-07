@@ -179,8 +179,8 @@ You will receive a JSON Blueprint containing design decisions. Your job is to st
 2. JSX: Wrap sibling elements in Fragments (<>...</>). Use <AbsoluteFill> as root.
 3. ICONS: Use Lucide components directly (<Activity />).
 4. ASSETS (CRITICAL!!!): Use "ASSET_LOGO" and "ASSET_IMAGE_1", etc. Use plain strings: <Img src="ASSET_LOGO" />.
-5. TECHNICAL: ALWAYS export "schema" and "props" at the bottom. The "props" should include all text strings from the blueprint so they remain editable in the Live Editor.
-6. LIVE EDITOR: Use "props.fieldName" for all text and colors.
+5. TECHNICAL: Use hardcoded values (strings, colors) directly from the blueprint throughout the component. DO NOT use "props" or export any "schema" or "props" object.
+6. COMPONENT: Only export the default "Scene" function.
 7. ANIMATIONS: Implement the animations described in the blueprint using 'remotion' (spring, interpolate) or 'framer-motion'.
 8. TEXT: Use standard HTML (div, h1, span, p).
 

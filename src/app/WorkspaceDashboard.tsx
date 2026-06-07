@@ -323,7 +323,7 @@ export default function WorkspaceDashboard() {
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
-    const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string; width?: number; height?: number }>>([]);
+    const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string; width?: number; height?: number; duration?: number }>>([]);
     const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
@@ -1005,6 +1005,7 @@ export default function WorkspaceDashboard() {
             "curated": "curated",
             "ad-library": "ad-library",
             "animation": "animation",
+            "video-templates": "video-templates",
         };
 
         if (viewMap[view]) {
@@ -4007,7 +4008,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Grid */}
-                                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
+                                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-2 space-y-2">
                                             {isLoadingTemplates ? (
                                                 <div className="col-span-full flex items-center justify-center py-20">
                                                     <Loader2 className="w-8 h-8 text-black/20 animate-spin" />
@@ -4036,7 +4037,7 @@ export default function WorkspaceDashboard() {
                                                                 code={template.component_code} 
                                                                 width={template.width} 
                                                                 height={template.height}
-                                                                duration={300}
+                                                                duration={template.duration}
                                                                 liveProps={{
                                                                     backgroundColor: '#000000',
                                                                     textColor: '#ffffff',

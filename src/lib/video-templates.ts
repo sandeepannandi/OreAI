@@ -5,22 +5,9 @@ export const VIDEO_TEMPLATES = [
         code: `
 import { AbsoluteFill, Sequence, Img, useVideoConfig, useCurrentFrame, spring, interpolate, Easing } from 'remotion';
 
-export const schema = {
-  title: 'text',
-  subtitle: 'text',
-  accentColor: 'color'
-};
-
-export const props = {
-  title: 'ELEVATE YOUR BRAND IDENTITY',
-  subtitle: 'CRAFTED WITH PRECISION',
-  accentColor: '#C68E17'
-};
-
-export default function Scene({ assets, ...rest }) {
+export default function Scene({ assets }) {
   const { fps, width, height } = useVideoConfig();
   const frame = useCurrentFrame();
-  const configProps = { ...props, ...rest };
 
   // Master timing and animations
   const moveIn = spring({ frame, fps, config: { damping: 14 } });
@@ -31,7 +18,7 @@ export default function Scene({ assets, ...rest }) {
     <AbsoluteFill style={{ backgroundColor: '#000', overflow: 'hidden', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Background Image Layer */}
       <AbsoluteFill style={{ transform: \`scale(\${bgScale})\`, opacity: 0.7 }}>
-        <Img src={assets.userImages[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <Img src={assets?.userImages?.[0]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </AbsoluteFill>
 
       {/* Main Content Container */}
@@ -46,16 +33,16 @@ export default function Scene({ assets, ...rest }) {
             lineHeight: 1.1,
             textShadow: '0 10px 30px rgba(0,0,0,0.5)'
           }}>
-            {configProps.title}
+            ELEVATE YOUR BRAND IDENTITY
           </h1>
           <p style={{ 
-            color: configProps.accentColor, 
+            color: '#C68E17', 
             fontSize: width > height ? '2.5vw' : '4vw', 
             fontWeight: 500, 
             marginTop: 20, 
             letterSpacing: '0.05em' 
           }}>
-            {configProps.subtitle}
+            CRAFTED WITH PRECISION
           </p>
         </div>
       </AbsoluteFill>
@@ -68,7 +55,7 @@ export default function Scene({ assets, ...rest }) {
         transform: 'translateX(-50%)', 
         opacity: interpolate(frame, [0, 20], [0, 0.9]) 
       }}>
-        <Img src={assets.logoUrl} style={{ height: '40px', width: 'auto' }} />
+        <Img src={assets?.logoUrl} style={{ height: '40px', width: 'auto' }} />
       </div>
 
       {/* Decorative Brand Accent */}
@@ -77,7 +64,7 @@ export default function Scene({ assets, ...rest }) {
         bottom: '40px', 
         width: \`\${interpolate(moveIn, [0, 1], [0, 200])}px\`, 
         height: '2px', 
-        backgroundColor: configProps.accentColor, 
+        backgroundColor: '#C68E17', 
         left: '50%', 
         transform: 'translateX(-50%)' 
       }} />
