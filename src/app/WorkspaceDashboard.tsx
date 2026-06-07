@@ -1711,6 +1711,27 @@ export default function WorkspaceDashboard() {
             }
 
             console.log("Template saved successfully:", data);
+            
+            // Deduct 0.5 credit for video generation
+            try {
+                const deductRes = await fetch("/api/credits/deduct", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        amount: 0.5,
+                        action: "Template Video Save",
+                        teamId: activeTeamId || null,
+                        brandId: brandData.id,
+                        metadata: { template_title: activeTemplate.title }
+                    })
+                });
+                
+                if (deductRes.ok) {
+                    fetchCredits(userId);
+                }
+            } catch (deductErr) {
+                console.error("Failed to deduct credits:", deductErr);
+            }
 
             // Reset and switch view
             setActiveTemplate(null);
@@ -4344,7 +4365,7 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     )}
                                     {(videos.length > 0 || isThinking) && (
-                                        <div className="h-[150px] w-full" aria-hidden="true" />
+                                        <div className="h-[220px] w-full" aria-hidden="true" />
                                     )}
                                 </div>
                             ) : (
