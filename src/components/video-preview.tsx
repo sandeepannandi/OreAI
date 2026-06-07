@@ -102,16 +102,18 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 }
 
                 // Extract basic metadata (schema/props) using a quick regex check before full compile
-                // This is enough to satisfy the dashboard UI
-                const schemaMatch = cleanCode.match(/export const schema = (\{[\s\S]*?\});/);
-                const propsMatch = cleanCode.match(/export const props = (\{[\s\S]*?\});/);
+                const schemaMatch = cleanCode.match(/export const schema[^=]*=\s*(\{[\s\S]+?\n\});?(?=\s*(?:\n|const|function|export|type|interface|$))/);
+                const propsMatch = cleanCode.match(/export const (?:defaultProps|props)[^=]*=\s*(\{[\s\S]+?\n\});?(?=\s*(?:\n|const|function|export|type|interface|$))/);
                 
                 let extractedSchema = null;
                 let extractedProps = null;
                 try {
                     if (schemaMatch) extractedSchema = new Function(`return ${schemaMatch[1]}`)();
                     if (propsMatch) extractedProps = new Function(`return ${propsMatch[1]}`)();
-                } catch(e) { /* silent fail on metadata parse */ }
+                    console.log("VideoPreview: Extracted props:", extractedProps ? "Success" : "None");
+                } catch(e) { 
+                    console.warn("VideoPreview: Metadata parse failed", e);
+                }
 
                 console.log("VideoPreview: Compiling with esbuild...");
                 const compiled = await compileCode(cleanCode);
@@ -164,6 +166,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
                         ]
                     }, 
+                    ...(metadata?.props || {}),
                     ...liveProps 
                 }}
                 onError={(err) => onError?.(err, id)}

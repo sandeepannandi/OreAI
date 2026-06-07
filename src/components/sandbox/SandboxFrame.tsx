@@ -103,13 +103,33 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                             // 2. Mount the Player
                             const { Player } = window.RemotionPlayer;
                             
-                            const element = React.createElement(Player, {
-                                component: Component,
-                                durationInFrames: config.duration,
-                                compositionWidth: config.width,
-                                compositionHeight: config.height,
-                                fps: 30,
-                                inputProps: props,
+                                const safeProps = (function createSafeProxy(obj) {
+                                    return new Proxy(obj || {}, {
+                                        get(target, prop) {
+                                            if (typeof prop === 'symbol' || prop === '$$typeof') {
+                                                return target[prop];
+                                            }
+                                            const val = target[prop];
+                                            if (val === undefined || val === null) {
+                                                return createSafeProxy({});
+                                            }
+                                            if (typeof val === 'object' && val !== null && !Array.isArray(val)) {
+                                                return createSafeProxy(val);
+                                            }
+                                            return val;
+                                        },
+                                        toString() { return ""; },
+                                        valueOf() { return ""; }
+                                    });
+                                })(props);
+
+                                const element = React.createElement(Player, {
+                                    component: Component,
+                                    durationInFrames: config.duration,
+                                    compositionWidth: config.width,
+                                    compositionHeight: config.height,
+                                    fps: 30,
+                                    inputProps: safeProps,
                                 controls: true,
                                 loop: true,
                                 style: { 

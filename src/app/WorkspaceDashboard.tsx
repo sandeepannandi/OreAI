@@ -88,6 +88,7 @@ import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
 import ImportBrandToTeamModal from "./importbrandtoteammodal";
+import { TemplateEditorPanel } from "@/components/TemplateEditorPanel";
 import adLibraryRawData from "@/data/ad-library.json";
 
 const PLAN_LEVELS: Record<string, number> = {
@@ -320,6 +321,7 @@ export default function WorkspaceDashboard() {
     const [editingVideo, setEditingVideo] = useState<{ id: string; code: string; prompt: string; dimensions?: string; assets?: string[] } | null>(null);
     const [videoMetadata, setVideoMetadata] = useState<{ schema: any; props: any } | null>(null);
     const [videoLiveProps, setVideoLiveProps] = useState<Record<string, any>>({});
+    const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
@@ -1658,6 +1660,72 @@ export default function WorkspaceDashboard() {
             }
         } catch (err) {
             console.error("Unexpected error fetching videos:", err);
+        }
+    };
+
+    const handleSaveTemplate = async () => {
+        if (!activeTemplate || !videoCode || !brandData?.id || !userId) {
+            console.error("Missing data for save:", { activeTemplate, videoCode, brandDataId: brandData?.id, userId });
+            return;
+        }
+        
+        setIsSavingVideoProps(true);
+        try {
+            // Merge user's live edits into the template's default_props, then
+            // replace the defaultProps block in the source code so the gallery
+            // preview extracts the customized values automatically.
+            let codeToSave = videoCode || activeTemplate.component_code;
+            const mergedProps = { ...(activeTemplate.default_props || {}), ...videoLiveProps };
+            
+            // Deep merge nested objects
+            if (activeTemplate.default_props) {
+                for (const key of Object.keys(videoLiveProps || {})) {
+                    if (typeof videoLiveProps[key] === 'object' && !Array.isArray(videoLiveProps[key]) && activeTemplate.default_props[key]) {
+                        mergedProps[key] = { ...activeTemplate.default_props[key], ...videoLiveProps[key] };
+                    }
+                }
+            }
+
+            // Replace the defaultProps declaration in the code
+            const propsRegex = /export\s+const\s+defaultProps[^=]*=\s*\{[\s\S]+?\n\};/;
+            if (propsRegex.test(codeToSave)) {
+                codeToSave = codeToSave.replace(propsRegex, `export const defaultProps = ${JSON.stringify(mergedProps, null, 2)};`);
+            }
+
+            const { data, error } = await supabaseClient
+                .from('brand_videos')
+                .insert([{
+                    brand_id: brandData.id,
+                    user_id: userId,
+                    prompt_used: `Made from Template: ${activeTemplate.title}`,
+                    component_code: codeToSave,
+                    dimensions: `${activeTemplate.width}x${activeTemplate.height}`,
+                    duration: activeTemplate.duration,
+                    image_assets: selectedImages || []
+                }])
+                .select();
+
+            if (error) {
+                console.error("Supabase Save Error:", error);
+                throw error;
+            }
+
+            console.log("Template saved successfully:", data);
+
+            // Reset and switch view
+            setActiveTemplate(null);
+            setVideoLiveProps({});
+            setIsLiveEditorOpen(false);
+            setVideoCode(null);
+            
+            // Refresh videos
+            if (brandData.id) fetchVideos(userId, brandData.id, activeTeamId);
+            
+        } catch (err) {
+            console.error('Failed to save template video:', err);
+            alert('Failed to save video to your gallery.');
+        } finally {
+            setIsSavingVideoProps(false);
         }
     };
 
@@ -3740,7 +3808,7 @@ export default function WorkspaceDashboard() {
                                                         { name: "Comparison Chart", description: "Highlighting your brand's advantages", icon: <Scale /> },
                                                         { name: "Stats Highlight", description: "Quick punchy numbers that impress", icon: <TrendingUp /> }
                                                     ].map((tag) => (
-                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); router.push(getNavigationPath("images"), { scroll: false }); }} activeIdea={activeIdea} isThinking={isThinking} />
                                                     ))}
                                                 </div>
                                             </div>
@@ -3760,7 +3828,7 @@ export default function WorkspaceDashboard() {
                                                         { name: "YouTube Channel Art", description: "Main banner for your video channel", icon: <Youtube /> },
                                                         { name: "Facebook Cover", description: "The first thing people see on your page", icon: <Facebook /> }
                                                     ].map((tag) => (
-                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); router.push(getNavigationPath("images"), { scroll: false }); }} activeIdea={activeIdea} isThinking={isThinking} />
                                                     ))}
                                                 </div>
                                             </div>
@@ -3778,7 +3846,7 @@ export default function WorkspaceDashboard() {
                                                         { name: "Hero Product Shot", description: "Premium studio lighting for your core product", icon: <Maximize /> },
                                                         { name: "Lifestyle Shot", description: "Your product in real-world environments", icon: <Heart /> }
                                                     ].map((tag) => (
-                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); router.push(getNavigationPath("images"), { scroll: false }); }} activeIdea={activeIdea} isThinking={isThinking} />
                                                     ))}
                                                 </div>
                                             </div>
@@ -3798,7 +3866,7 @@ export default function WorkspaceDashboard() {
                                                         { name: "Tote Bag", description: "Eco-friendly branded carry-all bags", icon: <ShoppingBag /> },
                                                         { name: "Cap & Hat", description: "Headwear featuring your brand logo", icon: <Crown /> }
                                                     ].map((tag) => (
-                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); }} activeIdea={activeIdea} isThinking={isThinking} />
+                                                        <IdeaTag key={tag.name} name={tag.name} description={tag.description} icon={tag.icon} onClick={(name) => { handleChoiceClick(name); setActiveSidebarTab("images"); router.push(getNavigationPath("images"), { scroll: false }); }} activeIdea={activeIdea} isThinking={isThinking} />
                                                     ))}
                                                 </div>
                                             </div>
@@ -3826,6 +3894,7 @@ export default function WorkspaceDashboard() {
                                                     onClick={() => {
                                                         handleChoiceClick(item.title, 'aesthetic');
                                                         setActiveSidebarTab("images");
+                                                        router.push(getNavigationPath("images"), { scroll: false });
                                                     }}
                                                     className="group flex flex-col items-start text-left transition-all"
                                                 >
@@ -3946,6 +4015,7 @@ export default function WorkspaceDashboard() {
                                                                     setRecreateImages([`/uploads/${img.category}/${img.name}`]);
                                                                     setIsVideoMode(false);
                                                                     setActiveSidebarTab("images");
+                                                                    router.push(getNavigationPath("images"), { scroll: false });
                                                                 }}
                                                                 className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
                                                             >
@@ -3972,6 +4042,7 @@ export default function WorkspaceDashboard() {
                                                                         setRecreateImages([`/uploads/${key}/${imgName}`]);
                                                                         setIsVideoMode(false);
                                                                         setActiveSidebarTab("images");
+                                                                        router.push(getNavigationPath("images"), { scroll: false });
                                                                     }}
                                                                     className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
                                                                 >
@@ -4049,17 +4120,33 @@ export default function WorkspaceDashboard() {
                                                                 <h3 className="font-archivo font-semibold text-black text-sm leading-none">{template.title}</h3>
                                                                 <p className="text-xs text-black/50">{template.subtitle || "Premium Motion style"}</p>
                                                             </div>
-                                                            <button 
-                                                                className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#C68E17] cursor-pointer hover:bg-[#b07d14] text-white px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap"
-                                                                onClick={() => {
-                                                                    const p = `Use the dynamic motion styles from the ${template.title} template.`;
-                                                                    setInput(p);
-                                                                    setActiveSidebarTab("videos");
-                                                                    setIsVideoMode(true);
-                                                                }}
-                                                            >
-                                                                Use this
-                                                            </button>
+                                                            <div className="flex items-center">
+                                                                <button 
+                                                                    className="bg-[#C68E17] cursor-pointer hover:bg-[#b07d14] text-white px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap"
+                                                                    onClick={() => {
+                                                                        // Set active template
+                                                                        setActiveTemplate(template);
+                                                                        
+                                                                        // Set initial props from template's Supabase data
+                                                                        setVideoLiveProps((template as any).default_props || {});
+                                                                        
+                                                                        // Set video code to template code
+                                                                        setVideoCode(template.component_code);
+                                                                        
+                                                                        // Open Editor
+                                                                        setIsLiveEditorOpen(true);
+                                                                        
+                                                                        // Switch to videos tab
+                                                                        setActiveSidebarTab("videos");
+                                                                        router.push(getNavigationPath("videos"), { scroll: false }); setIsVideoMode(true);
+                                                                        
+                                                                        // Clear input to focus on editing
+                                                                        setInput("");
+                                                                    }}
+                                                                >
+                                                                    Use this
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 ))
@@ -4511,78 +4598,7 @@ export default function WorkspaceDashboard() {
                 {!isNewWorkspace && !isExtracting && !['overview', 'uploads', 'brand', 'ad-library', 'animation', 'video-templates'].includes(activeSidebarTab) && (
                     <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl px-0 z-50">
                         <div className="bg-[#f4f4f5]/80 backdrop-blur-3xl border border-black/10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-3">
-                            {editingVideo && videoMetadata && (
-                                <div className="mb-4">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsLiveEditorOpen(!isLiveEditorOpen)}
-                                        className="w-full py-2 px-3 bg-white hover:bg-white/90 border border-black/5 rounded-lg flex items-center justify-between group"
-                                    >
-                                        <div className="flex items-center">
-                                            
-                                            <span className={`text-xs font-medium ${isLiveEditorOpen ? 'text-black' : 'text-black group-hover:text-black/70'}`}>
-                                                {isLiveEditorOpen ? 'Hide Video Editor' : 'Open Video Editor'}
-                                            </span>
-                                        </div>
-                                        <ChevronUp className={`w-3.5 h-3.5 text-black group-hover:text-black/70 ${isLiveEditorOpen ? 'rotate-180' : ''}`} />
-                                    </button>
-                                    
-                                    {isLiveEditorOpen && (
-                                        <div className="mt-3">
-                                            <VideoPropertyEditor 
-                                                metadata={videoMetadata} 
-                                                values={videoLiveProps} 
-                                                onChange={(k, v) => setVideoLiveProps(prev => ({ ...prev, [k]: v }))} 
-                                                onSave={async () => {
-                                                    if (!editingVideo) return;
-                                                    setIsSavingVideoProps(true);
-                                                    try {
-                                                        let updatedCode = editingVideo.code;
-                                                        
-                                                        // For each changed prop, replace its value inside `export const props = { ... }`
-                                                        Object.entries(videoLiveProps).forEach(([key, value]) => {
-                                                            const oldVal = videoMetadata?.props?.[key];
-                                                            if (oldVal === undefined || oldVal === value) return;
-                                                            
-                                                            // Escape special regex chars in the old value
-                                                            const escOld = String(oldVal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                                                            
-                                                            // Match key: 'oldValue' or key: "oldValue" in the props block
-                                                            const re = new RegExp(
-                                                                `(${key}\\s*:\\s*)(['"])${escOld}\\2`,
-                                                                'g'
-                                                            );
-                                                            updatedCode = updatedCode.replace(re, `$1$2${String(value).replace(/\$/g, '$$$$')}$2`);
-                                                        });
-                                                        
-                                                        console.log("Saving video props to DB for ID:", editingVideo.id);
-                                                        const { data: updateData, error: updateError } = await supabaseClient
-                                                            .from('brand_videos')
-                                                            .update({ component_code: updatedCode })
-                                                            .eq('id', editingVideo.id)
-                                                            .select();
-
-                                                        if (updateError) {
-                                                            console.error("Supabase Video Update Error:", updateError);
-                                                            throw updateError;
-                                                        }
-                                                        console.log("Supabase Video Update Success:", updateData);
-                                                        // Update local state so gallery reflects changes immediately
-                                                        setVideos(prev => prev.map(v => v.id === editingVideo.id ? { ...v, code: updatedCode } : v));
-                                                        setEditingVideo(prev => prev ? { ...prev, code: updatedCode } : prev);
-                                                        setVideoMetadata(prev => prev ? { ...prev, props: { ...prev.props, ...videoLiveProps } } : prev);
-                                                    } catch (err) {
-                                                        console.error('Failed to save video props:', err);
-                                                    } finally {
-                                                        setIsSavingVideoProps(false);
-                                                    }
-                                                }}
-                                                isSaving={isSavingVideoProps}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                            )}
+                            {/* VideoPropertyEditor removed to favor TemplateEditorPanel from the right */}
                             <form onSubmit={handleSubmit} className="space-y-2">
                                 {editingVideo && (
                                     <div className="flex items-center justify-between px-1 pb-1">
@@ -4625,6 +4641,16 @@ export default function WorkspaceDashboard() {
                                         </button>
                                     </div>
                                 )}
+                                {activeTemplate && (
+                                    <div className="flex items-center justify-between px-1 pb-1">
+                                        <div className="flex items-center gap-1">
+                                            <span className="text-[11px] font-archivo font-medium text-[#C68E17]">Editing Style</span>
+                                            <div className="bg-[#C68E17] text-white px-2 py-0.5 rounded-sm flex items-center text-[11px] font-medium">
+                                                <span>@{activeTemplate.title}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="relative group">
                                     <textarea
                                         value={input}
@@ -4637,7 +4663,7 @@ export default function WorkspaceDashboard() {
                                         }}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
-                                        className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 pt-3 pb-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-colors resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                                        className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-all resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
                                             (activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
                                         }`}
                                     />
@@ -5378,6 +5404,25 @@ export default function WorkspaceDashboard() {
                     </div>
                 </div>
             )}
+
+            <TemplateEditorPanel
+                isOpen={isLiveEditorOpen}
+                onClose={() => {
+                    setIsLiveEditorOpen(false);
+                    setActiveTemplate(null);
+                    setVideoLiveProps({});
+                    setVideoCode(null);
+                }}
+                template={activeTemplate}
+                liveProps={videoLiveProps}
+                setLiveProps={setVideoLiveProps}
+                onSave={handleSaveTemplate}
+                isSaving={isSavingVideoProps}
+                videoCode={videoCode || activeTemplate?.component_code}
+                brandData={brandData}
+                selectedImages={selectedImages}
+                handleVideoMetadataLoaded={handleVideoMetadataLoaded}
+            />
         </div>
     </div>
 );
