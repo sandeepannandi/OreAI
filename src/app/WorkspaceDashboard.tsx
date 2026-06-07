@@ -323,7 +323,7 @@ export default function WorkspaceDashboard() {
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
     const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
-    const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string }>>([]);
+    const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string; width?: number; height?: number }>>([]);
     const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
 
     const [workspaces, setWorkspaces] = useState<Array<{ id: string; url: string; title: string; logo?: string }>>([]);
@@ -4007,7 +4007,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Grid */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
                                             {isLoadingTemplates ? (
                                                 <div className="col-span-full flex items-center justify-center py-20">
                                                     <Loader2 className="w-8 h-8 text-black/20 animate-spin" />
@@ -4026,45 +4026,39 @@ export default function WorkspaceDashboard() {
                                                 videoTemplates.map((template) => (
                                                     <div 
                                                         key={template.id}
-                                                        onClick={() => {
-                                                            // When selected, we pass the component code as context for the AI
-                                                            const p = `Use the dynamic motion styles from the ${template.title} template.`;
-                                                            setInput(p);
-                                                            // We can store the selected template code in a state if needed to pass to API
-                                                            // For now, following the user's "select and generate" request
-                                                            setActiveSidebarTab("videos");
-                                                            setIsVideoMode(true);
-                                                        }}
-                                                        className="group relative bg-white border border-black/10 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer"
+                                                        className="group rounded-lg overflow-hidden break-inside-avoid mb-2 transition-all duration-300"
                                                     >
-                                                        <div className="aspect-video relative overflow-hidden bg-black/5">
+                                                        <div 
+                                                            className="relative overflow-hidden rounded-lg"
+                                                            style={{ aspectRatio: `${template.width} / ${template.height}` }}
+                                                        >
                                                             <VideoPreview 
                                                                 code={template.component_code} 
-                                                                width={1920} 
-                                                                height={1080}
+                                                                width={template.width} 
+                                                                height={template.height}
                                                                 duration={300}
                                                                 liveProps={{
-                                                                    primaryColor: brandData?.colors?.[0] || '#2563eb',
-                                                                    secondaryColor: brandData?.colors?.[1] || '#60a5fa',
                                                                     backgroundColor: '#000000',
                                                                     textColor: '#ffffff',
-                                                                    title: template.title,
-                                                                    subtitle: template.subtitle,
-                                                                    logoUrl: brandData?.logo
                                                                 }}
                                                             />
-                                                            <div className="absolute inset-0 bg-transparent flex items-center justify-center pointer-events-none">
-                                                                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                    <Plus className="w-6 h-6 text-white" />
-                                                                </div>
-                                                            </div>
                                                         </div>
-                                                        <div className="p-4 space-y-1">
-                                                            <div className="flex items-center justify-between">
-                                                                <h3 className="font-archivo font-semibold text-black">{template.title}</h3>
-                                                                <ArrowUpRight className="w-4 h-4 text-black/20 group-hover:text-black transition-colors" />
+                                                        <div className="pt-4 pl-1 bg-white flex items-center rounded-lg rounded-t-none justify-between gap-4">
+                                                            <div className="space-y-1">
+                                                                <h3 className="font-archivo font-semibold text-black text-sm leading-none">{template.title}</h3>
+                                                                <p className="text-xs text-black/50">{template.subtitle || "Premium Motion style"}</p>
                                                             </div>
-                                                            <p className="text-xs text-black/50 line-clamp-1">{template.subtitle || "Custom brand motion style"}</p>
+                                                            <button 
+                                                                className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#C68E17] cursor-pointer hover:bg-[#b07d14] text-white px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap"
+                                                                onClick={() => {
+                                                                    const p = `Use the dynamic motion styles from the ${template.title} template.`;
+                                                                    setInput(p);
+                                                                    setActiveSidebarTab("videos");
+                                                                    setIsVideoMode(true);
+                                                                }}
+                                                            >
+                                                                Use this
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 ))

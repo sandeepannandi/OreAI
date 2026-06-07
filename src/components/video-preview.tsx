@@ -141,14 +141,14 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     if (isGenerating || isCompiling || !compiledCode) {
         const dimStr = width > height ? "Landscape (16:9)" : width < height ? "Portrait (9:16)" : "Square (1:1)";
         return (
-            <div className="w-full h-full relative rounded-xl overflow-hidden min-h-[300px]">
+            <div className="w-full h-full relative rounded-xl overflow-hidden">
                 <GridLoadingArea dimension={dimStr} isOverlay={true} />
             </div>
         );
     }
 
     return (
-        <div className="w-full h-full flex items-center justify-center bg-black/5 rounded-xl overflow-hidden shadow-sm">
+        <div className="w-full h-full flex items-center justify-center bg-black/5 rounded-xl shadow-sm">
             <SandboxFrame 
                 compiledCode={compiledCode}
                 width={width}

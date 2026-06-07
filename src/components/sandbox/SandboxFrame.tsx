@@ -33,7 +33,7 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
         <html>
             <head>
                 <style>
-                    body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: black; overflow: hidden; }
+                    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: visible; background: transparent; }
                     #root { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
                     .error-container { 
                         background: #fffafa; color: #d00; padding: 20px; 
@@ -112,7 +112,10 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                                 inputProps: props,
                                 controls: true,
                                 loop: true,
-                                style: { width: '100%', height: '100%' },
+                                style: { 
+                                    width: '100%', 
+                                    height: '100%'
+                                },
                                 errorFallback: ({ error }) => {
                                     return React.createElement('div', { className: 'error-container', key: 'error-wrap' }, [
                                         React.createElement('h3', { key: 'error-h' }, 'Runtime error in video'),
@@ -165,7 +168,7 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
     }, [isReady, compiledCode, inputProps, width, height, duration]);
 
     return (
-        <div className="w-full h-full relative bg-black rounded-xl overflow-hidden shadow-2xl min-h-[300px]">
+        <div className="w-full h-full relative">
             <iframe
                 ref={iframeRef}
                 srcDoc={srcDoc}
