@@ -2493,13 +2493,18 @@ export default function WorkspaceDashboard() {
                                     router.push(getNavigationPath("ad-library"), { scroll: false });
                                 }} 
                             />
-                             <SidebarTab 
+                            <SidebarTab 
                                 id="video-templates" 
                                 icon={<Clapperboard className="w-[16px] h-[16px]" />} 
                                 label="Motion Styles" 
                                 isExpanded={isSidebarOpen} 
                                 activeTab={activeSidebarTab} 
+                                showStarterTag={true}
                                 onClick={() => {
+                                    if (currentPlanId === 'free') {
+                                        setIsPricingOpen(true);
+                                        return;
+                                    }
                                     setActiveSidebarTab("video-templates");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
