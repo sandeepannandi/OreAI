@@ -59,40 +59,26 @@ export async function POST(req: Request) {
         });
 
         const body = await req.json();
-        const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId, skill } = body;
+        const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId } = body;
         const mappedSize = mapDimensionsToSize(dimensions);
-
-        // --- SKILL INSTRUCTIONS MAPPING ---
-        const imageSkillInstructionsMap: Record<string, string> = {
-            liquid_chrome: "Surround the subject with highly reflective, fluid-like chrome textures. Use high-contrast studio lighting to create sharp specular highlights and deep, warped reflections. The aesthetic should feel futuristic and premium.",
-            infrared_dreams: "Apply a false-color infrared look. Natural foliage should become vibrant magenta or pink, while water and skies become deep teals or electric blues. High contrast and ethereal atmospheric glow.",
-            risograph_indie: "Simulate risograph printing with distinct grain textures, organic ink-bleed at edges, and slight color misregistration. Use a limited, vibrant color palette typical of indie print culture.",
-            vaporwave_glow: "Incorporate 80s synthwave elements: neon wireframe grids, low-poly geometry, and hazy sunset gradients of pink, cyan, and purple. The overall mood should be nostalgic and digital.",
-            double_exposure: "Create a double exposure effect where a primary silhouette acts as a window into a secondary environment or texture. Use soft transparencies and high-contrast edges to separate the subjects artistically.",
-            ukiyo_pop: "Use the flat perspective and bold linework of traditional Japanese Ukiyo-e prints. Mix this with hyper-vibrant pop-art colors and modern subjects for a unique cultural fusion.",
-            macro_abstract: "Simulate a macro lens with extremely shallow depth of field. Focus on the raw texture of materials like woven fabric, liquid droplets, or brushed metal, turning them into organic abstract compositions.",
-            claymation_3d: "Model everything with a tactile, hand-molded clay texture. Include subtle fingerprints, uneven surfaces, and soft rounded shapes to simulate traditional stop-motion claymation."
-        };
-
-        let activeSkillInstruction = "";
-        if (skill) {
-            if (skill.id === "custom") {
-                activeSkillInstruction = skill.customInstructions || "";
-            } else {
-                activeSkillInstruction = imageSkillInstructionsMap[skill.id] || "";
-            }
-        }
 
         // 1. Brand Context Injection
         const brandTitle = brandData?.title || brandData?.site_title || "Modern Brand";
         const brandColors = Array.isArray(brandData?.colors) ? brandData.colors.join(", ") : brandData?.colors || "Standard";
-        
-        let contextParts = [`[Brand: ${brandTitle}. Theme Colors: ${brandColors}. Output MUST follow this brand's aesthetic.]`];
-        if (activeSkillInstruction) {
-            contextParts.push(`[Skill Instruction: ${activeSkillInstruction}]`);
-        }
-        
-        const brandContext = contextParts.join(" ");
+        const brandSummary = brandData?.summary || "";
+        const brandTagline = brandData?.tagline || "";
+        const brandFontStyles = Array.isArray(brandData?.fonts) ? brandData.fonts.join(", ") : brandData?.fonts || "Standard";
+        const brandAesthetic = Array.isArray(brandData?.aesthetic) ? brandData.aesthetic.join(", ") : brandData?.aesthetic || "";
+
+        let brandContextString = `[Brand: ${brandTitle}. Theme Colors: ${brandColors}.`;
+        if (brandSummary) brandContextString += ` Summary: ${brandSummary}.`;
+        if (brandTagline) brandContextString += ` Tagline: ${brandTagline}.`;
+        if (brandAesthetic) brandContextString += ` Aesthetic: ${brandAesthetic}.`;
+        if (brandFontStyles) brandContextString += ` Font styles: ${brandFontStyles}.`;
+        if (brandData?.logo && !isRegeneration) brandContextString += ` The brand logo is attached.`;
+        brandContextString += ` Output MUST follow this brand's voice and aesthetic.]`;
+
+        const brandContext = brandContextString;
         const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
 
         const qualityMapping = resolution === "4K" ? "high" : "medium";

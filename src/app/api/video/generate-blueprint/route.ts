@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
 - Title: ${brandData?.site_title || "Unknown"}
 - Aesthetic: ${Array.isArray(brandData?.aesthetic) ? brandData.aesthetic.join(", ") : brandData?.aesthetic || "Modern"}
 - Colors: ${brandData?.colors?.join(", ") || "Neutral"}
+- Font styles: ${brandData?.fonts?.join(", ") || "Inter, Roboto, sans-serif"}
 
 ## OUTPUT FORMAT (STRICT JSON)
 You MUST output ONLY valid JSON. No prose. No extra texts. No markdown blocks. 

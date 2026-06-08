@@ -145,34 +145,19 @@ ${selectedImages.map((img: string, i: number) => {
 - Usage: To show the brand logo, you MUST use <Img src="ASSET_LOGO" />. We will swap this token for the real data during render. Use this whenever the user mentions a logo or brand icon.
 ` : "";
 
-    const skill = body.skill;
-    const skillInstructionsMap: Record<string, string> = {
-        cinematic: "Always use cinematic camera movements like slow pans and dollies. Focus on high-end lighting with soft shadows. Ensure depth of field is used to emphasize key elements. Aesthetics should feel like high-budget film production.",
-        direct_response: "Prioritize a strong visual hook in the first 2 seconds. Use fast cuts and dynamic text overlays. Ensure the Call to Action is highly visible. Optimized for performance marketing and social ads.",
-        viral_energy: "Use fast-paced, rhythmic editing styles common on TikTok and Reels. Incorporate dynamic typography transitions. High energy and vibrant motion patterns should be prioritized.",
-        minimalist: "Keep layouts extremely clean and uncluttered. Use subtle, slow micro-animations. Emphasize negative space and premium typography. Avoid fast cuts or overwhelming motion.",
-        product_spotlight: "Center the product perfectly in every frame. Use macro-style closeups. Lighting should highlight textures and materials. Backgrounds should be clean and non-distracting.",
-        documentary: "Use natural, unpolished lighting. Incorporate subtle handheld camera movement for an organic feel. Avoid overly stylized transitions or effects. Focus on authentic storytelling.",
-        future_tech: "Use high-contrast lighting with neon accents. Incorporate glitch-style transitions and high-tech digital overlays. Motion should be sharp and calculated.",
-        fashion: "Prioritize bold, stylized camera movements. High-contrast black and white or vibrant color grades. Focus on silhouettes and fast, artistic cutting patterns."
-    };
-
-    let activeSkillInstruction = "";
-    if (skill) {
-        if (skill.id === "custom") {
-            activeSkillInstruction = skill.customInstructions || "";
-        } else {
-            activeSkillInstruction = skillInstructionsMap[skill.id] || "";
-        }
-    }
-
-const templatesContext = VIDEO_TEMPLATES.map(t => `STYLE: ${t.name}\nDescription: ${t.description}\nPattern:\n${t.code}`).join('\n\n');
+    const templatesContext = VIDEO_TEMPLATES.map(t => `STYLE: ${t.name}\nDescription: ${t.description}\nPattern:\n${t.code}`).join('\n\n');
 
 const systemPrompt = `
 You are a Remotion Video Engine. Your task is to translate a structured JSON Blueprint into high-fidelity React code.
 
 ## INPUT FORMAT
 You will receive a JSON Blueprint containing design decisions. Your job is to strictly follow this blueprint while generating the Remotion component.
+
+## BRAND CONTEXT
+- Title: ${brandData?.site_title || "Unknown"}
+- Aesthetic: ${Array.isArray(brandData?.aesthetic) ? brandData.aesthetic.join(", ") : brandData?.aesthetic || "Modern"}
+- Colors: ${brandData?.colors?.join(", ") || "Neutral"}
+- Font styles: ${brandData?.fonts?.join(", ") || "Inter, sans-serif"}
 
 ## CORE RULES
 1. SINGLE FILE: Return exactly one "export default function Scene()". Use <Sequence /> for multi-scene timing based on the "animations" and "duration_seconds" in the blueprint.

@@ -19,11 +19,12 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Server misconfiguration: Missing Groq API key" }, { status: 500 });
         }
 
-        const { summary, title, aesthetic } = brandData;
+        const { summary, title, aesthetic, tagline } = brandData;
+        const taglinePart = tagline ? ` | Tagline: ${tagline}` : "";
 
         const systemPrompt = `Expert image-prompt engineer. Write a fully detailed image generation prompt (100 WORDS MAX).
 
-BRAND: ${title} | ${summary} | Vibe: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
+BRAND: ${title} | ${summary} | Tagline: ${taglinePart} | Vibe: ${Array.isArray(aesthetic) ? aesthetic.join(", ") : aesthetic}
 
 RULES:
 1. Start with the media type (eg- Generate a/an and followed by the topic user asks for).
