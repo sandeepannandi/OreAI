@@ -11,5 +11,8 @@ export function handleZodError(error: unknown) {
       }))
     }, { status: 400 });
   }
-  return null;
+  
+  return NextResponse.json({ 
+    error: "An unexpected error occurred during validation" 
+  }, { status: 500 });
 }
