@@ -6,6 +6,8 @@ import path from "path";
 import fs from "fs/promises";
 import net from "net";
 import os from "os";
+import { videoRenderSchema } from "@/lib/validations";
+import { handleZodError } from "@/utils/error-handler";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -38,6 +40,14 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        const body = await req.json();
+
+        // ZOD VALIDATION
+        const validation = videoRenderSchema.safeParse(body);
+        if (!validation.success) return handleZodError(validation.error);
+
+        const { code, assets, duration, width, height, teamId, brandId } = validation.data;
+
         // --- RATE LIMITING CHECK ---
         const sixtySecondsAgo = new Date(Date.now() - 60000).toISOString();
         const { count, error: countError } = await supabase
@@ -61,9 +71,6 @@ export async function POST(req: Request) {
             user_id: user.id,
             identifier: "video_render"
         });
-
-        const body = await req.json();
-        const { code, assets, duration, width, height, teamId, brandId } = body;
 
         // --- CREDIT CALCULATION & DEDUCTION ---
         // Fixed costs for video rendering (Exporting)

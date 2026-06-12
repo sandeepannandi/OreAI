@@ -1,6 +1,8 @@
 import { Groq } from "groq-sdk";
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { brandAnalysisSchema } from "@/lib/validations";
+import { handleZodError } from "@/utils/error-handler";
 
 export async function POST(req: Request) {
     try {
@@ -12,11 +14,12 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { site_url, colors, fonts, description } = body;
-
-        if (!site_url) {
-            return NextResponse.json({ error: "Site URL is required" }, { status: 400 });
-        }
+        
+        // ZOD VALIDATION
+        const validation = brandAnalysisSchema.safeParse(body);
+        if (!validation.success) return handleZodError(validation.error);
+        
+        const { site_url, colors, fonts, description } = validation.data;
 
         // 1. Check Cache
         const { data: cached, error: cacheError } = await supabase

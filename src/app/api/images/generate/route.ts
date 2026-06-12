@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { supabaseClient } from "@/lib/supabaseClient";
 import sharp from "sharp";
+import { imageGenerationSchema } from "@/lib/validations";
+import { handleZodError } from "@/utils/error-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,14 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        const body = await req.json();
+
+        // ZOD VALIDATION
+        const validation = imageGenerationSchema.safeParse(body);
+        if (!validation.success) return handleZodError(validation.error);
+
+        const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId } = validation.data;
+
         // --- RATE LIMITING CHECK ---
         const sixtySecondsAgo = new Date(Date.now() - 60000).toISOString();
         const { count, error: countError } = await supabase
@@ -58,8 +68,6 @@ export async function POST(req: Request) {
             identifier: "image_gen"
         });
 
-        const body = await req.json();
-        const { prompt, brandData, dimensions, resolution, assets, isRegeneration, teamId } = body;
         const mappedSize = mapDimensionsToSize(dimensions);
 
         // 1. Brand Context Injection
