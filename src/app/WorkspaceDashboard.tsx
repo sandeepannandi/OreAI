@@ -5389,7 +5389,7 @@ export default function WorkspaceDashboard() {
                         exit={{ opacity: 0, y: -20, x: 20 }}
                         className="fixed top-6 right-6 z-[9999] max-w-sm w-full"
                     >
-                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red' : 'bg-[#C68E17]'} border p-3 rounded-md flex items-start gap-3`}>
+                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red-500' : 'bg-[#C68E17]'} border p-3 rounded-md flex items-start gap-3`}>
                             {videoErrorNotification.type === 'error' ? (
                                 <div className="p-2 rounded-md text-white">
                                     <AlertCircle className="w-5 h-5" />
