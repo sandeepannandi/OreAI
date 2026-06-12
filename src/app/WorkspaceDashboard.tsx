@@ -263,6 +263,7 @@ export default function WorkspaceDashboard() {
     const [thinkingStage, setThinkingStage] = useState<"thinking" | "extracting" | "creating" | null>(null);
     const [dimensionOpen, setDimensionOpen] = useState(false);
     const [selectedDimension, setSelectedDimension] = useState("Widescreen (16:9)");
+    const [activeGenerationDimension, setActiveGenerationDimension] = useState(selectedDimension);
     const [resolutionOpen, setResolutionOpen] = useState(false);
     const [selectedResolution, setSelectedResolution] = useState("2K");
     const [durationOpen, setDurationOpen] = useState(false);
@@ -1291,6 +1292,7 @@ export default function WorkspaceDashboard() {
         setIsLiveEditorOpen(false);
         setIsThinking(true);
         setThinkingStage("thinking");
+        setActiveGenerationDimension(selectedDimension);
 
         if (isVideoMode) {
             setVideoCode(""); // Reset previous code
@@ -1462,6 +1464,7 @@ export default function WorkspaceDashboard() {
         setIsGenerating(true);
         setIsThinking(true);
         setThinkingStage("thinking");
+        setActiveGenerationDimension(selectedDimension);
         try {
             const response = await fetch("/api/images/generate", {
                 method: "POST",
@@ -4214,23 +4217,23 @@ export default function WorkspaceDashboard() {
                                                                 </div>
                                                             </div>
                                                             {thinkingStage === "thinking" ? (
-                                                                <GridLoadingArea dimension={selectedDimension} />
+                                                                <GridLoadingArea dimension={activeGenerationDimension} />
                                                             ) : (
-                                                                <div className={`w-full break-inside-avoid mb-6 ${selectedDimension.includes("9:16") ? 'aspect-[9/16]' : selectedDimension.includes("1:1") ? 'aspect-square' : selectedDimension.includes("4:5") ? 'aspect-[4/5]' : selectedDimension.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
+                                                                <div className={`w-full break-inside-avoid mb-6 ${activeGenerationDimension.includes("9:16") ? 'aspect-[9/16]' : activeGenerationDimension.includes("1:1") ? 'aspect-square' : activeGenerationDimension.includes("4:5") ? 'aspect-[4/5]' : activeGenerationDimension.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
                                                                     <VideoPreview 
                                                                         code={videoCode || ""} 
                                                                         isGenerating={true}
                                                                         width={
-                                                                            selectedDimension.includes("(9:16)") ? 1080 : 
-                                                                            selectedDimension.includes("(1:1)") ? 1080 : 
-                                                                            selectedDimension.includes("(4:5)") ? 1080 :
-                                                                            selectedDimension.includes("(21:9)") ? 1920 : 1920
+                                                                            activeGenerationDimension.includes("(9:16)") ? 1080 : 
+                                                                            activeGenerationDimension.includes("(1:1)") ? 1080 : 
+                                                                            activeGenerationDimension.includes("(4:5)") ? 1080 :
+                                                                            activeGenerationDimension.includes("(21:9)") ? 1920 : 1920
                                                                         }
                                                                         height={
-                                                                            selectedDimension.includes("(9:16)") ? 1920 : 
-                                                                            selectedDimension.includes("(1:1)") ? 1080 : 
-                                                                            selectedDimension.includes("(4:5)") ? 1350 :
-                                                                            selectedDimension.includes("(21:9)") ? 822 : 1080
+                                                                            activeGenerationDimension.includes("(9:16)") ? 1920 : 
+                                                                            activeGenerationDimension.includes("(1:1)") ? 1080 : 
+                                                                            activeGenerationDimension.includes("(4:5)") ? 1350 :
+                                                                            activeGenerationDimension.includes("(21:9)") ? 822 : 1080
                                                                         }
                                                                         duration={selectedDuration}
                                                                         assets={{
@@ -4392,7 +4395,7 @@ export default function WorkspaceDashboard() {
                                                                      <h3 className="font-archivo text-sm font-semibold text-black/40">{currentMonthLabel}</h3>
                                                                  </div>
                                                              </div>
-                                                             <GridLoadingArea dimension={selectedDimension} />
+                                                             <GridLoadingArea dimension={activeGenerationDimension} />
                                                          </React.Fragment>
                                                      );
                                                      lastMonthLabel = currentMonthLabel;
@@ -4454,23 +4457,6 @@ export default function WorkspaceDashboard() {
                                                                           </div>
                                                                       </div>
 
-                                                                      <div className="relative group/tooltip">
-                                                                          <button 
-                                                                              onClick={() => {
-                                                                                  setSelectedImageForAnimate(img.url);
-                                                                                  setActiveSidebarTab("animation");
-                                                                              }}
-                                                                              className="p-1.5 bg-purple-500 hover:bg-purple-600 rounded-md text-white transition-colors"
-                                                                          >
-                                                                              <Zap className="w-3.5 h-3.5" />
-                                                                          </button>
-                                                                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize">
-                                                                              animate
-                                                                          </div>
-                                                                      </div>
-                                                                         
-                                                                             
-
                                                                      <div className="relative">
                                                                          <div className="relative group/tooltip">
                                                                              <button 
@@ -4531,7 +4517,13 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
                                                                          <div className="relative group/tooltip">
                                                                              <button 
-                                                                                 onClick={() => setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id)}
+                                                                                 onClick={() => {
+                                                                                     if (currentPlanId === 'free') {
+                                                                                         setIsPricingOpen(true);
+                                                                                         return;
+                                                                                     }
+                                                                                     setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id);
+                                                                                 }}
                                                                                  className={`p-1.5 rounded-md text-white transition-colors ${activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
                                                                              >
                                                                                  <Download className="w-3.5 h-3.5" />
@@ -4585,7 +4577,7 @@ export default function WorkspaceDashboard() {
                                                                          >
                                                                              <Trash2 className="w-3.5 h-3.5" />
                                                                          </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black/80 backdrop-blur-md text-white text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-white/10 shadow-xl z-50">
+                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              Delete
                                                                          </div>
                                                                      </div>
