@@ -20,6 +20,7 @@
     "@remotion/player": "^4.0.448",
     "@remotion/renderer": "^4.0.464",
     "@remotion/shapes": "^4.0.470",
+    "@sentry/nextjs": "^10.57.0",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.87.3",
     "class-variance-authority": "^0.7.1",

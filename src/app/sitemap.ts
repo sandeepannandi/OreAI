@@ -3,13 +3,22 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
     const baseUrl = "https://itsore.com";
 
-    return [
-        {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 1,
-        },
-        // Add more pages here as they are created
+    const staticPages = [
+        "",
+        "/privacy",
+        "/terms",
+        "/usecases/ai-ads",
+        "/usecases/brand-videos",
+        "/usecases/social-media",
+        "/vs/bloom",
+        "/vs/canva",
+        "/vs/flair",
     ];
+
+    return staticPages.map((page) => ({
+        url: `${baseUrl}${page}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: page === "" ? 1 : 0.8,
+    }));
 }
