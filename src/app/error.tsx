@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Image from "next/image";
 
 export default function Error({
   error,
@@ -18,11 +18,13 @@ export default function Error({
     <div className="min-h-screen w-full flex items-center justify-center bg-white p-6">
       <div className="max-w-md w-full text-center">
         {/* Empty State Illustration */}
-        <div className="mb-8 flex justify-center">
-          <img 
+        <div className="mb-8 flex justify-center sticky">
+          <Image 
             src="/uploads/failed.svg" 
             alt="Failed illustration" 
-            className="w-60 h-auto"
+            width={240}
+            height={230}
+            className="h-auto"
           />
         </div>
 

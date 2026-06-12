@@ -3129,7 +3129,9 @@ export default function WorkspaceDashboard() {
                                             {totalCount === 0 ? (
                                                 <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
                                                     <div className="w-40 h-40 flex items-center justify-center">
-                                                        <img src="/uploads/noresults.svg" alt="No results" className="w-full h-full object-contain" />
+                                                <div className="relative w-full h-full">
+                                                    <Image src="/uploads/noresults.svg" alt="No results" fill className="object-contain" />
+                                                </div>
                                                     </div>
                                                     <div className="space-y-2">
                                                         <h3 className="text-lg font-archivo font-medium text-black/40">No uploads yet</h3>

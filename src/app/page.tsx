@@ -117,9 +117,7 @@ const words = ["Product Shots", "Website Content", "Brand Assets", "Social Posts
 const heroImages = [
   "/uploads/hero1.webp",
   "/uploads/hero2.webp",
-  "/uploads/hero3.webp",
   "/uploads/hero4.webp",
-  "/uploads/hero5.webp",
   "/uploads/hero6.webp",
   "/uploads/hero7.webp",
   "/uploads/hero8.webp",
@@ -136,11 +134,14 @@ function HeroImageSlider() {
   }, []);
 
   return (
-    <div className="w-full max-w-full aspect-[16/9] overflow-hidden rounded-md">
-      <img
+    <div className="w-full max-w-full aspect-[16/9] overflow-hidden rounded-md relative">
+      <Image
         src={heroImages[currentIndex]}
-        className="w-full h-full object-cover"
+        fill
+        className="object-cover"
         alt={`Hero showcase ${currentIndex + 1}`}
+        priority
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
       />
     </div>
   );

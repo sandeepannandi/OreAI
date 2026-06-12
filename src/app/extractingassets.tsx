@@ -373,8 +373,17 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                         >
                             <div className="w-4/5 h-4/5 bg-white rounded-xl flex items-center justify-center shadow-inner p-8">
                                 {data.logo && !data.logo.startsWith('<svg') ? (
-                                    <img src={data.logo} alt="Brand Logo" className="max-w-full max-h-full object-contain" />
+                                    <div className="relative w-full h-full">
+                                        <Image 
+                                            src={data.logo} 
+                                            alt="Brand Logo" 
+                                            fill 
+                                            className="object-contain" 
+                                            unoptimized
+                                        />
+                                    </div>
                                 ) : data.logo?.startsWith('<svg') ? (
+// ...
                                     <div className="max-w-full max-h-full" dangerouslySetInnerHTML={{ __html: data.logo }} />
                                 ) : (
                                     <div className="text-6xl font-archivo font-bold text-black flex items-center justify-center">
@@ -403,7 +412,9 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                         >
                             <div className="flex items-center gap-3 mb-0 bg-white border border-black/5 rounded-tl-xl rounded-tr-xl px-4 py-2.5 min-w-[150px] w-fit">
                                 {data.logo && !data.logo.startsWith('<svg') ? (
-                                    <img src={data.logo} alt="" className="w-6 h-6 rounded object-contain bg-white/10" />
+                                    <div className="relative w-6 h-6 rounded overflow-hidden">
+                                        <Image src={data.logo} alt="" fill className="object-contain" unoptimized />
+                                    </div>
                                 ) : data.logo?.startsWith('<svg') ? (
                                     <div className="w-6 h-6 rounded flex items-center justify-center overflow-hidden" dangerouslySetInnerHTML={{ __html: data.logo.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"') }} />
                                 ) : (
@@ -471,7 +482,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                                 variants={cardVariants}
                                 className="aspect-[18/10] bg-[#f6f6f5] rounded-xl flex items-center justify-center overflow-hidden border border-black/5"
                             >
-                                <div className="w-full h-full bg-[#f6f6f5] flex items-center justify-center overflow-hidden p-2 rounded-xl shadow-inner">
+                                <div className="w-full h-full bg-[#f6f6f5] flex items-center justify-center overflow-hidden p-2 rounded-xl shadow-inner relative">
                                     {data.screenshot ? (
                                         <img
                                             src={data.screenshot}
