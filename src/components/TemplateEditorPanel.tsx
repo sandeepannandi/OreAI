@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Save, Type, Palette, Image as ImageIcon, Check, TextIcon } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { X, Save, Type, Palette, Image as ImageIcon, Check, TextIcon, Upload, Loader2 } from 'lucide-react';
 import { VideoPreview } from './video-preview';
 
 interface TemplateEditorPanelProps {
@@ -29,7 +29,62 @@ export const TemplateEditorPanel: React.FC<TemplateEditorPanelProps> = ({
     selectedImages,
     handleVideoMetadataLoaded
 }) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [uploadingField, setUploadingField] = useState<string | null>(null);
+
     if (!template) return null;
+
+    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>, fieldPath: string, index?: number) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        // 5MB Limit
+        if (file.size > 5 * 1024 * 1024) {
+            alert("File is too large. Max size is 5MB.");
+            return;
+        }
+
+        const fieldId = index !== undefined ? `${fieldPath}.${index}` : fieldPath;
+        setUploadingField(fieldId);
+
+        try {
+            const reader = new FileReader();
+            const base64Promise = new Promise<string>((resolve) => {
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(file);
+            });
+
+            const base64 = await base64Promise;
+
+            const response = await fetch('/api/images/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: base64, name: file.name }),
+            });
+
+            if (!response.ok) {
+                const err = await response.json();
+                throw new Error(err.error || "Upload failed");
+            }
+
+            const data = await response.json();
+            
+            if (index !== undefined) {
+                const arrayValue = getNestedValue(liveProps, fieldPath) || [];
+                const newArr = [...arrayValue];
+                newArr[index] = data.url;
+                handlePropChange(fieldPath, newArr);
+            } else {
+                handlePropChange(fieldPath, data.url);
+            }
+        } catch (error: any) {
+            console.error("Upload error:", error);
+            alert(`Failed to upload image: ${error.message}`);
+        } finally {
+            setUploadingField(null);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    };
 
     const schema = template.schema || {};
 
@@ -73,24 +128,47 @@ export const TemplateEditorPanel: React.FC<TemplateEditorPanelProps> = ({
 
             if (Array.isArray(type)) {
                 const arrayValue = Array.isArray(value) ? value : [];
+                const isImageArray = type[0] === 'image';
+                
                 return (
                     <div key={fullPath} className="space-y-3">
                         <label className="flex items-center gap-2 text-xs font-medium text-black/60">
-                            <TextIcon className="w-3 h-3" />
+                            {isImageArray ? <ImageIcon className="w-3 h-3" /> : <TextIcon className="w-3 h-3" />}
                             {label}
                         </label>
                         <div className="space-y-2">
                             {arrayValue.map((item: any, index: number) => (
-                                <input
-                                    key={`${fullPath}.${index}`}
-                                    value={item || ''}
-                                    onChange={(e) => {
-                                        const newArr = [...arrayValue];
-                                        newArr[index] = e.target.value;
-                                        handlePropChange(fullPath, newArr);
-                                    }}
-                                    className="w-full bg-[#fbfbfb] border border-black/5 rounded-lg px-4 py-2.5 font-archivo text-black focus:outline-none focus:border-[#C68E17]/20 transition-all font-mono text-sm"
-                                />
+                                <div key={`${fullPath}.${index}`} className="flex gap-2">
+                                    <input
+                                        value={item || ''}
+                                        onChange={(e) => {
+                                            const newArr = [...arrayValue];
+                                            newArr[index] = e.target.value;
+                                            handlePropChange(fullPath, newArr);
+                                        }}
+                                        className="flex-1 bg-[#fbfbfb] border border-black/5 rounded-lg px-4 py-2.5 font-archivo text-black focus:outline-none focus:border-[#C68E17]/20 transition-all font-mono text-sm"
+                                        placeholder={isImageArray ? "Image URL" : "Text"}
+                                    />
+                                    {isImageArray && (
+                                        <button
+                                            onClick={() => {
+                                                const input = fileInputRef.current;
+                                                if (input) {
+                                                    input.onchange = (e: any) => handleFileUpload(e, fullPath, index);
+                                                    input.click();
+                                                }
+                                            }}
+                                            disabled={uploadingField === `${fullPath}.${index}`}
+                                            className="px-3 bg-[#fbfbfb] border border-black/10 rounded-lg hover:bg-black/5 transition-all duration-300 disabled:opacity-50"
+                                        >
+                                            {uploadingField === `${fullPath}.${index}` ? (
+                                                <Loader2 className="w-4 h-4 animate-spin text-[#C68E17]" />
+                                            ) : (
+                                                <Upload className="w-4 h-4 text-black/60" />
+                                            )}
+                                        </button>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -113,6 +191,36 @@ export const TemplateEditorPanel: React.FC<TemplateEditorPanelProps> = ({
                             className="w-full bg-[#fbfbfb] border border-black/5 rounded-lg px-4 py-2.5 text-sm font-archivo text-black placeholder:text-black/20 focus:outline-none focus:border-[#C68E17]/20 transition-all resize-none"
                             rows={1}
                         />
+                    )}
+
+                    {type === 'image' && (
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                value={value || ''}
+                                onChange={(e) => handlePropChange(fullPath, e.target.value)}
+                                className="flex-1 bg-[#fbfbfb] border border-black/5 rounded-lg px-4 py-2.5 text-sm font-mono text-black focus:outline-none focus:border-[#C68E17]/20 transition-all"
+                                placeholder="Image URL"
+                            />
+                            <button
+                                onClick={() => {
+                                    const input = fileInputRef.current;
+                                    if (input) {
+                                        input.onchange = (e: any) => handleFileUpload(e, fullPath);
+                                        input.click();
+                                    }
+                                }}
+                                disabled={uploadingField === fullPath}
+                                className="px-3 bg-white border border-black/5 rounded-lg hover:bg-black/2 transition-all disabled:opacity-50"
+                                title="Upload Image"
+                            >
+                                {uploadingField === fullPath ? (
+                                    <Loader2 className="w-4 h-4 animate-spin text-[#C68E17]" />
+                                ) : (
+                                    <Upload className="w-4 h-4 text-black/40" />
+                                )}
+                            </button>
+                        </div>
                     )}
 
                     {type === 'color' && (
@@ -221,6 +329,14 @@ export const TemplateEditorPanel: React.FC<TemplateEditorPanelProps> = ({
                     </div>
                 </div>
             </div>
+            
+            {/* Hidden persistent file input for uploads */}
+            <input 
+                type="file" 
+                ref={fileInputRef} 
+                className="hidden" 
+                accept="image/*" 
+            />
         </>
     );
 };
