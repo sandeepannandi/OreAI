@@ -4161,10 +4161,7 @@ export default function WorkspaceDashboard() {
                                                                 width={template.width} 
                                                                 height={template.height}
                                                                 duration={template.duration}
-                                                                liveProps={{
-                                                                    backgroundColor: '#000000',
-                                                                    textColor: '#ffffff',
-                                                                }}
+                                                                liveProps={(template as any).default_props || {}}
                                                             />
                                                         </div>
                                                         <div className="pt-4 pl-1 bg-white flex items-center rounded-lg rounded-t-none justify-between gap-4">

@@ -103,25 +103,7 @@ export const SandboxFrame: React.FC<SandboxFrameProps> = ({
                             // 2. Mount the Player
                             const { Player } = window.RemotionPlayer;
                             
-                                const safeProps = (function createSafeProxy(obj) {
-                                    return new Proxy(obj || {}, {
-                                        get(target, prop) {
-                                            if (typeof prop === 'symbol' || prop === '$$typeof') {
-                                                return target[prop];
-                                            }
-                                            const val = target[prop];
-                                            if (val === undefined || val === null) {
-                                                return createSafeProxy({});
-                                            }
-                                            if (typeof val === 'object' && val !== null && !Array.isArray(val)) {
-                                                return createSafeProxy(val);
-                                            }
-                                            return val;
-                                        },
-                                        toString() { return ""; },
-                                        valueOf() { return ""; }
-                                    });
-                                })(props);
+                                const safeProps = props || {};
 
                                 const element = React.createElement(Player, {
                                     component: Component,
