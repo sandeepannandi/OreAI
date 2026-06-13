@@ -2082,6 +2082,27 @@ export default function WorkspaceDashboard() {
         window.location.href = "/";
     };
 
+    const handleDeleteAccount = async () => {
+        try {
+            const response = await fetch("/api/user/delete", {
+                method: "POST",
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.error || "Failed to delete account");
+            }
+
+            // Successfully deleted from backend, now sign out locally
+            await supabaseClient.auth.signOut();
+            window.location.href = "/";
+        } catch (err: any) {
+            console.error("Account deletion failed:", err);
+            alert(`Could not delete account: ${err.message}`);
+            throw err; // Re-throw for the modal to handle state
+        }
+    };
+
     const handleBackToPersonal = () => {
         setIsSwitching(true);
         setActiveTeamId(null);
@@ -5151,6 +5172,7 @@ export default function WorkspaceDashboard() {
                 onClose={() => setIsAccountOpen(false)}
                 userName={userName}
                 userEmail={userEmail}
+                onDelete={handleDeleteAccount}
             />
 
             <UsageModal

@@ -1,6 +1,7 @@
 "use client";
 
 import { X, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 type AccountSettingsModalProps = {
   id: string;
@@ -8,6 +9,7 @@ type AccountSettingsModalProps = {
   onClose: () => void;
   userName?: string;
   userEmail?: string;
+  onDelete: () => Promise<void>;
 };
 
 export default function AccountSettingsModal({
@@ -16,7 +18,34 @@ export default function AccountSettingsModal({
   onClose,
   userName = "Name",
   userEmail = "example@email.com",
+  onDelete
 }: AccountSettingsModalProps) {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const handleDelete = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+    
+    try {
+      setIsDeleting(true);
+      await onDelete();
+    } catch (error) {
+      console.error("Delete failed:", error);
+      setIsDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) {
+      setConfirmDelete(false);
+      setIsDeleting(false);
+    }
+  }, [open]);
+
   return (
     <div
       id={id}
@@ -76,14 +105,23 @@ export default function AccountSettingsModal({
           </p>
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#e0e0e0] px-3.5 py-2.5 font-archivo text-sm text-[#111] hover:bg-[#f7f7f7] transition-colors"
+            disabled={isDeleting}
+            onClick={handleDelete}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2.5 font-archivo text-sm transition-colors ${
+              confirmDelete 
+                ? "bg-red-600 border-red-600 text-white hover:bg-red-700" 
+                : "border-[#e0e0e0] text-[#111] hover:bg-[#f7f7f7]"
+            } ${isDeleting ? "opacity-50 cursor-not-allowed" : ""}`}
           >
-            <Trash2 className="w-4 h-4" />
-            Delete Account
+            {isDeleting ? (
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4" />
+            )}
+            {isDeleting ? "Deleting..." : confirmDelete ? "Confirm Delete" : "Delete Account"}
           </button>
         </div>
       </div>
     </div>
   );
 }
-
