@@ -14,7 +14,7 @@ export const imageGenerationSchema = z.object({
   resolution: z.string().optional().default("Standard"),
   assets: z.array(z.string()).optional(),
   isRegeneration: z.boolean().optional().default(false),
-  teamId: z.string().optional(),
+  teamId: z.string().nullable().optional(),
 });
 
 export const videoRenderSchema = z.object({
