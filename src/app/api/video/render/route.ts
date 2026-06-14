@@ -74,8 +74,8 @@ export async function POST(req: Request) {
 
         // --- CREDIT CALCULATION & DEDUCTION ---
         // Fixed costs for video rendering (Exporting)
-        // Flat 0.5 credits for all durations
-        const requiredCredits = 0.5;
+        // Flat 1 credit for all durations
+        const requiredCredits = 1;
 
         // Upfront credit balance check
         let balanceQuery = supabase.from("credit_balances").select("balance");
