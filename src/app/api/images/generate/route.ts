@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { supabaseClient } from "@/lib/supabaseClient";
 import sharp from "sharp";
 import { imageGenerationSchema } from "@/lib/validations";
 import { handleZodError } from "@/utils/error-handler";
@@ -212,7 +211,7 @@ export async function POST(req: Request) {
             .webp({ quality: 100 })
             .toBuffer();
         
-        const { data: storageData, error: storageError } = await supabaseClient
+        const { data: storageData, error: storageError } = await supabase
             .storage
             .from("generated-images")
             .upload(fileName, optimizedBuffer, {
@@ -224,13 +223,13 @@ export async function POST(req: Request) {
             throw new Error(`Storage upload failed: ${storageError.message}`);
         }
 
-        const { data: { publicUrl } } = supabaseClient
+        const { data: { publicUrl } } = supabase
             .storage
             .from("generated-images")
             .getPublicUrl(fileName);
 
         // 4. Save Metadata
-        const { data: dbData, error: dbError } = await supabaseClient
+        const { data: dbData, error: dbError } = await supabase
             .from("brand_images")
             .insert({
                 brand_id: brandData?.id,
