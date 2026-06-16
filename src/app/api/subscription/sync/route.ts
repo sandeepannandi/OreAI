@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     console.log(`[Subscription Sync] Manually syncing subscription ${subscription_id} for user ${user.id}`);
 
     // 2. Fetch subscription details directly from Dodo Payments
-    const isTest = process.env.NODE_ENV !== 'production';
+    const isTest = process.env.NEXT_PUBLIC_DODO_IS_LIVE !== 'true';
     const baseUrl = isTest ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
     
     const response = await fetch(`${baseUrl}/subscriptions/${subscription_id}`, {

@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Create Dodo Checkout Session
-    const isTest = process.env.NODE_ENV !== 'production';
+    const isTest = process.env.NEXT_PUBLIC_DODO_IS_LIVE !== 'true';
     const baseUrl = isTest ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
     
     const response = await fetch(`${baseUrl}/checkouts`, {

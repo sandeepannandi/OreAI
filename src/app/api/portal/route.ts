@@ -39,7 +39,7 @@ export async function POST() {
         }
 
         // Fetch subscription details from Dodo to get customer_id
-        const isTest = process.env.NODE_ENV !== 'production';
+        const isTest = process.env.NEXT_PUBLIC_DODO_IS_LIVE !== 'true';
         const baseUrl = isTest ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
         
         const subResponse = await fetch(`${baseUrl}/subscriptions/${subData.dodo_subscription_id}`, {
@@ -66,7 +66,7 @@ export async function POST() {
     }
 
     // 3. Create Customer Portal Session via Dodo Payments API
-    const isTest = process.env.NODE_ENV !== 'production';
+    const isTest = process.env.NEXT_PUBLIC_DODO_IS_LIVE !== 'true';
     const baseUrl = isTest ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
     const portalUrl = new URL(`${baseUrl}/customers/${customerId}/customer-portal/session`);
     
