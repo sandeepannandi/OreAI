@@ -84,7 +84,7 @@ export async function POST(req: Request) {
         if (brandAesthetic) brandContextString += ` Aesthetic: ${brandAesthetic}.`;
         if (brandFontStyles) brandContextString += ` Font styles: ${brandFontStyles}.`;
         if (brandData?.logo && !isRegeneration) brandContextString += ` The brand logo is attached.`;
-        brandContextString += ` Output MUST follow this brand's voice and aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image.]`;
+        brandContextString += ` Output must follow the brand aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image.`;
 
         const brandContext = brandContextString;
         const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
@@ -98,7 +98,8 @@ export async function POST(req: Request) {
         // Match UI dimension costs
         const dim2CreditPatterns = ["4:5", "5:4", "21:9"];
         const dimensionCredits = dim2CreditPatterns.some(p => dimensions?.includes(p)) ? 2 : 1;
-        const requiredCredits = Math.max(qualityCredits, dimensionCredits);
+        let requiredCredits = Math.max(qualityCredits, dimensionCredits);
+        if (isRegeneration) requiredCredits = 1;
 
         // Upfront credit balance check
         let balanceQuery = supabase.from("credit_balances").select("balance");

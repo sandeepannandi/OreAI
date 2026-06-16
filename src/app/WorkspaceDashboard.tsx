@@ -1257,16 +1257,49 @@ export default function WorkspaceDashboard() {
             // Note: We encode the URL to ensure special characters don't break the Cloudinary path
             const cloudinaryUrl = `https://res.cloudinary.com/${cloudName}/image/fetch/ar_${ratio},c_pad,b_gen_fill/${encodeURIComponent(img.url)}`;
 
-            const { error } = await supabaseClient
+            const { data: newImg, error } = await supabaseClient
                 .from("brand_images")
-                .update({ public_url: cloudinaryUrl, dimensions: ratio })
-                .eq("id", img.id);
+                .insert({
+                    user_id: userId,
+                    brand_id: brandData?.id,
+                    team_id: activeTeamId || null,
+                    prompt: img.prompt,
+                    storage_path: img.storage_path,
+                    public_url: cloudinaryUrl,
+                    dimensions: ratio,
+                    quality: img.quality,
+                    reference_assets: img.reference_assets
+                })
+                .select()
+                .single();
 
             if (error) throw error;
 
-            setImages(prev => prev.map(i => 
-                i.id === img.id ? { ...i, url: cloudinaryUrl, dimensions: ratio } : i
-            ));
+            if (newImg) {
+                setImages(prev => [{
+                    id: newImg.id,
+                    url: newImg.public_url,
+                    prompt: newImg.prompt,
+                    dimensions: newImg.dimensions,
+                    quality: newImg.quality,
+                    reference_assets: newImg.reference_assets,
+                    created_at: newImg.created_at
+                }, ...prev]);
+
+                // Deduct 1 credit for resize
+                if (userId) {
+                    fetch("/api/credits/deduct", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            amount: 1,
+                            action: "Image Resize",
+                            teamId: activeTeamId || null,
+                            brandId: brandData?.id
+                        })
+                    }).then(() => fetchCredits(userId));
+                }
+            }
 
         } catch (err) {
             console.error("Generative resize failed:", err);
