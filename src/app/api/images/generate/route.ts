@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { supabaseAdmin } from "@/utils/supabase/admin";
 import sharp from "sharp";
 import { imageGenerationSchema } from "@/lib/validations";
 import { handleZodError } from "@/utils/error-handler";
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
         if (brandAesthetic) brandContextString += ` Aesthetic: ${brandAesthetic}.`;
         if (brandFontStyles) brandContextString += ` Font styles: ${brandFontStyles}.`;
         if (brandData?.logo && !isRegeneration) brandContextString += ` The brand logo is attached.`;
-        brandContextString += ` Output MUST follow this brand's voice and aesthetic.]`;
+        brandContextString += ` Output MUST follow this brand's voice and aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image.]`;
 
         const brandContext = brandContextString;
         const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
@@ -211,7 +212,7 @@ export async function POST(req: Request) {
             .webp({ quality: 100 })
             .toBuffer();
         
-        const { data: storageData, error: storageError } = await supabase
+        const { data: storageData, error: storageError } = await supabaseAdmin
             .storage
             .from("generated-images")
             .upload(fileName, optimizedBuffer, {
@@ -223,13 +224,13 @@ export async function POST(req: Request) {
             throw new Error(`Storage upload failed: ${storageError.message}`);
         }
 
-        const { data: { publicUrl } } = supabase
+        const { data: { publicUrl } } = supabaseAdmin
             .storage
             .from("generated-images")
             .getPublicUrl(fileName);
 
         // 4. Save Metadata
-        const { data: dbData, error: dbError } = await supabase
+        const { data: dbData, error: dbError } = await supabaseAdmin
             .from("brand_images")
             .insert({
                 brand_id: brandData?.id,
