@@ -84,7 +84,7 @@ export async function POST(req: Request) {
         if (brandAesthetic) brandContextString += ` Aesthetic: ${brandAesthetic}.`;
         if (brandFontStyles) brandContextString += ` Font styles: ${brandFontStyles}.`;
         if (brandData?.logo && !isRegeneration) brandContextString += ` The brand logo is attached.`;
-        brandContextString += ` Output must follow the brand aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image.`;
+        brandContextString += ` Output must follow the brand aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image. Use studio lighting, sharp focus, and 8k resolution for maximum quality.`;
 
         const brandContext = brandContextString;
         const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
