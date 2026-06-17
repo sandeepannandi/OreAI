@@ -325,7 +325,7 @@ export default function WorkspaceDashboard() {
     const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
-    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string }>>([]);
+    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string; isResizing?: boolean }>>([]);
     const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string; width?: number; height?: number; duration?: number }>>([]);
     const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
 
@@ -724,6 +724,7 @@ export default function WorkspaceDashboard() {
     const resizeDropdownRef = useRef<HTMLDivElement>(null);
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
     const [resizingImages, setResizingImages] = useState<string[]>([]);
+    const [sourceResizingImages, setSourceResizingImages] = useState<string[]>([]);
     const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
     
     const [maxCredits, setMaxCredits] = useState(2);
@@ -1241,21 +1242,42 @@ export default function WorkspaceDashboard() {
     };
 
     const handleGenerativeResize = async (img: any, ratio: string) => {
-        const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-        if (!cloudName) {
-            console.error("Cloudinary Cloud Name is not configured");
-            alert("Cloudinary Cloud Name is not configured in .env");
-            return;
-        }
+        const tempId = `resize-${Date.now()}`;
+        const sourceId = img.id;
+        
+        // Add to resizing states
+        setResizingImages(prev => [...prev, tempId]);
+        setSourceResizingImages(prev => [...prev, sourceId]);
 
-        setResizingImages(prev => [...prev, img.id]);
-        // setActiveResizeId(null);
+        // Prepend placeholder to images list
+        setImages(prev => [{
+            id: tempId,
+            url: '', // Empty URL signifies it's loading/resizing
+            prompt: img.prompt,
+            dimensions: ratio,
+            quality: img.quality,
+            isResizing: true, // Special flag for placeholder
+            created_at: new Date().toISOString(),
+            reference_assets: img.reference_assets
+        }, ...prev]);
 
         try {
-            // Cloudinary Fetch URL Pattern:
-            // https://res.cloudinary.com/[CLOUD_NAME]/image/fetch/ar_[ratio],c_pad,b_gen_fill/[ORIGINAL_URL]
-            // Note: We encode the URL to ensure special characters don't break the Cloudinary path
-            const cloudinaryUrl = `https://res.cloudinary.com/${cloudName}/image/fetch/ar_${ratio},c_pad,b_gen_fill/${encodeURIComponent(img.url)}`;
+            // Call our server-side resize API which handles Cloudinary upload and generative fill
+            const resizeRes = await fetch("/api/images/resize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    imageUrl: img.url, 
+                    ratio: ratio 
+                }),
+            });
+
+            if (!resizeRes.ok) {
+                const errorData = await resizeRes.json();
+                throw new Error(errorData.error || "Failed to resize image");
+            }
+
+            const { url: cloudinaryUrl } = await resizeRes.json();
 
             const { data: newImg, error } = await supabaseClient
                 .from("brand_images")
@@ -1264,7 +1286,7 @@ export default function WorkspaceDashboard() {
                     brand_id: brandData?.id,
                     team_id: activeTeamId || null,
                     prompt: img.prompt,
-                    storage_path: img.storage_path,
+                    storage_path: img.storage_path || '', // Ensure we have a string
                     public_url: cloudinaryUrl,
                     dimensions: ratio,
                     quality: img.quality,
@@ -1273,18 +1295,27 @@ export default function WorkspaceDashboard() {
                 .select()
                 .single();
 
-            if (error) throw error;
+            if (error) {
+                console.error("Supabase Error during resize insert:", error.message, error.details, error.hint, error);
+                throw error;
+            }
 
             if (newImg) {
-                setImages(prev => [{
+                // Remove tempId from resizing state and add new id
+                setResizingImages(prev => prev.filter(id => id !== tempId).concat(newImg.id));
+                // Note: sourceResizingImages will be cleared in handleImageLoad when the new image finishes loading
+
+                // Replace placeholder with real image
+                setImages(prev => prev.map(i => i.id === tempId ? {
                     id: newImg.id,
                     url: newImg.public_url,
                     prompt: newImg.prompt,
+                    storage_path: newImg.storage_path,
                     dimensions: newImg.dimensions,
                     quality: newImg.quality,
                     reference_assets: newImg.reference_assets,
                     created_at: newImg.created_at
-                }, ...prev]);
+                } : i));
 
                 // Deduct 1 credit for resize
                 if (userId) {
@@ -1301,16 +1332,19 @@ export default function WorkspaceDashboard() {
                 }
             }
 
-        } catch (err) {
+        } catch (err: any) {
             console.error("Generative resize failed:", err);
-            alert("Generative resize failed. Please try again.");
-            setResizingImages(prev => prev.filter(id => id !== img.id));
+            // Remove placeholders and states on failure
+            setResizingImages(prev => prev.filter(id => id !== tempId));
+            setSourceResizingImages(prev => prev.filter(id => id !== sourceId));
+            setImages(prev => prev.filter(i => i.id !== tempId));
         }
     };
 
     const handleImageLoad = (id: string) => {
         setResizingImages(prev => prev.filter(mid => mid !== id));
         setRegeneratingImages(prev => prev.filter(mid => mid !== id));
+        setSourceResizingImages([]); // Clear source resizing states when any image finishes loading
     };
 
     const sendMessage = async () => {
@@ -1812,6 +1846,7 @@ export default function WorkspaceDashboard() {
                     id: img.id,
                     url: img.public_url,
                     prompt: img.prompt,
+                    storage_path: img.storage_path,
                     dimensions: img.dimensions,
                     quality: img.quality || 'medium',
                     reference_assets: img.reference_assets || [],
@@ -4468,15 +4503,21 @@ export default function WorkspaceDashboard() {
                                                                      </div>
                                                                  </div>
                                                              )}
-                                                             <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-4 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
-                                                                 <img 
-                                                                     src={img.url} 
-                                                                     alt={img.prompt} 
-                                                                     onLoad={() => handleImageLoad(img.id)}
-                                                                     className="w-full h-auto object-cover transition-transform duration-500" 
-                                                                 />
+                                                              <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-4 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                                 {img.url ? (
+                                                                     <img 
+                                                                         src={img.url} 
+                                                                         alt={img.prompt} 
+                                                                         onLoad={() => handleImageLoad(img.id)}
+                                                                         className="w-full h-auto object-cover transition-transform duration-500" 
+                                                                     />
+                                                                 ) : (
+                                                                     <div className={`w-full bg-black/5 flex items-center justify-center ${img.dimensions?.includes('9:16') ? 'aspect-[9/16]' : img.dimensions?.includes('16:9') ? 'aspect-video' : 'aspect-square'}`}>
+                                                                         {/* Placeholder for loading state */}
+                                                                     </div>
+                                                                 )}
                                                                  
-                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id)) && (
+                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id) || img.isResizing || !img.url) && (
                                                                      <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
                                                                  )}
                                                                  
@@ -4499,7 +4540,8 @@ export default function WorkspaceDashboard() {
                                                                                  setCopiedPromptId(img.id);
                                                                                  setTimeout(() => setCopiedPromptId(null), 2000);
                                                                              }}
-                                                                             className="p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors"
+                                                                             disabled={sourceResizingImages.includes(img.id)}
+                                                                             className={`p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                           >
                                                                               {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                                                           </button>
@@ -4511,10 +4553,11 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative">
                                                                          <div className="relative group/tooltip">
                                                                              <button 
-                                                                                 onClick={() => setActiveResizeId(activeResizeId === img.id ? null : img.id)}
-                                                                                 className="p-1.5 rounded-md text-white transition-colors bg-pink-500 hover:bg-pink-600"
+                                                                                 onClick={() => !sourceResizingImages.includes(img.id) && setActiveResizeId(activeResizeId === img.id ? null : img.id)}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'bg-pink-400 cursor-not-allowed' : 'bg-pink-500 hover:bg-pink-600'}`}
+                                                                                 disabled={sourceResizingImages.includes(img.id)}
                                                                              >
-                                                                                 <ImageUpscale className="w-3.5 h-3.5" />
+                                                                                 {sourceResizingImages.includes(img.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUpscale className="w-3.5 h-3.5" />}
                                                                              </button>
                                                                              {!activeResizeId && (
                                                                                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
@@ -4527,7 +4570,8 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative group/tooltip">
                                                                          <button 
                                                                              onClick={() => setSelectedImageForExpand(img.url)}
-                                                                             className="p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-md text-white transition-colors"
+                                                                             disabled={sourceResizingImages.includes(img.id)}
+                                                                             className={`p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                          >
                                                                              <Expand className="w-3.5 h-3.5" />
                                                                          </button>
@@ -4539,8 +4583,8 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative group/tooltip">
                                                                          <button 
                                                                              onClick={() => handleRegenerateImage(img)}
-                                                                             className="p-1.5 bg-indigo-500 hover:bg-indigo-600 rounded-md text-white transition-colors"
-                                                                             disabled={regeneratingImages.includes(img.id)}
+                                                                             className={`p-1.5 bg-indigo-500 hover:bg-indigo-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                             disabled={regeneratingImages.includes(img.id) || sourceResizingImages.includes(img.id)}
                                                                          >
                                                                              <RefreshCw className={`w-3.5 h-3.5 ${regeneratingImages.includes(img.id) ? 'animate-spin' : ''}`} />
                                                                          </button>
@@ -4556,7 +4600,8 @@ export default function WorkspaceDashboard() {
                                                                                  setSelectedImages([img.url]);
                                                                                  setInput(img.prompt);
                                                                              }}
-                                                                             className="p-1.5 bg-[#C68E17] hover:bg-[#b07d14] rounded-md text-white transition-colors"
+                                                                             disabled={sourceResizingImages.includes(img.id)}
+                                                                             className={`p-1.5 bg-[#C68E17] hover:bg-[#b07d14] rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                          >
                                                                              <SquarePen className="w-3.5 h-3.5" />
                                                                          </button>
@@ -4575,7 +4620,8 @@ export default function WorkspaceDashboard() {
                                                                                      }
                                                                                      setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id);
                                                                                  }}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+                                                                                 disabled={sourceResizingImages.includes(img.id)}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
                                                                              >
                                                                                  <Download className="w-3.5 h-3.5" />
                                                                              </button>
@@ -4624,7 +4670,8 @@ export default function WorkspaceDashboard() {
                                                                                  setImages(prev => prev.filter(i => i.id !== img.id));
                                                                                  await supabaseClient.from('brand_images').delete().eq('id', img.id);
                                                                              }}
-                                                                             className="p-1.5 bg-red-500 hover:bg-red-600 rounded-md text-white transition-colors"
+                                                                             disabled={sourceResizingImages.includes(img.id)}
+                                                                             className={`p-1.5 bg-red-500 hover:bg-red-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                                          >
                                                                              <Trash2 className="w-3.5 h-3.5" />
                                                                          </button>

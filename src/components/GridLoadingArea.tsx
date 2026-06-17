@@ -10,11 +10,17 @@ interface GridLoadingAreaProps {
 export function GridLoadingArea({ dimension, isOverlay = false }: GridLoadingAreaProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    // Extract aspect ratio from strings like "Portrait (4:5)" or "Landscape (16:9)"
+    // Extract aspect ratio from strings like "Portrait (4:5)", "Landscape (16:9)", or bare "4:5"
     const getAspectRatio = (dim: string) => {
-        const match = dim.match(/\((\d+):(\d+)\)/);
-        if (match) {
-            return parseInt(match[1]) / parseInt(match[2]);
+        // Try wrapped format first: "Portrait (4:5)"
+        const wrappedMatch = dim.match(/\((\d+):(\d+)\)/);
+        if (wrappedMatch) {
+            return parseInt(wrappedMatch[1]) / parseInt(wrappedMatch[2]);
+        }
+        // Try bare ratio: "4:5"
+        const bareMatch = dim.match(/^(\d+):(\d+)$/);
+        if (bareMatch) {
+            return parseInt(bareMatch[1]) / parseInt(bareMatch[2]);
         }
         return 1; // Default to square
     };
