@@ -8,10 +8,10 @@ import { handleZodError } from "@/utils/error-handler";
 export const dynamic = "force-dynamic";
 
 function mapDimensionsToSize(dim: string): string {
-    if (!dim) return "auto";
-    if (/^\d+x\d+$/.test(dim)) return dim;
-
+    if (!dim) return "1024x1024";
     const lower = dim.toLowerCase();
+
+    // Mapping based on standard keywords
     if (lower.includes("auto")) return "auto";
     if (lower.includes("1:1") || lower.includes("square")) return "1024x1024";
     if (lower.includes("9:16") || lower.includes("mobile")) return "1024x1792";
@@ -23,6 +23,15 @@ function mapDimensionsToSize(dim: string): string {
     if (lower.includes("4:3")) return "1024x768";
     if (lower.includes("5:4") || lower.includes("classic")) return "1280x1024";
     if (lower.includes("21:9") || lower.includes("cinematic")) return "1792x1024";
+
+    // If it's a pixel string (e.g. 1920x1080), ensure it's divisible by 16
+    if (/^\d+x\d+$/.test(dim)) {
+        const [w, h] = dim.split('x').map(Number);
+        // Force divisibility by 16 for OpenAI compatibility
+        const validW = Math.floor(w / 16) * 16;
+        const validH = Math.floor(h / 16) * 16;
+        return `${validW}x${validH}`;
+    }
 
     return "1024x1024";
 }
@@ -83,14 +92,14 @@ export async function POST(req: Request) {
         if (brandTagline) brandContextString += ` Tagline: ${brandTagline}.`;
         if (brandAesthetic) brandContextString += ` Aesthetic: ${brandAesthetic}.`;
         if (brandFontStyles) brandContextString += ` Font styles: ${brandFontStyles}.`;
-        if (brandData?.logo && !isRegeneration) brandContextString += ` The brand logo is attached.`;
+        if (brandData?.logo) brandContextString += ` The brand logo is attached.`;
         brandContextString += ` Output must follow the brand aesthetic. Ensure the design is professional, perfectly balanced, and hyper-realistic. CRITICAL: Maintain a generous safe area; important subjects and elements must NOT touch the edges of the image. Use studio lighting, sharp focus, and 8k resolution for maximum quality.`;
 
         const brandContext = brandContextString;
-        const finalPrompt = isRegeneration ? prompt : `${brandContext} ${prompt}`;
+        const finalPrompt = `${brandContext} ${prompt}`;
 
         const qualityMapping = resolution === "4K" ? "high" : "medium";
-        const isEditing = (assets && assets.length > 0) || (brandData?.logo && !isRegeneration);
+        const isEditing = (assets && assets.length > 0) || brandData?.logo;
 
         // --- CREDIT CALCULATION & DEDUCTION ---
         const qualityCredits = resolution === "4K" ? 2 : 1;
@@ -136,7 +145,7 @@ export async function POST(req: Request) {
             formData.append("size", mappedSize);
 
             // Add brand logo as first reference if exists
-            if (brandData?.logo && !isRegeneration) {
+            if (brandData?.logo) {
                 try {
                     const logoRes = await fetch(brandData.logo);
                     if (logoRes.ok) {
@@ -151,10 +160,18 @@ export async function POST(req: Request) {
             }
 
             // Add user uploaded assets
-            for (const b64 of (assets || [])) {
-                const base64Data = b64.includes(",") ? b64.split(",")[1] : b64;
-                const buffer = Buffer.from(base64Data, 'base64');
-                const blob = new Blob([buffer], { type: 'image/png' });
+            for (const item of (assets || [])) {
+                let buffer: Buffer;
+                if (item.startsWith('http')) {
+                    const res = await fetch(item);
+                    if (res.ok) {
+                        buffer = Buffer.from(await res.arrayBuffer());
+                    } else continue;
+                } else {
+                    const base64Data = item.includes(",") ? item.split(",")[1] : item;
+                    buffer = Buffer.from(base64Data, 'base64');
+                }
+                const blob = new Blob([new Uint8Array(buffer)], { type: 'image/png' });
                 formData.append("image[]", blob, "image.png");
             }
             apiBody = formData;
@@ -235,13 +252,14 @@ export async function POST(req: Request) {
             .from("brand_images")
             .insert({
                 brand_id: brandData?.id,
+                user_id: user.id,
                 team_id: teamId || null,
                 prompt: prompt,
                 storage_path: fileName,
                 public_url: publicUrl,
                 dimensions: dimensions,
                 quality: qualityMapping,
-                reference_assets: assets,
+                reference_assets: assets || [],
                 created_at: new Date().toISOString()
             })
             .select()

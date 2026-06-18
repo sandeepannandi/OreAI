@@ -325,7 +325,18 @@ export default function WorkspaceDashboard() {
     const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
-    const [images, setImages] = useState<Array<{ id: string; url: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[]; created_at: string; isResizing?: boolean }>>([]);
+    const [images, setImages] = useState<Array<{ 
+        id: string; 
+        url: string; 
+        prompt: string; 
+        dimensions: string; 
+        quality: string; 
+        reference_assets?: string[]; 
+        created_at: string; 
+        isResizing?: boolean;
+        isRegenerating?: boolean;
+        isRefining?: boolean;
+    }>>([]);
     const [videoTemplates, setVideoTemplates] = useState<Array<{ id: string; title: string; subtitle: string; component_code: string; width?: number; height?: number; duration?: number }>>([]);
     const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
 
@@ -725,6 +736,9 @@ export default function WorkspaceDashboard() {
     const [recreateImages, setRecreateImages] = useState<string[]>([]);
     const [resizingImages, setResizingImages] = useState<string[]>([]);
     const [sourceResizingImages, setSourceResizingImages] = useState<string[]>([]);
+    const [sourceRegeneratingImages, setSourceRegeneratingImages] = useState<string[]>([]);
+    const [refiningImages, setRefiningImages] = useState<string[]>([]);
+    const [sourceRefiningImages, setSourceRefiningImages] = useState<string[]>([]);
     const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
     
     const [maxCredits, setMaxCredits] = useState(2);
@@ -834,21 +848,21 @@ export default function WorkspaceDashboard() {
     };
 
     const getAspectRatioFromDimensions = (dims?: string) => {
-        if (!dims) return "1:1";
-        const [w, h] = dims.split('x').map(Number);
-        if (!w || !h) return "1:1";
-        const ratio = w / h;
-        if (Math.abs(ratio - 1) < 0.1) return "1:1";
-        if (Math.abs(ratio - 1.33) < 0.1) return "4:3";
-        if (Math.abs(ratio - 0.75) < 0.1) return "3:4";
-        if (Math.abs(ratio - 1.77) < 0.1) return "16:9";
-        if (Math.abs(ratio - 0.56) < 0.1) return "9:16";
-        if (Math.abs(ratio - 1.5) < 0.1) return "3:2";
-        if (Math.abs(ratio - 0.66) < 0.1) return "2:3";
-        if (Math.abs(ratio - 0.8) < 0.1) return "4:5";
-        if (Math.abs(ratio - 1.25) < 0.1) return "5:4";
-        if (Math.abs(ratio - 2.33) < 0.1) return "21:9";
-        return "1:1";
+        if (!dims) return "1 / 1";
+        
+        // Handle "Portrait (4:5)" or "4:5" formats
+        const ratioMatch = dims.match(/\((\d+):(\d+)\)/) || dims.match(/(\d+):(\d+)/);
+        if (ratioMatch) {
+            return `${ratioMatch[1]} / ${ratioMatch[2]}`;
+        }
+
+        // Handle "1024x1024" format
+        const pixelMatch = dims.match(/(\d+)\s*[xX]\s*(\d+)/);
+        if (pixelMatch) {
+            return `${pixelMatch[1]} / ${pixelMatch[2]}`;
+        }
+
+        return "1 / 1";
     };
 
     useEffect(
@@ -1147,7 +1161,24 @@ export default function WorkspaceDashboard() {
     };
 
     const handleRegenerateImage = async (img: { id: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[] }) => {
-        setRegeneratingImages(prev => [...prev, img.id]);
+        const tempId = `regen-${Date.now()}`;
+        const sourceId = img.id;
+
+        setRegeneratingImages(prev => [...prev, tempId]);
+        setSourceRegeneratingImages(prev => [...prev, sourceId]);
+
+        // Prepend placeholder
+        setImages(prev => [{
+            id: tempId,
+            url: '',
+            prompt: img.prompt,
+            dimensions: img.dimensions,
+            quality: img.quality,
+            isRegenerating: true,
+            created_at: new Date().toISOString(),
+            reference_assets: img.reference_assets
+        }, ...prev]);
+
         try {
             const response = await fetch("/api/images/generate", {
                 method: "POST",
@@ -1157,7 +1188,7 @@ export default function WorkspaceDashboard() {
                     brandData,
                     dimensions: img.dimensions,
                     resolution: img.quality === 'high' ? '4K' : '2K',
-                    assets: img.reference_assets || [],
+                    assets: [], // Don't send reference assets for fresh regeneration
                     isRegeneration: true,
                     teamId: activeTeamId || null,
                     }),
@@ -1167,15 +1198,22 @@ export default function WorkspaceDashboard() {
 
             const data = await response.json();
             
-            setImages(prev => prev.map(i => i.id === img.id ? {
+            setImages(prev => prev.map(i => i.id === tempId ? {
                 ...i,
+                id: data.id || `regen-${Date.now()}`,
                 url: data.public_url,
                 reference_assets: data.reference_assets || img.reference_assets,
-                created_at: new Date().toISOString()
+                created_at: new Date().toISOString(),
+                isRegenerating: false
             } : i));
+
+            // Refresh credits
+            if (userId) fetchCredits(userId);
         } catch (err) {
             console.error("Regeneration error:", err);
-            setRegeneratingImages(prev => prev.filter(id => id !== img.id));
+            setRegeneratingImages(prev => prev.filter(id => id !== tempId));
+            setSourceRegeneratingImages(prev => prev.filter(id => id !== sourceId));
+            setImages(prev => prev.filter(i => i.id !== tempId));
         }
     };
 
@@ -1344,7 +1382,10 @@ export default function WorkspaceDashboard() {
     const handleImageLoad = (id: string) => {
         setResizingImages(prev => prev.filter(mid => mid !== id));
         setRegeneratingImages(prev => prev.filter(mid => mid !== id));
+        setRefiningImages(prev => prev.filter(mid => mid !== id));
         setSourceResizingImages([]); // Clear source resizing states when any image finishes loading
+        setSourceRegeneratingImages([]);
+        setSourceRefiningImages([]);
     };
 
     const sendMessage = async () => {
@@ -1528,7 +1569,28 @@ export default function WorkspaceDashboard() {
         }
 
         // Image Generation
-        setIsGenerating(true);
+        const isRefining = !!editingImage;
+        const tempId = isRefining ? `refine-${Date.now()}` : null;
+        const sourceId = editingImage?.id || null;
+
+        if (isRefining && tempId && sourceId) {
+            setRefiningImages(prev => [...prev, tempId]);
+            setSourceRefiningImages(prev => [...prev, sourceId]);
+            
+            // Prepend placeholder for refinement
+            setImages(prev => [{
+                id: tempId,
+                url: '',
+                prompt: userPrompt,
+                dimensions: selectedDimension,
+                quality: selectedResolution.toLowerCase() === '4k' ? 'high' : 'medium',
+                isRefining: true,
+                created_at: new Date().toISOString(),
+                reference_assets: selectedImages,
+            }, ...prev]);
+        }
+
+        setIsGenerating(!isRefining);
         setIsThinking(true);
         setThinkingStage("thinking");
         setActiveGenerationDimension(selectedDimension);
@@ -1556,7 +1618,7 @@ export default function WorkspaceDashboard() {
             setThinkingStage(null);
 
             const newImg = {
-                id: data.id || Math.random().toString(36).substr(2, 9),
+                id: data.id || (tempId || Math.random().toString(36).substr(2, 9)),
                 url: data.public_url,
                 prompt: userPrompt,
                 dimensions: selectedDimension,
@@ -1565,7 +1627,11 @@ export default function WorkspaceDashboard() {
                 created_at: new Date().toISOString()
             };
             
-            setImages(prev => [newImg, ...prev]);
+            if (isRefining && tempId) {
+                setImages(prev => prev.map(i => i.id === tempId ? newImg : i));
+            } else {
+                setImages(prev => [newImg, ...prev]);
+            }
             
             // Re-fetch real credits from DB after generation
             if (userId) fetchCredits(userId);
@@ -1578,6 +1644,11 @@ export default function WorkspaceDashboard() {
             console.error("Image generation error:", err);
             setIsThinking(false);
             setThinkingStage(null);
+            if (isRefining && tempId && sourceId) {
+                setRefiningImages(prev => prev.filter(id => id !== tempId));
+                setSourceRefiningImages(prev => prev.filter(id => id !== sourceId));
+                setImages(prev => prev.filter(i => i.id !== tempId));
+            }
             setMessages(prev => [...prev, { type: "assistant", content: `Failed to generate image: ${err.message}` }]);
         } finally {
             setIsGenerating(false);
@@ -4467,7 +4538,7 @@ export default function WorkspaceDashboard() {
                             ) : (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {(images.length > 0 || isGenerating) ? (
-                                         <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+                                         <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
                                              {(() => {
                                                  let lastMonthLabel = '';
                                                  const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -4503,7 +4574,7 @@ export default function WorkspaceDashboard() {
                                                                      </div>
                                                                  </div>
                                                              )}
-                                                              <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-4 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                              <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-3 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
                                                                  {img.url ? (
                                                                      <img 
                                                                          src={img.url} 
@@ -4512,12 +4583,15 @@ export default function WorkspaceDashboard() {
                                                                          className="w-full h-auto object-cover transition-transform duration-500" 
                                                                      />
                                                                  ) : (
-                                                                     <div className={`w-full bg-black/5 flex items-center justify-center ${img.dimensions?.includes('9:16') ? 'aspect-[9/16]' : img.dimensions?.includes('16:9') ? 'aspect-video' : 'aspect-square'}`}>
+                                                                     <div 
+                                                                        className="w-full bg-black/5 flex items-center justify-center overflow-hidden"
+                                                                        style={{ aspectRatio: getAspectRatioFromDimensions(img.dimensions) }}
+                                                                     >
                                                                          {/* Placeholder for loading state */}
                                                                      </div>
                                                                  )}
                                                                  
-                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id) || img.isResizing || !img.url) && (
+                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id) || refiningImages.includes(img.id) || img.isResizing || img.isRegenerating || img.isRefining || !img.url) && (
                                                                      <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
                                                                  )}
                                                                  
@@ -4540,8 +4614,8 @@ export default function WorkspaceDashboard() {
                                                                                  setCopiedPromptId(img.id);
                                                                                  setTimeout(() => setCopiedPromptId(null), 2000);
                                                                              }}
-                                                                             disabled={sourceResizingImages.includes(img.id)}
-                                                                             className={`p-1.5 bg-[#555] hover:bg-[#666] rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#444] cursor-not-allowed' : 'bg-[#555] hover:bg-[#666]'}`}
                                                                           >
                                                                               {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                                                           </button>
@@ -4553,11 +4627,11 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative">
                                                                          <div className="relative group/tooltip">
                                                                              <button 
-                                                                                 onClick={() => !sourceResizingImages.includes(img.id) && setActiveResizeId(activeResizeId === img.id ? null : img.id)}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'bg-pink-400 cursor-not-allowed' : 'bg-pink-500 hover:bg-pink-600'}`}
-                                                                                 disabled={sourceResizingImages.includes(img.id)}
+                                                                                 onClick={() => !(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) && setActiveResizeId(activeResizeId === img.id ? null : img.id)}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-pink-400 cursor-not-allowed' : 'bg-pink-500 hover:bg-pink-600'}`}
+                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
                                                                              >
-                                                                                 {sourceResizingImages.includes(img.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUpscale className="w-3.5 h-3.5" />}
+                                                                                 {(sourceResizingImages.includes(img.id)) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUpscale className="w-3.5 h-3.5" />}
                                                                              </button>
                                                                              {!activeResizeId && (
                                                                                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
@@ -4570,8 +4644,8 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative group/tooltip">
                                                                          <button 
                                                                              onClick={() => setSelectedImageForExpand(img.url)}
-                                                                             disabled={sourceResizingImages.includes(img.id)}
-                                                                             className={`p-1.5 bg-emerald-500 hover:bg-emerald-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-emerald-400 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600'}`}
                                                                          >
                                                                              <Expand className="w-3.5 h-3.5" />
                                                                          </button>
@@ -4583,10 +4657,10 @@ export default function WorkspaceDashboard() {
                                                                      <div className="relative group/tooltip">
                                                                          <button 
                                                                              onClick={() => handleRegenerateImage(img)}
-                                                                             className={`p-1.5 bg-indigo-500 hover:bg-indigo-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                                             disabled={regeneratingImages.includes(img.id) || sourceResizingImages.includes(img.id)}
+                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-500 hover:bg-indigo-600'}`}
+                                                                             disabled={regeneratingImages.includes(img.id) || sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
                                                                          >
-                                                                             <RefreshCw className={`w-3.5 h-3.5 ${regeneratingImages.includes(img.id) ? 'animate-spin' : ''}`} />
+                                                                             <RefreshCw className={`w-3.5 h-3.5 ${(regeneratingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id)) ? 'animate-spin' : ''}`} />
                                                                          </button>
                                                                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
                                                                              Regenerate
@@ -4600,8 +4674,8 @@ export default function WorkspaceDashboard() {
                                                                                  setSelectedImages([img.url]);
                                                                                  setInput(img.prompt);
                                                                              }}
-                                                                             disabled={sourceResizingImages.includes(img.id)}
-                                                                             className={`p-1.5 bg-[#C68E17] hover:bg-[#b07d14] rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#966E15] cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'}`}
                                                                          >
                                                                              <SquarePen className="w-3.5 h-3.5" />
                                                                          </button>
@@ -4620,8 +4694,8 @@ export default function WorkspaceDashboard() {
                                                                                      }
                                                                                      setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id);
                                                                                  }}
-                                                                                 disabled={sourceResizingImages.includes(img.id)}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-blue-400 cursor-not-allowed' : activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
                                                                              >
                                                                                  <Download className="w-3.5 h-3.5" />
                                                                              </button>
@@ -4670,8 +4744,8 @@ export default function WorkspaceDashboard() {
                                                                                  setImages(prev => prev.filter(i => i.id !== img.id));
                                                                                  await supabaseClient.from('brand_images').delete().eq('id', img.id);
                                                                              }}
-                                                                             disabled={sourceResizingImages.includes(img.id)}
-                                                                             className={`p-1.5 bg-red-500 hover:bg-red-600 rounded-md text-white transition-colors ${sourceResizingImages.includes(img.id) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-red-400 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'}`}
                                                                          >
                                                                              <Trash2 className="w-3.5 h-3.5" />
                                                                          </button>
