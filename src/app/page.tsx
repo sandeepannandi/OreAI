@@ -161,6 +161,15 @@ function HomeContent() {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // If Supabase sends the auth code to the root page instead of /auth/callback,
+  // forward it to the callback route so server-side user mirroring and redirect logic run.
+  useEffect(() => {
+    const code = searchParams?.get("code");
+    if (code) {
+      router.replace(`/auth/callback?code=${code}&next=${encodeURIComponent("/brand")}`);
+    }
+  }, [searchParams, router]);
+
   const websites = [
     "https://yourwebsite.com",
     "https://cursor.com",
