@@ -13,10 +13,8 @@ export default function SignInModal({ id, open, onClose }: SignInModalProps) {
   const handleOAuthSignIn = async (provider: "google" | "discord") => {
     const onLandingPage = typeof window !== "undefined" && window.location.pathname === "/";
     let nextPath = onLandingPage ? "/brand" : (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/brand");
-    const redirectTo =
-      typeof window !== "undefined"
-        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
-        : `/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://www.itsore.com";
+    const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
     await supabaseClient.auth.signInWithOAuth({
       provider,
