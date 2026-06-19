@@ -93,7 +93,7 @@ export default function BillingModal({
                    {subscription?.plan_id.split('_')[0] || "Free"}
                  </div>
                </div>
-               <div className={`px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-tight ${
+               <div className={`px-3 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-tight ${
                  isCancelling ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-[#c68e17] text-white'
                }`}>
                  {subscription?.status || 'Inactive'}
@@ -131,23 +131,33 @@ export default function BillingModal({
           </div>
 
           <div className="space-y-4">
-            <div className="font-archivo text-sm text-[#444] leading-relaxed">
-              To update your payment method, view your full billing history, or download PDF invoices, please use the secure Dodo Payments portal.
-            </div>
-            
-            <button
-              onClick={handleManageBilling}
-              disabled={isPortalLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#c68e17] px-4 py-3 font-archivo text-sm font-semibold text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.2)] disabled:opacity-70"
-            >
-              {isPortalLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  Manage Billing & Invoices
-                </>
-              )}
-            </button>
+            {!subscription || subscription.plan_id.startsWith('free') ? (
+              <div className="bg-[#fffcf5] border border-[#f0e6cc] rounded-xl p-4 flex items-center justify-center">
+                <p className="font-archivo text-center text-sm text-[#c68e17] leading-relaxed">
+                  You are currently on the <strong>Free plan</strong>. Billing management and the customer portal are only available for users with an active or past premium subscription.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="font-archivo text-sm text-[#444] leading-relaxed">
+                  To update your payment method, view your full billing history, or download PDF invoices, please use the secure Dodo Payments portal.
+                </div>
+                
+                <button
+                  onClick={handleManageBilling}
+                  disabled={isPortalLoading}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#c68e17] px-4 py-3 font-archivo text-sm font-semibold text-white hover:bg-[#b07d14] transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.2)] disabled:opacity-70"
+                >
+                  {isPortalLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <>
+                      Manage Billing & Invoices
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </div>
 
           <div className="mt-8 pt-4 border-t border-[#eee]">
