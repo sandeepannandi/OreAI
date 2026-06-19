@@ -11,8 +11,8 @@ type SignInModalProps = {
 
 export default function SignInModal({ id, open, onClose }: SignInModalProps) {
   const handleOAuthSignIn = async (provider: "google" | "discord") => {
-    const currentPath = typeof window !== "undefined" ? window.location.pathname : "/brand";
-    let nextPath = currentPath === "/" ? "/brand" : (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/brand");
+    const onLandingPage = typeof window !== "undefined" && window.location.pathname === "/";
+    let nextPath = onLandingPage ? "/brand" : (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/brand");
     const redirectTo =
       typeof window !== "undefined"
         ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`

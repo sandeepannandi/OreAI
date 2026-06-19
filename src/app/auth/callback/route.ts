@@ -46,20 +46,20 @@ export async function GET(request: Request) {
         email: email
       });
 
-      // Mirror to public.users table using upsert for robustness
+      // Mirror to public.users table using upsert on email to handle stale records (e.g. after manual auth deletion)
       const { error: upsertError } = await supabaseAdmin
         .from('users')
         .upsert({
           id: user.id,
-          email: email, // Use the extracted email variable
+          email: email, 
           updated_at: new Date().toISOString(),
-        }, { onConflict: 'id' });
+        }, { onConflict: 'email' });
 
       if (upsertError) {
         console.error('Error mirroring user to public.users:', upsertError);
       }
 
-      const redirectUrl = new URL(next, origin);
+      const redirectUrl = new URL(next, request.url);
       return NextResponse.redirect(redirectUrl);
     }
   }

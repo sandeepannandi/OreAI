@@ -287,8 +287,8 @@ function HomeContent() {
                     if (!host || !host.includes(".")) {
                       return;
                     }
-                    const { data } = await supabaseClient.auth.getSession();
-                    if (!data.session) {
+                    const { data: { user } } = await supabaseClient.auth.getUser();
+                    if (!user) {
                       setIsModalOpen(true);
                     } else {
                       router.push(`/brand?extractUrl=${encodeURIComponent(value)}`);
