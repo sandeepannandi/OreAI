@@ -21,14 +21,14 @@ function BrandOnboardingContent() {
     let isMounted = true;
 
     const checkSessionAndWorkspaces = async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
+      const { data: { user }, error } = await supabaseClient.auth.getUser();
 
-      if (error || !data.session) {
+      if (error || !user) {
         router.replace("/?signin=1");
         return;
       }
 
-      const profile = data.session.user;
+      const profile = user;
       setUserId(profile.id);
 
       // Check if we have an extraction URL in the query params

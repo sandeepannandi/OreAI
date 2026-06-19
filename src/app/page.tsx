@@ -201,10 +201,10 @@ function HomeContent() {
   useEffect(() => {
     let active = true;
     const fetchSession = async () => {
-      const { data } = await supabaseClient.auth.getSession();
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!active) return;
-      setIsAuthed(!!data.session);
-      if (data.session) {
+      setIsAuthed(!!user);
+      if (user) {
         setIsModalOpen(false);
       }
     };

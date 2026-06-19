@@ -6,7 +6,7 @@ import disposableDomains from 'disposable-email-domains'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = searchParams.get('next') ?? '/brand'
 
   // 1. IP-Based Signup Throttling (3 per day)
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
   if (signupCount !== null && signupCount >= 3) {
     console.warn(`Rate limit exceeded for IP: ${ip}`);
-    return NextResponse.redirect(`${origin}/auth/auth-code-error?error=Too many accounts created from this IP. Please try again later.`)
+    return NextResponse.redirect(new URL(`/auth/auth-code-error?error=${encodeURIComponent('Too many accounts created from this IP. Please try again later.')}`, origin))
   }
 
   if (code) {
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         console.warn(`Blocked disposable email login: ${email}`);
         // Optional: delete user from Auth if you want to be aggressive
         // await supabaseAdmin.auth.admin.deleteUser(user.id);
-        return NextResponse.redirect(`${origin}/auth/auth-code-error?error=Disposable email providers are not allowed. Please use a permanent email.`)
+        return NextResponse.redirect(new URL(`/auth/auth-code-error?error=${encodeURIComponent('Disposable email providers are not allowed. Please use a permanent email.')}`, origin))
       }
 
       // 3. Log the successful signup attempt
@@ -46,23 +46,23 @@ export async function GET(request: Request) {
         email: email
       });
 
-      // Mirror to public.users table
-      const { data: existingUser } = await supabaseAdmin
+      // Mirror to public.users table using upsert for robustness
+      const { error: upsertError } = await supabaseAdmin
         .from('users')
-        .select('id')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (!existingUser && user.email) {
-        await supabaseAdmin.from('users').insert({
+        .upsert({
           id: user.id,
-          email: user.email
-        });
+          email: email, // Use the extracted email variable
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'id' });
+
+      if (upsertError) {
+        console.error('Error mirroring user to public.users:', upsertError);
       }
 
-      return NextResponse.redirect(`${origin}${next}`)
+      const redirectUrl = new URL(next, origin);
+      return NextResponse.redirect(redirectUrl);
     }
   }
 
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+  return NextResponse.redirect(new URL('/auth/auth-code-error', origin))
 }
