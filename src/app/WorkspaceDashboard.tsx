@@ -1742,12 +1742,19 @@ export default function WorkspaceDashboard() {
             }
 
             // Find the newly created brand to get its ID
-            const { data: brand } = await supabaseClient
+            let query = supabaseClient
                 .from("brands")
                 .select("id")
                 .eq("user_id", userId)
-                .eq("site_url", extractionUrl)
-                .maybeSingle();
+                .eq("site_url", extractionUrl);
+
+            if (activeTeamId) {
+                query = query.eq("team_id", activeTeamId);
+            } else {
+                query = query.is("team_id", null);
+            }
+
+            const { data: brand } = await query.maybeSingle();
 
             if (brand) {
                 // 3. Update selectedWorkspace to the new one
@@ -2423,6 +2430,18 @@ export default function WorkspaceDashboard() {
                         priority
                     />
                 </div>
+            </div>
+        );
+    }
+
+    if (isExtracting) {
+        return (
+            <div className="fixed inset-0 z-50 bg-white">
+                <ExtractingAssets
+                    extractionUrl={extractionUrl}
+                    onDataReady={handleDataReady}
+                    onComplete={handleExtractionComplete}
+                />
             </div>
         );
     }
@@ -5295,18 +5314,6 @@ export default function WorkspaceDashboard() {
                     </div>
                 </div>
 
-                {/* New Workspace / Extracting View Overlay */}
-                {
-                    isExtracting && (
-                        <div className="fixed inset-0 z-50 bg-white">
-                            <ExtractingAssets
-                                extractionUrl={extractionUrl}
-                                onDataReady={handleDataReady}
-                                onComplete={handleExtractionComplete}
-                            />
-                        </div>
-                    )
-                }
 
                 <NewUserCreateNew
                     id="new-user-onboarding"
