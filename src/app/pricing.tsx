@@ -220,25 +220,41 @@ export default function Pricing({ onUnauthenticated, isAuthed }: PricingProps) {
                         <button
                             type="button"
                             onClick={() => setBilling("monthly")}
-                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 ${billing === "monthly"
-                                ? "bg-[#C68E17] text-white"
+                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-colors duration-200 ${billing === "monthly"
+                                ? "text-white"
                                 : "text-black/40 hover:text-black"
                                 }`}
                         >
-                            Monthly
+                            <span className="relative z-10">Monthly</span>
+                            {billing === "monthly" && (
+                                <motion.div
+                                    layoutId="activeTab"
+                                    className="absolute inset-0 bg-[#C68E17] rounded-lg"
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                />
+                            )}
                         </button>
                         <button
                             type="button"
                             onClick={() => setBilling("annual")}
-                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 ${billing === "annual"
-                                ? "bg-[#C68E17] text-white"
+                            className={`relative px-6 py-2.5 rounded-lg font-semibold transition-colors duration-200 ${billing === "annual"
+                                ? "text-white"
                                 : "text-black/40 hover:text-black"
                                 }`}
                         >
-                            Annual{" "}
-                            <span className={`ml-2 text-[12px] font-medium ${billing === "annual" ? "text-white" : "text-[#1c9c4b]"}`}>
-                                Save 20%
+                            <span className="relative z-10">
+                                Annual{" "}
+                                <span className={`ml-2 text-[12px] font-medium transition-colors duration-200 ${billing === "annual" ? "text-white" : "text-[#1c9c4b]"}`}>
+                                    Save 20%
+                                </span>
                             </span>
+                            {billing === "annual" && (
+                                <motion.div
+                                    layoutId="activeTab"
+                                    className="absolute inset-0 bg-[#C68E17] rounded-lg"
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                />
+                            )}
                         </button>
                     </div>
                 </motion.div>

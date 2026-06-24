@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Coins } from "lucide-react";
 import DowngradeModal from "./downgrademodal";
 
@@ -174,32 +175,48 @@ export default function PricingModal({ id, open, onClose, currentPlanId = "free"
                 </div>
 
                 <div className="mt-6 flex items-center justify-center gap-2">
-                    <div className="inline-flex rounded-2xl border border-[#dcdcdc] bg-white p-1 text-sm font-archivo shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
+                    <div className="inline-flex rounded-xl border border-[#dcdcdc] bg-white p-1 text-sm font-archivo shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
                         <button
                             type="button"
                             onClick={() => setBilling("monthly")}
-                            className={`relative px-5 py-2 font-semibold transition-all duration-200 ${billing === "monthly"
-                                ? "rounded-2xl bg-[#C68E17] text-[#fff] shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                            className={`relative px-5 py-2 font-semibold transition-colors duration-200 ${billing === "monthly"
+                                ? "text-[#fff]"
                                 : "text-[#3a3a3a]"
                                 }`}
                         >
-                            Monthly
+                            <span className="relative z-10">Monthly</span>
+                            {billing === "monthly" && (
+                                <motion.div
+                                    layoutId="modalActiveTab"
+                                    className="absolute inset-0 bg-[#C68E17] rounded-lg shadow-[0_8px_18px_rgba(0,0,0,0.08)]"
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                />
+                            )}
                         </button>
                         <button
                             type="button"
                             onClick={() => setBilling("annual")}
-                            className={`relative px-4 py-2 font-semibold transition-all duration-200 ${billing === "annual"
-                                ? "rounded-xl bg-[#C68E17] text-white shadow-[0_8px_18px_rgba(0,0,0,0.12)]"
+                            className={`relative px-5 py-2 font-semibold transition-colors duration-200 ${billing === "annual"
+                                ? "text-white"
                                 : "text-[#3a3a3a]"
                                 }`}
                         >
-                            Annual{" "}
-                            <span
-                                className={`font-archivo ml-2 text-[12px] font-medium ${billing === "annual" ? "text-white" : "text-[#1c9c4b]"
-                                    }`}
-                            >
-                                Save 20%
+                            <span className="relative z-10">
+                                Annual{" "}
+                                <span
+                                    className={`font-archivo ml-2 text-[12px] font-medium transition-colors duration-200 ${billing === "annual" ? "text-white" : "text-[#1c9c4b]"
+                                        }`}
+                                >
+                                    Save 20%
+                                </span>
                             </span>
+                            {billing === "annual" && (
+                                <motion.div
+                                    layoutId="modalActiveTab"
+                                    className="absolute inset-0 bg-[#C68E17] rounded-lg shadow-[0_8px_18px_rgba(0,0,0,0.12)]"
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                />
+                            )}
                         </button>
                     </div>
                 </div>
