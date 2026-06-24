@@ -137,7 +137,7 @@ export async function POST(req: Request) {
         let apiBody: any;
 
         if (isEditing) {
-            console.log("Preparing Edits API with brand identity...");
+
             apiUrl = "https://api.openai.com/v1/images/edits";
             const formData = new FormData();
             formData.append("model", "gpt-image-2");
@@ -152,7 +152,7 @@ export async function POST(req: Request) {
                         const logoBuffer = await logoRes.arrayBuffer();
                         const logoBlob = new Blob([logoBuffer], { type: 'image/png' });
                         formData.append("image[]", logoBlob, "logo.png");
-                        console.log("Brand logo injected as reference.");
+
                     }
                 } catch (e) {
                     console.error("Failed to fetch brand logo:", e);
@@ -178,7 +178,7 @@ export async function POST(req: Request) {
             // Note: Don't set Content-Type header manually for FormData, 
             // the fetch API will set it automatically with the correct boundary.
         } else {
-            console.log("Calling Generations API with brand context...");
+
             apiHeaders["Content-Type"] = "application/json";
             apiBody = JSON.stringify({
                 model: "gpt-image-2",

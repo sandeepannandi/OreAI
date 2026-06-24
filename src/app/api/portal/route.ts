@@ -15,7 +15,6 @@ export async function POST() {
     // 2. Get dodo_customer_id from users table
     let customerId: string;
 
-    console.log('[Portal API] Fetching dodo_customer_id for user:', user.id);
 
     const { data: userData, error: userError } = await supabaseAdmin
       .from('users')
@@ -24,7 +23,6 @@ export async function POST() {
       .maybeSingle();
 
     if (userError || !userData?.dodo_customer_id) {
-        console.log('[Portal API] dodo_customer_id missing in users table, trying fallback via subscriptions...');
         
         // Fallback: Check subscriptions table for dodo_subscription_id
         const { data: subData } = await supabaseAdmin

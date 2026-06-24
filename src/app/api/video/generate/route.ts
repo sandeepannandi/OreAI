@@ -76,9 +76,9 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Groq API key not configured" }, { status: 500 });
         }
 
-        console.log("Generating video with prompt:", prompt, "at dimension:", targetDimension);
-        if (referenceCode) console.log("Refinement mode active");
-        console.log("Brand context:", brandData?.site_title || brandData?.title);
+
+
+
 
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
         let imageDescriptions = "";
         if (selectedImages && selectedImages.length > 0) {
             try {
-                console.log(`Analyzing ${selectedImages.length} images with Groq Vision...`);
+
                 
                 // Construct messages array for vision
                 const visionMessages = [
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
                 });
 
                 imageDescriptions = visionResponse.choices[0]?.message?.content || "";
-                console.log("Groq Vision Analysis complete.");
+
             } catch (visionError) {
                 console.error("Groq Vision Analysis Error:", visionError);
                 // Fallback
@@ -219,7 +219,7 @@ Generate the Remotion code for the blueprint provided in the user message.
                         if (creditError || !creditResult?.success) {
                             console.error("Deferred Video Credit Deduction failed:", creditError || creditResult?.error);
                         } else {
-                            console.log("Deferred Video Credit Deduction succeeded.");
+
                         }
 
                         controller.enqueue(encoder.encode("data: [DONE]\n\n"));

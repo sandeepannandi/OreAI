@@ -100,7 +100,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "No code provided" }, { status: 400 });
         }
 
-        console.log("Rendering MP4... Code length:", code.length);
+
 
         // ── 1. Clean user code ────────────────────────────────────────────────
         const match = code.match(/```(?:tsx|typescript|javascript|js)?\n([\s\S]*?)```/);
@@ -184,7 +184,7 @@ export default RemotionRoot;
             },
         });
 
-        console.log("Bundle output dir:", serveUrl);
+
 
         // ── 4. Reserve a free port BEFORE calling getCompositions/renderMedia ─
         //
@@ -194,7 +194,7 @@ export default RemotionRoot;
         // first, which is already owned by Next.js → 404 → "not a valid Remotion
         // project". Passing an explicit free port avoids the collision entirely.
         const port = await getFreePort();
-        console.log("Using Remotion renderer port:", port);
+
 
         const compositions = await getCompositions(serveUrl, { port });
 

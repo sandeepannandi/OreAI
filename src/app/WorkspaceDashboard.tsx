@@ -998,7 +998,7 @@ export default function WorkspaceDashboard() {
         if (metaString === lastMetadataRef.current) return;
         
         lastMetadataRef.current = metaString;
-        console.log("Dashboard: Metadata changed, updating state...");
+
         
         setVideoMetadata(meta);
         setVideoLiveProps(prev => {
@@ -1658,7 +1658,7 @@ export default function WorkspaceDashboard() {
     const handleDataReady = async (data: any) => {
         if (userId) {
             try {
-                console.log("Consolidated data received. Syncing with Supabase...");
+
 
                 // Check if exists first
                 const { data: existingBrand } = await supabaseClient
@@ -1687,7 +1687,7 @@ export default function WorkspaceDashboard() {
                 }
 
                 if (existingBrand) {
-                    console.log("Updating existing brand...");
+
                     await supabaseClient
                         .from("brands")
                         .update(brandPayload)
@@ -1697,7 +1697,7 @@ export default function WorkspaceDashboard() {
                     void indexBrandData(existingBrand.id, brandPayload);
 
                 } else {
-                    console.log("Inserting new brand...");
+
                     const { data: newBrand, error } = await supabaseClient
                         .from("brands")
                         .insert(brandPayload)
@@ -1710,7 +1710,7 @@ export default function WorkspaceDashboard() {
                     }
                 }
 
-                console.log("Brand data successfully persisted.");
+
             } catch (err) {
                 console.error("Supabase sync error:", err);
             }
@@ -1718,7 +1718,7 @@ export default function WorkspaceDashboard() {
     };
 
     const handleExtractionComplete = async (data: any) => {
-        console.log("Extraction process complete. Transitioning view...");
+
 
         if (userId) {
             // 1. Manually trigger workspace refresh to update the selector list
@@ -1777,7 +1777,7 @@ export default function WorkspaceDashboard() {
     const fetchVideos = async (uid: string, brandId?: string, teamId?: string | null) => {
         if (!uid) return;
         try {
-            console.log("Fetching brand videos from Supabase...");
+
             let query = supabaseClient
                 .from("brand_videos")
                 .select("*");
@@ -1858,7 +1858,7 @@ export default function WorkspaceDashboard() {
                 throw error;
             }
 
-            console.log("Template saved successfully:", data);
+
             
             // Deduct 0.5 credit for video generation
             try {
@@ -1901,7 +1901,7 @@ export default function WorkspaceDashboard() {
     const fetchImages = async (uid: string, brandId?: string, teamId?: string | null) => {
         if (!uid) return;
         try {
-            console.log("Fetching brand images from Supabase...");
+
             let query = supabaseClient
                 .from("brand_images")
                 .select("*");
@@ -1982,7 +1982,7 @@ export default function WorkspaceDashboard() {
             const currentUid = uid || userId;
             if (!currentUid) return;
 
-            console.log("Fetching user teams...");
+
             const { data, error } = await supabaseClient
                 .from('team_members')
                 .select('teams(id, name)')
@@ -2037,7 +2037,7 @@ export default function WorkspaceDashboard() {
     const fetchCredits = async (uid: string) => {
         if (!uid) return;
         try {
-            console.log("Fetching credit balance and plan details from Supabase...");
+
         
         // 1. Fetch balance
         let query = supabaseClient.from("credit_balances").select("balance, period_end, total_credits");
@@ -2186,7 +2186,7 @@ export default function WorkspaceDashboard() {
         if (!uid || !brandId) return;
 
         try {
-            console.log(`Fetching brand data for ID ${brandId} (Team: ${teamId || 'Personal'})...`);
+
             let query = supabaseClient
                 .from("brands")
                 .select("*")
@@ -2259,7 +2259,7 @@ export default function WorkspaceDashboard() {
     };
 
     const indexBrandData = async (brandId: string, payload: any) => {
-        console.log("Triggering semantic indexing for brand:", brandId);
+
         try {
             // prepare chunks
             const chunks = [];
@@ -2292,7 +2292,7 @@ export default function WorkspaceDashboard() {
                     content: chunks
                 })
             });
-            console.log("Indexing request sent.");
+
         } catch (e) {
             console.error("Indexing failed:", e);
         }

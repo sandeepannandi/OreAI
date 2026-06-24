@@ -71,7 +71,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                     .maybeSingle();
 
                 if (cached && !cacheError) {
-                    console.log("Extraction cache hit!");
+
                     const mergedData = {
                         ...cached.scraped_data,
                         ...(cached.analysis_data || {})
@@ -96,10 +96,10 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                 const baseUrl = scraperUrl.replace(/\/$/, "");
                 const endpoint = baseUrl.endsWith("/api/scrape") ? baseUrl : `${baseUrl}/api/scrape`;
 
-                console.log("Final Fetching URL:", endpoint);
+
 
                 const body = JSON.stringify({ url: extractionUrl });
-                console.log("Payload:", body);
+
 
                 const response = await fetch(endpoint, {
                     method: 'POST',
@@ -116,7 +116,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                 if (!isMounted) return;
 
                 const result = await response.json();
-                console.log("Scraped data received:", result);
+
 
                 if (result.success && result.data) {
                     const scrapedData = result.data;
@@ -173,7 +173,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
             const runAnalysis = async () => {
 
                 try {
-                    console.log("Revealed phase reached. Triggering Gemini analysis...");
+
                     const response = await fetch("/api/analyze-brand", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -188,7 +188,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
                     if (response.ok) {
                         const result = await response.json();
                         if (result.success && result.data) {
-                            console.log("Gemini analysis consolidated.");
+
                             const consolidated = {
                                 ...data,
                                 tone: result.data.tone,
@@ -218,7 +218,7 @@ export default function ExtractingAssets({ extractionUrl, onComplete, onDataRead
 
                             // Note: We are deferring the actual API call to the parent component
                             // (handleDataReady in page.tsx) to ensure we have the brand_id and user_id context.
-                            console.log("Triggering semantic indexing in parent handler...");
+
                         }
                     }
                 } catch (err) {

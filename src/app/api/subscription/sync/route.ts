@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
-    console.log(`[Subscription Sync] Manually syncing subscription ${subscription_id} for user ${user.id}`);
+
 
     // 2. Fetch subscription details directly from Dodo Payments
     const isTest = process.env.NEXT_PUBLIC_DODO_IS_LIVE !== 'true';
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
       .from('credit_balances')
       .upsert(balanceUpdate, { onConflict: 'user_id' });
 
-    console.log(`[Subscription Sync] Successful manual sync for ${user.id} to plan ${plan.id}`);
+
 
     return NextResponse.json({ 
       success: true, 

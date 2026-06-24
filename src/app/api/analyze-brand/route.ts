@@ -29,11 +29,9 @@ export async function POST(req: Request) {
             .maybeSingle();
 
         if (cached?.analysis_data && (cached.analysis_data as any).tone) {
-            console.log("Analyze-brand cache hit for:", site_url);
             return NextResponse.json({ success: true, data: cached.analysis_data });
         }
 
-        console.log("Analyzing brand with Groq for URL:", site_url);
 
         if (!process.env.GROQ_API_KEY) {
             console.error("GROQ_API_KEY is not defined in environment variables");

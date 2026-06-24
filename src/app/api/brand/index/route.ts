@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Content must be an array of chunks" }, { status: 400 });
         }
 
-        console.log(`[Brand Index] Indexing ${content.length} chunks for brand ${brand_id}`);
+
 
         // Call Edge Function for embedding generation and database insertion
         const response = await fetch("https://eaiygehqstaiuhkixyvk.supabase.co/functions/v1/process-brand-data", {
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
         }
 
         const result = await response.json();
-        console.log(`[Brand Index] Success: Indexed ${result.count} chunks`);
+
 
         return NextResponse.json({ success: true, count: result.count });
 

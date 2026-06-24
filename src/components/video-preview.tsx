@@ -110,12 +110,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 try {
                     if (schemaMatch) extractedSchema = new Function(`return ${schemaMatch[1]}`)();
                     if (propsMatch) extractedProps = new Function(`return ${propsMatch[1]}`)();
-                    console.log("VideoPreview: Extracted props:", extractedProps ? "Success" : "None");
+
                 } catch(e) { 
                     console.warn("VideoPreview: Metadata parse failed", e);
                 }
 
-                console.log("VideoPreview: Compiling with esbuild...");
+
                 const compiled = await compileCode(cleanCode);
                 
                 setCompiledCode(compiled);

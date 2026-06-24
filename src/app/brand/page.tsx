@@ -72,7 +72,7 @@ function BrandOnboardingContent() {
   const handleDataReady = async (data: any) => {
     if (userId) {
       try {
-        console.log("Onboarding: Consolidated data received. Syncing with Supabase...");
+
 
         const brandPayload = {
           user_id: userId,
@@ -96,7 +96,7 @@ function BrandOnboardingContent() {
         if (error) {
           console.error("Supabase insert error:", error);
         } else {
-          console.log("Brand created successfully with ID:", newBrand.id);
+
         }
       } catch (err) {
         console.error("Supabase sync error:", err);
@@ -105,7 +105,7 @@ function BrandOnboardingContent() {
   };
 
   const handleExtractionComplete = async (data: any) => {
-    console.log("Onboarding: Extraction process complete. Transitioning to dashboard...");
+
 
     if (userId) {
       const { data: brand } = await supabaseClient

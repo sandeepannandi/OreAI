@@ -16,7 +16,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Invalid refund amount" }, { status: 400 });
         }
 
-        console.log(`Processing atomic refund for user ${user.id}: ${amount} credits. Reason: ${reason}`);
+
         
         // Use the new atomic RPC to update balance AND transaction log in one step
         const { data: refundResult, error: refundError } = await supabase.rpc('refund_credits', {
