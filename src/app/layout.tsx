@@ -31,22 +31,22 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Ore | AI Marketing Tool for On-Brand Images and Videos",
+  title: "Ore AI | Marketing Tool for On-Brand Images and Videos",
   description:
     "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
-  keywords: ["AI", "branding", "brand assets", "style extraction", "design system", "Ore"],
+  keywords: ["AI", "branding", "brand assets", "style extraction", "design system", "Ore AI"],
   authors: [{ name: "Sandeepan Nandi", url: "https://x.com/SandeepanNandi" }],
   openGraph: {
-    title: "Ore — Generate On-Brand Images and Videos in Seconds",
+    title: "Ore AI — Generate On-Brand Images and Videos in Seconds",
     description: "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
     url: "https://itsore.com", // Adjust if needed
-    siteName: "Ore",
+    siteName: "Ore AI",
     images: [
       {
         url: "/og-image.png", // Assuming an OG image exists or will be added
         width: 1200,
         height: 630,
-        alt: "Ore — Brand Assets Made Effortless",
+        alt: "Ore AI — Brand Assets Made Effortless",
       },
     ],
     locale: "en_US",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ore — Generate On-Brand Images and Videos in Seconds",
+    title: "Ore AI — Generate On-Brand Images and Videos in Seconds",
     description: "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
     creator: "@SandeepanNandi",
     images: ["/og-image.png"],
@@ -88,7 +88,7 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              "name": "Ore",
+              "name": "Ore AI",
               "applicationCategory": "DesignApplication",
               "operatingSystem": "Web",
               "description": "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
@@ -111,7 +111,7 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              "name": "Ore",
+              "name": "Ore AI",
               "url": "https://itsore.com",
               "logo": "https://itsore.com/icon.svg",
               "description": "An AI-powered branding platform that automates asset creation.",
@@ -135,12 +135,12 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               "mainEntity": [
-                {
+                 {
                   "@type": "Question",
-                  "name": "What does Ore generate?",
+                  "name": "What does Ore AI generate?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Ore scans your site to build a living brand system, including colors, typography, logo lockups, and exportable assets."
+                    "text": "Ore AI scans your site to build a living brand system, including colors, typography, logo lockups, and exportable assets."
                   }
                 },
                 {
@@ -148,7 +148,7 @@ export default function RootLayout({
                   "name": "Do I need design files to start?",
                   "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "No. Just provide your website URL and Ore will extract the brand patterns automatically."
+                    "text": "No. Just provide your website URL and Ore AI will extract the brand patterns automatically."
                   }
                 },
                 {
@@ -185,10 +185,10 @@ export default function RootLayout({
             __html: JSON.stringify([
               {
                 "@context": "https://schema.org",
-                "@type": "Service",
+                 "@type": "Service",
                 "name": "AI Brand Style Extraction",
                 "serviceType": "Style Analysis",
-                "provider": { "@type": "Organization", "name": "Ore" },
+                "provider": { "@type": "Organization", "name": "Ore AI" },
                 "description": "Automatically extract brand colors, fonts, and tone from any website URL."
               },
               {
@@ -196,7 +196,7 @@ export default function RootLayout({
                 "@type": "Service",
                 "name": "On-brand Video Generation",
                 "serviceType": "Video Production",
-                "provider": { "@type": "Organization", "name": "Ore" },
+                "provider": { "@type": "Organization", "name": "Ore AI" },
                 "description": "Create marketing videos using your unique brand identity in seconds."
               },
               {
@@ -204,7 +204,7 @@ export default function RootLayout({
                 "@type": "Service",
                 "name": "AI Image & Ad Content Creation",
                 "serviceType": "Content Generation",
-                "provider": { "@type": "Organization", "name": "Ore" },
+                "provider": { "@type": "Organization", "name": "Ore AI" },
                 "description": "Generate on-brand product shots, advertisements, and social media posts."
               }
             ])
