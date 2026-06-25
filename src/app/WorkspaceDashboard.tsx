@@ -12,6 +12,8 @@ import {
     Check,
     Pencil,
     Move, Plus, Cog, CreditCard, LogOut, Trash2, 
+    Search,
+    MoreHorizontal,
     Lightbulb, BarChart3, Hash, FileText, Megaphone, 
     Layout, Package, Bell, ChevronDown, 
     Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
@@ -3109,6 +3111,21 @@ export default function WorkspaceDashboard() {
                 {/* Main Preview Area */}
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-full bg-[#f4f4f4]">
+                        {/* Floating Search Bar */}
+                        <div className="absolute top-0 right-0 z-[100] flex items-center gap-2 pl-2 pr-3 py-2 bg-[#f4f4f4] rounded-bl-2xl">
+                            <div className="flex items-center gap-2 bg-white border border-black/5 rounded-lg px-4 py-2 w-72 transition-all duration-300 focus-within:ring-1 focus-within:ring-[#C68E17]/20 focus-within:border-[#C68E17]/30">
+                                <Search className="w-4 h-4 text-black/30" />
+                                <input 
+                                    type="text"
+                                    placeholder="Search your brand assets"
+                                    className="bg-transparent border-none outline-none text-[13px] font-archivo w-full text-black placeholder:text-black/25"
+                                />
+                            </div>
+                            <button className="p-2 hover:bg-black/5 rounded-lg transition-all duration-200 text-black/50 hover:text-black">
+                                <MoreHorizontal className="w-5 h-5" />
+                            </button>
+                        </div>
+
                         <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-white rounded-tl-[24px]">
                             {activeSidebarTab === "overview" ? (
                                 <div className="max-w-5xl mx-auto p-4 md:p-8 md:pt-4 space-y-12">
