@@ -8,6 +8,8 @@ import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { VideoPreview } from '@/components/video-preview';
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 import { 
     Check,
     Pencil,
@@ -761,6 +763,9 @@ export default function WorkspaceDashboard() {
     const [failedVideoIds, setFailedVideoIds] = useState<Set<string>>(new Set());
     const [isLiveEditorOpen, setIsLiveEditorOpen] = useState(false);
     const lastMetadataRef = useRef<string>("");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
+    const searchDropdownRef = useRef<HTMLDivElement | null>(null);
 
     const handleVideoError = async (videoId: string, errorMsg: string) => {
         // Prevent double-processing same error
@@ -1389,6 +1394,71 @@ export default function WorkspaceDashboard() {
         setSourceRegeneratingImages([]);
         setSourceRefiningImages([]);
     };
+
+    const filteredImages = images.filter(img => 
+        (img.prompt || "").toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const filteredVideos = videos.filter(vid => 
+        (vid.prompt || "").toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const handleDownloadAll = async () => {
+        const activeItems = activeSidebarTab === "images" ? filteredImages : filteredVideos;
+        if (activeItems.length === 0) return;
+
+        const zip = new JSZip();
+        const folderName = activeSidebarTab === "images" ? "brand-images" : "brand-videos";
+        const folder = zip.folder(folderName);
+
+        for (let i = 0; i < activeItems.length; i++) {
+            const item = activeItems[i];
+            const url = activeSidebarTab === "images" ? (item as any).url : (item as any).public_url || (item as any).url;
+            if (!url) continue;
+
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const extension = activeSidebarTab === "images" ? "jpg" : "mp4";
+                folder?.file(`asset-${i + 1}-${item.id.slice(0, 5)}.${extension}`, blob);
+            } catch (err) {
+                console.error("Failed to download item:", err);
+            }
+        }
+
+        const content = await zip.generateAsync({ type: "blob" });
+        saveAs(content, `${folderName}.zip`);
+        setIsSearchDropdownOpen(false);
+    };
+
+    const handleDeleteAll = async () => {
+        if (!window.confirm(`Are you sure you want to delete all ${activeSidebarTab}? This cannot be undone.`)) return;
+
+        try {
+            const table = activeSidebarTab === "images" ? "brand_images" : "brand_videos";
+            const { error } = await supabaseClient.from(table).delete().eq('brand_id', id);
+            
+            if (error) throw error;
+
+            if (activeSidebarTab === "images") setImages([]);
+            else setVideos([]);
+            
+            setIsSearchDropdownOpen(false);
+        } catch (err) {
+            console.error("Failed to delete all:", err);
+        }
+    };
+
+    useEffect(() => {
+        if (!isSearchDropdownOpen) return;
+        const handler = (e: MouseEvent) => {
+            if (searchDropdownRef.current && !searchDropdownRef.current.contains(e.target as Node)) {
+                setIsSearchDropdownOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, [isSearchDropdownOpen]);
 
     const sendMessage = async () => {
         if (!input.trim()) return;
