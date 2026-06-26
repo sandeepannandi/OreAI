@@ -11,6 +11,9 @@ interface Comment {
     user_name: string;
     user_email: string;
     created_at: string;
+    parent_id?: string | null;
+    parent_user_name?: string | null;
+    parent_content?: string | null;
 }
 
 interface CommentModalProps {
@@ -36,6 +39,7 @@ export default function CommentModal({
 }: CommentModalProps) {
     const [comments, setComments] = useState<Comment[]>([]);
     const [newComment, setNewComment] = useState("");
+    const [replyingTo, setReplyingTo] = useState<Comment | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isSending, setIsSending] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -85,7 +89,10 @@ export default function CommentModal({
                     user_id: userId,
                     user_name: userName || 'Anonymous',
                     user_email: userEmail,
-                    content: newComment.trim()
+                    content: newComment.trim(),
+                    parent_id: replyingTo?.id || null,
+                    parent_user_name: replyingTo?.user_name || null,
+                    parent_content: replyingTo?.content || null
                 }])
                 .select()
                 .single();
@@ -93,6 +100,7 @@ export default function CommentModal({
             if (error) throw error;
             setComments(prev => [...prev, data]);
             setNewComment("");
+            setReplyingTo(null);
         } catch (err) {
             console.error("Error sending comment:", err);
         } finally {
@@ -155,14 +163,39 @@ export default function CommentModal({
                             comments.map((comment) => (
                                 <div 
                                     key={comment.id} 
+                                    id={`comment-${comment.id}`}
                                     className="flex flex-col gap-1 items-start"
                                 >
-                                    <div className="flex items-center mb-0.5 px-1">
-                                        <span className="text-xs font-archivo font-semibold text-black/60 truncate max-w-[120px]">
-                                            {comment.user_id === userId ? 'You' : comment.user_name}
-                                        </span>
+
+                                    <div 
+                                        className={comment.parent_id ? "cursor-pointer hover:opacity-90 transition-opacity" : ""}
+                                        onClick={() => {
+                                            if (comment.parent_id) {
+                                                const el = document.getElementById(`comment-${comment.parent_id}`);
+                                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }
+                                        }}
+                                    >
+                                        <div className="flex items-center mb-0.5 px-1 flex-wrap gap-1">
+                                            <span className="text-xs font-archivo font-semibold text-black/70 truncate max-w-[120px]">
+                                                {comment.user_id === userId ? 'You' : comment.user_name}
+                                            </span>
+                                            {comment.parent_id && (
+                                                <div className="flex items-center gap-1">
+                                                    <span className="text-xs text-black/70 font-archivo">replying to</span>
+                                                    <span className="text-xs font-archivo font-bold text-[#C68E17] truncate max-w-[100px]">
+                                                        {comment.parent_user_name === userName ? 'You' : comment.parent_user_name}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        {comment.parent_id && (
+                                            <div className="px-1 mb-1 text-xs text-black/60 font-archivo italic truncate max-w-[280px]">
+                                                "{comment.parent_content}"
+                                            </div>
+                                        )}
                                     </div>
-                                    <div className={`group relative max-w-[90%] px-3.5 py-2 rounded-full font-archivo text-[14px] leading-relaxed transition-all ${
+                                    <div className={`group relative max-w-[90%] px-3.5 py-2 rounded-2xl font-archivo text-[14px] leading-relaxed transition-all ${
                                         comment.user_id === userId 
                                         ? 'bg-[#C68E17] text-white rounded-tl-none' 
                                         : 'bg-[#f3f3f3] text-black rounded-tl-none border border-black/5'
@@ -174,14 +207,22 @@ export default function CommentModal({
                                             </span>
                                         </div>
                                         
-                                        {comment.user_id === userId && (
+                                        <div className="absolute -right-21 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover:opacity-100 transition-all duration-200">
                                             <button 
-                                                onClick={() => handleDeleteComment(comment.id)}
-                                                className="absolute -right-8 top-1/2 -translate-y-1/2 p-1.5 text-black/50 rounded-sm hover:bg-gray-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all duration-200"
+                                                onClick={() => setReplyingTo(comment)}
+                                                className="py-1 px-2 text-black/60 text-xs rounded-sm hover:bg-gray-200 hover:text-black transition-colors"
                                             >
-                                                <Trash2 className="w-3.5 h-3.5" />
+                                                Reply
                                             </button>
-                                        )}
+                                            {comment.user_id === userId && (
+                                                <button 
+                                                    onClick={() => handleDeleteComment(comment.id)}
+                                                    className="p-1.5 text-black/60 rounded-sm hover:bg-gray-200 hover:text-red-500 transition-colors"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             ))
@@ -194,6 +235,21 @@ export default function CommentModal({
                     onSubmit={handleSendComment}
                     className="p-4"
                 >
+                    {replyingTo && (
+                        <div className="mb-2 p-2 px-3 bg-[#f3f3f3] rounded-md flex items-center justify-between animate-in slide-in-from-bottom-2 duration-200">
+                            <div className="flex-1 min-w-0 pr-4">
+                                <p className="text-[11px] font-medium text-black">Replying to {replyingTo.user_name}</p>
+                                <p className="text-xs text-black/70 truncate">{replyingTo.content}</p>
+                            </div>
+                            <button 
+                                type="button"
+                                onClick={() => setReplyingTo(null)}
+                                className="p-1 hover:bg-black/10 rounded-sm text-black/40"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    )}
                     <div className="relative flex items-center gap-2">
                         <input
                             type="text"
@@ -205,7 +261,7 @@ export default function CommentModal({
                         <button
                             type="submit"
                             disabled={!newComment.trim() || isSending}
-                            className="w-10 h-10 rounded-lg bg-[#C68E17] flex items-center justify-center text-white hover:bg-[#b07d14] transition-all disabled:opacity-50 disabled:grayscale shrink-0 active:scale-95"
+                            className="w-10 h-10 rounded-lg bg-[#C68E17] flex items-center justify-center text-white hover:bg-[#b07d14] transition-all disabled:opacity-50 disabled:grayscale shrink-0"
                         >
                             {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CornerRightUp className="w-5 h-5" />}
                         </button>
