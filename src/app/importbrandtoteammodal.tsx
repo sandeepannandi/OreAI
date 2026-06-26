@@ -98,10 +98,10 @@ export default function ImportBrandToTeamModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 transition-all duration-200 ${open
+      className={`fixed inset-0 z-[1000] flex items-center justify-center px-4 transition-all duration-200 ${open
         ? "pointer-events-auto opacity-100 backdrop-blur-sm"
         : "pointer-events-none opacity-0"
-        } bg-black/20`}
+        } bg-black/40`}
       role="dialog"
       aria-modal="true"
       onMouseDown={(event) => {

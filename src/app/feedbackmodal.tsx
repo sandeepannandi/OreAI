@@ -58,7 +58,7 @@ export default function FeedbackModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-200 ${
+      className={`fixed inset-0 z-[1000] flex items-center justify-center px-4 transition-all duration-200 ${
         isOpen
           ? "pointer-events-auto opacity-100 backdrop-blur-sm"
           : "pointer-events-none opacity-0"

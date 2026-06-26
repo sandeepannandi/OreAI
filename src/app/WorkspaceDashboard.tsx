@@ -5446,7 +5446,7 @@ export default function WorkspaceDashboard() {
 
                 {/* Logo Modal */}
                 <div
-                    className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-300 ${isLogoModalOpen
+                    className={`fixed inset-0 z-[1000] flex items-center justify-center px-4 transition-all duration-300 ${isLogoModalOpen
                         ? "pointer-events-auto opacity-100 backdrop-blur-md"
                         : "pointer-events-none opacity-0"
                         } bg-black/80`}

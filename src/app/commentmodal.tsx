@@ -135,7 +135,7 @@ export default function CommentModal({
 
     return (
         <div 
-            className={`fixed inset-0 z-[600] flex items-center justify-center p-4 transition-all duration-200 ${isOpen ? 'pointer-events-auto opacity-100 backdrop-blur-sm' : 'pointer-events-none opacity-0'} bg-black/40`}
+            className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 transition-all duration-200 ${isOpen ? 'pointer-events-auto opacity-100 backdrop-blur-sm' : 'pointer-events-none opacity-0'} bg-black/40`}
             onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
             <div 

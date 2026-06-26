@@ -72,7 +72,7 @@ export default function UsageModal({
 
     return (
         <div
-            className={`fixed inset-0 z-[60] flex items-center justify-center px-4 transition-all duration-300 ${
+            className={`fixed inset-0 z-[1000] flex items-center justify-center px-4 transition-all duration-300 ${
                 isVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
             }`}
             role="dialog"
