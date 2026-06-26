@@ -64,7 +64,8 @@ import {
     Crown,
     Pin, AlertCircle,
     ChevronUp,
-    Clapperboard
+    Clapperboard,
+    MessagesSquare
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -88,6 +89,7 @@ import AdLibraryModal from "./adlibrarymodal";
 import ResizeModal from "./resizemodal";
 import InviteTeamModal from "./inviteteammodal";
 import BillingModal from "./billingmodal";
+import CommentModal from "./commentmodal";
 import TeamSettingsModal from "./teamsettingsmodal";
 import { TeamEmptyState } from "@/components/TeamEmptyState";
 import CreateTeamBrandModal from "./createteambrandmodal";
@@ -751,6 +753,8 @@ export default function WorkspaceDashboard() {
     const [currentPlanId, setCurrentPlanId] = useState("free");
     const [resetDate, setResetDate] = useState<string>("");
     const [isBillingOpen, setIsBillingOpen] = useState(false);
+    const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
+    const [commentingAsset, setCommentingAsset] = useState<{ id: string; type: 'image' | 'video'; url?: string } | null>(null);
     const billingModalId = useId();
     const [fullSubscription, setFullSubscription] = useState<{ plan_id: string; status: string; current_period_end?: string } | null>(null);
     const [isSwitching, setIsSwitching] = useState(false);
@@ -2835,7 +2839,7 @@ export default function WorkspaceDashboard() {
             <div className={`flex-1 flex flex-col bg-white relative transition-all duration-200 ease-in-out ${!isSidebarOpen ? "" : ""}`}>
                 {/* Header/Top Bar */}
                 {!isExtracting && !isTeamEmpty && (
-                    <div className="relative z-20 flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#f4f4f4]">
+                    <div className="relative z-[200] flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#f4f4f4]">
                         <div className="flex items-center gap-4" id="workspace-selector">
                             {!isSidebarOpen && (
                                 <button 
@@ -2973,7 +2977,7 @@ export default function WorkspaceDashboard() {
                                     />
                                 </button>
                                 {isProfileOpen && (
-                                    <div className="absolute right-0 mt-3 w-72 rounded-xl border border-black/10 bg-white shadow-lg transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-50">
+                                    <div className="absolute right-0 mt-3 w-72 rounded-xl border border-black/10 bg-white shadow-lg transition duration-150 ease-out origin-top-right opacity-100 scale-100 z-[150]">
                                         <div className="px-4 py-3 border-b border-black/10">
                                             <div className="flex items-center gap-2 mb-0.5">
                                                 <div className="font-archivo text-sm font-semibold text-black">{userName}</div>
@@ -4626,6 +4630,23 @@ export default function WorkspaceDashboard() {
                                                                         </div>
                                                                     </div>
 
+                                                                    {!!team_id && (
+                                                                        <div className="relative group/tooltip">
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    setCommentingAsset({ id: vid.id, type: 'video' });
+                                                                                    setIsCommentModalOpen(true);
+                                                                                }}
+                                                                                className="bg-purple-500 hover:bg-purple-600 text-white p-1.5 rounded-md transition-colors"
+                                                                            >
+                                                                                <MessagesSquare className="w-3.5 h-3.5" />
+                                                                            </button>
+                                                                            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50 capitalize">
+                                                                                Comment
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+
                                                                     <div className="relative group/tooltip">
                                                                         <button
                                                                             onClick={() => {
@@ -4823,6 +4844,24 @@ export default function WorkspaceDashboard() {
                                                                              Edit
                                                                          </div>
                                                                      </div>
+                                                                     
+                                                                     {!!team_id && (
+                                                                         <div className="relative group/tooltip">
+                                                                             <button 
+                                                                                 onClick={() => {
+                                                                                     setCommentingAsset({ id: img.id, type: 'image', url: img.url });
+                                                                                     setIsCommentModalOpen(true);
+                                                                                 }}
+                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-500 hover:bg-purple-600'}`}
+                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                             >
+                                                                                 <MessagesSquare className="w-3.5 h-3.5" />
+                                                                             </button>
+                                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                                 Comment
+                                                                             </div>
+                                                                         </div>
+                                                                     )}
 
                                                                      <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
                                                                          <div className="relative group/tooltip">
@@ -4893,6 +4932,8 @@ export default function WorkspaceDashboard() {
                                                                              Delete
                                                                          </div>
                                                                      </div>
+
+                                                                     
                                                                  </div>
 
 
@@ -5743,6 +5784,19 @@ export default function WorkspaceDashboard() {
                 brandData={brandData}
                 selectedImages={selectedImages}
                 handleVideoMetadataLoaded={handleVideoMetadataLoaded}
+            />
+            <CommentModal
+                isOpen={isCommentModalOpen}
+                onClose={() => {
+                    setIsCommentModalOpen(false);
+                    setCommentingAsset(null);
+                }}
+                assetId={commentingAsset?.id || null}
+                assetType={commentingAsset?.type || null}
+                assetUrl={commentingAsset?.url}
+                userId={userId}
+                userName={userName}
+                userEmail={userEmail}
             />
         </div>
     </div>
