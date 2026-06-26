@@ -4,6 +4,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, User, Trash2, Loader2, MessageSquare, MessagesSquare, CornerRightUp } from 'lucide-react';
 import { supabaseClient } from '../lib/supabaseClient';
 
+const blinkAnimation = `
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.animate-blink {
+    animation: blink 0.5s ease-in-out 2;
+}
+`;
+
 interface Comment {
     id: string;
     content: string;
@@ -42,6 +52,7 @@ export default function CommentModal({
     const [replyingTo, setReplyingTo] = useState<Comment | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isSending, setIsSending] = useState(false);
+    const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -132,6 +143,7 @@ export default function CommentModal({
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
+                <style>{blinkAnimation}</style>
                 <div className="px-5 py-4 flex items-center justify-between">
                     <div className="flex items-center">
                         <div>
@@ -172,7 +184,11 @@ export default function CommentModal({
                                         onClick={() => {
                                             if (comment.parent_id) {
                                                 const el = document.getElementById(`comment-${comment.parent_id}`);
-                                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                if (el) {
+                                                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                    setHighlightedCommentId(comment.parent_id);
+                                                    setTimeout(() => setHighlightedCommentId(null), 1000);
+                                                }
                                             }
                                         }}
                                     >
@@ -199,7 +215,7 @@ export default function CommentModal({
                                         comment.user_id === userId 
                                         ? 'bg-[#C68E17] text-white rounded-tl-none' 
                                         : 'bg-[#f3f3f3] text-black rounded-tl-none border border-black/5'
-                                    }`}>
+                                    } ${highlightedCommentId === comment.id ? 'animate-blink' : ''}`}>
                                         <div className="flex flex-wrap items-end justify-between gap-x-4">
                                             <span className="flex-1">{comment.content}</span>
                                             <span className={`text-[9px] font-archivo mt-1.5 self-end opacity-80 whitespace-nowrap`}>
