@@ -5449,7 +5449,7 @@ export default function WorkspaceDashboard() {
                     className={`fixed inset-0 z-[1000] flex items-center justify-center px-4 transition-all duration-300 ${isLogoModalOpen
                         ? "pointer-events-auto opacity-100 backdrop-blur-md"
                         : "pointer-events-none opacity-0"
-                        } bg-black/80`}
+                        } bg-white/20`}
                     onClick={() => setIsLogoModalOpen(false)}
                 >
                     <div
