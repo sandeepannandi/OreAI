@@ -3182,19 +3182,53 @@ export default function WorkspaceDashboard() {
                 {!isExtracting ? (
                     <div className="flex-1 relative overflow-hidden h-full bg-[#f4f4f4]">
                         {/* Floating Search Bar */}
-                        <div className="absolute top-0 right-0 z-[100] flex items-center gap-2 pl-2 pr-3 py-2 bg-[#f4f4f4] rounded-bl-2xl">
-                            <div className="flex items-center gap-2 bg-white border border-black/5 rounded-lg px-4 py-2 w-72 transition-all duration-300 focus-within:ring-1 focus-within:ring-[#C68E17]/20 focus-within:border-[#C68E17]/30">
-                                <Search className="w-4 h-4 text-black/30" />
-                                <input 
-                                    type="text"
-                                    placeholder="Search your brand assets"
-                                    className="bg-transparent border-none outline-none text-[13px] font-archivo w-full text-black placeholder:text-black/25"
-                                />
+                        {(activeSidebarTab === "images" || activeSidebarTab === "videos") && (images.length > 0 || videos.length > 0) && (
+                            <div className="absolute top-0 right-0 z-[100] flex items-center gap-2 pl-2 pr-3 py-2 bg-[#f4f4f4] rounded-bl-2xl">
+                                <div className="flex items-center gap-2 bg-white border border-black/5 rounded-lg px-4 py-2 w-72 transition-all duration-300 focus-within:ring-1 focus-within:ring-[#C68E17]/20 focus-within:border-[#C68E17]/30">
+                                    <Search className="w-4 h-4 text-black/30" />
+                                    <input 
+                                        type="text"
+                                        placeholder={`Search your ${activeSidebarTab}...`}
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        className="bg-transparent border-none outline-none text-[13px] font-archivo w-full text-black placeholder:text-black/25"
+                                    />
+                                </div>
+                                <div className="relative" ref={searchDropdownRef}>
+                                    <button 
+                                        onClick={() => setIsSearchDropdownOpen(!isSearchDropdownOpen)}
+                                        className="p-2 hover:bg-black/5 rounded-lg transition-all duration-200 text-black/50 hover:text-black"
+                                    >
+                                        <MoreHorizontal className="w-5 h-5" />
+                                    </button>
+
+                                    {isSearchDropdownOpen && (
+                                        <div className="absolute right-0 mt-1 w-40 bg-white border border-black/5 rounded-lg shadow-2xl overflow-hidden z-[110]">
+                                            <div className="p-1">
+                                                {activeSidebarTab !== "videos" && (
+                                                    <>
+                                                        <button
+                                                            onClick={handleDownloadAll}
+                                                            className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-[13px] text-black hover:bg-black/5 transition-colors text-left font-archivo"
+                                                        >
+                                                            <Download className="w-3.5 h-3.5 text-black/50" />
+                                                            Download All
+                                                        </button>
+                                                    </>
+                                                )}
+                                                <button
+                                                    onClick={handleDeleteAll}
+                                                    className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-[13px] text-red-500 hover:bg-red-500/10 transition-colors text-left font-archivo"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5 text-red-500/50" />
+                                                    Delete All
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                            <button className="p-2 hover:bg-black/5 rounded-lg transition-all duration-200 text-black/50 hover:text-black">
-                                <MoreHorizontal className="w-5 h-5" />
-                            </button>
-                        </div>
+                        )}
 
                         <div className="absolute inset-0 overflow-y-auto scroll-hidden p-0 md:p-4 pb-48 bg-white rounded-tl-[24px]">
                             {activeSidebarTab === "overview" ? (
@@ -4514,7 +4548,7 @@ export default function WorkspaceDashboard() {
                                                      hasItemsAbove = true;
                                                  }
 
-                                                const videoItems = videos.map((vid) => {
+                                                const videoItems = filteredVideos.map((vid) => {
                                                     const date = vid.created_at ? new Date(vid.created_at) : new Date();
                                                     const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                                     const showHeader = monthLabel !== lastMonthLabel;
@@ -4643,7 +4677,7 @@ export default function WorkspaceDashboard() {
                                 </div>
                             ) : (
                                 <div className="w-full max-w-7xl mx-auto">
-                                    {(images.length > 0 || isGenerating) ? (
+                                    {((activeSidebarTab === "videos" ? videos.length : images.length) > 0 || isGenerating) ? (
                                          <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
                                              {(() => {
                                                  let lastMonthLabel = '';
@@ -4665,7 +4699,7 @@ export default function WorkspaceDashboard() {
                                                      hasItemsAbove = true;
                                                  }
 
-                                                 const imageItems = images.map((img) => {
+                                                 const imageItems = filteredImages.map((img) => {
                                                      const date = img.created_at ? new Date(img.created_at) : new Date();
                                                      const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                                      const showHeader = monthLabel !== lastMonthLabel;
