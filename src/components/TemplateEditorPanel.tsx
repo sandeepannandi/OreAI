@@ -251,13 +251,13 @@ export const TemplateEditorPanel: React.FC<TemplateEditorPanelProps> = ({
             {/* Backdrop for mobile or focusing */}
             {isOpen && (
                 <div 
-                    className="fixed inset-0 z-[90]"
+                    className="fixed inset-0 z-[999]"
                     onClick={onClose}
                 />
             )}
             
             <div 
-                className={`fixed top-3 right-3 bottom-3 w-[440px] bg-white border border-black/5 z-[100] shadow-xl rounded-xl overflow-hidden transition-transform duration-500 ease-in-out transform ${
+                className={`fixed top-3 right-3 bottom-3 w-[440px] bg-white border border-black/5 z-[1000] shadow-xl rounded-xl overflow-hidden transition-transform duration-500 ease-in-out transform ${
                     isOpen ? 'translate-x-0' : 'translate-x-[calc(100%+20px)]'
                 }`}
             >
