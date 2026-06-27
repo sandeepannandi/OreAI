@@ -31,6 +31,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://itsore.com'),
   title: "Ore AI | Marketing Tool for On-Brand Images and Videos",
   description:
     "The AI agent that mines your website for style and constructs a living brand system and assets in seconds.",
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   alternates: {
-    canonical: "https://itsore.com",
+    canonical: "/",
   },
   icons: {
     icon: "/icon.svg",

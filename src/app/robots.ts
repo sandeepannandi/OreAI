@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
             {
                 userAgent: "*",
                 allow: "/",
-                disallow: ["/brand/", "/team/", "/api/"],
+                disallow: ["/brand", "/team", "/api", "/auth", "/monitoring", "/join"],
             },
         ],
         sitemap: "https://itsore.com/sitemap.xml",
