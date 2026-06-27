@@ -65,7 +65,8 @@ import {
     Pin, AlertCircle,
     ChevronUp,
     Clapperboard,
-    MessagesSquare
+    MessagesSquare,
+    Share2
 } from "lucide-react";
 import { supabaseClient } from "../lib/supabaseClient";
 import AccountSettingsModal from "./accountsettings";
@@ -770,6 +771,7 @@ export default function WorkspaceDashboard() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
     const searchDropdownRef = useRef<HTMLDivElement | null>(null);
+    const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     const handleVideoError = async (videoId: string, errorMsg: string) => {
         // Prevent double-processing same error
@@ -1399,6 +1401,85 @@ export default function WorkspaceDashboard() {
         setSourceRefiningImages([]);
     };
 
+    const handleShareImage = async (img: any) => {
+        if (!img || !img.id) {
+            setNotification({ message: "Invalid image data", type: "error" });
+            return;
+        }
+
+        try {
+            let slug = img.share_slug;
+            const needsSlugUpdate = !slug;
+            const needsPublicUpdate = !img.is_public;
+            
+            if (needsSlugUpdate) {
+                // Generate a random 7-character slug
+                slug = Math.random().toString(36).substring(2, 9);
+                
+                const { error } = await supabaseClient
+                    .from("brand_images")
+                    .update({ 
+                        share_slug: slug,
+                        is_public: true 
+                    })
+                    .eq("id", img.id);
+                
+                if (error) {
+                    console.error('Supabase update error (new slug):', error);
+                    throw error;
+                }
+                
+                // Update local state immediately
+                setImages(prev => prev.map(i => i.id === img.id ? { ...i, share_slug: slug, is_public: true } : i));
+            } else if (needsPublicUpdate) {
+                const { error } = await supabaseClient
+                    .from("brand_images")
+                    .update({ is_public: true })
+                    .eq("id", img.id);
+                
+                if (error) {
+                    console.error('Supabase update error (toggle public):', error);
+                    throw error;
+                }
+                
+                // Update local state immediately
+                setImages(prev => prev.map(i => i.id === img.id ? { ...i, is_public: true } : i));
+            }
+
+            const shareUrl = `${window.location.origin}/s/${slug}`;
+            
+            // Try to use Clipboard API, with fallback
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                setNotification({ message: "Share link copied to clipboard!", type: "success" });
+            } catch (clipErr) {
+                // Fallback for browsers/contexts where clipboard API might be restricted
+                const textArea = document.createElement("textarea");
+                textArea.value = shareUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                setNotification({ message: "Share link copied!", type: "success" });
+            }
+
+            // Persistence for visual feedback on button
+            setCopiedPromptId(img.id + "-share");
+            setTimeout(() => setCopiedPromptId(null), 2000);
+            
+            // Auto-hide notification
+            setTimeout(() => setNotification(null), 3000);
+            
+        } catch (err: any) {
+            console.error("Failed to share image:", err);
+            setNotification({ 
+                message: err.message?.includes("permission") ? "Database permission error. Check RLS." : "Failed to generate share link", 
+                type: "error" 
+            });
+            setTimeout(() => setNotification(null), 4000);
+        }
+    };
+
     const filteredImages = images.filter(img => 
         (img.prompt || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -2004,7 +2085,9 @@ export default function WorkspaceDashboard() {
                     dimensions: img.dimensions,
                     quality: img.quality || 'medium',
                     reference_assets: img.reference_assets || [],
-                    created_at: img.created_at
+                    created_at: img.created_at,
+                    share_slug: img.share_slug,
+                    is_public: img.is_public
                 })));
             }
         } catch (err) {
@@ -4765,7 +4848,6 @@ export default function WorkspaceDashboard() {
                                                                  <div className="absolute top-2 right-2 px-2 py-1.5 bg-white/80 backdrop-blur-md rounded-md border border-black/5 text-[9px] font-bold text-black opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
                                                                      {img.quality === 'high' ? '4K' : '2K'}
                                                                  </div>
-
                                                                  {/* Bottom Right Actions */}
                                                                  <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
                                                                      <div className="relative group/tooltip">
@@ -4784,6 +4866,19 @@ export default function WorkspaceDashboard() {
                                                                               {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
                                                                           </div>
                                                                       </div>
+
+                                                                      <div className="relative group/tooltip">
+                                                                          <button 
+                                                                              onClick={() => handleShareImage(img)}
+                                                                              disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                              className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-orange-400 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600'}`}
+                                                                           >
+                                                                               {copiedPromptId === (img.id + "-share") ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                                                                           </button>
+                                                                           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                               {copiedPromptId === (img.id + "-share") ? 'Link Copied' : 'Share Image'}
+                                                                           </div>
+                                                                       </div>
 
                                                                      <div className="relative">
                                                                          <div className="relative group/tooltip">
@@ -5785,19 +5880,36 @@ export default function WorkspaceDashboard() {
                 selectedImages={selectedImages}
                 handleVideoMetadataLoaded={handleVideoMetadataLoaded}
             />
-            <CommentModal
-                isOpen={isCommentModalOpen}
-                onClose={() => {
-                    setIsCommentModalOpen(false);
-                    setCommentingAsset(null);
-                }}
-                assetId={commentingAsset?.id || null}
-                assetType={commentingAsset?.type || null}
-                assetUrl={commentingAsset?.url}
-                userId={userId}
-                userName={userName}
-                userEmail={userEmail}
-            />
+            {isCommentModalOpen && commentingAsset && (
+                <CommentModal
+                    isOpen={isCommentModalOpen}
+                    onClose={() => {
+                        setIsCommentModalOpen(false);
+                        setCommentingAsset(null);
+                    }}
+                    assetId={commentingAsset.id}
+                    assetType={commentingAsset.type}
+                    assetUrl={commentingAsset.url}
+                    userId={userId}
+                    userName={userName}
+                    userEmail={userEmail}
+                />
+            )}
+
+            {/* Notification Toast */}
+            <AnimatePresence>
+                {notification && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -20, x: 20 }}
+                        animate={{ opacity: 1, y: 0, x: 0 }}
+                        exit={{ opacity: 0, y: -20, x: 20 }}
+                        className="fixed top-6 right-6 z-[9999] bg-black text-white px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 border border-white/10"
+                    >
+                        {notification.type === 'success' ? <CheckCircle className="w-5 h-5 text-green-400" /> : <AlertCircle className="w-5 h-5 text-red-400" />}
+                        <span className="font-archivo text-sm font-medium">{notification.message}</span>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     </div>
 );
