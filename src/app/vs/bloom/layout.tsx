@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Ore AI vs Bloom | Brand System vs Asset Generation",
-  description: "Understand the differences between Ore AI's living brand systems and Bloom's marketing content tools.",
+  title: "Ore AI vs Bloom AI | Living Brand Systems vs Marketing Content",
+  description: "Learn how Ore AI's living brand systems differ from Bloom's marketing generation. Compare the top AI design tools for brand image and video automation.",
+  keywords: [
+    "Ore AI vs Bloom",
+    "Bloom AI alternative",
+    "AI brand system comparison",
+    "brand identity tools AI",
+    "marketing asset generator",
+    "AI video production tool",
+    "brand consistency AI",
+  ],
   alternates: {
     canonical: "/vs/bloom",
   },

@@ -1,51 +1,32 @@
-# Itsore
+# Ore AI - AI Brand Design & Marketing Content Tool
 
 ## About
-Itsore is a powerful branding and content generation platform that automatically extracts a brand's visual identity from any website URL. It constructs a living brand system—incorporating colors, fonts, and tone—and generates high-impact marketing assets like videos, social posts, and product shots in seconds.
+Ore AI is the premier **AI brand design tool** that automatically extracts your brand's visual identity from any website URL. It constructs a **living brand system**—incorporating colors, typography, logos, and style—and generates high-impact **on-brand marketing images**, **brand videos**, and **ad creatives** in seconds.
+
+## Use Cases
+- **AI Marketing Images**: Generate on-brand product shots, sale banners, and website graphics.
+- **AI Brand Videos**: Create cinematic marketing videos for Instagram Reels, TikTok, and YouTube.
+- **AI Ad Creatives**: Build production-ready Meta ads and Google ads that match your brand perfectly.
+- **Social Media Content**: Automate on-brand posts for Instagram, LinkedIn, and Facebook.
+- **Brand Identity Extraction**: Extract brand colors, fonts, and assets from any URL automatically.
 
 ## Services and Pricing
-- Free Plan: $0/month (2 assets/month, 2K image generation, PNG/JPG support)
-- Starter Plan: $29/month (100 assets/month, Limited video generation, Limited brand chat access)
-- Plus Plan: $49/month (200 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
-- Scale Plan: $59-$280/month (500-2000 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
-- Annual Billing: 20% discount on all paid plans ($278.4/yr for Starter, $470.4/yr for Plus, $566.4/yr for Scale)
+- **Free Plan**: $0/month (2 assets/month, 2K image generation, PNG/JPG support)
+- **Starter Plan**: $29/month (100 assets/month, Limited video generation, Limited brand chat access)
+- **Plus Plan**: $49/month (200 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
+- **Scale Plan**: $59-$280/month (500-2000 assets/month, 4K image generation, Unlimited video generation, Figma & Vector support)
+- **Annual Billing**: 20% discount on all paid plans ($278.4/yr for Starter, $470.4/yr for Plus, $566.4/yr for Scale)
 
-## Locations
-- Global / Remote (Headquartered online)
+## Key Keywords
+Ore AI, AI design tool, AI marketing tool, brand design AI, AI brand identity, on-brand image generator, AI video maker, brand video generator, AI ad creative generator, AI product photography, brand image creator, marketing image generator, social media content AI, brand asset generator, AI marketing content creator, brand kit generator.
 
-## Contact
+## Locations & Contact
 - Website: https://itsore.com
 - Discord: https://discord.gg/MdKNgxwMHg
-- Hours: 24/7 AI-powered service
+- Service Area: Global / Remote
 
-## Service Area
-- Worldwide (Global SaaS availability)
-
-## Key Facts
-- Trusted by 1000+ brands
-- Generations completed in under 30 seconds
-- Built on a "living brand system" architecture
-- Supports multi-modal exports (Image, Video, Vector)
-- Zero design files required for setup
-
-## What Makes Us Different
-Itsore eliminates the need for manual style guides or "cold-start" AI prompting. Instead of generic outputs, Itsore "mines" your existing website to capture your exact stylistic DNA, ensuring every generated asset is perfectly aligned with your established brand identity from the first click.
-
-## Frequently Asked Questions
-Q: What does Ore actually generate?
-A: Ore scans your site to build a comprehensive brand system and then generates specific assets like Instagram stories, LinkedIn posts, Meta ads, and brand videos.
-
-Q: Do I need to upload my logo or style guide?
-A: No. Just provide your website URL and Ore will automatically extract your logos, color palettes, and typography tokens.
-
-Q: How do credits work?
-A: Each full brand generation consumes one credit. Credits reset monthly on all paid plans, ensuring you have a fresh batch of content potential every month.
-
-Q: Can I export assets to my design tools?
-A: Yes. Plus users can export assets directly to Figma and download high-quality Vector, PNG, or JPG files.
-
-Q: How fast is the generation process?
-A: Most assets, including complex brand videos, are constructed and ready for review in less than 30 seconds.
-
-Q: Is there team access available?
-A: Yes, our Plus plan supports multi-seat access, allowing teams to share a centralized brand system and generation history.
+## FAQ
+- **What is Ore AI?** An AI-powered design platform that extracts brand DNA and generates marketing assets like images and videos.
+- **Do I need design files?** No. Just provide your website URL and Ore AI extracts everything automatically.
+- **Can I export to design tools?** Yes. Plus plan users can export directly to Figma and download Vector files.
+- **How fast is it?** Generations are completed in under 30 seconds.
