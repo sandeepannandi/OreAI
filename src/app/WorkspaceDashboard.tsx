@@ -10,18 +10,18 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { 
+import {
     Check,
     Pencil,
-    Move, Plus, Cog, CreditCard, LogOut, Trash2, 
+    Move, Plus, Cog, CreditCard, LogOut, Trash2,
     Search,
     MoreHorizontal,
-    Lightbulb, BarChart3, Hash, FileText, Megaphone, 
-    Layout, Package, Bell, ChevronDown, 
-    Globe, ArrowUpRight, Maximize, PenTool, ArrowUp, 
+    Lightbulb, BarChart3, Hash, FileText, Megaphone,
+    Layout, Package, Bell, ChevronDown,
+    Globe, ArrowUpRight, Maximize, PenTool, ArrowUp,
     Monitor, X, Coins, MessageCircle,
-    Loader2, Folders, Video, Clock, 
-    RefreshCw, 
+    Loader2, Folders, Video, Clock,
+    RefreshCw,
     Star, Shirt, Quote, Download,
     Expand,
     SquarePen,
@@ -291,7 +291,7 @@ export default function WorkspaceDashboard() {
 
     useEffect(() => {
         if (adLibraryData && adLibraryMixedImages.length === 0) {
-            const mixed = Object.entries(adLibraryData.categoriesData).flatMap(([key, cat]) => 
+            const mixed = Object.entries(adLibraryData.categoriesData).flatMap(([key, cat]) =>
                 cat.images.map(img => ({ name: img, category: key }))
             );
             setAdLibraryMixedImages(mixed);
@@ -300,7 +300,7 @@ export default function WorkspaceDashboard() {
 
     const getAdLibraryPrompt = (categoryLabel: string, categoryKey?: string) => {
         if (!adLibraryData) return "";
-        
+
         let base = "";
         if (categoryKey && adLibraryData.categoriesData[categoryKey]) {
             base = adLibraryData.categoriesData[categoryKey].prompt;
@@ -332,14 +332,14 @@ export default function WorkspaceDashboard() {
     const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
     const [isSavingVideoProps, setIsSavingVideoProps] = useState(false);
     const [videos, setVideos] = useState<Array<{ id: string; code: string; prompt: string; duration: number; dimensions?: string; assets?: string[]; created_at?: string }>>([]);
-    const [images, setImages] = useState<Array<{ 
-        id: string; 
-        url: string; 
-        prompt: string; 
-        dimensions: string; 
-        quality: string; 
-        reference_assets?: string[]; 
-        created_at: string; 
+    const [images, setImages] = useState<Array<{
+        id: string;
+        url: string;
+        prompt: string;
+        dimensions: string;
+        quality: string;
+        reference_assets?: string[];
+        created_at: string;
         isResizing?: boolean;
         isRegenerating?: boolean;
         isRefining?: boolean;
@@ -364,7 +364,7 @@ export default function WorkspaceDashboard() {
     const updateBrandDetail = async (field: string, newValue: any) => {
         if (!isAdmin || !brandData?.id) return;
         setBrandError(null);
-        
+
         // Constraints
         if (field === 'summary' || field === 'tagline') {
             if (!newValue || newValue.trim().length === 0) {
@@ -372,7 +372,7 @@ export default function WorkspaceDashboard() {
                 return;
             }
         }
-        
+
         if (field === 'fonts' && (!newValue || newValue.length < 1)) {
             setBrandError("At least one font is required.");
             return;
@@ -388,9 +388,9 @@ export default function WorkspaceDashboard() {
                 .from('brands')
                 .update({ [field]: newValue })
                 .eq('id', brandData.id);
-            
+
             if (error) throw error;
-            
+
             setBrandData((prev: any) => ({ ...prev, [field]: newValue }));
             setEditingSection(null);
             setEditValue(null);
@@ -411,12 +411,12 @@ export default function WorkspaceDashboard() {
 
             const oreColor = '#C68E17';
             const sidebarWidth = 100;
-            
+
             // High-precision color conversion helper
             const getRgb = (colorStr: string): [number, number, number] => {
                 if (!colorStr) return [0, 0, 0];
                 const s = colorStr.trim();
-                
+
                 try {
                     // Try Culori converter first (high precision for oklab/oklch)
                     const { converter, rgb: culoriRgb } = require('culori');
@@ -444,8 +444,8 @@ export default function WorkspaceDashboard() {
                         const data = ctx.getImageData(0, 0, 1, 1).data;
                         return [data[0], data[1], data[2]];
                     }
-                } catch (e) {}
-                
+                } catch (e) { }
+
                 return [0, 0, 0];
             };
 
@@ -471,36 +471,36 @@ export default function WorkspaceDashboard() {
                     return { data: canvas.toDataURL('image/png'), ratio: 1 };
                 } catch (e) { return null; }
             };
-            
+
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
             const brandName = brandData.site_url?.replace(/^https?:\/\//, '').replace(/\/$/, '') || "Brand";
-            
+
             // --- Page 1: COVER ---
             doc.setFillColor(oreColor);
             doc.rect(0, 0, 297, 210, 'F');
-            
+
             const logoObj = brandData.logo_url ? await getRoundedLogo(brandData.logo_url) : null;
             if (logoObj) {
                 doc.addImage(logoObj.data, 'PNG', 20, 20, 25, 25);
             }
-            
+
             doc.setTextColor(255, 255, 255);
             doc.setFont("helvetica", "bold");
             doc.setFontSize(82);
             doc.text('BRAND', 20, 100);
             doc.text('GUIDELINE', 20, 135);
-            
+
             doc.setFont("helvetica", "normal");
             doc.setFontSize(18);
             doc.text(`A complete guideline of ${brandName}`, 20, 155);
-            
+
             doc.setLineWidth(1.5);
             doc.setDrawColor(255, 255, 255);
             doc.line(20, 165, 120, 165); // Increased line width
-            
+
             doc.setFontSize(16);
             doc.text('A brand study by Ore', 20, 175);
-            
+
             // --- Page 2: TOC ---
             doc.addPage();
             doc.setFillColor(oreColor);
@@ -509,7 +509,7 @@ export default function WorkspaceDashboard() {
             doc.setFont("helvetica", "bold");
             doc.setFontSize(42);
             doc.text('TABLE OF\nCONTENT', 15, 45);
-            
+
             doc.setTextColor(0, 0, 0);
             doc.setFont("helvetica", "normal");
             doc.setFontSize(16);
@@ -534,7 +534,7 @@ export default function WorkspaceDashboard() {
             doc.setFont("helvetica", "bold");
             doc.setFontSize(42);
             doc.text('BRAND\nOVERVIEW', 15, 45);
-            
+
             doc.setTextColor(0, 0, 0);
             if (logoObj) {
                 doc.addImage(logoObj.data, 'PNG', 120, 20, 20, 20);
@@ -548,7 +548,7 @@ export default function WorkspaceDashboard() {
             const overviewIntro = "The brand identity is the soul of our organization. It encompasses everything from the way we communicate to the visual elements that represent us in the world. This overview sets the foundation for our shared understanding and future growth.";
             const introLines = doc.splitTextToSize(overviewIntro, 160);
             doc.text(introLines, 120, 55);
-            
+
             doc.setFont("helvetica", "bold");
             doc.setFontSize(16);
             doc.text('SUMMARY', 120, 105);
@@ -556,7 +556,7 @@ export default function WorkspaceDashboard() {
             doc.setFontSize(14);
             const summaryLines = doc.splitTextToSize(brandData.summary || 'Empowering your identity.', 160);
             doc.text(summaryLines, 120, 115);
-            
+
             doc.setFont("helvetica", "bold");
             doc.setFontSize(16);
             doc.text('TAGLINE', 120, 145);
@@ -573,27 +573,27 @@ export default function WorkspaceDashboard() {
             doc.setFont("helvetica", "bold");
             doc.setFontSize(42);
             doc.text('COLOR\nPALETTE', 15, 45);
-            
+
             doc.setTextColor(0, 0, 0);
             doc.setFont("helvetica", "normal");
             doc.setFontSize(13); // Increased from 11
             const colorIntro = "Color is one of our most recognizable brand assets. It creates emotion, drives recognition, and differentiates us in the marketplace. Accurate reproduction of these colors across all media is essential for maintaining brand consistency.";
             const colorIntroLines = doc.splitTextToSize(colorIntro, 160);
             doc.text(colorIntroLines, 120, 40);
-            
+
             if (brandData.colors) {
                 for (let i = 0; i < brandData.colors.length && i < 9; i++) {
                     const colorString = brandData.colors[i];
                     const row = Math.floor(i / 3);
                     const col = i % 3;
-                    
+
                     const [r, g, b] = getRgb(colorString);
                     const x = 120 + (col * 55);
                     const y = 70 + (row * 45);
-                    
+
                     doc.setFillColor(r, g, b);
                     doc.rect(x, y, 45, 30, 'F');
-                    
+
                     doc.setFontSize(7);
                     doc.setTextColor(0, 0, 0);
                     const wrappedLabel = doc.splitTextToSize(colorString, 45);
@@ -609,14 +609,14 @@ export default function WorkspaceDashboard() {
             doc.setFont("helvetica", "bold");
             doc.setFontSize(42);
             doc.text('TYPO\nGRAPHY', 15, 45);
-            
+
             doc.setTextColor(0, 0, 0);
             doc.setFont("helvetica", "normal");
             doc.setFontSize(13); // Increased from 11
             const typoIntro = "Our typography conveys clear communication and sets the visual tone of our messages. Using our designated typefaces consistently helps reinforce our brand's character and ensures readability across all standard and digital platforms.";
             const typoIntroLines = doc.splitTextToSize(typoIntro, 160);
             doc.text(typoIntroLines, 120, 40);
-            
+
             if (brandData.fonts && brandData.fonts.length > 0) {
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(52);
@@ -628,7 +628,7 @@ export default function WorkspaceDashboard() {
 
             // --- Page 6: VOICE, AESTHETIC & USAGE ---
             doc.addPage();
-            
+
             // Row 1: Brand Voice
             doc.setFillColor(oreColor);
             doc.rect(0, 0, sidebarWidth, 70, 'F');
@@ -638,7 +638,7 @@ export default function WorkspaceDashboard() {
             doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(16); // Tag is bold
             const voiceText = Array.isArray(brandData.tone) ? brandData.tone.join(', ') : brandData.tone;
             doc.text(voiceText?.toUpperCase() || 'CONSISTENT AND CLEAR', 120, 35);
-            
+
             // Row 2: Aesthetic
             doc.setFillColor(oreColor);
             doc.rect(0, 70, sidebarWidth, 70, 'F');
@@ -649,14 +649,14 @@ export default function WorkspaceDashboard() {
             const aestText = Array.isArray(brandData.aesthetic) ? brandData.aesthetic.join(', ') : brandData.aesthetic;
             const aestLines = doc.splitTextToSize(aestText?.toUpperCase() || 'CLEAN AND MODERN', 160);
             doc.text(aestLines, 120, 105);
-            
+
             // Row 3: Usage
             doc.setFillColor(oreColor);
             doc.rect(0, 140, sidebarWidth, 70, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont("helvetica", "bold"); doc.setFontSize(28);
             doc.text('USAGE\nRULES', 15, 170);
-            
+
             // Dos Green BG
             doc.setFillColor(220, 252, 231); // light green
             doc.rect(115, 145, 80, 60, 'F');
@@ -673,7 +673,7 @@ export default function WorkspaceDashboard() {
                 const lines = doc.splitTextToSize(text, 70);
                 doc.text(lines, 120, 165 + (i * 12)); // Adjust spacing for wrapped lines
             });
-            
+
             // Donts Red BG
             doc.setFillColor(254, 226, 226); // light red
             doc.rect(205, 145, 80, 60, 'F');
@@ -727,7 +727,7 @@ export default function WorkspaceDashboard() {
     const libraryRef = useRef<HTMLDivElement | null>(null);
     const downloadDropdownRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<NodeJS.Timeout[]>([]);
-    
+
     // Image Gallery Action States
     const [selectedImageForExpand, setSelectedImageForExpand] = useState<string | null>(null);
     const [editingImage, setEditingImage] = useState<{ id: string; url: string; prompt: string } | null>(null);
@@ -735,7 +735,7 @@ export default function WorkspaceDashboard() {
     const [regeneratingImages, setRegeneratingImages] = useState<string[]>([]);
     const [isVectorizing, setIsVectorizing] = useState<string[]>([]);
     const [vectorizingStages, setVectorizingStages] = useState<Record<string, string>>({});
-    
+
     const [isUsageOpen, setIsUsageOpen] = useState(false);
     const [selectedImageForAnimate, setSelectedImageForAnimate] = useState<string | null>(null);
     const [activeResizeId, setActiveResizeId] = useState<string | null>(null);
@@ -747,7 +747,7 @@ export default function WorkspaceDashboard() {
     const [refiningImages, setRefiningImages] = useState<string[]>([]);
     const [sourceRefiningImages, setSourceRefiningImages] = useState<string[]>([]);
     const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
-    
+
     const [maxCredits, setMaxCredits] = useState(2);
     const [maxAssets, setMaxAssets] = useState(2000); // Set high so it doesn't block, credits are the real limit
     const [planName, setPlanName] = useState("Free");
@@ -762,7 +762,7 @@ export default function WorkspaceDashboard() {
     const [activeSidebarTab, setActiveSidebarTab] = useState("overview");
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [loadingWorkspaces, setLoadingWorkspaces] = useState(true);
-    
+
     // Video Error & Refund State
     const [videoErrorNotification, setVideoErrorNotification] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
     const [failedVideoIds, setFailedVideoIds] = useState<Set<string>>(new Set());
@@ -777,16 +777,16 @@ export default function WorkspaceDashboard() {
         // Prevent double-processing same error
         if (failedVideoIds.has(videoId)) return;
         setFailedVideoIds(prev => new Set(prev).add(videoId));
-        
+
         console.error(`Handling Video Error for ${videoId}:`, errorMsg);
-        
+
         const isRefinement = !!editingVideo && editingVideo.id === videoId;
         const targetVideo = videos.find(v => v.id === videoId);
 
         // 1. Show Notification
-        setVideoErrorNotification({ 
+        setVideoErrorNotification({
             message: isRefinement ? "Video refinement failed. Reverting changes..." : "Video generation failed. Removing broken video...",
-            type: 'error' 
+            type: 'error'
         });
 
         // 2. Logic Cleanup
@@ -798,7 +798,7 @@ export default function WorkspaceDashboard() {
         } else {
             // New generation failure: Remove from UI and DB
             setVideos(prev => prev.filter(v => v.id !== videoId));
-            
+
             // Delete from Supabase
             if (videoId.length > 20) { // Check if it's a UUID
                 await supabaseClient.from('brand_videos').delete().eq('id', videoId);
@@ -828,7 +828,7 @@ export default function WorkspaceDashboard() {
             if (response.ok) {
                 const data = await response.json();
                 setCredits(data.newBalance);
-                setVideoErrorNotification({ 
+                setVideoErrorNotification({
                     message: `Success! ${creditsToRefund} credits were refunded to your account.`,
                     type: 'success'
                 });
@@ -840,11 +840,11 @@ export default function WorkspaceDashboard() {
         // Auto-dismiss notification
         setTimeout(() => setVideoErrorNotification(null), 6000);
     };
-    
+
     // Derived state for empty team view
     const isTeamEmpty = !!activeTeamId && !id && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
     const isPersonalEmpty = !activeTeamId && workspaces.length === 0 && !authChecking && !isSwitching && !loadingWorkspaces;
-    
+
     const router = useRouter();
 
     const getNavigationPath = (view: string) => {
@@ -862,7 +862,7 @@ export default function WorkspaceDashboard() {
 
     const getAspectRatioFromDimensions = (dims?: string) => {
         if (!dims) return "1 / 1";
-        
+
         // Handle "Portrait (4:5)" or "4:5" formats
         const ratioMatch = dims.match(/\((\d+):(\d+)\)/) || dims.match(/(\d+):(\d+)/);
         if (ratioMatch) {
@@ -932,12 +932,12 @@ export default function WorkspaceDashboard() {
     // Handle Workspace Transition Timing: Only dismiss when data is ready
     useEffect(() => {
         if (!isSwitching) return;
-        
+
         // Data is ready if:
         // 1. We are viewing a brand (id present) and have brandData
         // 2. OR we are in a workspace view and have finished loading workspaces and auth
         const isDataReady = id ? !!brandData : (!loadingWorkspaces && !authChecking);
-        
+
         if (isDataReady) {
             const timer = setTimeout(() => {
                 setIsSwitching(false);
@@ -972,7 +972,7 @@ export default function WorkspaceDashboard() {
     // Sync extraction state to URL for reload persistence
     useEffect(() => {
         if (authChecking) return;
-        
+
         const params = new URLSearchParams(searchParams?.toString() || "");
         if (isExtracting && extractionUrl) {
             if (params.get("extractUrl") !== extractionUrl) {
@@ -996,7 +996,7 @@ export default function WorkspaceDashboard() {
         document.addEventListener("mousedown", handler);
         return () => document.removeEventListener("mousedown", handler);
     }, [isProfileOpen]);
-    
+
     const handleVideoMetadataLoaded = useCallback((meta: { schema: any; props: any } | null) => {
         if (!meta) {
             if (lastMetadataRef.current !== "null") {
@@ -1009,10 +1009,10 @@ export default function WorkspaceDashboard() {
 
         const metaString = JSON.stringify({ s: meta.schema, p: meta.props });
         if (metaString === lastMetadataRef.current) return;
-        
+
         lastMetadataRef.current = metaString;
 
-        
+
         setVideoMetadata(meta);
         setVideoLiveProps(prev => {
             const hasExisting = Object.keys(prev).length > 0;
@@ -1042,7 +1042,7 @@ export default function WorkspaceDashboard() {
         if (viewMap[view]) {
             const activeTab = viewMap[view];
             setActiveSidebarTab(activeTab);
-            
+
             // Sync generation modes
             if (activeTab === "videos") {
                 setIsVideoMode(true);
@@ -1144,7 +1144,7 @@ export default function WorkspaceDashboard() {
 
         const remainingSlots = 3 - selectedImages.length;
         if (remainingSlots <= 0) return;
-        
+
         const filesToProcess = Array.from(files).slice(0, remainingSlots);
 
         filesToProcess.forEach((file) => {
@@ -1196,21 +1196,21 @@ export default function WorkspaceDashboard() {
             const response = await fetch("/api/images/generate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    prompt: img.prompt, 
+                body: JSON.stringify({
+                    prompt: img.prompt,
                     brandData,
                     dimensions: img.dimensions,
                     resolution: img.quality === 'high' ? '4K' : '2K',
                     assets: [], // Don't send reference assets for fresh regeneration
                     isRegeneration: true,
                     teamId: activeTeamId || null,
-                    }),
+                }),
             });
 
             if (!response.ok) throw new Error("Failed to regenerate");
 
             const data = await response.json();
-            
+
             setImages(prev => prev.map(i => i.id === tempId ? {
                 ...i,
                 id: data.id || `regen-${Date.now()}`,
@@ -1235,7 +1235,7 @@ export default function WorkspaceDashboard() {
             if (format === 'svg') {
                 setIsVectorizing(prev => [...prev, id]);
                 setVectorizingStages(prev => ({ ...prev, [id]: 'Vectorizing...' }));
-                
+
                 // Change stage after 10 seconds
                 const stageTimer = setTimeout(() => {
                     setVectorizingStages(prev => ({ ...prev, [id]: 'Downloading...' }));
@@ -1275,10 +1275,10 @@ export default function WorkspaceDashboard() {
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
             ctx.drawImage(bitmap, 0, 0);
-            
+
             const finalFormat = format === 'png' ? 'image/png' : 'image/jpeg';
             const dataUrl = canvas.toDataURL(finalFormat, 1.0);
-            
+
             const link = document.createElement('a');
             link.href = dataUrl;
             link.download = `itsore-${id}.${format}`;
@@ -1295,7 +1295,7 @@ export default function WorkspaceDashboard() {
     const handleGenerativeResize = async (img: any, ratio: string) => {
         const tempId = `resize-${Date.now()}`;
         const sourceId = img.id;
-        
+
         // Add to resizing states
         setResizingImages(prev => [...prev, tempId]);
         setSourceResizingImages(prev => [...prev, sourceId]);
@@ -1317,9 +1317,9 @@ export default function WorkspaceDashboard() {
             const resizeRes = await fetch("/api/images/resize", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    imageUrl: img.url, 
-                    ratio: ratio 
+                body: JSON.stringify({
+                    imageUrl: img.url,
+                    ratio: ratio
                 }),
             });
 
@@ -1411,24 +1411,24 @@ export default function WorkspaceDashboard() {
             let slug = img.share_slug;
             const needsSlugUpdate = !slug;
             const needsPublicUpdate = !img.is_public;
-            
+
             if (needsSlugUpdate) {
                 // Generate a random 7-character slug
                 slug = Math.random().toString(36).substring(2, 9);
-                
+
                 const { error } = await supabaseClient
                     .from("brand_images")
-                    .update({ 
+                    .update({
                         share_slug: slug,
-                        is_public: true 
+                        is_public: true
                     })
                     .eq("id", img.id);
-                
+
                 if (error) {
                     console.error('Supabase update error (new slug):', error);
                     throw error;
                 }
-                
+
                 // Update local state immediately
                 setImages(prev => prev.map(i => i.id === img.id ? { ...i, share_slug: slug, is_public: true } : i));
             } else if (needsPublicUpdate) {
@@ -1436,18 +1436,18 @@ export default function WorkspaceDashboard() {
                     .from("brand_images")
                     .update({ is_public: true })
                     .eq("id", img.id);
-                
+
                 if (error) {
                     console.error('Supabase update error (toggle public):', error);
                     throw error;
                 }
-                
+
                 // Update local state immediately
                 setImages(prev => prev.map(i => i.id === img.id ? { ...i, is_public: true } : i));
             }
 
             const shareUrl = `${window.location.origin}/s/${slug}`;
-            
+
             // Try to use Clipboard API, with fallback
             try {
                 await navigator.clipboard.writeText(shareUrl);
@@ -1466,25 +1466,25 @@ export default function WorkspaceDashboard() {
             // Persistence for visual feedback on button
             setCopiedPromptId(img.id + "-share");
             setTimeout(() => setCopiedPromptId(null), 2000);
-            
+
             // Auto-hide notification
             setTimeout(() => setNotification(null), 3000);
-            
+
         } catch (err: any) {
             console.error("Failed to share image:", err);
-            setNotification({ 
-                message: err.message?.includes("permission") ? "Database permission error. Check RLS." : "Failed to generate share link", 
-                type: "error" 
+            setNotification({
+                message: err.message?.includes("permission") ? "Database permission error. Check RLS." : "Failed to generate share link",
+                type: "error"
             });
             setTimeout(() => setNotification(null), 4000);
         }
     };
 
-    const filteredImages = images.filter(img => 
+    const filteredImages = images.filter(img =>
         (img.prompt || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    const filteredVideos = videos.filter(vid => 
+    const filteredVideos = videos.filter(vid =>
         (vid.prompt || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -1522,12 +1522,12 @@ export default function WorkspaceDashboard() {
         try {
             const table = activeSidebarTab === "images" ? "brand_images" : "brand_videos";
             const { error } = await supabaseClient.from(table).delete().eq('brand_id', id);
-            
+
             if (error) throw error;
 
             if (activeSidebarTab === "images") setImages([]);
             else setVideos([]);
-            
+
             setIsSearchDropdownOpen(false);
         } catch (err) {
             console.error("Failed to delete all:", err);
@@ -1567,8 +1567,8 @@ export default function WorkspaceDashboard() {
                 const blueprintRes = await fetch("/api/video/generate-blueprint", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ 
-                        prompt: userPrompt, 
+                    body: JSON.stringify({
+                        prompt: userPrompt,
                         brandData,
                         selectedImages,
                         duration: selectedDuration,
@@ -1578,13 +1578,13 @@ export default function WorkspaceDashboard() {
 
                 if (!blueprintRes.ok) throw new Error("Failed to generate strategic blueprint");
                 const { blueprint } = await blueprintRes.json();
-                
+
                 // PHASE 2: Creation / Code Generation
                 setThinkingStage("creating");
                 const response = await fetch("/api/video/generate", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         prompt: JSON.stringify(blueprint), // Pass the blueprint as the prompt
                         brandData,
                         selectedImages,
@@ -1593,8 +1593,8 @@ export default function WorkspaceDashboard() {
                         duration: selectedDuration,
                         dimensions: selectedDimension,
                         teamId: activeTeamId || null,
-                        }),
-                        });
+                    }),
+                });
 
                 if (!response.ok) {
                     const errorData = await response.json();
@@ -1620,14 +1620,14 @@ export default function WorkspaceDashboard() {
                                 if (dataStr === "[DONE]") {
                                     // Obliterate any <think> tags from the final code
                                     const finalCode = accumulatedCode.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-                                    
+
                                     // Update the streaming code state with the cleaned version immediately
                                     // to avoid rendering dirty code during the transition re-render
                                     setVideoCode(finalCode);
 
                                     setIsThinking(false);
                                     setThinkingStage(null);
-                                    
+
                                     const currentEditingId = editingVideo?.id;
                                     const finalDuration = selectedDuration;
 
@@ -1636,7 +1636,7 @@ export default function WorkspaceDashboard() {
                                     // Auto-save generation
                                     const { data: authData } = await supabaseClient.auth.getSession();
                                     const currentUid = authData.session?.user?.id;
-                                    
+
                                     if (currentUid) {
                                         const currentBrandId = id as string;
                                         if (currentEditingId && currentEditingId.length > 20) {
@@ -1669,8 +1669,8 @@ export default function WorkspaceDashboard() {
                                     setVideos(prev => {
                                         if (currentEditingId) {
                                             // Refinement: Update in-place
-                                            return prev.map(vid => 
-                                                vid.id === currentEditingId 
+                                            return prev.map(vid =>
+                                                vid.id === currentEditingId
                                                     ? { ...vid, code: finalCode, prompt: userPrompt, duration: finalDuration, dimensions: selectedDimension, assets: selectedImages }
                                                     : vid
                                             );
@@ -1694,8 +1694,8 @@ export default function WorkspaceDashboard() {
                                         ...prev,
                                         {
                                             type: "assistant",
-                                            content: currentEditingId 
-                                                ? "I've updated your video with the requested changes!" 
+                                            content: currentEditingId
+                                                ? "I've updated your video with the requested changes!"
                                                 : "Your video preview is ready! I went ahead and saved it to your gallery.",
                                         },
                                     ]);
@@ -1733,7 +1733,7 @@ export default function WorkspaceDashboard() {
         if (isRefining && tempId && sourceId) {
             setRefiningImages(prev => [...prev, tempId]);
             setSourceRefiningImages(prev => [...prev, sourceId]);
-            
+
             // Prepend placeholder for refinement
             setImages(prev => [{
                 id: tempId,
@@ -1755,8 +1755,8 @@ export default function WorkspaceDashboard() {
             const response = await fetch("/api/images/generate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    prompt: userPrompt, 
+                body: JSON.stringify({
+                    prompt: userPrompt,
                     brandData,
                     dimensions: selectedDimension,
                     resolution: selectedResolution,
@@ -1783,16 +1783,16 @@ export default function WorkspaceDashboard() {
                 reference_assets: selectedImages,
                 created_at: new Date().toISOString()
             };
-            
+
             if (isRefining && tempId) {
                 setImages(prev => prev.map(i => i.id === tempId ? newImg : i));
             } else {
                 setImages(prev => [newImg, ...prev]);
             }
-            
+
             // Re-fetch real credits from DB after generation
             if (userId) fetchCredits(userId);
-            
+
             // Clear refinement states after success
             setEditingImage(null);
             setSelectedImages([]);
@@ -1938,7 +1938,7 @@ export default function WorkspaceDashboard() {
             let query = supabaseClient
                 .from("brand_videos")
                 .select("*");
-            
+
             // Scope to brand, personal or team
             if (brandId) {
                 query = query.eq("brand_id", brandId);
@@ -1973,7 +1973,7 @@ export default function WorkspaceDashboard() {
             console.error("Missing data for save:", { activeTemplate, videoCode, brandDataId: brandData?.id, userId });
             return;
         }
-        
+
         setIsSavingVideoProps(true);
         try {
             // Merge user's live edits into the template's default_props, then
@@ -1981,7 +1981,7 @@ export default function WorkspaceDashboard() {
             // preview extracts the customized values automatically.
             let codeToSave = videoCode || activeTemplate.component_code;
             const mergedProps = { ...(activeTemplate.default_props || {}), ...videoLiveProps };
-            
+
             // Deep merge nested objects
             if (activeTemplate.default_props) {
                 for (const key of Object.keys(videoLiveProps || {})) {
@@ -2016,7 +2016,7 @@ export default function WorkspaceDashboard() {
             }
 
 
-            
+
             // Deduct 0.5 credit for video generation
             try {
                 const deductRes = await fetch("/api/credits/deduct", {
@@ -2030,7 +2030,7 @@ export default function WorkspaceDashboard() {
                         metadata: { template_title: activeTemplate.title }
                     })
                 });
-                
+
                 if (deductRes.ok) {
                     fetchCredits(userId);
                 }
@@ -2043,10 +2043,10 @@ export default function WorkspaceDashboard() {
             setVideoLiveProps({});
             setIsLiveEditorOpen(false);
             setVideoCode(null);
-            
+
             // Refresh videos
             if (brandData.id) fetchVideos(userId, brandData.id, activeTeamId);
-            
+
         } catch (err) {
             console.error('Failed to save template video:', err);
             alert('Failed to save video to your gallery.');
@@ -2062,7 +2062,7 @@ export default function WorkspaceDashboard() {
             let query = supabaseClient
                 .from("brand_images")
                 .select("*");
-            
+
             // Scope to brand, personal or team
             if (brandId) {
                 query = query.eq("brand_id", brandId);
@@ -2179,7 +2179,7 @@ export default function WorkspaceDashboard() {
                 .from('video_templates')
                 .select('*')
                 .order('created_at', { ascending: false });
-            
+
             if (error) throw error;
             setVideoTemplates(data || []);
         } catch (err) {
@@ -2197,40 +2197,40 @@ export default function WorkspaceDashboard() {
         if (!uid) return;
         try {
 
-        
-        // 1. Fetch balance
-        let query = supabaseClient.from("credit_balances").select("balance, period_end, total_credits");
-        if (activeTeamId) {
-            query = query.eq("team_id", activeTeamId);
-        } else {
-            query = query.eq("user_id", uid);
-        }
-        
-        const { data: balanceData, error: balanceError } = await query.single();
 
-        if (balanceError) {
-            if (balanceError.code !== 'PGRST116') {
-                console.error("Error fetching balance:", balanceError);
+            // 1. Fetch balance
+            let query = supabaseClient.from("credit_balances").select("balance, period_end, total_credits");
+            if (activeTeamId) {
+                query = query.eq("team_id", activeTeamId);
+            } else {
+                query = query.eq("user_id", uid);
             }
-            setCredits(2); 
-            setMaxCredits(2);
-            setMaxAssets(1000); // Historical count, high limit
-            
-            const nextMonth = new Date();
-            nextMonth.setMonth(nextMonth.getMonth() + 1);
-            nextMonth.setDate(1);
-            setResetDate(nextMonth.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            }));
-        } else if (balanceData) {
-            setCredits(balanceData.balance);
-            if (activeTeamId && balanceData.total_credits) {
-                setMaxCredits(balanceData.total_credits);
-                setMaxAssets(balanceData.total_credits);
-            }
-            if (balanceData.period_end) {
+
+            const { data: balanceData, error: balanceError } = await query.single();
+
+            if (balanceError) {
+                if (balanceError.code !== 'PGRST116') {
+                    console.error("Error fetching balance:", balanceError);
+                }
+                setCredits(2);
+                setMaxCredits(2);
+                setMaxAssets(1000); // Historical count, high limit
+
+                const nextMonth = new Date();
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+                nextMonth.setDate(1);
+                setResetDate(nextMonth.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                }));
+            } else if (balanceData) {
+                setCredits(balanceData.balance);
+                if (activeTeamId && balanceData.total_credits) {
+                    setMaxCredits(balanceData.total_credits);
+                    setMaxAssets(balanceData.total_credits);
+                }
+                if (balanceData.period_end) {
                     setResetDate(new Date(balanceData.period_end).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -2286,10 +2286,10 @@ export default function WorkspaceDashboard() {
             // If it's missing but we have a user plan, fetch the limits for that plan.
             if (subData && subData.pricing_plans) {
                 const plans = subData.pricing_plans as any;
-                
-                const isExpired = (subData.status === 'cancelling' || subData.status === 'canceled') && 
-                                 subData.current_period_end && 
-                                 new Date(subData.current_period_end) < new Date();
+
+                const isExpired = (subData.status === 'cancelling' || subData.status === 'canceled') &&
+                    subData.current_period_end &&
+                    new Date(subData.current_period_end) < new Date();
 
                 if (isExpired) {
                     setPlanName("Free");
@@ -2301,7 +2301,7 @@ export default function WorkspaceDashboard() {
                     setPlanName(plans.name || "Starter");
                     setCurrentPlanId(subData.plan_id || "starter");
                     setMaxCredits(plans.credits_monthly || 2);
-                    setMaxAssets(1000); 
+                    setMaxAssets(1000);
                     setFullSubscription({
                         plan_id: subData.plan_id,
                         status: subData.status,
@@ -2496,7 +2496,7 @@ export default function WorkspaceDashboard() {
 
     const handleChoiceClick = async (topic: string, type: 'idea' | 'aesthetic' | 'refine' = 'idea') => {
         if (!brandData) return;
- 
+
         if (type === 'aesthetic') {
             const aestheticPrompts: Record<string, string> = {
                 "Streetwear": "A high-fashion urban streetwear lookbook shot featuring three models in a gritty downtown alley during overcast daylight. The models wear the brand's latest collection, showcasing oversized hoodies and utility jackets with high-contrast brand accents and the brand logo prominently displayed. The aesthetic is raw and gritty. Colors follow the brand's palette of deep charcoal, neon orange, and slate grey. High-contrast editorial style, 35mm film grain, cinematic composition, 8K, photorealistic textures of fabric and concrete.",
@@ -2531,11 +2531,11 @@ export default function WorkspaceDashboard() {
             setInput(aestheticPrompts[topic] || topic);
             return;
         }
- 
+
         setActiveIdea(topic);
         setIsThinking(true);
         setThinkingStage("thinking");
- 
+
         try {
             const response = await fetch("/api/brand/generate-prompt", {
                 method: "POST",
@@ -2546,9 +2546,9 @@ export default function WorkspaceDashboard() {
                     topic
                 })
             });
- 
+
             if (!response.ok) throw new Error("Failed to generate prompt");
- 
+
             const data = await response.json();
             if (data.prompt) {
                 setInput(data.prompt);
@@ -2608,13 +2608,13 @@ export default function WorkspaceDashboard() {
     if (isTeamEmpty) {
         return (
             <div className="h-screen w-full bg-white overflow-hidden relative">
-                <TeamEmptyState 
+                <TeamEmptyState
                     isAdmin={isAdmin}
                     onCreateNew={() => setIsCreateTeamBrandOpen(true)}
                     onImport={() => setIsImportBrandOpen(true)}
                     onBack={handleBackToPersonal}
                 />
-                
+
                 <CreateTeamBrandModal
                     id="create-team-brand-modal"
                     open={isCreateTeamBrandOpen}
@@ -2649,11 +2649,11 @@ export default function WorkspaceDashboard() {
 
     const handleDownloadMP4 = async (vid: any) => {
         if (isRenderingVideoId) return;
-        
+
         try {
             setIsRenderingVideoId(vid.id);
             setRenderingStep("Initializing...");
-            
+
             // Move to rendering quickly since the server will spend most time there
             setTimeout(() => setRenderingStep("Rendering..."), 3000);
 
@@ -2679,7 +2679,7 @@ export default function WorkspaceDashboard() {
 
             setRenderingStep("Downloading...");
             const blob = await response.blob();
-            
+
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2700,16 +2700,15 @@ export default function WorkspaceDashboard() {
         <div className="flex h-screen bg-white text-black overflow-hidden">
             {/* Left Sidebar Section */}
             {!isExtracting && (
-                <div 
-                    className={`flex flex-col bg-[#f4f4f4] h-full transition-all duration-200 ease-in-out ${
-                        isSidebarOpen ? "w-[240px]" : "w-[66px]"
-                    }`}
+                <div
+                    className={`flex flex-col bg-[#f4f4f4] h-full transition-all duration-200 ease-in-out ${isSidebarOpen ? "w-[240px]" : "w-[66px]"
+                        }`}
                 >
                     {/* Header */}
                     <div className={`flex items-center gap-3 px-4 h-[60px] flex-shrink-0 ${!isSidebarOpen && "justify-center"}`}>
                         {isSidebarOpen ? (
                             <>
-                                <button 
+                                <button
                                     onClick={handleBackToPersonal}
                                     className="p-0"
                                 >
@@ -2726,7 +2725,7 @@ export default function WorkspaceDashboard() {
                                         {activeTeamId === null ? "Personal" : `Team ${userTeams.find(t => t.id === activeTeamId)?.name || ""}`}
                                     </span>
                                 </div>
-                                <button 
+                                <button
                                     onClick={() => setIsSidebarOpen(false)}
                                     className="p-2.5 hover:bg-black/5 rounded-md transition-colors duration-300 text-black/50 hover:text-black"
                                 >
@@ -2734,7 +2733,7 @@ export default function WorkspaceDashboard() {
                                 </button>
                             </>
                         ) : (
-                            <button 
+                            <button
                                 onClick={handleBackToPersonal}
                                 className="transition-transform"
                             >
@@ -2752,36 +2751,36 @@ export default function WorkspaceDashboard() {
                     <div className={`flex-1 ${isSidebarOpen ? "overflow-y-auto" : "overflow-y-visible"} ${isSidebarOpen ? "px-2" : "px-0"} py-2 space-y-6 scroll-hidden`}>
                         {/* Main Group */}
                         <div className="space-y-1">
-                            <SidebarTab 
-                                id="overview" 
-                                icon={<LayoutDashboard className="w-[16px] h-[16px]" />} 
-                                label="Get Started" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="overview"
+                                icon={<LayoutDashboard className="w-[16px] h-[16px]" />}
+                                label="Get Started"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("overview");
                                     router.push(getNavigationPath("overview"), { scroll: false });
-                                }} 
+                                }}
                             />
-                            <SidebarTab 
-                                id="images" 
-                                icon={<LucideImage className="w-[16px] h-[16px]" />} 
-                                label="Images" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="images"
+                                icon={<LucideImage className="w-[16px] h-[16px]" />}
+                                label="Images"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("images");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("images"), { scroll: false });
-                                }} 
+                                }}
                             />
-                            <SidebarTab 
-                                id="videos" 
-                                icon={<Video className="w-[16px] h-[16px]" />} 
-                                label="Videos" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="videos"
+                                icon={<Video className="w-[16px] h-[16px]" />}
+                                label="Videos"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 showStarterTag={true}
                                 onClick={() => {
                                     if (currentPlanId === 'free') {
@@ -2792,54 +2791,54 @@ export default function WorkspaceDashboard() {
                                     setIsVideoMode(true);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("videos"), { scroll: false });
-                                }} 
+                                }}
                             />
 
-                            <SidebarTab 
-                                id="ideas" 
-                                icon={<Lightbulb className="w-[16px] h-[16px]" />} 
-                                label="Ideas" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="ideas"
+                                icon={<Lightbulb className="w-[16px] h-[16px]" />}
+                                label="Ideas"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("ideas");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("ideas"), { scroll: false });
-                                }} 
+                                }}
                             />
-                            <SidebarTab 
-                                id="curated" 
-                                icon={<Star className="w-[16px] h-[16px]" />} 
-                                label="Curated Aesthetics" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="curated"
+                                icon={<Star className="w-[16px] h-[16px]" />}
+                                label="Curated Aesthetics"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("curated");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("curated"), { scroll: false });
-                                }} 
+                                }}
                             />
-                             <SidebarTab 
-                                id="ad-library" 
-                                icon={<LayoutTemplate className="w-[16px] h-[16px]" />} 
-                                label="Ad Library" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="ad-library"
+                                icon={<LayoutTemplate className="w-[16px] h-[16px]" />}
+                                label="Ad Library"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("ad-library");
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("ad-library"), { scroll: false });
-                                }} 
+                                }}
                             />
-                            <SidebarTab 
-                                id="video-templates" 
-                                icon={<Clapperboard className="w-[16px] h-[16px]" />} 
-                                label="Motion Styles" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="video-templates"
+                                icon={<Clapperboard className="w-[16px] h-[16px]" />}
+                                label="Motion Styles"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 showStarterTag={true}
                                 onClick={() => {
                                     if (currentPlanId === 'free') {
@@ -2850,7 +2849,7 @@ export default function WorkspaceDashboard() {
                                     setIsVideoMode(false);
                                     setIsAnimationMode(false);
                                     router.push(getNavigationPath("video-templates"), { scroll: false });
-                                }} 
+                                }}
                             />
 
 
@@ -2860,47 +2859,46 @@ export default function WorkspaceDashboard() {
 
                         {/* Assets Group */}
                         <div className="space-y-1">
-                            <SidebarTab 
-                                id="uploads" 
-                                icon={<Upload className="w-[16px] h-[16px]" />} 
-                                label="Uploads" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="uploads"
+                                icon={<Upload className="w-[16px] h-[16px]" />}
+                                label="Uploads"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("uploads");
                                     router.push(getNavigationPath("uploads"), { scroll: false });
-                                }} 
+                                }}
                             />
-                            <SidebarTab 
-                                id="brand" 
-                                icon={<SwatchBook className="w-[16px] h-[16px]" />} 
-                                label="Brand" 
-                                isExpanded={isSidebarOpen} 
-                                activeTab={activeSidebarTab} 
+                            <SidebarTab
+                                id="brand"
+                                icon={<SwatchBook className="w-[16px] h-[16px]" />}
+                                label="Brand"
+                                isExpanded={isSidebarOpen}
+                                activeTab={activeSidebarTab}
                                 onClick={() => {
                                     setActiveSidebarTab("brand");
                                     router.push(getNavigationPath("brand_details"), { scroll: false });
-                                }} 
+                                }}
                             />
                         </div>
                     </div>
 
                     {/* Footer Nav */}
                     <div className={`px-2 py-3 border-t border-black/5 space-y-1 ${!isSidebarOpen && "flex flex-col items-center"}`}>
-                        <SidebarTab 
-                            id="feedback" 
-                            icon={<MessageSquareQuote className="w-[16px] h-[16px]" />} 
-                            label="Feedback" 
-                            isExpanded={isSidebarOpen} 
-                            activeTab="" 
-                            onClick={() => setIsFeedbackOpen(true)} 
+                        <SidebarTab
+                            id="feedback"
+                            icon={<MessageSquareQuote className="w-[16px] h-[16px]" />}
+                            label="Feedback"
+                            isExpanded={isSidebarOpen}
+                            activeTab=""
+                            onClick={() => setIsFeedbackOpen(true)}
                         />
                         <div className="relative group/tooltip">
                             <button
                                 onClick={() => window.open("https://discord.gg/MdKNgxwMHg", "_blank")}
-                                className={`flex items-center transition-all duration-200 group text-black/50 hover:bg-black/5 hover:text-black ${
-                                    isSidebarOpen ? "w-full px-5 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
-                                }`}
+                                className={`flex items-center transition-all duration-200 group text-black/50 hover:bg-black/5 hover:text-black ${isSidebarOpen ? "w-full px-5 py-[10px] rounded-lg justify-between" : "w-9 h-9 rounded-md justify-center mx-auto"
+                                    }`}
                             >
                                 <div className="flex items-center gap-2">
                                     <DiscordIcon className="w-[16px] h-[16px] text-black/50 group-hover:text-black" />
@@ -2925,7 +2923,7 @@ export default function WorkspaceDashboard() {
                     <div className="relative z-[200] flex items-center justify-between pl-4 pr-3 pt-1 pb-1 bg-[#f4f4f4]">
                         <div className="flex items-center gap-4" id="workspace-selector">
                             {!isSidebarOpen && (
-                                <button 
+                                <button
                                     onClick={() => setIsSidebarOpen(true)}
                                     className="p-2.5 hover:bg-black/5 rounded-md transition-colors text-black/50 hover:text-black"
                                 >
@@ -3033,14 +3031,14 @@ export default function WorkspaceDashboard() {
                                 </div>
                             </button>
                             {isAdmin && (
-                            <button
-                                type="button"
-                                onClick={() => setIsCreateNewOpen(true)}
-                                className="flex items-center gap-1 font-archivo text-white text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
-                            >
-                                <Plus className="w-4 h-4" />
-                                <span>New Brand</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsCreateNewOpen(true)}
+                                    className="flex items-center gap-1 font-archivo text-white text-sm px-3 py-[6px] bg-[#C68E17] hover:bg-[#b07d14] rounded-lg transition-colors"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                    <span>New Brand</span>
+                                </button>
                             )}
                             <div className="relative">
                                 <button
@@ -3071,7 +3069,7 @@ export default function WorkspaceDashboard() {
                                             <div className="font-archivo text-xs text-[#9a9a9a]">{userEmail}</div>
                                         </div>
                                         <div className="py-1 px-1">
-                                             {activeTeamId ? (
+                                            {activeTeamId ? (
                                                 isAdmin && (
                                                     <button
                                                         type="button"
@@ -3108,7 +3106,7 @@ export default function WorkspaceDashboard() {
                                                     <Kanban className="w-4 h-4 text-black/50" /> Manage Members
                                                 </button>
                                             )}
-                                            
+
                                             <div className="relative group">
                                                 {userTeams.length > 0 ? (
                                                     <div className="w-full flex items-center justify-between px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left cursor-default">
@@ -3118,8 +3116,8 @@ export default function WorkspaceDashboard() {
                                                                 SCALE
                                                             </span>
                                                         </div>
-                                                            
-                                                            <ChevronRight className="w-4 h-4 text-black/50" />
+
+                                                        <ChevronRight className="w-4 h-4 text-black/50" />
                                                     </div>
                                                 ) : (
                                                     isAdmin && (
@@ -3127,11 +3125,11 @@ export default function WorkspaceDashboard() {
                                                             type="button"
                                                             onClick={() => {
                                                                 setIsProfileOpen(false);
-                                                                            if (currentPlanId.toLowerCase().startsWith('scale')) {
-                                                                                setIsInviteTeamOpen(true);
-                                                                            } else {
-                                                                                setIsPricingOpen(true);
-                                                                            }
+                                                                if (currentPlanId.toLowerCase().startsWith('scale')) {
+                                                                    setIsInviteTeamOpen(true);
+                                                                } else {
+                                                                    setIsPricingOpen(true);
+                                                                }
                                                             }}
                                                             className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
                                                         >
@@ -3146,7 +3144,7 @@ export default function WorkspaceDashboard() {
                                                         </button>
                                                     )
                                                 )}
-                                                
+
                                                 {userTeams.length > 0 && (
                                                     <div className="absolute right-full top-0 mr-1 w-56 rounded-lg border border-black/5 bg-white shadow-[0_0_40px_rgba(0,0,0,0.1)] opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-200 z-50 overflow-hidden">
                                                         <div className="px-3 py-2 pb-0 bg-[#fbfbfb] border-b border-black/5">
@@ -3227,19 +3225,19 @@ export default function WorkspaceDashboard() {
                                                 )}
                                             </div>
                                             {isAdmin && (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsProfileOpen(false);
-                                                    setIsBillingOpen(true);
-                                                }}
-                                                className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
-                                            >
-                                                <CreditCard className="w-4 h-4 text-black/50" /> Manage Subscription
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsBillingOpen(true);
+                                                    }}
+                                                    className="w-full flex items-center gap-3 px-3 rounded-md py-2 font-archivo text-sm text-black hover:bg-black/5 transition-colors text-left"
+                                                >
+                                                    <CreditCard className="w-4 h-4 text-black/50" /> Manage Subscription
+                                                </button>
                                             )}
-                                            
-                                            
+
+
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -3273,7 +3271,7 @@ export default function WorkspaceDashboard() {
                             <div className="absolute top-0 right-0 z-[100] flex items-center gap-2 pl-2 pr-3 py-2 bg-[#f4f4f4] rounded-bl-2xl">
                                 <div className="flex items-center gap-2 bg-white border border-black/5 rounded-lg px-4 py-2 w-72 transition-all duration-300 focus-within:ring-1 focus-within:ring-[#C68E17]/20 focus-within:border-[#C68E17]/30">
                                     <Search className="w-4 h-4 text-black/30" />
-                                    <input 
+                                    <input
                                         type="text"
                                         placeholder={`Search your ${activeSidebarTab}...`}
                                         value={searchQuery}
@@ -3282,7 +3280,7 @@ export default function WorkspaceDashboard() {
                                     />
                                 </div>
                                 <div className="relative" ref={searchDropdownRef}>
-                                    <button 
+                                    <button
                                         onClick={() => setIsSearchDropdownOpen(!isSearchDropdownOpen)}
                                         className="p-2 hover:bg-black/5 rounded-lg transition-all duration-200 text-black/50 hover:text-black"
                                     >
@@ -3327,7 +3325,7 @@ export default function WorkspaceDashboard() {
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         {/* Ad Library - Large Card */}
-                                        <div 
+                                        <div
                                             onClick={() => setActiveSidebarTab("ad-library")}
                                             className="md:col-span-2 h-66 bg-white border border-black/10 rounded-xl p-0 flex flex-col md:flex-row group overflow-hidden"
                                         >
@@ -3362,7 +3360,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Create Content Card */}
-                                        <div 
+                                        <div
                                             className="bg-white rounded-xl p-8 flex flex-col items-start text-left justify-center group"
                                         >
                                             <div className="w-full">
@@ -3388,7 +3386,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Brand Card */}
-                                        <div 
+                                        <div
                                             onClick={() => setActiveSidebarTab("brand")}
                                             className="bg-white border border-black/10 rounded-xl p-4 flex flex-col group"
                                         >
@@ -3427,7 +3425,7 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Ideas Card - Original Design, Beside Brand */}
-                                        <div 
+                                        <div
                                             onClick={() => setActiveSidebarTab("ideas")}
                                             className="md:col-span-2 bg-white border border-black/10 rounded-xl p-4 space-y-10 group"
                                         >
@@ -3459,14 +3457,14 @@ export default function WorkspaceDashboard() {
                                         </div>
 
                                         {/* Curated Aesthetics Card - Full Width at the bottom */}
-                                        <div 
+                                        <div
                                             onClick={() => setActiveSidebarTab("curated")}
                                             className="md:col-span-3 h-66 bg-white border border-black/10 rounded-xl p-0 flex flex-col md:flex-row group overflow-hidden"
                                         >
                                             <div className="flex-1 flex flex-col justify-end pl-6 pb-6 space-y-4 relative z-10">
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-1 text-black/40 text-xs font-archivo">
-                                                        <Sparkles className="w-3 h-3"/> Curated Aesthetics
+                                                        <Sparkles className="w-3 h-3" /> Curated Aesthetics
                                                     </div>
                                                     <h2 className="text-2xl font-playfair font-medium text-black">
                                                         Apply premium <span className="text-[#C68E17]">aesthetic styles</span>
@@ -3501,7 +3499,7 @@ export default function WorkspaceDashboard() {
                                 ));
                                 const totalCount = uploadedImages.length;
                                 const estimatedSizeMB = (totalCount * 0.15).toFixed(1);
-                                
+
                                 return (
                                     <div className="w-full h-full overflow-y-auto scroll-hidden">
                                         <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
@@ -3519,9 +3517,9 @@ export default function WorkspaceDashboard() {
                                             {totalCount === 0 ? (
                                                 <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
                                                     <div className="w-40 h-40 flex items-center justify-center">
-                                                <div className="relative w-full h-full">
-                                                    <Image src="/uploads/noresults.svg" alt="No results" fill className="object-contain" />
-                                                </div>
+                                                        <div className="relative w-full h-full">
+                                                            <Image src="/uploads/noresults.svg" alt="No results" fill className="object-contain" />
+                                                        </div>
                                                     </div>
                                                     <div className="space-y-2">
                                                         <h3 className="text-lg font-archivo font-medium text-black/40">No uploads yet</h3>
@@ -3542,11 +3540,11 @@ export default function WorkspaceDashboard() {
                                                                     className="w-full h-auto transition-transform duration-500"
                                                                 />
                                                             </div>
-                                                            
+
                                                             {/* Hover Overlay */}
                                                             <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
                                                                 <div className="relative group/tooltip">
-                                                                    <button 
+                                                                    <button
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setSelectedImages(prev => prev.includes(img) ? prev : [...prev, img]);
@@ -3563,7 +3561,7 @@ export default function WorkspaceDashboard() {
                                                                 </div>
 
                                                                 <div className="relative group/tooltip">
-                                                                    <button 
+                                                                    <button
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setImages(prev => prev.map(item => ({
@@ -3595,7 +3593,7 @@ export default function WorkspaceDashboard() {
                                             <div className="space-y-6">
                                                 <div className="flex items-center justify-between">
                                                     <h2 className="text-2xl font-playfair font-medium text-black">Brand Identity</h2>
-                                                    <button 
+                                                    <button
                                                         onClick={handleExportBrandKit}
                                                         className="flex items-center gap-2 px-4 py-2 bg-[#C68E17] text-white rounded-lg text-sm font-medium hover:bg-[#b07d14] transition-all"
                                                     >
@@ -3608,7 +3606,7 @@ export default function WorkspaceDashboard() {
                                                             <>
                                                                 <img src={brandData.logo_url} alt="Logo" className="max-w-full max-h-full object-contain relative z-10" />
                                                                 <div className="absolute inset-0 bg-white/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 backdrop-blur-xl">
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => setIsLogoModalOpen(true)}
                                                                         className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-white/90 rounded-md text-sm text-black backdrop-blur-md transition-all duration-300 font-medium"
                                                                     >
@@ -3624,9 +3622,9 @@ export default function WorkspaceDashboard() {
                                                     <div className="flex-1 space-y-6">
                                                         <div className="space-y-2 group">
                                                             <div className="flex items-center gap-2">
-                                                                <a 
-                                                                    href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`} 
-                                                                    target="_blank" 
+                                                                <a
+                                                                    href={brandData.site_url?.startsWith('http') ? brandData.site_url : `https://${brandData.site_url}`}
+                                                                    target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     className="group/link inline-flex items-center gap-1.5 text-md font-archivo font-medium text-black hover:text-[#C68E17] transition-all tracking-tight"
                                                                 >
@@ -3636,7 +3634,7 @@ export default function WorkspaceDashboard() {
                                                             </div>
                                                             {editingSection === 'summary' ? (
                                                                 <div className="space-y-2">
-                                                                    <textarea 
+                                                                    <textarea
                                                                         className="w-full text-sm font-archivo p-3 rounded-lg border border-black/10 focus:border-black/20 outline-none min-h-[80px] bg-[#fbfbfb]"
                                                                         value={editValue}
                                                                         onChange={(e) => setEditValue(e.target.value)}
@@ -3645,13 +3643,13 @@ export default function WorkspaceDashboard() {
                                                                     />
                                                                     <div className="flex items-center gap-3">
                                                                         <div className="flex items-center gap-2">
-                                                                            <button 
+                                                                            <button
                                                                                 onClick={() => updateBrandDetail('summary', editValue)}
                                                                                 className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                             >
                                                                                 Save
                                                                             </button>
-                                                                            <button 
+                                                                            <button
                                                                                 onClick={() => setEditingSection(null)}
                                                                                 className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                             >
@@ -3667,7 +3665,7 @@ export default function WorkspaceDashboard() {
                                                                 <p className="text-sm font-medium text-black/60 max-w-lg font-archivo relative">
                                                                     {brandData.summary || "No description available."}
                                                                     {isAdmin && (
-                                                                        <button 
+                                                                        <button
                                                                             onClick={() => {
                                                                                 setEditingSection('summary');
                                                                                 setEditValue(brandData.summary || "");
@@ -3684,7 +3682,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Tagline</div>
                                                                 {isAdmin && editingSection !== 'tagline' && (
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => {
                                                                             setEditingSection('tagline');
                                                                             setEditValue(brandData.tagline || "");
@@ -3697,7 +3695,7 @@ export default function WorkspaceDashboard() {
                                                             </div>
                                                             {editingSection === 'tagline' ? (
                                                                 <div className="space-y-2">
-                                                                    <input 
+                                                                    <input
                                                                         type="text"
                                                                         className="w-full text-sm font-archivo px-3 py-2 rounded-md border border-black/10 focus:border-black/20 outline-none bg-[#fbfbfb]"
                                                                         value={editValue}
@@ -3707,13 +3705,13 @@ export default function WorkspaceDashboard() {
                                                                     />
                                                                     <div className="flex items-center gap-3">
                                                                         <div className="flex items-center gap-2">
-                                                                            <button 
+                                                                            <button
                                                                                 onClick={() => updateBrandDetail('tagline', editValue)}
                                                                                 className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                             >
                                                                                 Save
                                                                             </button>
-                                                                            <button 
+                                                                            <button
                                                                                 onClick={() => setEditingSection(null)}
                                                                                 className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                             >
@@ -3740,7 +3738,7 @@ export default function WorkspaceDashboard() {
                                                 <div className="flex items-center justify-between">
                                                     <h2 className="text-2xl font-playfair font-medium text-black">Design Language</h2>
                                                 </div>
-                                                
+
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                                     {/* LEFT COLUMN: Colors & Fonts */}
                                                     <div className="space-y-8">
@@ -3748,7 +3746,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Colors</div>
                                                                 {isAdmin && editingSection !== 'colors' && (
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => {
                                                                             setEditingSection('colors');
                                                                             setEditValue([...(brandData.colors || [])]);
@@ -3765,7 +3763,7 @@ export default function WorkspaceDashboard() {
                                                                         <div className="flex flex-wrap gap-2">
                                                                             {editValue.map((color: string, idx: number) => (
                                                                                 <div key={idx} className="w-12 h-12 rounded-md border border-black/5 relative cursor-pointer overflow-hidden" style={{ backgroundColor: color }}>
-                                                                                    <input 
+                                                                                    <input
                                                                                         type="color"
                                                                                         value={color}
                                                                                         onChange={(e) => {
@@ -3780,17 +3778,17 @@ export default function WorkspaceDashboard() {
                                                                         </div>
                                                                         <div className="flex items-center gap-3">
                                                                             <div className="flex items-center gap-2">
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => updateBrandDetail('colors', editValue)}
                                                                                     className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Save
                                                                                 </button>
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => {
-                                                                                     setEditingSection(null);
-                                                                                     setBrandError(null);
-                                                                                 }}
+                                                                                        setEditingSection(null);
+                                                                                        setBrandError(null);
+                                                                                    }}
                                                                                     className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Cancel
@@ -3804,8 +3802,8 @@ export default function WorkspaceDashboard() {
                                                                 ) : (
                                                                     brandData.colors?.map((color: string, idx: number) => (
                                                                         <div key={idx} className="group relative">
-                                                                            <div 
-                                                                                className="w-12 h-12 rounded-md border border-black/5" 
+                                                                            <div
+                                                                                className="w-12 h-12 rounded-md border border-black/5"
                                                                                 style={{ backgroundColor: color }}
                                                                             />
                                                                         </div>
@@ -3818,7 +3816,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Typography</div>
                                                                 {isAdmin && editingSection !== 'fonts' && (
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => {
                                                                             setEditingSection('fonts');
                                                                             setEditValue([...(brandData.fonts || [])]);
@@ -3835,7 +3833,7 @@ export default function WorkspaceDashboard() {
                                                                         <div className="flex flex-wrap gap-2">
                                                                             {editValue.map((font: string, idx: number) => (
                                                                                 <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
-                                                                                    <input 
+                                                                                    <input
                                                                                         type="text"
                                                                                         value={font}
                                                                                         onChange={(e) => {
@@ -3855,17 +3853,17 @@ export default function WorkspaceDashboard() {
                                                                         </div>
                                                                         <div className="flex items-center gap-3">
                                                                             <div className="flex items-center gap-2">
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => updateBrandDetail('fonts', editValue)}
                                                                                     className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Save
                                                                                 </button>
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => {
-                                                                                     setEditingSection(null);
-                                                                                     setBrandError(null);
-                                                                                 }}
+                                                                                        setEditingSection(null);
+                                                                                        setBrandError(null);
+                                                                                    }}
                                                                                     className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Cancel
@@ -3893,7 +3891,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Brand Tone</div>
                                                                 {isAdmin && editingSection !== 'tone' && (
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => {
                                                                             setEditingSection('tone');
                                                                             setEditValue([...(brandData.tone || [])]);
@@ -3910,7 +3908,7 @@ export default function WorkspaceDashboard() {
                                                                         <div className="flex flex-wrap gap-1.5">
                                                                             {editValue.map((t: string, idx: number) => (
                                                                                 <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
-                                                                                    <input 
+                                                                                    <input
                                                                                         type="text"
                                                                                         value={t}
                                                                                         onChange={(e) => {
@@ -3928,7 +3926,7 @@ export default function WorkspaceDashboard() {
                                                                                 </div>
                                                                             ))}
                                                                             {editValue.length < 5 && (
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => setEditValue([...editValue, "new tone"])}
                                                                                     className="flex items-center gap-1.5 px-3 py-1 text-[12px] font-archivo text-[#C68E17] border border-dashed border-[#C68E17]/30 rounded-lg hover:bg-[#C68E17]/5"
                                                                                 >
@@ -3938,17 +3936,17 @@ export default function WorkspaceDashboard() {
                                                                         </div>
                                                                         <div className="flex items-center gap-3">
                                                                             <div className="flex items-center gap-2">
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => updateBrandDetail('tone', editValue)}
                                                                                     className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Save
                                                                                 </button>
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => {
-                                                                                     setEditingSection(null);
-                                                                                     setBrandError(null);
-                                                                                 }}
+                                                                                        setEditingSection(null);
+                                                                                        setBrandError(null);
+                                                                                    }}
                                                                                     className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Cancel
@@ -3973,7 +3971,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-[11px] font-semibold text-black/40 uppercase font-archivo">Visual Aesthetic</div>
                                                                 {isAdmin && editingSection !== 'aesthetic' && (
-                                                                    <button 
+                                                                    <button
                                                                         onClick={() => {
                                                                             setEditingSection('aesthetic');
                                                                             setEditValue([...(Array.isArray(brandData.aesthetic) ? brandData.aesthetic : [])]);
@@ -3990,7 +3988,7 @@ export default function WorkspaceDashboard() {
                                                                         <div className="flex flex-wrap gap-1.5">
                                                                             {editValue.map((a: string, idx: number) => (
                                                                                 <div key={idx} className="flex items-center gap-1.5 border border-black/10 bg-white rounded-lg px-2 py-1">
-                                                                                    <input 
+                                                                                    <input
                                                                                         type="text"
                                                                                         value={a}
                                                                                         onChange={(e) => {
@@ -4008,7 +4006,7 @@ export default function WorkspaceDashboard() {
                                                                                 </div>
                                                                             ))}
                                                                             {editValue.length < 5 && (
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => setEditValue([...editValue, "new aesthetic"])}
                                                                                     className="flex items-center gap-1.5 px-3 py-1 text-[12px] font-archivo text-[#C68E17] border border-dashed border-[#C68E17]/30 rounded-lg hover:bg-[#C68E17]/5"
                                                                                 >
@@ -4018,13 +4016,13 @@ export default function WorkspaceDashboard() {
                                                                         </div>
                                                                         <div className="flex items-center gap-3">
                                                                             <div className="flex items-center gap-2">
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => updateBrandDetail('aesthetic', editValue)}
                                                                                     className="flex items-center px-3 py-1.5 bg-[#C68E17] hover:bg-[#b37e15] text-white rounded-md text-xs font-medium"
                                                                                 >
                                                                                     Save
                                                                                 </button>
-                                                                                <button 
+                                                                                <button
                                                                                     onClick={() => setEditingSection(null)}
                                                                                     className="flex items-center px-3 py-1.5 border border-black/10 hover:bg-[#fbfbfb] rounded-md text-xs font-medium"
                                                                                 >
@@ -4061,7 +4059,7 @@ export default function WorkspaceDashboard() {
                                                 <h3 className="text-xl font-archivo font-medium text-black tracking-tight">No Brand Strategy Loaded</h3>
                                                 <p className="text-sm text-black/40 max-w-sm">Connect a website or upload a brand guide to generate on-brand assets.</p>
                                             </div>
-                                            <button 
+                                            <button
                                                 onClick={() => setIsLibraryOpen(true)}
                                                 className="px-6 py-2.5 bg-[#C68E17] hover:bg-[#b07d14] text-white rounded-lg text-sm font-medium transition-all shadow-md"
                                             >
@@ -4291,7 +4289,7 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     </div>
                                 </div>
-                                ) : activeSidebarTab === "curated" ? (
+                            ) : activeSidebarTab === "curated" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
                                         {/* Header */}
@@ -4327,7 +4325,7 @@ export default function WorkspaceDashboard() {
                                                             <div className="absolute w-[90%] aspect-square rounded-xl overflow-hidden shadow-md transform rotate-0 transition-all duration-300 group-hover:-translate-y-2 z-10 opacity-80">
                                                                 <Image src={item.images[1]} alt="" fill className="object-cover" />
                                                             </div>
-                                                            
+
                                                             {/* Front Card */}
                                                             <div className="relative w-[90%] aspect-square rounded-2xl overflow-hidden shadow-md z-20 transform rotate-[5deg] transition-all duration-300 group-hover:rotate-[5deg] group-hover:translate-x-2">
                                                                 <Image src={item.images[0]} alt={item.title} fill className="object-cover" />
@@ -4353,7 +4351,7 @@ export default function WorkspaceDashboard() {
                                         </div>
                                     </div>
                                 </div>
-                              ) : activeSidebarTab === "ad-library" ? (
+                            ) : activeSidebarTab === "ad-library" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
                                         {/* Header */}
@@ -4385,11 +4383,10 @@ export default function WorkspaceDashboard() {
                                                                         setIsAdLibraryMoreOpen(false);
                                                                     }
                                                                 }}
-                                                                className={`px-4 py-1.5 rounded-md text-sm font-archivo transition-colors flex items-center gap-1 ${
-                                                                    adLibraryActiveCategory === cat || (cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory))
+                                                                className={`px-4 py-1.5 rounded-md text-sm font-archivo transition-colors flex items-center gap-1 ${adLibraryActiveCategory === cat || (cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory))
                                                                         ? "bg-black/10 text-black"
                                                                         : "text-black/50 hover:text-black hover:bg-black/5"
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 {cat === "More" && adLibraryData.moreCategories.includes(adLibraryActiveCategory) ? adLibraryActiveCategory : cat}
                                                                 {cat === "More" && <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
@@ -4397,8 +4394,8 @@ export default function WorkspaceDashboard() {
 
                                                             {cat === "More" && isAdLibraryMoreOpen && (
                                                                 <>
-                                                                    <div 
-                                                                        className="fixed inset-0 z-40" 
+                                                                    <div
+                                                                        className="fixed inset-0 z-40"
                                                                         onClick={() => setIsAdLibraryMoreOpen(false)}
                                                                     />
                                                                     <div className="absolute top-full right-0 mt-2 w-42 bg-white rounded-lg shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-black/5 z-50 overflow-hidden py-1 px-1 flex flex-col max-h-[220px] overflow-y-auto scroll-hidden">
@@ -4425,7 +4422,7 @@ export default function WorkspaceDashboard() {
                                                 <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3 space-y-3">
                                                     {adLibraryActiveCategory === "All" ? (
                                                         adLibraryMixedImages.map((img, index) => (
-                                                            <div 
+                                                            <div
                                                                 key={`all-${index}`}
                                                                 onClick={() => {
                                                                     setInput(getAdLibraryPrompt(adLibraryData.categoriesData[img.category].label, img.category));
@@ -4437,9 +4434,9 @@ export default function WorkspaceDashboard() {
                                                                 }}
                                                                 className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
                                                             >
-                                                                <img 
-                                                                    src={`/uploads/${img.category}/${img.name}`} 
-                                                                    alt={`${img.category} Ad ${index}`} 
+                                                                <img
+                                                                    src={`/uploads/${img.category}/${img.name}`}
+                                                                    alt={`${img.category} Ad ${index}`}
                                                                     className="w-full h-auto object-cover"
                                                                 />
                                                                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
@@ -4452,7 +4449,7 @@ export default function WorkspaceDashboard() {
                                                     ) : (
                                                         Object.entries(adLibraryData.categoriesData).map(([key, catInfo]) => (
                                                             adLibraryActiveCategory === catInfo.label && catInfo.images.map((imgName, index) => (
-                                                                <div 
+                                                                <div
                                                                     key={`${key}-${index}`}
                                                                     onClick={() => {
                                                                         setInput(getAdLibraryPrompt(catInfo.label, key));
@@ -4464,9 +4461,9 @@ export default function WorkspaceDashboard() {
                                                                     }}
                                                                     className="group relative rounded-lg overflow-hidden hover:shadow-sm transition-all duration-300 break-inside-avoid shadow-sm cursor-pointer"
                                                                 >
-                                                                    <img 
-                                                                        src={`/uploads/${key}/${imgName}`} 
-                                                                        alt={`${catInfo.label} Ad ${index}`} 
+                                                                    <img
+                                                                        src={`/uploads/${key}/${imgName}`}
+                                                                        alt={`${catInfo.label} Ad ${index}`}
                                                                         className="w-full h-auto object-cover"
                                                                     />
                                                                     <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
@@ -4483,7 +4480,7 @@ export default function WorkspaceDashboard() {
                                         )}
                                     </div>
                                 </div>
-                              ) : activeSidebarTab === "video-templates" ? (
+                            ) : activeSidebarTab === "video-templates" ? (
                                 <div className="w-full h-full overflow-y-auto scroll-hidden">
                                     <div className="max-w-5xl mx-auto p-6 md:p-8 md:pt-4 space-y-8">
                                         {/* Header */}
@@ -4514,17 +4511,17 @@ export default function WorkspaceDashboard() {
                                                 </div>
                                             ) : (
                                                 videoTemplates.map((template) => (
-                                                    <div 
+                                                    <div
                                                         key={template.id}
                                                         className="group rounded-lg overflow-hidden break-inside-avoid mb-2 transition-all duration-300"
                                                     >
-                                                        <div 
+                                                        <div
                                                             className="relative overflow-hidden rounded-lg"
                                                             style={{ aspectRatio: `${template.width} / ${template.height}` }}
                                                         >
-                                                            <VideoPreview 
-                                                                code={template.component_code} 
-                                                                width={template.width} 
+                                                            <VideoPreview
+                                                                code={template.component_code}
+                                                                width={template.width}
                                                                 height={template.height}
                                                                 duration={template.duration}
                                                                 liveProps={(template as any).default_props || {}}
@@ -4536,25 +4533,25 @@ export default function WorkspaceDashboard() {
                                                                 <p className="text-xs text-black/50">{template.subtitle || "Premium Motion style"}</p>
                                                             </div>
                                                             <div className="flex items-center">
-                                                                <button 
+                                                                <button
                                                                     className="bg-[#C68E17] cursor-pointer hover:bg-[#b07d14] text-white px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap"
                                                                     onClick={() => {
                                                                         // Set active template
                                                                         setActiveTemplate(template);
-                                                                        
+
                                                                         // Set initial props from template's Supabase data
                                                                         setVideoLiveProps((template as any).default_props || {});
-                                                                        
+
                                                                         // Set video code to template code
                                                                         setVideoCode(template.component_code);
-                                                                        
+
                                                                         // Open Editor
                                                                         setIsLiveEditorOpen(true);
-                                                                        
+
                                                                         // Switch to videos tab
                                                                         setActiveSidebarTab("videos");
                                                                         router.push(getNavigationPath("videos"), { scroll: false }); setIsVideoMode(true);
-                                                                        
+
                                                                         // Clear input to focus on editing
                                                                         setInput("");
                                                                     }}
@@ -4570,7 +4567,7 @@ export default function WorkspaceDashboard() {
                                     </div>
                                 </div>
 
-                             ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'ideas', 'curated', 'video-templates'].includes(activeSidebarTab)) ? (
+                            ) : activeSidebarTab === "videos" || (isVideoMode && !['overview', 'uploads', 'brand', 'ad-library', 'ideas', 'curated', 'video-templates'].includes(activeSidebarTab)) ? (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {videos.length === 0 && !isThinking ? (
                                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
@@ -4590,9 +4587,9 @@ export default function WorkspaceDashboard() {
                                                 let lastMonthLabel = '';
                                                 const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                                                 const items = [];
-                                                 let hasItemsAbove = false;
+                                                let hasItemsAbove = false;
 
-                                                 if (isThinking && !editingVideo) {
+                                                if (isThinking && !editingVideo) {
                                                     items.push(
                                                         <React.Fragment key="thinking-state">
                                                             <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
@@ -4604,20 +4601,20 @@ export default function WorkspaceDashboard() {
                                                                 <GridLoadingArea dimension={activeGenerationDimension} />
                                                             ) : (
                                                                 <div className={`w-full break-inside-avoid mb-6 ${activeGenerationDimension.includes("9:16") ? 'aspect-[9/16]' : activeGenerationDimension.includes("1:1") ? 'aspect-square' : activeGenerationDimension.includes("4:5") ? 'aspect-[4/5]' : activeGenerationDimension.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
-                                                                    <VideoPreview 
-                                                                        code={videoCode || ""} 
+                                                                    <VideoPreview
+                                                                        code={videoCode || ""}
                                                                         isGenerating={true}
                                                                         width={
-                                                                            activeGenerationDimension.includes("(9:16)") ? 1080 : 
-                                                                            activeGenerationDimension.includes("(1:1)") ? 1080 : 
-                                                                            activeGenerationDimension.includes("(4:5)") ? 1080 :
-                                                                            activeGenerationDimension.includes("(21:9)") ? 1920 : 1920
+                                                                            activeGenerationDimension.includes("(9:16)") ? 1080 :
+                                                                                activeGenerationDimension.includes("(1:1)") ? 1080 :
+                                                                                    activeGenerationDimension.includes("(4:5)") ? 1080 :
+                                                                                        activeGenerationDimension.includes("(21:9)") ? 1920 : 1920
                                                                         }
                                                                         height={
-                                                                            activeGenerationDimension.includes("(9:16)") ? 1920 : 
-                                                                            activeGenerationDimension.includes("(1:1)") ? 1080 : 
-                                                                            activeGenerationDimension.includes("(4:5)") ? 1350 :
-                                                                            activeGenerationDimension.includes("(21:9)") ? 822 : 1080
+                                                                            activeGenerationDimension.includes("(9:16)") ? 1920 :
+                                                                                activeGenerationDimension.includes("(1:1)") ? 1080 :
+                                                                                    activeGenerationDimension.includes("(4:5)") ? 1350 :
+                                                                                        activeGenerationDimension.includes("(21:9)") ? 822 : 1080
                                                                         }
                                                                         duration={selectedDuration}
                                                                         assets={{
@@ -4632,8 +4629,8 @@ export default function WorkspaceDashboard() {
                                                         </React.Fragment>
                                                     );
                                                     lastMonthLabel = currentMonthLabel;
-                                                     hasItemsAbove = true;
-                                                 }
+                                                    hasItemsAbove = true;
+                                                }
 
                                                 const videoItems = filteredVideos.map((vid) => {
                                                     const date = vid.created_at ? new Date(vid.created_at) : new Date();
@@ -4641,7 +4638,7 @@ export default function WorkspaceDashboard() {
                                                     const showHeader = monthLabel !== lastMonthLabel;
                                                     if (showHeader) lastMonthLabel = monthLabel;
                                                     const vidDim = vid.dimensions || 'Widescreen (16:9)';
-                                                     const result = (
+                                                    const result = (
                                                         <React.Fragment key={vid.id}>
                                                             {showHeader && (
                                                                 <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
@@ -4651,20 +4648,20 @@ export default function WorkspaceDashboard() {
                                                                 </div>
                                                             )}
                                                             <div className={`w-full group relative rounded-lg overflow-hidden break-inside-avoid mb-6 ${vidDim.includes("9:16") ? 'aspect-[9/16]' : vidDim.includes("1:1") ? 'aspect-square' : vidDim.includes("4:5") ? 'aspect-[4/5]' : vidDim.includes("21:9") ? 'aspect-[21/9]' : 'aspect-video'}`}>
-                                                                <VideoPreview 
-                                                                    code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code} 
+                                                                <VideoPreview
+                                                                    code={(isThinking && editingVideo?.id === vid.id) ? (videoCode || vid.code) : vid.code}
                                                                     isGenerating={isThinking && editingVideo?.id === vid.id}
                                                                     width={
-                                                                        vidDim.includes("(9:16)") ? 1080 : 
-                                                                        vidDim.includes("(1:1)") ? 1080 : 
-                                                                        vidDim.includes("(4:5)") ? 1080 :
-                                                                        vidDim.includes("(21:9)") ? 1920 : 1920
+                                                                        vidDim.includes("(9:16)") ? 1080 :
+                                                                            vidDim.includes("(1:1)") ? 1080 :
+                                                                                vidDim.includes("(4:5)") ? 1080 :
+                                                                                    vidDim.includes("(21:9)") ? 1920 : 1920
                                                                     }
                                                                     height={
-                                                                        vidDim.includes("(9:16)") ? 1920 : 
-                                                                        vidDim.includes("(1:1)") ? 1080 : 
-                                                                        vidDim.includes("(4:5)") ? 1350 :
-                                                                        vidDim.includes("(21:9)") ? 822 : 1080
+                                                                        vidDim.includes("(9:16)") ? 1920 :
+                                                                            vidDim.includes("(1:1)") ? 1080 :
+                                                                                vidDim.includes("(4:5)") ? 1350 :
+                                                                                    vidDim.includes("(21:9)") ? 822 : 1080
                                                                     }
                                                                     duration={(isThinking && editingVideo?.id === vid.id) ? selectedDuration : (vid.duration || 300)}
                                                                     assets={{
@@ -4678,10 +4675,10 @@ export default function WorkspaceDashboard() {
                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2 py-1 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
                                                                     {vid.prompt}
                                                                 </div>
-                                                                
+
                                                                 <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
                                                                     <div className="relative group/tooltip">
-                                                                        <button 
+                                                                        <button
                                                                             onClick={() => {
                                                                                 navigator.clipboard.writeText(vid.prompt);
                                                                                 setCopiedPromptId(vid.id);
@@ -4767,10 +4764,10 @@ export default function WorkspaceDashboard() {
                                                                 </div>
                                                             </div>
                                                         </React.Fragment>
-                                                     );
-                                                     hasItemsAbove = true;
-                                                     return result;
-                                                 });
+                                                    );
+                                                    hasItemsAbove = true;
+                                                    return result;
+                                                });
                                                 return [...items, ...videoItems];
                                             })()}
                                         </div>
@@ -4782,266 +4779,266 @@ export default function WorkspaceDashboard() {
                             ) : (
                                 <div className="w-full max-w-7xl mx-auto">
                                     {((activeSidebarTab === "videos" ? videos.length : images.length) > 0 || isGenerating) ? (
-                                         <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
-                                             {(() => {
-                                                 let lastMonthLabel = '';
-                                                 const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-                                                 const items = [];
-                                                 let hasItemsAbove = false;
-                                                  if (isGenerating) {
-                                                     items.push(
-                                                         <React.Fragment key="generating-state">
-                                                             <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
-                                                                 <div className="flex items-center">
-                                                                     <h3 className="font-archivo text-sm font-semibold text-black/40">{currentMonthLabel}</h3>
-                                                                 </div>
-                                                             </div>
-                                                             <GridLoadingArea dimension={activeGenerationDimension} />
-                                                         </React.Fragment>
-                                                     );
-                                                     lastMonthLabel = currentMonthLabel;
-                                                     hasItemsAbove = true;
-                                                 }
+                                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 space-y-3">
+                                            {(() => {
+                                                let lastMonthLabel = '';
+                                                const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                const items = [];
+                                                let hasItemsAbove = false;
+                                                if (isGenerating) {
+                                                    items.push(
+                                                        <React.Fragment key="generating-state">
+                                                            <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
+                                                                <div className="flex items-center">
+                                                                    <h3 className="font-archivo text-sm font-semibold text-black/40">{currentMonthLabel}</h3>
+                                                                </div>
+                                                            </div>
+                                                            <GridLoadingArea dimension={activeGenerationDimension} />
+                                                        </React.Fragment>
+                                                    );
+                                                    lastMonthLabel = currentMonthLabel;
+                                                    hasItemsAbove = true;
+                                                }
 
-                                                 const imageItems = filteredImages.map((img) => {
-                                                     const date = img.created_at ? new Date(img.created_at) : new Date();
-                                                     const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-                                                     const showHeader = monthLabel !== lastMonthLabel;
-                                                      if (showHeader) lastMonthLabel = monthLabel;
-                                                      
-                                                      const result = (
-                                                         <React.Fragment key={img.id}>
-                                                             {showHeader && (
-                                                                 <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
-                                                                     <div className="flex items-center">
-                                                                         <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
-                                                                     </div>
-                                                                 </div>
-                                                             )}
-                                                              <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-3 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
-                                                                 {img.url ? (
-                                                                     <img 
-                                                                         src={img.url} 
-                                                                         alt={img.prompt} 
-                                                                         onLoad={() => handleImageLoad(img.id)}
-                                                                         className="w-full h-auto object-cover transition-transform duration-500" 
-                                                                     />
-                                                                 ) : (
-                                                                     <div 
+                                                const imageItems = filteredImages.map((img) => {
+                                                    const date = img.created_at ? new Date(img.created_at) : new Date();
+                                                    const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                                    const showHeader = monthLabel !== lastMonthLabel;
+                                                    if (showHeader) lastMonthLabel = monthLabel;
+
+                                                    const result = (
+                                                        <React.Fragment key={img.id}>
+                                                            {showHeader && (
+                                                                <div className={`w-full pb-3 ${hasItemsAbove ? 'pt-10' : ''}`} style={{ columnSpan: 'all' } as any}>
+                                                                    <div className="flex items-center">
+                                                                        <h3 className="font-archivo text-sm font-semibold text-black/40">{monthLabel}</h3>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                            <div className={`break-inside-avoid group relative rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 mb-3 ${activeResizeId === img.id ? 'overflow-visible z-[60]' : 'overflow-hidden'}`}>
+                                                                {img.url ? (
+                                                                    <img
+                                                                        src={img.url}
+                                                                        alt={img.prompt}
+                                                                        onLoad={() => handleImageLoad(img.id)}
+                                                                        className="w-full h-auto object-cover transition-transform duration-500"
+                                                                    />
+                                                                ) : (
+                                                                    <div
                                                                         className="w-full bg-black/5 flex items-center justify-center overflow-hidden"
                                                                         style={{ aspectRatio: getAspectRatioFromDimensions(img.dimensions) }}
-                                                                     >
-                                                                         {/* Placeholder for loading state */}
-                                                                     </div>
-                                                                 )}
-                                                                 
-                                                                 {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id) || refiningImages.includes(img.id) || img.isResizing || img.isRegenerating || img.isRefining || !img.url) && (
-                                                                     <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
-                                                                 )}
-                                                                 
-                                                                 {/* Top Prompt Info */}
-                                                                 <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
-                                                                     {img.prompt}
-                                                                 </div>
+                                                                    >
+                                                                        {/* Placeholder for loading state */}
+                                                                    </div>
+                                                                )}
 
-                                                                 {/* Top Right Quality Show */}
-                                                                 <div className="absolute top-2 right-2 px-2 py-1.5 bg-white/80 backdrop-blur-md rounded-md border border-black/5 text-[9px] font-bold text-black opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
-                                                                     {img.quality === 'high' ? '4K' : '2K'}
-                                                                 </div>
-                                                                 {/* Bottom Right Actions */}
-                                                                 <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
-                                                                     <div className="relative group/tooltip">
-                                                                         <button 
-                                                                             onClick={() => {
-                                                                                 navigator.clipboard.writeText(img.prompt);
-                                                                                 setCopiedPromptId(img.id);
-                                                                                 setTimeout(() => setCopiedPromptId(null), 2000);
-                                                                             }}
-                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#444] cursor-not-allowed' : 'bg-[#555] hover:bg-[#666]'}`}
-                                                                          >
-                                                                              {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                                                                          </button>
-                                                                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                              {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
-                                                                          </div>
-                                                                      </div>
+                                                                {(regeneratingImages.includes(img.id) || resizingImages.includes(img.id) || refiningImages.includes(img.id) || img.isResizing || img.isRegenerating || img.isRefining || !img.url) && (
+                                                                    <GridLoadingArea dimension={img.dimensions || selectedDimension} isOverlay={true} />
+                                                                )}
 
-                                                                      <div className="relative group/tooltip">
-                                                                          <button 
-                                                                              onClick={() => handleShareImage(img)}
-                                                                              disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                              className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-orange-400 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600'}`}
-                                                                           >
-                                                                               {copiedPromptId === (img.id + "-share") ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-                                                                           </button>
-                                                                           <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                               {copiedPromptId === (img.id + "-share") ? 'Link Copied' : 'Share Image'}
-                                                                           </div>
-                                                                       </div>
+                                                                {/* Top Prompt Info */}
+                                                                <div className="absolute top-2 left-2 max-w-[calc(100%-160px)] w-fit bg-white/80 backdrop-blur-md px-2.5 py-1.5 rounded-md text-[10px] text-black opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-black/5 truncate">
+                                                                    {img.prompt}
+                                                                </div>
 
-                                                                     <div className="relative">
-                                                                         <div className="relative group/tooltip">
-                                                                             <button 
-                                                                                 onClick={() => !(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) && setActiveResizeId(activeResizeId === img.id ? null : img.id)}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-pink-400 cursor-not-allowed' : 'bg-pink-500 hover:bg-pink-600'}`}
-                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             >
-                                                                                 {(sourceResizingImages.includes(img.id)) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUpscale className="w-3.5 h-3.5" />}
-                                                                             </button>
-                                                                             {!activeResizeId && (
-                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                                     Resize
-                                                                                 </div>
-                                                                             )}
-                                                                         </div>
-                                                                     </div>
+                                                                {/* Top Right Quality Show */}
+                                                                <div className="absolute top-2 right-2 px-2 py-1.5 bg-white/80 backdrop-blur-md rounded-md border border-black/5 text-[9px] font-bold text-black opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-widest pointer-events-none">
+                                                                    {img.quality === 'high' ? '4K' : '2K'}
+                                                                </div>
+                                                                {/* Bottom Right Actions */}
+                                                                <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto">
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                navigator.clipboard.writeText(img.prompt);
+                                                                                setCopiedPromptId(img.id);
+                                                                                setTimeout(() => setCopiedPromptId(null), 2000);
+                                                                            }}
+                                                                            disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#444] cursor-not-allowed' : 'bg-[#555] hover:bg-[#666]'}`}
+                                                                        >
+                                                                            {copiedPromptId === img.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            {copiedPromptId === img.id ? 'Copied' : 'Copy Prompt'}
+                                                                        </div>
+                                                                    </div>
 
-                                                                     <div className="relative group/tooltip">
-                                                                         <button 
-                                                                             onClick={() => setSelectedImageForExpand(img.url)}
-                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-emerald-400 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600'}`}
-                                                                         >
-                                                                             <Expand className="w-3.5 h-3.5" />
-                                                                         </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                             Expand
-                                                                         </div>
-                                                                     </div>
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => handleShareImage(img)}
+                                                                            disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-orange-400 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600'}`}
+                                                                        >
+                                                                            {copiedPromptId === (img.id + "-share") ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            {copiedPromptId === (img.id + "-share") ? 'Link Copied' : 'Share Image'}
+                                                                        </div>
+                                                                    </div>
 
-                                                                     <div className="relative group/tooltip">
-                                                                         <button 
-                                                                             onClick={() => handleRegenerateImage(img)}
-                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-500 hover:bg-indigo-600'}`}
-                                                                             disabled={regeneratingImages.includes(img.id) || sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                         >
-                                                                             <RefreshCw className={`w-3.5 h-3.5 ${(regeneratingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id)) ? 'animate-spin' : ''}`} />
-                                                                         </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                             Regenerate
-                                                                         </div>
-                                                                     </div>
+                                                                    <div className="relative">
+                                                                        <div className="relative group/tooltip">
+                                                                            <button
+                                                                                onClick={() => !(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) && setActiveResizeId(activeResizeId === img.id ? null : img.id)}
+                                                                                className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-pink-400 cursor-not-allowed' : 'bg-pink-500 hover:bg-pink-600'}`}
+                                                                                disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            >
+                                                                                {(sourceResizingImages.includes(img.id)) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageUpscale className="w-3.5 h-3.5" />}
+                                                                            </button>
+                                                                            {!activeResizeId && (
+                                                                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                                    Resize
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
 
-                                                                     <div className="relative group/tooltip">
-                                                                         <button 
-                                                                             onClick={() => {
-                                                                                 setEditingImage(img);
-                                                                                 setSelectedImages([img.url]);
-                                                                                 setInput(img.prompt);
-                                                                             }}
-                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#966E15] cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'}`}
-                                                                         >
-                                                                             <SquarePen className="w-3.5 h-3.5" />
-                                                                         </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                             Edit
-                                                                         </div>
-                                                                     </div>
-                                                                     
-                                                                     {!!team_id && (
-                                                                         <div className="relative group/tooltip">
-                                                                             <button 
-                                                                                 onClick={() => {
-                                                                                     setCommentingAsset({ id: img.id, type: 'image', url: img.url });
-                                                                                     setIsCommentModalOpen(true);
-                                                                                 }}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-500 hover:bg-purple-600'}`}
-                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             >
-                                                                                 <MessagesSquare className="w-3.5 h-3.5" />
-                                                                             </button>
-                                                                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                                 Comment
-                                                                             </div>
-                                                                         </div>
-                                                                     )}
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => setSelectedImageForExpand(img.url)}
+                                                                            disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-emerald-400 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600'}`}
+                                                                        >
+                                                                            <Expand className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            Expand
+                                                                        </div>
+                                                                    </div>
 
-                                                                     <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
-                                                                         <div className="relative group/tooltip">
-                                                                             <button 
-                                                                                 onClick={() => {
-                                                                                     if (currentPlanId === 'free') {
-                                                                                         setIsPricingOpen(true);
-                                                                                         return;
-                                                                                     }
-                                                                                     setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id);
-                                                                                 }}
-                                                                                 disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                                 className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-blue-400 cursor-not-allowed' : activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
-                                                                             >
-                                                                                 <Download className="w-3.5 h-3.5" />
-                                                                             </button>
-                                                                             {!activeDownloadDropdown && (
-                                                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                                     Download
-                                                                                 </div>
-                                                                             )}
-                                                                         </div>
-                                                                         
-                                                                         {activeDownloadDropdown === img.id && (
-                                                                             <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
-                                                                                 <div className="py-1 px-1">
-                                                                                     <button
-                                                                                         onClick={() => handleDownloadImage(img.url, 'png', img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
-                                                                                     >
-                                                                                         Download PNG
-                                                                                     </button>
-                                                                                     <button
-                                                                                         onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
-                                                                                     >
-                                                                                         Download JPG
-                                                                                     </button>
-                                                                                     <button
-                                                                                         onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
-                                                                                         disabled={isVectorizing.includes(img.id)}
-                                                                                         className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                                     >
-                                                                                         {isVectorizing.includes(img.id) ? (
-                                                                                             <div className="flex items-center gap-1.5">
-                                                                                                 <Loader2 className="w-3 h-3 animate-spin" />
-                                                                                                 <span>{vectorizingStages[img.id] || 'Vectorizing...'}</span>
-                                                                                             </div>
-                                                                                         ) : 'Download SVG'}
-                                                                                     </button>
-                                                                                 </div>
-                                                                             </div>
-                                                                         )}
-                                                                     </div>
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => handleRegenerateImage(img)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-500 hover:bg-indigo-600'}`}
+                                                                            disabled={regeneratingImages.includes(img.id) || sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                        >
+                                                                            <RefreshCw className={`w-3.5 h-3.5 ${(regeneratingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id)) ? 'animate-spin' : ''}`} />
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            Regenerate
+                                                                        </div>
+                                                                    </div>
 
-                                                                     <div className="relative group/tooltip">
-                                                                         <button 
-                                                                             onClick={async () => {
-                                                                                 setImages(prev => prev.filter(i => i.id !== img.id));
-                                                                                 await supabaseClient.from('brand_images').delete().eq('id', img.id);
-                                                                             }}
-                                                                             disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
-                                                                             className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-red-400 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'}`}
-                                                                         >
-                                                                             <Trash2 className="w-3.5 h-3.5" />
-                                                                         </button>
-                                                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
-                                                                             Delete
-                                                                         </div>
-                                                                     </div>
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                setEditingImage(img);
+                                                                                setSelectedImages([img.url]);
+                                                                                setInput(img.prompt);
+                                                                            }}
+                                                                            disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-[#966E15] cursor-not-allowed' : 'bg-[#C68E17] hover:bg-[#b07d14]'}`}
+                                                                        >
+                                                                            <SquarePen className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            Edit
+                                                                        </div>
+                                                                    </div>
 
-                                                                     
-                                                                 </div>
+                                                                    {!!team_id && (
+                                                                        <div className="relative group/tooltip">
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    setCommentingAsset({ id: img.id, type: 'image', url: img.url });
+                                                                                    setIsCommentModalOpen(true);
+                                                                                }}
+                                                                                className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-500 hover:bg-purple-600'}`}
+                                                                                disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            >
+                                                                                <MessagesSquare className="w-3.5 h-3.5" />
+                                                                            </button>
+                                                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                                Comment
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+
+                                                                    <div className="relative" ref={activeDownloadDropdown === img.id ? downloadDropdownRef : null}>
+                                                                        <div className="relative group/tooltip">
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    if (currentPlanId === 'free') {
+                                                                                        setIsPricingOpen(true);
+                                                                                        return;
+                                                                                    }
+                                                                                    setActiveDownloadDropdown(activeDownloadDropdown === img.id ? null : img.id);
+                                                                                }}
+                                                                                disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                                className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-blue-400 cursor-not-allowed' : activeDownloadDropdown === img.id ? 'bg-blue-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+                                                                            >
+                                                                                <Download className="w-3.5 h-3.5" />
+                                                                            </button>
+                                                                            {!activeDownloadDropdown && (
+                                                                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                                    Download
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+
+                                                                        {activeDownloadDropdown === img.id && (
+                                                                            <div className="absolute bottom-full right-0 mb-2 w-28 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] z-[60] overflow-hidden animate-in fade-in zoom-in-95 duration-200 origin-bottom-right">
+                                                                                <div className="py-1 px-1">
+                                                                                    <button
+                                                                                        onClick={() => handleDownloadImage(img.url, 'png', img.id)}
+                                                                                        className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
+                                                                                    >
+                                                                                        Download PNG
+                                                                                    </button>
+                                                                                    <button
+                                                                                        onClick={() => handleDownloadImage(img.url, 'jpg', img.id)}
+                                                                                        className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors"
+                                                                                    >
+                                                                                        Download JPG
+                                                                                    </button>
+                                                                                    <button
+                                                                                        onClick={() => handleDownloadImage(img.url, 'svg', img.id)}
+                                                                                        disabled={isVectorizing.includes(img.id)}
+                                                                                        className="w-full rounded-md flex items-center px-3 py-2 text-[11px] font-archivo text-black/60 hover:bg-black/5 hover:text-[#C68E17] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                                    >
+                                                                                        {isVectorizing.includes(img.id) ? (
+                                                                                            <div className="flex items-center gap-1.5">
+                                                                                                <Loader2 className="w-3 h-3 animate-spin" />
+                                                                                                <span>{vectorizingStages[img.id] || 'Vectorizing...'}</span>
+                                                                                            </div>
+                                                                                        ) : 'Download SVG'}
+                                                                                    </button>
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+
+                                                                    <div className="relative group/tooltip">
+                                                                        <button
+                                                                            onClick={async () => {
+                                                                                setImages(prev => prev.filter(i => i.id !== img.id));
+                                                                                await supabaseClient.from('brand_images').delete().eq('id', img.id);
+                                                                            }}
+                                                                            disabled={sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)}
+                                                                            className={`p-1.5 rounded-md text-white transition-colors ${(sourceResizingImages.includes(img.id) || sourceRegeneratingImages.includes(img.id) || sourceRefiningImages.includes(img.id)) ? 'bg-red-400 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'}`}
+                                                                        >
+                                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-white/95 backdrop-blur-md text-black text-[10px] rounded-md opacity-0 group-hover/tooltip:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap border border-black/5 shadow-xl z-50">
+                                                                            Delete
+                                                                        </div>
+                                                                    </div>
 
 
-                                                             </div>
-                                                         </React.Fragment>
-                                                     );
-                                                     hasItemsAbove = true;
-                                                      return result;
-                                                 });
-                                                 return [...items, ...imageItems];
+                                                                </div>
 
-                                             })()}
-                                         </div>
+
+                                                            </div>
+                                                        </React.Fragment>
+                                                    );
+                                                    hasItemsAbove = true;
+                                                    return result;
+                                                });
+                                                return [...items, ...imageItems];
+
+                                            })()}
+                                        </div>
                                     ) : (
                                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-0">
                                             <div className="w-40 h-40 flex items-center justify-center">
@@ -5074,7 +5071,7 @@ export default function WorkspaceDashboard() {
                                             <Sparkles className="w-3.5 h-3.5" />
                                             <span className="text-[11px] font-archivo font-medium">Refining Video</span>
                                         </div>
-                                        <button 
+                                        <button
                                             type="button"
                                             onClick={() => {
                                                 setEditingVideo(null);
@@ -5095,7 +5092,7 @@ export default function WorkspaceDashboard() {
                                             <SquarePen className="w-3.5 h-3.5" strokeWidth={2.5} />
                                             <span className="text-[11px] font-archivo font-medium">Refining Image</span>
                                         </div>
-                                        <button 
+                                        <button
                                             type="button"
                                             onClick={() => {
                                                 setEditingImage(null);
@@ -5131,9 +5128,8 @@ export default function WorkspaceDashboard() {
                                         }}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
-                                        className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-all resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
-                                            (activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
-                                        }`}
+                                        className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-all resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${(activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
+                                            }`}
                                     />
                                     {(activeSidebarTab === "videos" || isVideoMode) && (
                                         <button
@@ -5273,7 +5269,7 @@ export default function WorkspaceDashboard() {
                                                 Ad Library
                                             </div>
                                         </div>
-                                        </div>
+                                    </div>
                                     <div className="flex items-center gap-3">
                                         {isVideoMode && (
                                             <div className="relative" ref={durationRef}>
@@ -5345,7 +5341,7 @@ export default function WorkspaceDashboard() {
                                                     }
                                                     const nextMode = !isVideoMode;
                                                     setIsVideoMode(nextMode);
-                                                    
+
                                                     if (!nextMode && activeSidebarTab === "videos") {
                                                         setActiveSidebarTab("images");
                                                     }
@@ -5447,78 +5443,78 @@ export default function WorkspaceDashboard() {
                                         {/* Dimension Selector */}
                                         {!isAnimationMode && (
                                             <div className="relative" ref={dimensionRef} id="walkthrough-dimensions">
-                                            <button
-                                                type="button"
-                                                onClick={() => setDimensionOpen((prev) => !prev)}
-                                                className="font-archivo text-xs text-black/80 px-3 py-2 hover:bg-black/5 rounded-lg transition-colors flex items-center gap-1.5"
-                                                aria-haspopup="listbox"
-                                                aria-expanded={dimensionOpen}
-                                            >
-                                                <Move className="w-3.5 h-3.5" />
-                                                <span>{selectedDimension}</span>
-                                                <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
-                                            </button>
-                                            {dimensionOpen && (
-                                                <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)]">
-                                                    <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
-                                                        {isVideoMode ? (
-                                                            [
-                                                                { label: "Widescreen (16:9)", credits: "1 credit" },
-                                                                { label: "Mobile (9:16)", credits: "1 credit" },
-                                                                { label: "Square (1:1)", credits: "1 credit" },
-                                                                { label: "Social (4:5)", credits: "1 credit" },
-                                                                { label: "Cinematic (21:9)", credits: "1 credit" },
-                                                            ].map((item) => (
-                                                                <button
-                                                                    key={item.label}
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        setSelectedDimension(item.label);
-                                                                        setDimensionOpen(false);
-                                                                    }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
-                                                                        }`}
-                                                                    role="option"
-                                                                    aria-selected={selectedDimension === item.label}
-                                                                >
-                                                                    <span className="font-medium">{item.label}</span>
-                                                                    <span className="text-[11px] text-[#666]">{item.credits}</span>
-                                                                </button>
-                                                            ))
-                                                        ) : (
-                                                            [
-                                                                { label: "Square (1:1)", credits: "1 credit" },
-                                                                { label: "Portrait (2:3)", credits: "1 credit" },
-                                                                { label: "Portrait (3:4)", credits: "1 credit" },
-                                                                { label: "Social (4:5)", credits: "1 credit" },
-                                                                { label: "Mobile (9:16)", credits: "1 credit" },
-                                                                { label: "Landscape (3:2)", credits: "1 credit" },
-                                                                { label: "Landscape (4:3)", credits: "1 credit" },
-                                                                { label: "Classic (5:4)", credits: "2 credits" },
-                                                                { label: "Widescreen (16:9)", credits: "1 credits" },
-                                                                { label: "Cinematic (21:9)", credits: "1 credit" },
-                                                                { label: "Auto (AI decides)", credits: "1-2 credits" },
-                                                            ].map((item) => (
-                                                                <button
-                                                                    key={item.label}
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        setSelectedDimension(item.label);
-                                                                        setDimensionOpen(false);
-                                                                    }}
-                                                                    className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
-                                                                        }`}
-                                                                    role="option"
-                                                                    aria-selected={selectedDimension === item.label}
-                                                                >
-                                                                    <span className="font-medium">{item.label}</span>
-                                                                    <span className="text-[11px] text-[#666]">{item.credits}</span>
-                                                                </button>
-                                                            ))
-                                                        )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDimensionOpen((prev) => !prev)}
+                                                    className="font-archivo text-xs text-black/80 px-3 py-2 hover:bg-black/5 rounded-lg transition-colors flex items-center gap-1.5"
+                                                    aria-haspopup="listbox"
+                                                    aria-expanded={dimensionOpen}
+                                                >
+                                                    <Move className="w-3.5 h-3.5" />
+                                                    <span>{selectedDimension}</span>
+                                                    <ChevronDown className={`w-3 h-3 transition-transform ${dimensionOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {dimensionOpen && (
+                                                    <div className="absolute bottom-full right-0 mb-2 w-56 rounded-lg border border-black/5 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)]">
+                                                        <div className="max-h-72 overflow-y-auto scroll-hidden py-1 px-1">
+                                                            {isVideoMode ? (
+                                                                [
+                                                                    { label: "Widescreen (16:9)", credits: "1 credit" },
+                                                                    { label: "Mobile (9:16)", credits: "1 credit" },
+                                                                    { label: "Square (1:1)", credits: "1 credit" },
+                                                                    { label: "Social (4:5)", credits: "1 credit" },
+                                                                    { label: "Cinematic (21:9)", credits: "1 credit" },
+                                                                ].map((item) => (
+                                                                    <button
+                                                                        key={item.label}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setSelectedDimension(item.label);
+                                                                            setDimensionOpen(false);
+                                                                        }}
+                                                                        className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
+                                                                            }`}
+                                                                        role="option"
+                                                                        aria-selected={selectedDimension === item.label}
+                                                                    >
+                                                                        <span className="font-medium">{item.label}</span>
+                                                                        <span className="text-[11px] text-[#666]">{item.credits}</span>
+                                                                    </button>
+                                                                ))
+                                                            ) : (
+                                                                [
+                                                                    { label: "Square (1:1)", credits: "1 credit" },
+                                                                    { label: "Portrait (2:3)", credits: "1 credit" },
+                                                                    { label: "Portrait (3:4)", credits: "1 credit" },
+                                                                    { label: "Social (4:5)", credits: "1 credit" },
+                                                                    { label: "Mobile (9:16)", credits: "1 credit" },
+                                                                    { label: "Landscape (3:2)", credits: "1 credit" },
+                                                                    { label: "Landscape (4:3)", credits: "1 credit" },
+                                                                    { label: "Classic (5:4)", credits: "2 credits" },
+                                                                    { label: "Widescreen (16:9)", credits: "1 credits" },
+                                                                    { label: "Cinematic (21:9)", credits: "1 credit" },
+                                                                    { label: "Auto (AI decides)", credits: "1-2 credits" },
+                                                                ].map((item) => (
+                                                                    <button
+                                                                        key={item.label}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setSelectedDimension(item.label);
+                                                                            setDimensionOpen(false);
+                                                                        }}
+                                                                        className={`w-full flex items-center justify-between rounded-md px-3 py-2 text-xs font-archivo hover:bg-black/5 transition-colors ${selectedDimension === item.label ? "text-[#C68E17]" : "text-black/40"
+                                                                            }`}
+                                                                        role="option"
+                                                                        aria-selected={selectedDimension === item.label}
+                                                                    >
+                                                                        <span className="font-medium">{item.label}</span>
+                                                                        <span className="text-[11px] text-[#666]">{item.credits}</span>
+                                                                    </button>
+                                                                ))
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            )}
+                                                )}
                                             </div>
                                         )}
                                         <button
@@ -5566,7 +5562,7 @@ export default function WorkspaceDashboard() {
                                         className="max-w-full max-h-full object-contain transition-transform duration-500"
                                     />
                                 )
-                                ) : null}
+                            ) : null}
                         </div>
                     </div>
                 </div>
@@ -5581,338 +5577,338 @@ export default function WorkspaceDashboard() {
                     }}
                 />
 
-            <AccountSettingsModal
-                id={accountModalId}
-                open={isAccountOpen}
-                onClose={() => setIsAccountOpen(false)}
-                userName={userName}
-                userEmail={userEmail}
-                onDelete={handleDeleteAccount}
-            />
-
-            <UsageModal
-                isOpen={isUsageOpen}
-                onClose={() => setIsUsageOpen(false)}
-                credits={credits}
-                maxCredits={maxCredits}
-                assetsCount={images.length + videos.length}
-                maxAssets={maxAssets}
-                resetDate={resetDate}
-                teamId={activeTeamId || null}
-                isAdmin={isAdmin}
-            />
-
-            <FeedbackModal
-                isOpen={isFeedbackOpen}
-                onClose={() => setIsFeedbackOpen(false)}
-                userId={userId}
-                userEmail={userEmail}
-            />
-            
-            <CreateNewModal
-                id={createNewModalId}
-                open={isCreateNewOpen}
-                onClose={() => setIsCreateNewOpen(false)}
-                onConfirm={(url) => {
-                    setExtractionUrl(url);
-                    setIsExtracting(true);
-                    setIsCreateNewOpen(false);
-                }}
-            />
-
-
-
-
-
-            <DeleteWorkspaceModal
-                id={deleteModalId}
-                open={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={handleDeleteWorkspace}
-            />
-
-            {/* Prompt Best Practices Modal */}
-            <div
-                className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-300 ${isPromptGuideOpen
-                    ? "pointer-events-auto opacity-100 backdrop-blur-md"
-                    : "pointer-events-none opacity-0"
-                    } bg-black/60`}
-                onClick={() => setIsPromptGuideOpen(false)}
-            >
-                <div
-                    className={`w-full max-w-2xl transform rounded-2xl bg-white border border-black/5 p-6 shadow-xl transition-all duration-300 ${isPromptGuideOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
-                        }`}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <div className="space-y-6">
-                        <div className="space-y-1">
-                            <h3 className="text-2xl font-playfair font-medium text-black">Video Generation Best Practices</h3>
-                            <p className="text-sm text-black/50 font-archivo">How to get the most out of Ore&apos;s motion design engine.</p>
-                        </div>
-
-                        <div className="space-y-4 text-sm text-black/80 leading-relaxed font-archivo">
-                            <p>
-                                When generating videos with Ore, think of your prompt as a creative brief rather than a simple command. The most effective videos come from prompts that define a clear structure. Instead of just asking for a video, try breaking it down into timecodes or beats. For example, describing what should happen in the first 5 seconds versus the final payoff helps the AI understand the rhythm and pacing of the motion.
-                            </p>
-                            
-                            <p>
-                                Be specific about the visual physics and brand alignment. Ore already knows your brand&apos;s color palette, typography, and logo behavior. Words like &quot;kinetic,&quot; &quot;minimal,&quot; or &quot;editorial&quot; go a long way in defining the aesthetic. Ore is built for high-end, premium motion, so focusing on smooth transitions and deliberate easing will always yield better results than overcomplicating the scene.
-                            </p>
-
-                            <p>
-                                For product launches or explainer videos, always end with a strong &quot;lockup.&quot; This means holding your logo, tagline, and call-to-action on the screen long enough for the viewer to read it twice. This ensures your brand identity sticks even after the dynamic animations conclude. Remember, social-first videos perform best when the &quot;hook&quot; happens in the first 3 seconds—keep your opening intense and your resolution clear.
-                            </p>
-                        </div>
-
-                        <div className="pt-6 border-t border-black/5">
-                            <div className="flex flex-col gap-2">
-                                <span className="text-xs font-semibold text-[#C68E17] uppercase tracking-normal">Future Tasks</span>
-                                <p className="text-xs text-black/70 font-archivo">
-                                    We are working on integrating full-scale AI video generation and professional AI voiceovers to move from static motion graphics to true, high-fidelity motion design and storytelling.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <MoveToTeamModal
-                open={!!moveTeamBrandId}
-                onClose={() => setMoveTeamBrandId(null)}
-                brandId={moveTeamBrandId}
-                userTeams={userTeams}
-                onSuccess={() => {
-                    if (userId) void fetchAllWorkspaces(userId, activeTeamId);
-                    router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);
-                }}
-            />
-
-            <MoveToPersonalModal
-                open={!!movePersonalBrandId}
-                onClose={() => setMovePersonalBrandId(null)}
-                brandId={movePersonalBrandId}
-                onSuccess={() => {
-                    if (userId) void fetchAllWorkspaces(userId, activeTeamId);
-                    router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);
-                }}
-            />
-
-            <PricingModal
-                id={pricingModalId}
-                open={isPricingOpen}
-                onClose={() => setIsPricingOpen(false)}
-                currentPlanId={currentPlanId}
-            />
-
-            <DeleteVideoModal
-                id="delete-video-modal"
-                open={isDeleteVideoModalOpen}
-                onClose={() => setIsDeleteVideoModalOpen(false)}
-                onConfirm={async () => {
-                    if (videoToDelete) {
-                        const vidId = videoToDelete;
-                        setVideos(prev => prev.filter(v => v.id !== vidId));
-                        if (vidId.length > 20) { // check if it's a UUID
-                            await supabaseClient.from('brand_videos').delete().eq('id', vidId);
-                        }
-                        setVideoToDelete(null);
-                    }
-                }}
-            />
-
-
-
-            {/* Image Expansion Modal */}
-            <div
-                className={`fixed inset-0 z-[200] flex items-center justify-center p-6 transition-all duration-300 ${selectedImageForExpand
-                    ? "pointer-events-auto opacity-100 backdrop-blur-xl animate-in fade-in"
-                    : "pointer-events-none opacity-0"
-                    } bg-white/70 backdrop-blur-3xl`}
-                onClick={() => setSelectedImageForExpand(null)}
-            >
-                <div
-                    className={`relative max-w-full max-h-full transform transition-all duration-300 flex items-center justify-center ${selectedImageForExpand ? "scale-100 translate-y-0 animate-in fade-in zoom-in-95 duration-200" : "scale-95 translate-y-4"
-                        }`}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {selectedImageForExpand && (
-                        <div className="relative p-[6px] bg-white rounded-xl border border-black/10 shadow-[0_32px_80px_rgba(0,0,0,0.15)] overflow-hidden">
-                            <img
-                                src={selectedImageForExpand}
-                                alt="Expanded asset"
-                                className="w-auto h-auto max-h-[85vh] max-w-[90vw] object-contain rounded-[6px] shadow-2xl"
-                            />
-                            <button
-                                onClick={() => setSelectedImageForExpand(null)}
-                                className="absolute top-4 right-4 p-1.5 bg-black/5 hover:bg-black/10 rounded-full text-white backdrop-blur-md transition-all border border-black/5 group"
-                            >
-                                <X className="w-3.5 h-3.5 transition-transform" />
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </div>
-            <InviteTeamModal 
-                id={inviteTeamModalId}
-                open={isInviteTeamOpen}
-                onClose={() => setIsInviteTeamOpen(false)}
-            />
-
-            <ManageTeamModal
-                open={isManageTeamOpen}
-                onClose={() => setIsManageTeamOpen(false)}
-                teamId={activeTeamId || ""}
-                teamName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
-                currentUserId={userId || ""}
-            />
-
-            <BillingModal 
-                id={billingModalId}
-                open={isBillingOpen}
-                onClose={() => setIsBillingOpen(false)}
-                subscription={fullSubscription}
-            />
-            <TeamSettingsModal
-                open={isTeamSettingsOpen}
-                onClose={() => setIsTeamSettingsOpen(false)}
-                teamId={activeTeamId}
-                initialName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
-                onUpdate={(newName) => {
-                    setUserTeams(prev => prev.map(t => t.id === activeTeamId ? { ...t, name: newName } : t));
-                }}
-            />
-
-            {/* Global Resize Modal */}
-            {(() => {
-                const currentImage = images.find(img => img.id === activeResizeId);
-                return (
-                    <ResizeModal 
-                        isOpen={!!activeResizeId}
-                        onClose={() => setActiveResizeId(null)}
-                        onResize={(ratio) => {
-                            if (currentImage) handleGenerativeResize(currentImage, ratio);
-                            setActiveResizeId(null);
-                        }}
-                        imageUrl={currentImage?.url || null}
-                        currentRatio={getAspectRatioFromDimensions(currentImage?.dimensions || selectedDimension)}
-                    />
-                );
-            })()}
-
-            {
-                showWalkthrough && (
-                    <Walkthrough
-                        onClose={() => {
-                            setShowWalkthrough(false);
-                            localStorage.setItem("ore_walkthrough_seen", "true");
-                            // Optionally clear the query param without refreshing
-                            router.replace(getNavigationPath(activeSidebarTab));
-                        }}
-                    />
-                )
-            }
-
-            <AnimatePresence>
-                {videoErrorNotification && (
-                    <motion.div 
-                        initial={{ opacity: 0, y: -20, x: 20 }}
-                        animate={{ opacity: 1, y: 0, x: 0 }}
-                        exit={{ opacity: 0, y: -20, x: 20 }}
-                        className="fixed top-6 right-6 z-[9999] max-w-sm w-full"
-                    >
-                        <div className={`${videoErrorNotification.type === 'error' ? 'bg-red-500' : 'bg-[#C68E17]'} border p-3 rounded-md flex items-start gap-3`}>
-                            {videoErrorNotification.type === 'error' ? (
-                                <div className="p-2 rounded-md text-white">
-                                    <AlertCircle className="w-5 h-5" />
-                                </div>
-                            ) : (
-                                <div className="p-2 rounded-md text-white">
-                                    <CheckCircle className="w-5 h-5" />
-                                </div>
-                            )}
-                            <div className="flex-1">
-                                <h3 className={`text-sm font-medium ${videoErrorNotification.type === 'error' ? 'text-white' : 'text-white'}`}>
-                                    {videoErrorNotification.type === 'error' ? 'Video Generation Failed' : 'Credits Restored'}
-                                </h3>
-                                <p className={`text-xs mt-0.5 font-archivo ${videoErrorNotification.type === 'error' ? 'text-white/80' : 'text-white/80'}`}>
-                                    {videoErrorNotification.message}
-                                </p>
-                            </div>
-                            <button 
-                                onClick={() => setVideoErrorNotification(null)}
-                                className="p-1 hover:bg-black/5 rounded-full transition-colors"
-                            >
-                                <X className="w-4 h-4 text-black/40" />
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {isSwitching && !isTeamEmpty && (
-                <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">
-                    <div className="animate-pulse">
-                        <Image
-                            src="/icon2.webp"
-                            alt="Ore loader"
-                            width={50}
-                            height={50}
-                        />
-                    </div>
-                </div>
-            )}
-
-            <TemplateEditorPanel
-                isOpen={isLiveEditorOpen}
-                onClose={() => {
-                    setIsLiveEditorOpen(false);
-                    setActiveTemplate(null);
-                    setVideoLiveProps({});
-                    setVideoCode(null);
-                }}
-                template={activeTemplate}
-                liveProps={videoLiveProps}
-                setLiveProps={setVideoLiveProps}
-                onSave={handleSaveTemplate}
-                isSaving={isSavingVideoProps}
-                videoCode={videoCode || activeTemplate?.component_code}
-                brandData={brandData}
-                selectedImages={selectedImages}
-                handleVideoMetadataLoaded={handleVideoMetadataLoaded}
-            />
-            {isCommentModalOpen && commentingAsset && (
-                <CommentModal
-                    isOpen={isCommentModalOpen}
-                    onClose={() => {
-                        setIsCommentModalOpen(false);
-                        setCommentingAsset(null);
-                    }}
-                    assetId={commentingAsset.id}
-                    assetType={commentingAsset.type}
-                    assetUrl={commentingAsset.url}
-                    userId={userId}
+                <AccountSettingsModal
+                    id={accountModalId}
+                    open={isAccountOpen}
+                    onClose={() => setIsAccountOpen(false)}
                     userName={userName}
                     userEmail={userEmail}
+                    onDelete={handleDeleteAccount}
                 />
-            )}
 
-            {/* Notification Toast */}
-            <AnimatePresence>
-                {notification && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -20, x: 20 }}
-                        animate={{ opacity: 1, y: 0, x: 0 }}
-                        exit={{ opacity: 0, y: -20, x: 20 }}
-                        className="fixed top-6 right-6 z-[9999] bg-black text-white px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 border border-white/10"
+                <UsageModal
+                    isOpen={isUsageOpen}
+                    onClose={() => setIsUsageOpen(false)}
+                    credits={credits}
+                    maxCredits={maxCredits}
+                    assetsCount={images.length + videos.length}
+                    maxAssets={maxAssets}
+                    resetDate={resetDate}
+                    teamId={activeTeamId || null}
+                    isAdmin={isAdmin}
+                />
+
+                <FeedbackModal
+                    isOpen={isFeedbackOpen}
+                    onClose={() => setIsFeedbackOpen(false)}
+                    userId={userId}
+                    userEmail={userEmail}
+                />
+
+                <CreateNewModal
+                    id={createNewModalId}
+                    open={isCreateNewOpen}
+                    onClose={() => setIsCreateNewOpen(false)}
+                    onConfirm={(url) => {
+                        setExtractionUrl(url);
+                        setIsExtracting(true);
+                        setIsCreateNewOpen(false);
+                    }}
+                />
+
+
+
+
+
+                <DeleteWorkspaceModal
+                    id={deleteModalId}
+                    open={isDeleteModalOpen}
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    onConfirm={handleDeleteWorkspace}
+                />
+
+                {/* Prompt Best Practices Modal */}
+                <div
+                    className={`fixed inset-0 z-[100] flex items-center justify-center px-4 transition-all duration-300 ${isPromptGuideOpen
+                        ? "pointer-events-auto opacity-100 backdrop-blur-md"
+                        : "pointer-events-none opacity-0"
+                        } bg-black/60`}
+                    onClick={() => setIsPromptGuideOpen(false)}
+                >
+                    <div
+                        className={`w-full max-w-2xl transform rounded-2xl bg-white border border-black/5 p-6 shadow-xl transition-all duration-300 ${isPromptGuideOpen ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+                            }`}
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        {notification.type === 'success' ? <CheckCircle className="w-5 h-5 text-green-400" /> : <AlertCircle className="w-5 h-5 text-red-400" />}
-                        <span className="font-archivo text-sm font-medium">{notification.message}</span>
-                    </motion.div>
+                        <div className="space-y-6">
+                            <div className="space-y-1">
+                                <h3 className="text-2xl font-playfair font-medium text-black">Video Generation Best Practices</h3>
+                                <p className="text-sm text-black/50 font-archivo">How to get the most out of Ore&apos;s motion design engine.</p>
+                            </div>
+
+                            <div className="space-y-4 text-sm text-black/80 leading-relaxed font-archivo">
+                                <p>
+                                    When generating videos with Ore, think of your prompt as a creative brief rather than a simple command. The most effective videos come from prompts that define a clear structure. Instead of just asking for a video, try breaking it down into timecodes or beats. For example, describing what should happen in the first 5 seconds versus the final payoff helps the AI understand the rhythm and pacing of the motion.
+                                </p>
+
+                                <p>
+                                    Be specific about the visual physics and brand alignment. Ore already knows your brand&apos;s color palette, typography, and logo behavior. Words like &quot;kinetic,&quot; &quot;minimal,&quot; or &quot;editorial&quot; go a long way in defining the aesthetic. Ore is built for high-end, premium motion, so focusing on smooth transitions and deliberate easing will always yield better results than overcomplicating the scene.
+                                </p>
+
+                                <p>
+                                    For product launches or explainer videos, always end with a strong &quot;lockup.&quot; This means holding your logo, tagline, and call-to-action on the screen long enough for the viewer to read it twice. This ensures your brand identity sticks even after the dynamic animations conclude. Remember, social-first videos perform best when the &quot;hook&quot; happens in the first 3 seconds—keep your opening intense and your resolution clear.
+                                </p>
+                            </div>
+
+                            <div className="pt-6 border-t border-black/5">
+                                <div className="flex flex-col gap-2">
+                                    <span className="text-xs font-semibold text-[#C68E17] uppercase tracking-normal">Future Tasks</span>
+                                    <p className="text-xs text-black/70 font-archivo">
+                                        We are working on integrating full-scale AI video generation and professional AI voiceovers to move from static motion graphics to true, high-fidelity motion design and storytelling.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <MoveToTeamModal
+                    open={!!moveTeamBrandId}
+                    onClose={() => setMoveTeamBrandId(null)}
+                    brandId={moveTeamBrandId}
+                    userTeams={userTeams}
+                    onSuccess={() => {
+                        if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                        router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);
+                    }}
+                />
+
+                <MoveToPersonalModal
+                    open={!!movePersonalBrandId}
+                    onClose={() => setMovePersonalBrandId(null)}
+                    brandId={movePersonalBrandId}
+                    onSuccess={() => {
+                        if (userId) void fetchAllWorkspaces(userId, activeTeamId);
+                        router.push(activeTeamId ? `/team/${activeTeamId}` : `/brand`);
+                    }}
+                />
+
+                <PricingModal
+                    id={pricingModalId}
+                    open={isPricingOpen}
+                    onClose={() => setIsPricingOpen(false)}
+                    currentPlanId={currentPlanId}
+                />
+
+                <DeleteVideoModal
+                    id="delete-video-modal"
+                    open={isDeleteVideoModalOpen}
+                    onClose={() => setIsDeleteVideoModalOpen(false)}
+                    onConfirm={async () => {
+                        if (videoToDelete) {
+                            const vidId = videoToDelete;
+                            setVideos(prev => prev.filter(v => v.id !== vidId));
+                            if (vidId.length > 20) { // check if it's a UUID
+                                await supabaseClient.from('brand_videos').delete().eq('id', vidId);
+                            }
+                            setVideoToDelete(null);
+                        }
+                    }}
+                />
+
+
+
+                {/* Image Expansion Modal */}
+                <div
+                    className={`fixed inset-0 z-[200] flex items-center justify-center p-6 transition-all duration-300 ${selectedImageForExpand
+                        ? "pointer-events-auto opacity-100 backdrop-blur-xl animate-in fade-in"
+                        : "pointer-events-none opacity-0"
+                        } bg-white/70 backdrop-blur-3xl`}
+                    onClick={() => setSelectedImageForExpand(null)}
+                >
+                    <div
+                        className={`relative max-w-full max-h-full transform transition-all duration-300 flex items-center justify-center ${selectedImageForExpand ? "scale-100 translate-y-0 animate-in fade-in zoom-in-95 duration-200" : "scale-95 translate-y-4"
+                            }`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {selectedImageForExpand && (
+                            <div className="relative p-[6px] bg-white rounded-xl border border-black/10 shadow-[0_32px_80px_rgba(0,0,0,0.15)] overflow-hidden">
+                                <img
+                                    src={selectedImageForExpand}
+                                    alt="Expanded asset"
+                                    className="w-auto h-auto max-h-[85vh] max-w-[90vw] object-contain rounded-[6px] shadow-2xl"
+                                />
+                                <button
+                                    onClick={() => setSelectedImageForExpand(null)}
+                                    className="absolute top-4 right-4 p-1.5 bg-black/5 hover:bg-black/10 rounded-full text-white backdrop-blur-md transition-all border border-black/5 group"
+                                >
+                                    <X className="w-3.5 h-3.5 transition-transform" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+                <InviteTeamModal
+                    id={inviteTeamModalId}
+                    open={isInviteTeamOpen}
+                    onClose={() => setIsInviteTeamOpen(false)}
+                />
+
+                <ManageTeamModal
+                    open={isManageTeamOpen}
+                    onClose={() => setIsManageTeamOpen(false)}
+                    teamId={activeTeamId || ""}
+                    teamName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
+                    currentUserId={userId || ""}
+                />
+
+                <BillingModal
+                    id={billingModalId}
+                    open={isBillingOpen}
+                    onClose={() => setIsBillingOpen(false)}
+                    subscription={fullSubscription}
+                />
+                <TeamSettingsModal
+                    open={isTeamSettingsOpen}
+                    onClose={() => setIsTeamSettingsOpen(false)}
+                    teamId={activeTeamId}
+                    initialName={userTeams.find(t => t.id === activeTeamId)?.name || "Team Workspace"}
+                    onUpdate={(newName) => {
+                        setUserTeams(prev => prev.map(t => t.id === activeTeamId ? { ...t, name: newName } : t));
+                    }}
+                />
+
+                {/* Global Resize Modal */}
+                {(() => {
+                    const currentImage = images.find(img => img.id === activeResizeId);
+                    return (
+                        <ResizeModal
+                            isOpen={!!activeResizeId}
+                            onClose={() => setActiveResizeId(null)}
+                            onResize={(ratio) => {
+                                if (currentImage) handleGenerativeResize(currentImage, ratio);
+                                setActiveResizeId(null);
+                            }}
+                            imageUrl={currentImage?.url || null}
+                            currentRatio={getAspectRatioFromDimensions(currentImage?.dimensions || selectedDimension)}
+                        />
+                    );
+                })()}
+
+                {
+                    showWalkthrough && (
+                        <Walkthrough
+                            onClose={() => {
+                                setShowWalkthrough(false);
+                                localStorage.setItem("ore_walkthrough_seen", "true");
+                                // Optionally clear the query param without refreshing
+                                router.replace(getNavigationPath(activeSidebarTab));
+                            }}
+                        />
+                    )
+                }
+
+                <AnimatePresence>
+                    {videoErrorNotification && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20, x: 20 }}
+                            animate={{ opacity: 1, y: 0, x: 0 }}
+                            exit={{ opacity: 0, y: -20, x: 20 }}
+                            className="fixed top-6 right-6 z-[9999] max-w-sm w-full"
+                        >
+                            <div className={`${videoErrorNotification.type === 'error' ? 'bg-red-500' : 'bg-[#C68E17]'} border p-3 rounded-md flex items-start gap-3`}>
+                                {videoErrorNotification.type === 'error' ? (
+                                    <div className="p-2 rounded-md text-white">
+                                        <AlertCircle className="w-5 h-5" />
+                                    </div>
+                                ) : (
+                                    <div className="p-2 rounded-md text-white">
+                                        <CheckCircle className="w-5 h-5" />
+                                    </div>
+                                )}
+                                <div className="flex-1">
+                                    <h3 className={`text-sm font-medium ${videoErrorNotification.type === 'error' ? 'text-white' : 'text-white'}`}>
+                                        {videoErrorNotification.type === 'error' ? 'Video Generation Failed' : 'Credits Restored'}
+                                    </h3>
+                                    <p className={`text-xs mt-0.5 font-archivo ${videoErrorNotification.type === 'error' ? 'text-white/80' : 'text-white/80'}`}>
+                                        {videoErrorNotification.message}
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => setVideoErrorNotification(null)}
+                                    className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                                >
+                                    <X className="w-4 h-4 text-black/40" />
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {isSwitching && !isTeamEmpty && (
+                    <div className="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center animate-in fade-in duration-500">
+                        <div className="animate-pulse">
+                            <Image
+                                src="/icon2.webp"
+                                alt="Ore loader"
+                                width={50}
+                                height={50}
+                            />
+                        </div>
+                    </div>
                 )}
-            </AnimatePresence>
+
+                <TemplateEditorPanel
+                    isOpen={isLiveEditorOpen}
+                    onClose={() => {
+                        setIsLiveEditorOpen(false);
+                        setActiveTemplate(null);
+                        setVideoLiveProps({});
+                        setVideoCode(null);
+                    }}
+                    template={activeTemplate}
+                    liveProps={videoLiveProps}
+                    setLiveProps={setVideoLiveProps}
+                    onSave={handleSaveTemplate}
+                    isSaving={isSavingVideoProps}
+                    videoCode={videoCode || activeTemplate?.component_code}
+                    brandData={brandData}
+                    selectedImages={selectedImages}
+                    handleVideoMetadataLoaded={handleVideoMetadataLoaded}
+                />
+                {isCommentModalOpen && commentingAsset && (
+                    <CommentModal
+                        isOpen={isCommentModalOpen}
+                        onClose={() => {
+                            setIsCommentModalOpen(false);
+                            setCommentingAsset(null);
+                        }}
+                        assetId={commentingAsset.id}
+                        assetType={commentingAsset.type}
+                        assetUrl={commentingAsset.url}
+                        userId={userId}
+                        userName={userName}
+                        userEmail={userEmail}
+                    />
+                )}
+
+                {/* Notification Toast */}
+                <AnimatePresence>
+                    {notification && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20, x: 20 }}
+                            animate={{ opacity: 1, y: 0, x: 0 }}
+                            exit={{ opacity: 0, y: -20, x: 20 }}
+                            className="fixed top-6 right-6 z-[9999] bg-black text-white px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 border border-white/10"
+                        >
+                            {notification.type === 'success' ? <CheckCircle className="w-5 h-5 text-green-400" /> : <AlertCircle className="w-5 h-5 text-red-400" />}
+                            <span className="font-archivo text-sm font-medium">{notification.message}</span>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
         </div>
-    </div>
-);
+    );
 }
 
 function Smartphone({ className = "w-3 h-3" }: { className?: string }) {
@@ -6224,15 +6220,13 @@ function SidebarTab({ id, icon, label, isExpanded, activeTab, onClick, showStart
         <div className="relative group/tooltip">
             <button
                 onClick={onClick}
-                className={`flex items-center group rounded-md justify-center transition-all duration-200 ${
-                    isExpanded 
-                    ? "w-full px-4 py-2 gap-1 justify-start" 
-                    : "w-9 h-9 px-0 justify-center mx-auto gap-0"
-                } ${
-                    isActive 
-                    ? "bg-[#C68E17]/10 text-black" 
-                    : "text-black/50 hover:bg-black/5 hover:text-black"
-                }`}
+                className={`flex items-center group rounded-md justify-center transition-all duration-200 ${isExpanded
+                        ? "w-full px-4 py-2 gap-1 justify-start"
+                        : "w-9 h-9 px-0 justify-center mx-auto gap-0"
+                    } ${isActive
+                        ? "bg-[#C68E17]/10 text-black"
+                        : "text-black/50 hover:bg-black/5 hover:text-black"
+                    }`}
             >
                 <div className={`${isActive ? "text-black" : "text-black/50 group-hover:text-black"} flex-shrink-0 flex items-center justify-center w-5 h-5`}>
                     {icon}
