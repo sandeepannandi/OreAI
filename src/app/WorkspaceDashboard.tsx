@@ -258,12 +258,131 @@ const aesthetics = [
     },
 ];
 
+const AUTOCOMPLETE_SUGGESTIONS: Record<string, string> = {
+    // Product & Skincare
+    "product shot": " of a premium skincare bottle on a floating travertine stone podium, accompanied by delicate green botanical leaves, shot with crisp studio lighting and soft natural shadows",
+    "make a product shot": " of a premium skincare bottle on a floating travertine stone podium, accompanied by delicate green botanical leaves, shot with crisp studio lighting and soft natural shadows",
+    "a product shot": " of a premium skincare bottle on a floating travertine stone podium, accompanied by delicate green botanical leaves, shot with crisp studio lighting and soft natural shadows",
+    "skincare mockup": " set containing multiple cream jars, sleek frosted glass textures, water splashes, floating droplets, and a clean white studio background",
+    "cosmetic mockup": " on a light marble plate, featuring luxury dropper bottles, soft shadows from olive branches, and highly realistic cream textures",
+    "packaging mockup": " for an organic cold press juice bottle, cardboard box container nearby, detailed realistic paper texture, soft studio lighting, overhead view",
+    "juice bottle mockup": " featuring a frosted glass bottle, fresh orange slices around, condensation droplets, bright studio background, and vibrant branding colors",
+    "t-shirt mockup": " showcasing a premium oversized streetwear tee on a minimalist hanger, soft shadows on a concrete wall, realistic cotton fabric folds, and high-definition details",
+    
+    // Logos & Branding
+    "minimalist logo": " design for a luxury high-end brand, clean vector lines, high-contrast black and white, centered composition, elegant modern typography",
+    "company logo": " concept using golden ratio geometry, elegant serif typeface, clean flat design style, vector format, high-end presentation mockup",
+    "logo design": " with bold geometric shapes, modern vibrant gradients, sleek vector lines, minimalist symbol, and high-contrast dark gray background",
+    "corporate branding": " identity guidelines template showing business card designs, clean color grids, modern typographic rules, and centered icon placement",
+    "creative branding": " photography on a clean neutral plaster surface with natural leaf shadow overlay, displaying letterheads, business cards, and envelopes",
+    "flat lay": " photography of luxury branding stationery kits, business cards, letterheads, and envelopes arranged on a clean concrete texture under direct hard sunlight",
+    
+    // Styling & Prints
+    "streetwear poster": " layout showcasing graffiti-style typography, high-contrast grunge overlay textures, retro halftones, and raw urban streetwear aesthetics",
+    "editorial photo": " of a fashion model walking through a vibrant urban environment, soft golden hour backlighting, shot on premium 35mm film color grade",
+    "vintage poster": " design featuring distressed paper textures, warm muted earth tone palette, bold nostalgic serif lettering, and organic retro illustrations",
+    "neon banner": " capturing glowing holographic displays, dark wet cyberpunk city alleyways, vivid pink and teal reflections, and hyper-detailed volumetric atmosphere",
+    "risograph print": " of organic botanical flowers and leafy stems, dual-tone overlay alignment, subtle paper halftone grain texture, and retro editorial aesthetic",
+    "vaporwave style": " landscape featuring chrome grid valleys, glowing wireframe mountains, giant pink neon sun, and glitch art elements under a starry purple sky",
+    "brutalist poster": " layout containing bold heavy typography, raw concrete textures, high-contrast monochrome design, and asymmetrical industrial structural grids",
+    "oil painting": " portrait with thick textured impasto brush strokes, dramatic chiaroscuro lighting, rich warm color tones, and classic museum gallery style",
+    "watercolor sketch": " of a cozy street cafe in Paris, soft painterly washes, loose ink outlines, colorful flower pots, and warm inviting architectural details",
+    "double exposure": " portrait blending a female silhouette with a dense pine forest canopy, high contrast monochrome tones, surreal and artistic visual storytelling",
+    
+    // UI & Web
+    "glassmorphism ui": " card dashboard layout on a vibrant colorful blur backdrop, frosted glass textures, clean modern outline icons, and sleek technical typography",
+    "landing page mockup": " showcase for a modern mobile app, featuring floating 3D glass cards, colorful organic shapes, dark mode aesthetic, and sleek UI layouts",
+    "modern website": " hero section layout with high-end glassmorphism cards, premium dark mode, and sleek orange glowing call-to-action buttons",
+    "hero section": " image for SaaS landing page, featuring floating 3D dashboard components, glowing neon gradients, and premium abstract elements",
+    "instagram post": " mockup template highlighting asymmetrical grid image frames, elegant serif headers, minimalist layouts, and clean neutral beige color schemes",
+    "social media card": " pack showcasing high-contrast neon graphics, bold asymmetrical layout grids, serif headlines, and abstract 3D elements",
+    
+    // 3D & Scene Design
+    "3d render": " of an isometric modern workspace, low-poly style architecture with vibrant clay textures, and soft warm ambient glow lights",
+    "e-commerce banner": " layout showcasing floating abstract geometry podiums, pastel gradient background, minimal vector design elements, and high-fidelity raytraced glass material",
+    "billboard mockup": " in a bustling urban cross street, realistic outdoor shadows, wide-angle cinematic camera perspective, and high-contrast dramatic visual elements",
+    "claymation character": " model with detailed clay fingerprints, soft warm stop-motion lighting, cute whimsical facial expressions, and high-definition material textures",
+    "cyberpunk street": " scene highlighting glowing neon signage, wet reflective asphalt streets, rain dripping down, futuristic flying cars, and deep cinematic shadows",
+    "cinematic lighting": " scene with soft volumetric fog, warm backlight separator, realistic raytraced shadows, and highly detailed 8k photography settings",
+    "aerial photography": " of turquoise ocean waves crashing against dark volcanic rocks, clean white seafoam, high contrast drone perspective, and rich natural textures",
+    "concept art": " of a sci-fi workspace with glowing control panels, holographic diagrams, futuristic tools, and deep atmospheric shadows",
+    "isometric illustration": " of a startup office environment, cute low-poly models, warm glowing lights, and clean clay textures",
+    "product presentation": " display layout with floating marble platforms, soft gradient background, and photorealistic product render"
+};
+
 export default function WorkspaceDashboard() {
     const { id, team_id } = useParams();
     const [messages, setMessages] = useState<
         Array<{ type: "user" | "assistant"; content: string }>
     >([]);
     const [input, setInput] = useState("");
+    const [suggestion, setSuggestion] = useState("");
+    const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const overlayRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!input) {
+            setSuggestion("");
+        }
+    }, [input]);
+
+    useEffect(() => {
+        return () => {
+            if (debounceTimeout) clearTimeout(debounceTimeout);
+        };
+    }, [debounceTimeout]);
+
+    const handleInputChange = (val: string) => {
+        setInput(val);
+        setSuggestion("");
+
+        if (debounceTimeout) {
+            clearTimeout(debounceTimeout);
+        }
+
+        const timeout = setTimeout(() => {
+            if (!val) return;
+            const lowerVal = val.toLowerCase();
+            for (const key of Object.keys(AUTOCOMPLETE_SUGGESTIONS)) {
+                for (let len = Math.min(key.length, lowerVal.length); len >= 2; len--) {
+                    const fragment = key.substring(0, len);
+                    if (lowerVal.endsWith(fragment)) {
+                        const suffix = key.substring(len) + AUTOCOMPLETE_SUGGESTIONS[key];
+                        setSuggestion(suffix);
+                        return;
+                    }
+                }
+            }
+        }, 300);
+
+        setDebounceTimeout(timeout);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === "Tab" && suggestion) {
+            e.preventDefault();
+            setInput(prev => prev + suggestion);
+            setSuggestion("");
+            setTimeout(() => {
+                if (textareaRef.current) {
+                    textareaRef.current.focus();
+                    textareaRef.current.selectionStart = textareaRef.current.value.length;
+                    textareaRef.current.selectionEnd = textareaRef.current.value.length;
+                }
+            }, 0);
+        } else if (e.key === "Enter" && e.ctrlKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    };
+
+    const syncScroll = () => {
+        if (overlayRef.current && textareaRef.current) {
+            overlayRef.current.scrollTop = textareaRef.current.scrollTop;
+        }
+    };
+
     const [authChecking, setAuthChecking] = useState(true);
     const [isThinking, setIsThinking] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -5118,19 +5237,40 @@ export default function WorkspaceDashboard() {
                                 )}
                                 <div className="relative group">
                                     <textarea
+                                        ref={textareaRef}
                                         value={input}
-                                        onChange={(e) => setInput(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter" && e.ctrlKey) {
-                                                e.preventDefault();
-                                                sendMessage();
-                                            }
-                                        }}
+                                        onChange={(e) => handleInputChange(e.target.value)}
+                                        onKeyDown={handleKeyDown}
+                                        onScroll={syncScroll}
                                         placeholder={isVideoMode ? (editingVideo ? "Describe changes to this video..." : "Describe your video scene...") : "Posters, merch, designs, anything..."}
                                         rows={3}
                                         className={`w-full font-archivo bg-white backdrop-blur-sm border border-black/10 rounded-lg px-4 py-3 text-sm text-black placeholder:text-black/30 focus:outline-none focus:border-[#C68E17]/20 transition-all resize-none overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${(activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
                                             }`}
+                                        style={{
+                                            lineHeight: "1.25rem",
+                                        }}
                                     />
+                                    {suggestion && (
+                                        <div
+                                            ref={overlayRef}
+                                            className={`absolute inset-0 pointer-events-none px-4 py-3 text-sm text-transparent font-archivo whitespace-pre-wrap break-words border border-transparent overflow-y-auto scrollbar-hide [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+                                                (activeSidebarTab === "videos" || isVideoMode) ? 'pr-10' : ''
+                                            }`}
+                                            style={{
+                                                lineHeight: "1.25rem",
+                                            }}
+                                        >
+                                            <span>{input}</span>
+                                            <span className="text-black/40 font-archivo select-none">
+                                                {suggestion}
+                                            </span>
+                                            <span className="inline-flex items-center ml-2 select-none align-middle pointer-events-none">
+                                                <kbd className="border border-black/10 bg-black/5 px-1.5 py-1 rounded text-[10px] text-black/50 font-archivo font-medium leading-none">
+                                                    Tab to apply
+                                                </kbd>
+                                            </span>
+                                        </div>
+                                    )}
                                     {(activeSidebarTab === "videos" || isVideoMode) && (
                                         <button
                                             type="button"
