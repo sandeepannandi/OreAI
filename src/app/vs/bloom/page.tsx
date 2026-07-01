@@ -1,23 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, X, Images, Layout, Zap, Flower, Sparkles, Wand2 } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
-
-const ComparisonRow = ({ feature, bloom, ore }: { feature: string; bloom: string | boolean; ore: string | boolean }) => (
-    <div className="grid grid-cols-3 py-6 border-b border-black/5 items-center gap-4">
-        <div className="font-archivo text-sm text-black">{feature}</div>
-        <div className="text-center font-archivo text-sm text-black flex justify-center">
-            {typeof bloom === "boolean" ? (bloom ? <Check className="w-5 h-5 text-green-500/50" /> : <X className="w-5 h-5 text-red-500/50" />) : bloom}
-        </div>
-        <div className="text-center font-archivo text-sm text-black font-medium flex justify-center">
-            {typeof ore === "boolean" ? (ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : ore}
-        </div>
-    </div>
-);
 
 export default function BloomComparisonPage() {
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -33,170 +21,132 @@ export default function BloomComparisonPage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-white text-black selection:bg-[#C68E17]/30">
-            <Navbar 
-                isAuthed={isAuthed} 
-                isResourcesOpen={isResourcesOpen} 
-                setIsResourcesOpen={setIsResourcesOpen} 
-                onSignInClick={() => setIsModalOpen(true)}
-            />
+        <div className="min-h-screen bg-white text-black">
+            <Navbar isAuthed={isAuthed} isResourcesOpen={isResourcesOpen} setIsResourcesOpen={setIsResourcesOpen} onSignInClick={() => setIsModalOpen(true)} />
 
             <main className="pt-40 pb-32">
-                <div className="max-w-7xl mx-auto px-5">
-                    {/* Hero Section */}
-                    <div className="text-center mb-24 max-w-4xl mx-auto">
-                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6 leading-[1.4]">
-                            The Bloom AI Alternative That Actually <br />
-                            <span className="italic text-[#C68E17]">Owns Your Style.</span>
+                <div className="max-w-3xl mx-auto px-5">
+
+                    <div className="mb-20">
+                        <h1 className="font-playfair text-4xl md:text-5xl lg:text-5xl font-medium text-black leading-tight">
+                            The Best Bloom AI Alternative<br className="hidden md:inline" /> for Brand Safe Design
                         </h1>
-                        <p className="font-archivo max-w-2xl mx-auto text-black/60 text-sm md:text-sm leading-relaxed">
-                            Bloom focuses on generic visual enhancement. Ore focuses on your brand's unique DNA. Why settle for "good lighting" when you can have absolute brand consistency across every pixel?
+                        <p className="font-archivo text-neutral-600 text-base mt-6 leading-relaxed">
+                            Bloom AI gives you access to visual styles, but those styles are shared by everyone using the platform. Ore gives you your brand's identity as the source. Every asset is uniquely yours, not borrowed from a popular preset.
+                        </p>
+                        <div className="mt-8">
+                            <button onClick={() => { window.location.href = "/"; }} className="bg-[#C68E17] text-white hover:bg-[#b07d14] font-semibold text-sm rounded-lg py-3 px-6 transition-all">
+                                Start creating free
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">What Bloom AI does well</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Bloom AI's accessible interface and visual style filtering make it useful for individual creators and casual content producers.
+                        </p>
+                        <ul className="space-y-3 mb-6">
+                            {["Quick application of visual filters and style treatments", "User-friendly interface for non-designers", "Good variety of aesthetic presets for general content", "Fast rendering for static canvas projects"].map((item, i) => (
+                                <li key={i} className="flex items-start font-archivo text-neutral-800 text-md">
+                                    <span className="text-[#C68E17] mr-3 font-bold text-lg leading-none">•</span><span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            The limitation surfaces when a brand needs its output to be consistently, recognisably its own, across channels, campaigns, and team members. Preset-based tools structurally can't guarantee that.
                         </p>
                     </div>
 
-                    {/* Side-by-Side Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.02] border border-black/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-black/30 font-bold mb-6 block">Bloom AI</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Generalized visual content creation</h3>
-                            <p className="font-archivo text-black/40 text-sm leading-relaxed flex-grow">
-                                Bloom provides tools for creating AI visuals, but often lacks the deep architectural understanding of your specific brand identity. It's a tool for content, not a system for identity.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full opacity-50">
-                                   <div className="bg-rose-500/10 rounded border border-rose-500/20 rotate-2 flex items-center justify-center"><Flower className="w-4 h-4 text-rose-500/40" /></div>
-                                   <div className="bg-pink-500/10 rounded border border-pink-500/20 -rotate-3 flex items-center justify-center"><Wand2 className="w-4 h-4 text-pink-500/40" /></div>
-                                   <div className="bg-orange-500/10 rounded border border-orange-500/20 rotate-1 flex items-center justify-center"><Sparkles className="w-4 h-4 text-orange-500/40" /></div>
-                                   <div className="bg-red-500/10 rounded border border-red-500/20 -rotate-1 flex items-center justify-center"><Layout className="w-4 h-4 text-red-500/40" /></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block">Ore AI</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Automated identity mining for brands</h3>
-                            <p className="font-archivo text-black/50 text-sm leading-relaxed flex-grow">
-                                Ore mines your brand's core elements—colors, fonts, and aesthetics—to create a digital twin. Every asset generated is hard-coded to stay within your brand's unique style constraints.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full">
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Images className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Layout className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Zap className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Check className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Feature Comparison Table */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16 px-4">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">Feature comparison</h2>
-                            <p className="font-archivo text-black/60 text-sm max-w-2xl mx-auto">
-                                See why Ore is the superior choice for brand-first enterprises.
-                            </p>
-                        </div>
-                        <div className="max-w-4xl mx-auto p-4 md:p-6">
-                            <div className="grid grid-cols-3 pb-8 border-b border-black/10 items-center gap-4 mb-4">
-                                <div className="font-archivo text-lg text-black font-medium">Features</div>
-                                <div className="text-center font-archivo text-lg text-black font-medium">Bloom AI</div>
-                                <div className="text-center font-archivo text-lg text-[#C68E17] font-medium">Ore</div>
-                            </div>
-                            <ComparisonRow feature="Style Control" bloom="Template-based" ore="DNA-driven / Hard-coded" />
-                            <ComparisonRow feature="Setup Time" bloom="Manual configuration" ore="< 60s (URL Mining)" />
-                            <ComparisonRow feature="Content Range" bloom="Static Images" ore="Social, Ads, Premium Video" />
-                            <ComparisonRow feature="Automation" bloom="Semi-automatic" ore="Fully Automated Engine" />
-                            <ComparisonRow feature="Brand Guardrails" bloom="None / Manual" ore="Built-in Compliance" />
-                            <ComparisonRow feature="Output Fidelity" bloom="Generic AI Style" ore="Custom Premium Fidelity" />
+                    <div className="mb-20 border border-black/5 rounded-2xl overflow-hidden bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse font-archivo text-sm">
+                                <thead>
+                                    <tr className="border-b border-black/5 bg-[#fafafa]">
+                                        <th className="py-4 px-6 font-medium text-neutral-500"></th>
+                                        <th className="py-4 px-6 font-semibold text-black bg-[#C68E17]/5 border-r border-[#C68E17]/10">Ore</th>
+                                        <th className="py-4 px-6 font-medium text-neutral-500">Bloom AI</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[
+                                        { label: "Style Source", ore: "Your brand DNA", comp: "Shared preset library" },
+                                        { label: "Setup Time", ore: "< 60s via URL mining", comp: "Manual config per asset" },
+                                        { label: "Content Range", ore: "Social, Ads, Video", comp: "Static images only" },
+                                        { label: "Brand Guardrails", ore: "Built-in compliance engine", comp: "None / manual only" },
+                                        { label: "Identity Uniqueness", ore: "Unique to your brand", comp: "Shared with all preset users" },
+                                        { label: "Free to try", ore: true, comp: true },
+                                        { label: "Best for", ore: "Maintaining exact brand identity", comp: "Quick stylised imagery" }
+                                    ].map((row, idx) => (
+                                        <tr key={idx} className="border-b border-black/5 last:border-none">
+                                            <td className="py-4 px-6 font-medium text-neutral-800">{row.label}</td>
+                                            <td className="py-4 px-6 bg-[#C68E17]/5 border-r border-[#C68E17]/10 font-semibold text-black">
+                                                {typeof row.ore === "boolean" ? (row.ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : row.ore}
+                                            </td>
+                                            <td className="py-4 px-6 text-neutral-600">
+                                                {typeof row.comp === "boolean" ? (row.comp ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500/50" />) : row.comp}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {/* How Ore Works - Steps */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">The Ore Advantage</h2>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">Where Ore is different</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Bloom borrows from a shared style library. Ore starts from something that belongs entirely to you, your actual hex codes, typefaces, and visual rhythms.
+                        </p>
+                        <ul className="space-y-4">
                             {[
-                                {
-                                    step: "01",
-                                    title: "Mine your Identity",
-                                    desc: "Simply share your brand's core or a reference URL. Ore's AI deep-dives into your fonts, colors, and visual language to build a digital twin of your brand."
-                                },
-                                {
-                                    step: "02",
-                                    title: "Hard-code consistency",
-                                    desc: "Forget manual adjustments. Our AI engine hard-codes your brand identity directly into the creation process. Every pixel is birth-right on-brand."
-                                },
-                                {
-                                    step: "03",
-                                    title: "Rapid Scale",
-                                    desc: "Generate social posts, AI ads, and high-conversion videos in seconds. Scale your content without losing the 'premium' feel that normally requires a designer."
-                                }
-                            ].map((s, i) => (
-                                <div key={i} className="flex flex-col gap-6 p-4 rounded-[1rem]">
-                                    <span className="font-playfair text-5xl text-[#C68E17] opacity-30 italic">{s.step}</span>
-                                    <h4 className="font-playfair text-2xl text-black font-medium">{s.title}</h4>
-                                    <p className="font-archivo text-black/40 leading-relaxed text-sm">{s.desc}</p>
-                                </div>
+                                { title: "Your identity, extracted automatically.", desc: "Share your website URL and Ore builds a complete visual profile in under 60 seconds. Every asset from that point is anchored to your brand, not a shared preset." },
+                                { title: "Compliance without policing.", desc: "Ore's brand guardrails are built into the generation layer. Off-brand assets become structurally impossible, not just discouraged." },
+                                { title: "A full marketing suite.", desc: "Social posts, paid ads, brand video sequences, email imagery, all from the same identity core, all guaranteed to look like they belong together." }
+                            ].map((bullet, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                    <span className="text-[#C68E17] font-bold text-lg leading-none mt-0.5">•</span>
+                                    <span className="font-archivo text-neutral-800 text-md"><strong>{bullet.title}</strong>{" "}{bullet.desc}</span>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
-                    {/* Which is right for you? */}
-                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-black/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-black/5">
-                        <div className="bg-white p-10 md:p-10">
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Bloom AI if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You need quick, generic AI imagery.",
-                                    "Brand-specific font and color consistency is optional.",
-                                    "You prefer a more manual, tool-based workflow."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <X className="w-4 h-4 mt-0.5 text-red-500" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="bg-white p-10 md:p-10 relative">
-                            <div className="absolute inset-0 bg-[#C68E17]/5 pointer-events-none" />
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Ore if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "Your brand identity is your most valuable asset.",
-                                    "You need total automation across social, video, and ads.",
-                                    "You want your visuals to look custom-designed, not AI-generated."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <Check className="w-4 h-4 mt-0.5 text-[#C68E17]" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">When to use each</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-4 leading-relaxed">
+                            For individual creators producing stylised imagery without a defined brand identity, Bloom AI is accessible and low friction.
+                        </p>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            But if your brand carries commercial and reputational value that needs protecting, a preset-based tool introduces real risk. Every asset that drifts toward a popular preset rather than your specific palette is brand equity eroding quietly. Ore eliminates that risk entirely.
+                        </p>
                     </div>
 
-                    {/* FAQ Section */}
-                    <div className="mb-10 max-w-4xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">You still get full creative control</h2>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            Every asset Ore generates lands on a fully editable canvas. Adjust typography, swap images, change layout hierarchy all within the same interface. The guardrails protect your identity; they don't restrict creativity. All exports are commercially ready.
+                        </p>
+                    </div>
+
+                    <div className="mb-10 max-w-3xl mx-auto">
                         <div className="text-center mb-16">
                             <h2 className="font-playfair text-4xl text-black font-medium">Common questions</h2>
                         </div>
                         <div className="space-y-0">
                             {[
-                                { q: "How is Ore different from Bloom?", a: "Bloom is a visual generation tool. Ore is an identity engine. We don't just generate images; we mine your brand's DNA to ensure every asset is perfectly aligned with your established style." },
-                                { q: "Can Ore handle brand colors and fonts better?", a: "Yes. Bloom often relies on prompt engineering for styles. Ore hard-codes your brand's specific hex codes and typography into the generation process itself." },
-                                { q: "Is Ore for enterprise use?", a: "Absolutely. Ore is built for brands that cannot afford to go off-brand. Our built-in compliance and identity-first engine ensure premium fidelity at scale." }
+                                { q: "How is Ore fundamentally different from Bloom AI?", a: "Bloom AI applies shared aesthetic presets to imagery. Ore extracts your specific brand identity and makes that the source of every asset it generates. The result is output that's uniquely yours, not output that resembles a popular style shared by many other users." },
+                                { q: "Can Ore maintain our brand identity across multiple team members?", a: "Yes, and this is one of Ore's core strengths. Every person on your team produces assets that draw from the same identity profile automatically. No individual interpretation, no manual colour-checking, no brand drift." },
+                                { q: "Is Ore suitable for enterprise brand management?", a: "Absolutely. The compliance engine, the breadth of formats it supports, social, video, ads, print, and the scale at which it generates content make it well-suited for teams managing significant brand equity across multiple channels and markets." }
                             ].map((f, i) => (
                                 <div key={i} className="p-6">
                                     <h4 className="font-archivo text-black font-medium mb-3">{f.q}</h4>
-                                    <p className="font-archivo text-black/50 text-sm leading-relaxed">{f.a}</p>
+                                    <p className="font-archivo text-black/50 text-md leading-relaxed">{f.a}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
+
                 </div>
             </main>
 

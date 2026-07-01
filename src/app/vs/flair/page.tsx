@@ -1,23 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, X, Images, Layout, Zap, Camera, Sparkles, Box } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
-
-const ComparisonRow = ({ feature, flair, ore }: { feature: string; flair: string | boolean; ore: string | boolean }) => (
-    <div className="grid grid-cols-3 py-6 border-b border-black/5 items-center gap-4">
-        <div className="font-archivo text-sm text-black">{feature}</div>
-        <div className="text-center font-archivo text-sm text-black flex justify-center">
-            {typeof flair === "boolean" ? (flair ? <Check className="w-5 h-5 text-green-500/50" /> : <X className="w-5 h-5 text-red-500/50" />) : flair}
-        </div>
-        <div className="text-center font-archivo text-sm text-black font-medium flex justify-center">
-            {typeof ore === "boolean" ? (ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : ore}
-        </div>
-    </div>
-);
 
 export default function FlairComparisonPage() {
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -33,170 +21,132 @@ export default function FlairComparisonPage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-white text-black selection:bg-[#C68E17]/30">
-            <Navbar 
-                isAuthed={isAuthed} 
-                isResourcesOpen={isResourcesOpen} 
-                setIsResourcesOpen={setIsResourcesOpen} 
-                onSignInClick={() => setIsModalOpen(true)}
-            />
+        <div className="min-h-screen bg-white text-black">
+            <Navbar isAuthed={isAuthed} isResourcesOpen={isResourcesOpen} setIsResourcesOpen={setIsResourcesOpen} onSignInClick={() => setIsModalOpen(true)} />
 
             <main className="pt-40 pb-32">
-                <div className="max-w-7xl mx-auto px-5">
-                    {/* Hero Section */}
-                    <div className="text-center mb-24 max-w-4xl mx-auto">
-                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6 leading-[1.4]">
-                            The Flair.ai Alternative That Actually <br />
-                            <span className="italic text-[#C68E17]">Masters Your Identity.</span>
+                <div className="max-w-3xl mx-auto px-5">
+
+                    <div className="mb-20">
+                        <h1 className="font-playfair text-4xl md:text-5xl lg:text-5xl font-medium text-black leading-tight">
+                            The Best Flair.ai Alternative<br className="hidden md:inline" /> for Brand Safe Design
                         </h1>
-                        <p className="font-archivo max-w-2xl mx-auto text-black/60 text-sm md:text-sm leading-relaxed">
-                            Stop spending hours building scenes and engineering prompts for product shots. Ore mines your brand's DNA to generate cohesive, high-conversion assets across every channel automatically.
+                        <p className="font-archivo text-neutral-600 text-base mt-6 leading-relaxed">
+                            Flair.ai is excellent for product scene photography. But it stops at the image. Ore is the brand identity engine that takes you from product shot to complete marketing system — social, ads, and video — all on-brand automatically.
+                        </p>
+                        <div className="mt-8">
+                            <button onClick={() => { window.location.href = "/"; }} className="bg-[#C68E17] text-white hover:bg-[#b07d14] font-semibold text-sm rounded-lg py-3 px-6 transition-all">
+                                Start creating free
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">What Flair.ai does well</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Flair.ai carved out a real niche for e-commerce and product-first brands. Within its domain, it delivers.
+                        </p>
+                        <ul className="space-y-3 mb-6">
+                            {["AI-generated product photography with realistic scene lighting", "Drag-and-drop canvas for arranging props and backdrops", "Strong inpainting for integrating product cutouts into generated backgrounds", "Good range of surface textures and material presets"].map((item, i) => (
+                                <li key={i} className="flex items-start font-archivo text-neutral-800 text-md">
+                                    <span className="text-[#C68E17] mr-3 font-bold text-lg leading-none">•</span><span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            For brands launching products on Shopify and Instagram, Flair is efficient. The limitation is that modern brand marketing requires far more than polished product shots.
                         </p>
                     </div>
 
-                    {/* Side-by-Side Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.02] border border-black/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-black/30 font-bold mb-6 block">Flair.ai</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Manual scene building for products</h3>
-                            <p className="font-archivo text-black/40 text-sm leading-relaxed flex-grow">
-                                Flair is great for product-focused photography, but it requires manual effort to build scenes and write complex prompts. It's built for individual shots, not for scaling your entire brand identity.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full opacity-50">
-                                   <div className="bg-emerald-500/10 rounded border border-emerald-500/20 rotate-2 flex items-center justify-center"><Box className="w-4 h-4 text-emerald-500/40" /></div>
-                                   <div className="bg-teal-500/10 rounded border border-teal-500/20 -rotate-3 flex items-center justify-center"><Camera className="w-4 h-4 text-teal-500/40" /></div>
-                                   <div className="bg-cyan-500/10 rounded border border-cyan-500/20 rotate-1 flex items-center justify-center"><Sparkles className="w-4 h-4 text-cyan-500/40" /></div>
-                                   <div className="bg-blue-500/10 rounded border border-blue-500/20 -rotate-1 flex items-center justify-center"><Layout className="w-4 h-4 text-blue-500/40" /></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col p-6 rounded-[1rem] bg-black/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block">Ore AI</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Identity-first assets that scale with you</h3>
-                            <p className="font-archivo text-black/50 text-sm leading-relaxed flex-grow">
-                                Ore doesn't just place your product; it mines your brand's unique identity. Every asset generated is automatically hard-coded to your brand's DNA, from social posts to cinematic videos.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center mt-8">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full">
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Images className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Layout className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Zap className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Check className="w-4 h-4 text-[#C68E17]/40" /></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Feature Comparison Table */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16 px-4">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">Feature comparison</h2>
-                            <p className="font-archivo text-black/60 text-sm max-w-2xl mx-auto">
-                                Comparison of scaling your brand identity with Flair.ai vs Ore.
-                            </p>
-                        </div>
-                        <div className="max-w-4xl mx-auto p-4 md:p-6">
-                            <div className="grid grid-cols-3 pb-8 border-b border-black/10 items-center gap-4 mb-4">
-                                <div className="font-archivo text-lg text-black font-medium">Features</div>
-                                <div className="text-center font-archivo text-lg text-black font-medium">Flair.ai</div>
-                                <div className="text-center font-archivo text-lg text-[#C68E17] font-medium">Ore</div>
-                            </div>
-                            <ComparisonRow feature="Primary Focus" flair="Product Photography" ore="Brand Identity" />
-                            <ComparisonRow feature="Workflow" flair="Drag-and-drop / Prompting" ore="Identity-Mining / Automatic" />
-                            <ComparisonRow feature="Format Support" flair="Mostly Stills" ore="Social, Ads, Video" />
-                            <ComparisonRow feature="Learning Curve" flair="Requires Prompting Skills" ore="Zero Learning Curve" />
-                            <ComparisonRow feature="Brand Cohesion" flair="Scene-by-Scene" ore="Core-DNA Hardcoded" />
-                            <ComparisonRow feature="Asset Variety" flair="Limited Layouts" ore="Full Marketing Suite" />
+                    <div className="mb-20 border border-black/5 rounded-2xl overflow-hidden bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse font-archivo text-sm">
+                                <thead>
+                                    <tr className="border-b border-black/5 bg-[#fafafa]">
+                                        <th className="py-4 px-6 font-medium text-neutral-500"></th>
+                                        <th className="py-4 px-6 font-semibold text-black bg-[#C68E17]/5 border-r border-[#C68E17]/10">Ore</th>
+                                        <th className="py-4 px-6 font-medium text-neutral-500">Flair.ai</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[
+                                        { label: "Primary Focus", ore: "Brand identity system", comp: "Product photography" },
+                                        { label: "Workflow", ore: "Identity-mining / automatic", comp: "Drag-and-drop / prompting" },
+                                        { label: "Format Support", ore: "Social, Ads, Video, Print", comp: "Mostly still images" },
+                                        { label: "Brand Cohesion", ore: "Core DNA hard-coded", comp: "Scene-by-scene manual" },
+                                        { label: "Learning Curve", ore: "Zero — URL is enough", comp: "Requires scene-building skill" },
+                                        { label: "Free to try", ore: true, comp: true },
+                                        { label: "Best for", ore: "Scaling an entire brand system", comp: "E-commerce product imagery" }
+                                    ].map((row, idx) => (
+                                        <tr key={idx} className="border-b border-black/5 last:border-none">
+                                            <td className="py-4 px-6 font-medium text-neutral-800">{row.label}</td>
+                                            <td className="py-4 px-6 bg-[#C68E17]/5 border-r border-[#C68E17]/10 font-semibold text-black">
+                                                {typeof row.ore === "boolean" ? (row.ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : row.ore}
+                                            </td>
+                                            <td className="py-4 px-6 text-neutral-600">
+                                                {typeof row.comp === "boolean" ? (row.comp ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500/50" />) : row.comp}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {/* How Ore Works - Steps */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">How Ore simplifies identity</h2>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">Where Ore is different</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Flair asks you to build one scene at a time. Ore starts from your brand holistically then generates any asset type from that single identity core.
+                        </p>
+                        <ul className="space-y-4">
                             {[
-                                {
-                                    step: "01",
-                                    title: "Mine your Identity",
-                                    desc: "Simply share your brand's core or a reference URL. Ore's AI deep-dives into your fonts, colors, and visual language to build a digital twin of your brand."
-                                },
-                                {
-                                    step: "02",
-                                    title: "Hard-code consistency",
-                                    desc: "Forget manual adjustments. Our AI engine hard-codes your brand identity directly into the creation process. Every pixel is birth-right on-brand."
-                                },
-                                {
-                                    step: "03",
-                                    title: "Rapid Scale",
-                                    desc: "Generate social posts, AI ads, and high-conversion videos in seconds. Scale your content without losing the 'premium' feel that normally requires a designer."
-                                }
-                            ].map((s, i) => (
-                                <div key={i} className="flex flex-col gap-6 p-4 rounded-[1rem]">
-                                    <span className="font-playfair text-5xl text-[#C68E17] opacity-30 italic">{s.step}</span>
-                                    <h4 className="font-playfair text-2xl text-black font-medium">{s.title}</h4>
-                                    <p className="font-archivo text-black/40 leading-relaxed text-sm">{s.desc}</p>
-                                </div>
+                                { title: "One URL, your entire identity.", desc: "Share your website and Ore extracts your palette, typography, and visual language. That profile powers every asset you generate — no scene setup required." },
+                                { title: "Beyond the product shot.", desc: "Social posts, display ads, brand videos, email headers. Everything shares the same foundation, so your brand looks coherent wherever it appears." },
+                                { title: "No prompting expertise needed.", desc: "Ore works from your established brand identity, without requiring you to learn any new workflow at all." }
+                            ].map((bullet, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                    <span className="text-[#C68E17] font-bold text-lg leading-none mt-0.5">•</span>
+                                    <span className="font-archivo text-neutral-800 text-md"><strong>{bullet.title}</strong>{" "}{bullet.desc}</span>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
-                    {/* Which is right for you? */}
-                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-black/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-black/5">
-                        <div className="bg-white p-10 md:p-10">
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Flair.ai if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You specifically need high-end product photography.",
-                                    "You enjoy manual 'drag and drop' scene building.",
-                                    "You are comfortable with iterative prompt engineering."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <X className="w-4 h-4 mt-0.5 text-red-500" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="bg-white p-10 md:p-10 relative">
-                            <div className="absolute inset-0 bg-[#C68E17]/5 pointer-events-none" />
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Choose Ore if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You want your brand DNA reflected in every single asset.",
-                                    "You need to scale social, ads, and video content instantly.",
-                                    "You want an 'identity engine' that works without manual input."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <Check className="w-4 h-4 mt-0.5 text-[#C68E17]" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">When to use each</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-4 leading-relaxed">
+                            If your primary output is product photography with detailed prop styling and backdrop control, Flair remains a strong tool for that specific job.
+                        </p>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            But if you need to scale a complete brand marketing system — consistent content across social, paid ads, and video — Ore gives you the infrastructure Flair was never designed to provide.
+                        </p>
                     </div>
 
-                    {/* FAQ Section */}
-                    <div className="mb-10 max-w-4xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">You still get full creative control</h2>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            Every asset drops into a fully editable canvas. Fine-tune layouts, adjust copy, swap images, modify any element all within the same interface. The identity guardrails protect consistency without preventing creative experimentation. All exports are commercially ready and immediately deployable.
+                        </p>
+                    </div>
+
+                    <div className="mb-10 max-w-3xl mx-auto">
                         <div className="text-center mb-16">
                             <h2 className="font-playfair text-4xl text-black font-medium">Common questions</h2>
                         </div>
                         <div className="space-y-0">
                             {[
-                                { q: "How is Ore different from Flair.ai?", a: "Flair.ai is a product photography tool focused on scene building. Ore is an identity-first AI engine that generates on-brand assets across social, video, and ads by mining your brand's core DNA." },
-                                { q: "Does Ore handle product shots?", a: "Yes, but with a focus on identity. While Flair lets you build scenes manually, Ore automatically creates product assets that are hard-coded to your brand's specific style and colors." },
-                                { q: "Do I need to learn prompting?", a: "No. Unlike tools that require complex prompts to get the right look, Ore understands your brand from a URL or reference and handles the technical generation for you." }
+                                { q: "How is Ore different from Flair.ai at a fundamental level?", a: "Flair.ai is a product photography tool — it places products into generated scenes beautifully. Ore is a brand identity engine — it mines your visual DNA and uses that to generate any marketing asset automatically. Different tools, different jobs." },
+                                { q: "Can Ore generate product imagery too?", a: "Yes. Ore can incorporate product imagery within brand-consistent layouts — placing products within structured marketing assets that match your identity, not a generic AI-styled scene." },
+                                { q: "Do I need prompting experience to use Ore?", a: "None required. Ore works from your brand identity profile. Describe what you need in plain language and Ore produces a compliant result automatically." }
                             ].map((f, i) => (
                                 <div key={i} className="p-6">
                                     <h4 className="font-archivo text-black font-medium mb-3">{f.q}</h4>
-                                    <p className="font-archivo text-black/50 text-sm leading-relaxed">{f.a}</p>
+                                    <p className="font-archivo text-black/50 text-md leading-relaxed">{f.a}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
+
                 </div>
             </main>
 

@@ -29,6 +29,11 @@ const compareItems = [
         href: "/vs/bloom", 
         desc: "Enterprise-grade brand DNA vs generic AI visuals."
     },
+    { 
+        label: "Ore vs Midjourney", 
+        href: "/vs/midjourney", 
+        desc: "Brand identity automation vs random artistic seeds."
+    },
 ];
 
 const resourceItems = [
@@ -46,6 +51,11 @@ const resourceItems = [
         label: "Brand Videos", 
         href: "/usecases/brand-videos", 
         desc: "Construct cinematic brand motion assets automatically."
+    },
+    { 
+        label: "Web Design", 
+        href: "/usecases/web-design", 
+        desc: "Design responsive, high-performance landing pages instantly."
     },
 ];
 

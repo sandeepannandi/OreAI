@@ -1,23 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, X, Film, PlayCircle, MonitorPlay, Clapperboard } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
-
-const ComparisonRow = ({ feature, manual, ore }: { feature: string; manual: string | boolean; ore: string | boolean }) => (
-    <div className="grid grid-cols-3 py-6 border-b border-black/5 items-center gap-4">
-        <div className="font-archivo text-sm text-black">{feature}</div>
-        <div className="text-center font-archivo text-sm text-black flex justify-center">
-            {manual}
-        </div>
-        <div className="text-center font-archivo text-sm text-black font-medium flex justify-center">
-            {typeof ore === "boolean" ? (ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : ore}
-        </div>
-    </div>
-);
 
 export default function BrandVideosUsecasePage() {
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -33,169 +21,131 @@ export default function BrandVideosUsecasePage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-white text-black selection:bg-[#C68E17]/30">
-            <Navbar 
-                isAuthed={isAuthed} 
-                isResourcesOpen={isResourcesOpen} 
-                setIsResourcesOpen={setIsResourcesOpen} 
-                onSignInClick={() => setIsModalOpen(true)}
-            />
+        <div className="min-h-screen bg-white text-black">
+            <Navbar isAuthed={isAuthed} isResourcesOpen={isResourcesOpen} setIsResourcesOpen={setIsResourcesOpen} onSignInClick={() => setIsModalOpen(true)} />
 
             <main className="pt-40 pb-32">
-                <div className="max-w-7xl mx-auto px-5">
-                    {/* Hero Section */}
-                    <div className="text-center mb-24 max-w-4xl mx-auto">
-                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6 leading-[1.4]">
-                            Cinematic Brand Videos <br />
-                            <span className="italic text-[#C68E17]">Without The Agency.</span>
+                <div className="max-w-3xl mx-auto px-5">
+
+                    <div className="mb-20">
+                        <h1 className="font-playfair text-4xl md:text-5xl lg:text-5xl font-medium text-black leading-tight">
+                            Brand Videos That Look Like<br className="hidden md:inline" /> They Cost a Fortune
                         </h1>
-                        <p className="font-archivo max-w-2xl mx-auto text-black/60 text-sm md:text-sm leading-relaxed">
-                            Stop spending heavily on slow motion-asset production. Ore's AI video engine translates your brand identity into cinematic motion, generating high-conversion videos entirely in code.
+                        <p className="font-archivo text-neutral-600 text-base mt-6 leading-relaxed">
+                            Professional brand video production takes weeks and costs thousands. Ore compiles cinematic, brand-accurate motion assets in minutes, giving growing brands the video content they need without the production budget.
+                        </p>
+                        <div className="mt-8">
+                            <button onClick={() => { window.location.href = "/"; }} className="bg-[#C68E17] text-white hover:bg-[#b07d14] font-semibold text-sm rounded-lg py-3 px-6 transition-all">
+                                Start creating free
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">What manual video production does well</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Manual post-production remains the right approach for high-budget, concept-driven campaigns that require unique cinematic storytelling.
+                        </p>
+                        <ul className="space-y-3 mb-6">
+                            {["Fine-grained control over detailed visual timelines and pacing", "Direct integration of custom soundtracks and complex audio design", "Perfect for high-budget, one-off cinematic commercial campaigns", "Unlimited creative expression with no generative constraints"].map((item, i) => (
+                                <li key={i} className="flex items-start font-archivo text-neutral-800 text-md">
+                                    <span className="text-[#C68E17] mr-3 font-bold text-lg leading-none">•</span><span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            For a few large campaigns annually, manual production is manageable. The problem is the volume of video content modern marketing demands, product launches, social shorts, ad variations, which manual workflows can't sustain at pace.
                         </p>
                     </div>
 
-                    {/* Side-by-Side Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="p-6 rounded-[1rem] bg-black/[0.02] border border-black/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-black/30 font-bold mb-6 block font-archivo">Old Way</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Lengthy Scopes & Rendering</h3>
-                            <p className="font-archivo text-black/40 text-sm leading-relaxed mb-6">
-                                Iterating with external video editors, waiting days for initial renders, only to realize the pacing is off and the fonts don't actually match your website.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center">
-                                <div className="flex flex-col gap-3 w-full max-w-[200px] opacity-40">
-                                   <div className="h-6 w-full bg-black/40 rounded-full animate-pulse blur-[1px]"></div>
-                                   <div className="h-6 w-4/5 bg-black/40 rounded-full animate-pulse blur-[1px]"></div>
-                                   <div className="h-6 w-5/6 bg-blue-500/40 rounded-full animate-pulse blur-[1px]"></div>
-                                   <div className="h-6 w-full bg-black/40 rounded-full animate-pulse blur-[1px]"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-6 rounded-[1rem] bg-black/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block font-archivo">Ore Way</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Generative Video Code</h3>
-                            <p className="font-archivo text-black/50 text-sm leading-relaxed mb-6">
-                                Provide your script, lock in pacing, and simply compile. The output is a web-ready, high-fidelity cinematic video built perfectly atop your brand's unique design system.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full">
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Clapperboard className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><PlayCircle className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Film className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><MonitorPlay className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Feature Comparison Table */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16 px-4">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">Production comparison</h2>
-                            <p className="font-archivo text-black/60 text-sm max-w-2xl mx-auto">
-                                Comparison of scaling video production manually vs with Ore.
-                            </p>
-                        </div>
-                        <div className="max-w-4xl mx-auto p-4 md:p-6">
-                            <div className="grid grid-cols-3 pb-8 border-b border-black/10 items-center gap-4 mb-4">
-                                <div className="font-archivo text-lg text-black font-medium">Criteria</div>
-                                <div className="text-center font-archivo text-lg text-black font-medium">Manual</div>
-                                <div className="text-center font-archivo text-lg text-[#C68E17] font-medium">Ore</div>
-                            </div>
-                            <ComparisonRow feature="Production Time" manual="Weeks" ore="Minutes" />
-                            <ComparisonRow feature="Cost per Video" manual="Thousands" ore="Included in Subs" />
-                            <ComparisonRow feature="Asset Sync" manual="Manual Audits" ore="Auto-mined Code" />
-                            <ComparisonRow feature="Iteration Speed" manual="Days for Revision" ore="Instant Compile" />
-                            <ComparisonRow feature="Export Quality" manual="Fixed Flattened" ore="Dynamic & Scalable" />
+                    <div className="mb-20 border border-black/5 rounded-2xl overflow-hidden bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse font-archivo text-sm">
+                                <thead>
+                                    <tr className="border-b border-black/5 bg-[#fafafa]">
+                                        <th className="py-4 px-6 font-medium text-neutral-500"></th>
+                                        <th className="py-4 px-6 font-semibold text-black bg-[#C68E17]/5 border-r border-[#C68E17]/10">Ore</th>
+                                        <th className="py-4 px-6 font-medium text-neutral-500">Manual Production</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[
+                                        { label: "Production Time", ore: "Minutes", comp: "Weeks" },
+                                        { label: "Cost per Video", ore: "Included in subscription", comp: "Thousands per piece" },
+                                        { label: "On-Brand Accuracy", ore: "Auto-mined from identity", comp: "Manual brand audits" },
+                                        { label: "Iteration Speed", ore: "Instant recompile", comp: "Days for each revision" },
+                                        { label: "Output Scalability", ore: "Dynamic & unlimited", comp: "Fixed by team capacity" },
+                                        { label: "Best for", ore: "High-frequency marketing motion", comp: "Budget campaigns with actors" }
+                                    ].map((row, idx) => (
+                                        <tr key={idx} className="border-b border-black/5 last:border-none">
+                                            <td className="py-4 px-6 font-medium text-neutral-800">{row.label}</td>
+                                            <td className="py-4 px-6 bg-[#C68E17]/5 border-r border-[#C68E17]/10 font-semibold text-black">
+                                                {typeof row.ore === "boolean" ? (row.ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : row.ore}
+                                            </td>
+                                            <td className="py-4 px-6 text-neutral-600">
+                                                {typeof row.comp === "boolean" ? (row.comp ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500/50" />) : row.comp}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {/* How Ore Works - Steps */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">How we scale your video</h2>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">How Ore generates brand video</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Where video editors hand you a complex timeline, Ore compiles directly from your brand identity. Describe what you need and get cinematic motion output instantly.
+                        </p>
+                        <ul className="space-y-4">
                             {[
-                                {
-                                    step: "01",
-                                    title: "Mine Style",
-                                    desc: "Just like images, Ore starts by extracting your typography, colors, and core visual identity to inform the video rendering bounds."
-                                },
-                                {
-                                    step: "02",
-                                    title: "Script & Sequence",
-                                    desc: "Leverage our AI co-pilot to define pacing and build a motion storyboard purely using prompts and intelligent code snippets."
-                                },
-                                {
-                                    step: "03",
-                                    title: "Render Cinematic",
-                                    desc: "Hit compile. Ore instantly renders web-ready, 60fps cinematic video sequences customized globally for your brand."
-                                }
-                            ].map((s, i) => (
-                                <div key={i} className="flex flex-col gap-6 p-4 rounded-[1rem]">
-                                    <span className="font-playfair text-5xl text-[#C68E17] opacity-30 italic">{s.step}</span>
-                                    <h4 className="font-playfair text-2xl text-black font-medium">{s.title}</h4>
-                                    <p className="font-archivo text-black/40 leading-relaxed text-sm">{s.desc}</p>
-                                </div>
+                                { title: "Mine style first.", desc: "Just like static assets, Ore starts by extracting your typography, colors, and identity to inform every rendering decision." },
+                                { title: "Script using prompts.", desc: "Define pacing and sequence in plain language. Ore builds a motion storyboard and compiles the visual structure automatically." },
+                                { title: "Compile in seconds.", desc: "Ore renders web-ready, high-fidelity video sequences customised to your brand, no timeline scrubbing required." }
+                            ].map((bullet, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                    <span className="text-[#C68E17] font-bold text-lg leading-none mt-0.5">•</span>
+                                    <span className="font-archivo text-neutral-800 text-md"><strong>{bullet.title}</strong>{" "}{bullet.desc}</span>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
-                    {/* Which is right for you? */}
-                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-black/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-black/5">
-                        <div className="bg-white p-10 md:p-10">
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Use manual video if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You need complex 3D character animation.",
-                                    "You have a massive agency budget for live-action shoots.",
-                                    "You only release 1 to 2 brand videos per year."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <X className="w-4 h-4 mt-0.5 text-red-500" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="bg-white p-10 md:p-10 relative">
-                            <div className="absolute inset-0 bg-[#C68E17]/5 pointer-events-none" />
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Use Ore if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You need high-frequency social and ad video output.",
-                                    "You want motion assets tied directly to your live website code.",
-                                    "You optimize for high-conversion and rapid marketing iteration."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <Check className="w-4 h-4 mt-0.5 text-[#C68E17]" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">When to use each</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-4 leading-relaxed">
+                            If your campaign requires complex 3D animation or live-action actor shoots with physical locations, traditional studio production remains the correct choice.
+                        </p>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            But for fast-paced motion graphics, social video loops, product launch reels, and brand pitch videos that need to look polished and on-brand, Ore gets you there at a fraction of the time and cost.
+                        </p>
                     </div>
 
-                    {/* FAQ Section */}
-                    <div className="mb-10 max-w-4xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">You still get full creative control</h2>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            Every video Ore generates is editable. Adjust timing, swap text, modify sequences, or tweak the visual weight of any element before export. The brand foundation is automatic, the creative direction is still yours. All exports are MP4-ready and commercially licensed.
+                        </p>
+                    </div>
+
+                    <div className="mb-10 max-w-3xl mx-auto">
                         <div className="text-center mb-16">
                             <h2 className="font-playfair text-4xl text-black font-medium">Common questions</h2>
                         </div>
                         <div className="space-y-0">
                             {[
-                                { q: "Is this a generic template renderer?", a: "No, Ore builds motion graphics using a robust code engine tailored exactly to your brand CSS and identity parameters." },
-                                { q: "Can I export MP4 files?", a: "Yes, Ore allows seamless web deployment as well as standard high-resolution MP4 exports for social media platforms." },
-                                { q: "Does it support audio synchronization?", a: "Yes, you can integrate high-fidelity audio tracks timeline-style to ensure perfect pacing alongside your visual motion." }
+                                { q: "Is this a generic template renderer?", a: "No. Ore builds motion graphics using a code engine tailored to your specific brand identity parameters, not a shared template library. The output reflects your exact CSS, color tokens, and typography system." },
+                                { q: "Can I export MP4 files?", a: "Yes. Ore supports both web-ready deployment and standard high-resolution MP4 exports, formatted correctly for the major social and advertising platforms you're publishing to." },
+                                { q: "Does it support audio synchronisation?", a: "Yes. You can integrate audio tracks timeline-style, ensuring visual motion pacing aligns precisely with your chosen soundtrack, essential for social shorts and brand reels that need to feel professionally produced." }
                             ].map((f, i) => (
                                 <div key={i} className="p-6">
                                     <h4 className="font-archivo text-black font-medium mb-3">{f.q}</h4>
-                                    <p className="font-archivo text-black/50 text-sm leading-relaxed">{f.a}</p>
+                                    <p className="font-archivo text-black/50 text-md leading-relaxed">{f.a}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
+
                 </div>
             </main>
 

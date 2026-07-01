@@ -1,23 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, X, TrendingUp, Target, PenTool, MousePointerClick } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Navbar from "../../../components/navbar";
 import Footer from "../../../components/footer";
 import SignInModal from "../../signinmodal";
 import { supabaseClient } from "../../../lib/supabaseClient";
-
-const ComparisonRow = ({ feature, manual, ore }: { feature: string; manual: string | boolean; ore: string | boolean }) => (
-    <div className="grid grid-cols-3 py-6 border-b border-black/5 items-center gap-4">
-        <div className="font-archivo text-sm text-black">{feature}</div>
-        <div className="text-center font-archivo text-sm text-black flex justify-center">
-            {manual}
-        </div>
-        <div className="text-center font-archivo text-sm text-black font-medium flex justify-center">
-            {typeof ore === "boolean" ? (ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : ore}
-        </div>
-    </div>
-);
 
 export default function AIAdsUsecasePage() {
     const [isResourcesOpen, setIsResourcesOpen] = useState(false);
@@ -33,169 +21,131 @@ export default function AIAdsUsecasePage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-white text-black selection:bg-[#C68E17]/30">
-            <Navbar 
-                isAuthed={isAuthed} 
-                isResourcesOpen={isResourcesOpen} 
-                setIsResourcesOpen={setIsResourcesOpen} 
-                onSignInClick={() => setIsModalOpen(true)}
-            />
+        <div className="min-h-screen bg-white text-black">
+            <Navbar isAuthed={isAuthed} isResourcesOpen={isResourcesOpen} setIsResourcesOpen={setIsResourcesOpen} onSignInClick={() => setIsModalOpen(true)} />
 
             <main className="pt-40 pb-32">
-                <div className="max-w-7xl mx-auto px-5">
-                    {/* Hero Section */}
-                    <div className="text-center mb-24 max-w-4xl mx-auto">
-                        <h1 className="font-playfair text-4xl md:text-5xl font-medium text-black mb-6 leading-[1.4]">
-                            AI Ads That Convert While <br />
-                            <span className="italic text-[#C68E17]">Protecting Your Brand.</span>
+                <div className="max-w-3xl mx-auto px-5">
+
+                    <div className="mb-20">
+                        <h1 className="font-playfair text-4xl md:text-5xl lg:text-5xl font-medium text-black leading-tight">
+                            AI Ad Creatives That Are<br className="hidden md:inline" /> Always On-Brand
                         </h1>
-                        <p className="font-archivo max-w-2xl mx-auto text-black/60 text-sm md:text-sm leading-relaxed">
-                            Stop burning money on ad creative that doesn't look like you. Ore constructs high-throughput ad variants that preserve your core identity and maximize ROAS.
+                        <p className="font-archivo text-neutral-600 text-base mt-6 leading-relaxed">
+                            Running performance marketing at scale means producing dozens of creative variants, different formats, different copy angles, different audiences. Manual production can't keep up. Ore compresses weeks of creative work into minutes, keeping every ad hard-coded to your brand identity.
+                        </p>
+                        <div className="mt-8">
+                            <button onClick={() => { window.location.href = "/"; }} className="bg-[#C68E17] text-white hover:bg-[#b07d14] font-semibold text-sm rounded-lg py-3 px-6 transition-all">
+                                Start creating free
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">The manual ad creative bottleneck</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Traditional ad creative production has a ceiling determined by human capacity. Manual workflows were built for quarterly campaigns, not today's always-on performance marketing.
+                        </p>
+                        <ul className="space-y-3 mb-6">
+                            {["Granular pixel-level control over every design element", "Direct integration of custom brand assets from existing design systems", "Full creative flexibility for experimental, concept-led layouts", "Permanent offline file ownership with no subscription dependency"].map((item, i) => (
+                                <li key={i} className="flex items-start font-archivo text-neutral-800 text-md">
+                                    <span className="text-[#C68E17] mr-3 font-bold text-lg leading-none">•</span><span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            For a handful of campaigns annually, manual is manageable. The problem is that modern performance marketing demands a volume and velocity of creative output that manual workflows were never designed to sustain.
                         </p>
                     </div>
 
-                    {/* Side-by-Side Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-30 max-w-5xl mx-auto">
-                        <div className="p-6 rounded-[1rem] bg-black/[0.02] border border-black/5">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-black/30 font-bold mb-6 block font-archivo">Old Way</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Manual A/B Iteration</h3>
-                            <p className="font-archivo text-black/40 text-sm leading-relaxed mb-6">
-                                Endlessly tweaking files to test a new headline or button color. By the time you generate enough variants to test, the campaign opportunity has passed.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full opacity-50">
-                                   <div className="bg-orange-500/20 rounded border border-orange-500/10 rotate-2"></div>
-                                   <div className="bg-red-500/20 rounded border border-red-500/10 -rotate-3"></div>
-                                   <div className="bg-yellow-500/20 rounded border border-yellow-500/10 rotate-1"></div>
-                                   <div className="bg-rose-500/20 rounded border border-rose-500/10 -rotate-1"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="p-6 rounded-[1rem] bg-black/[0.03] border border-[#C68E17]/20 relative overflow-hidden">
-                            <span className="font-archivo text-[10px] tracking-[0.2em] uppercase text-[#C68E17] font-bold mb-6 block font-archivo">Ore Way</span>
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-4">Generative Performance Variants</h3>
-                            <p className="font-archivo text-black/50 text-sm leading-relaxed mb-6">
-                                One prompt instantly scales into a dozen conversion-optimized variants. Test rapidly across platforms without ever breaking your brand's style guidelines.
-                            </p>
-                            <div className="aspect-[16/10] flex items-center justify-center">
-                                <div className="grid grid-cols-2 gap-2 w-full h-full">
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><Target className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><MousePointerClick className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><PenTool className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                   <div className="bg-[#C68E17]/20 rounded border border-[#C68E17]/30 flex items-center justify-center"><TrendingUp className="w-4 h-4 text-[#C68E17]/50" /></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Feature Comparison Table */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16 px-4">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">Performance comparison</h2>
-                            <p className="font-archivo text-black/60 text-sm max-w-2xl mx-auto">
-                                Comparison of scaling ad variants manually vs with Ore.
-                            </p>
-                        </div>
-                        <div className="max-w-4xl mx-auto p-4 md:p-6">
-                            <div className="grid grid-cols-3 pb-8 border-b border-black/10 items-center gap-4 mb-4">
-                                <div className="font-archivo text-lg text-black font-medium">Criteria</div>
-                                <div className="text-center font-archivo text-lg text-black font-medium">Manual</div>
-                                <div className="text-center font-archivo text-lg text-[#C68E17] font-medium">Ore</div>
-                            </div>
-                            <ComparisonRow feature="Variant Generation" manual="1 by 1" ore="Simultaneous" />
-                            <ComparisonRow feature="Brand Safety" manual="High Risk" ore="Hard-coded" />
-                            <ComparisonRow feature="A/B Test Setup" manual="Hours" ore="Seconds" />
-                            <ComparisonRow feature="Creative Flexibility" manual="Limited by Time" ore="Infinite Scales" />
-                            <ComparisonRow feature="Copy Integration" manual="Manual Typesetting" ore="Auto-flow Layouts" />
+                    <div className="mb-20 border border-black/5 rounded-2xl overflow-hidden bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse font-archivo text-sm">
+                                <thead>
+                                    <tr className="border-b border-black/5 bg-[#fafafa]">
+                                        <th className="py-4 px-6 font-medium text-neutral-500"></th>
+                                        <th className="py-4 px-6 font-semibold text-black bg-[#C68E17]/5 border-r border-[#C68E17]/10">Ore</th>
+                                        <th className="py-4 px-6 font-medium text-neutral-500">Manual Production</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {[
+                                        { label: "Variant Generation", ore: "All formats, simultaneously", comp: "One at a time" },
+                                        { label: "Brand Safety", ore: "Hard-coded identity guardrails", comp: "Depends on designer" },
+                                        { label: "A/B Test Setup", ore: "Seconds", comp: "Hours to days" },
+                                        { label: "Copy Integration", ore: "Auto-flow native text layers", comp: "Manual typesetting per variant" },
+                                        { label: "Platform Safe Zones", ore: "Applied automatically", comp: "Manual verification required" },
+                                        { label: "Best for", ore: "High-velocity performance marketing", comp: "One-off concept-led ad production" }
+                                    ].map((row, idx) => (
+                                        <tr key={idx} className="border-b border-black/5 last:border-none">
+                                            <td className="py-4 px-6 font-medium text-neutral-800">{row.label}</td>
+                                            <td className="py-4 px-6 bg-[#C68E17]/5 border-r border-[#C68E17]/10 font-semibold text-black">
+                                                {typeof row.ore === "boolean" ? (row.ore ? <Check className="w-5 h-5 text-[#C68E17]" /> : <X className="w-5 h-5 text-red-500" />) : row.ore}
+                                            </td>
+                                            <td className="py-4 px-6 text-neutral-600">
+                                                {typeof row.comp === "boolean" ? (row.comp ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500/50" />) : row.comp}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    {/* How Ore Works - Steps */}
-                    <div className="mb-40">
-                        <div className="text-center mb-16">
-                            <h2 className="font-playfair text-3xl md:text-4xl text-black font-medium mb-6">How we scale your ads</h2>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">How Ore changes ad creative production</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-6 leading-relaxed">
+                            Ore doesn't ask your team to produce fewer assets, it asks them to stop producing assets manually altogether. By automating compliant, conversion-structured ad creatives, it shifts your team's time from production to strategy.
+                        </p>
+                        <ul className="space-y-4">
                             {[
-                                {
-                                    step: "01",
-                                    title: "Mine Style",
-                                    desc: "Simply share your URL. Ore extracts your exact hex codes, typography, and visual assets to ensure total brand fidelity."
-                                },
-                                {
-                                    step: "02",
-                                    title: "Define Angles",
-                                    desc: "Input your offers and target audiences. Ore combines your brand DNA with conversion-optimized advertising layouts."
-                                },
-                                {
-                                    step: "03",
-                                    title: "Generate Variants",
-                                    desc: "Instantly export dozens of exact-match ad creatives ready for delivery to Facebook, Google, and TikTok."
-                                }
-                            ].map((s, i) => (
-                                <div key={i} className="flex flex-col gap-6 p-4 rounded-[1rem]">
-                                    <span className="font-playfair text-5xl text-[#C68E17] opacity-30 italic">{s.step}</span>
-                                    <h4 className="font-playfair text-2xl text-black font-medium">{s.title}</h4>
-                                    <p className="font-archivo text-black/40 leading-relaxed text-sm">{s.desc}</p>
-                                </div>
+                                { title: "Brand compliance in the generation layer.", desc: "Your hex codes, typefaces, and logo rules aren't a post-production check, they're baked into the engine. Every creative is structurally incapable of being off-brand." },
+                                { title: "Describe the angle, not the layout.", desc: "Input your campaign message and audience context. Ore applies conversion-proven layout structures and optimises visual hierarchy automatically." },
+                                { title: "All formats, all platforms, at once.", desc: "Square, portrait, landscape, banner, story, exported simultaneously with platform safe zones factored in automatically." }
+                            ].map((bullet, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                    <span className="text-[#C68E17] font-bold text-lg leading-none mt-0.5">•</span>
+                                    <span className="font-archivo text-neutral-800 text-md"><strong>{bullet.title}</strong>{" "}{bullet.desc}</span>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
-                    {/* Which is right for you? */}
-                    <div className="mb-40 grid grid-cols-1 md:grid-cols-2 gap-px bg-black/5 rounded-[1rem] overflow-hidden max-w-5xl mx-auto border border-black/5">
-                        <div className="bg-white p-10 md:p-10">
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Use manual design if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You only run one ad at a time.",
-                                    "You enjoy manual resizing for 15+ aspect ratios.",
-                                    "Brand identity doesn't matter for your conversions."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <X className="w-4 h-4 mt-0.5 text-red-500" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="bg-white p-10 md:p-10 relative">
-                            <div className="absolute inset-0 bg-[#C68E17]/5 pointer-events-none" />
-                            <h3 className="font-playfair text-2xl text-black font-medium mb-10">Use Ore if...</h3>
-                            <ul className="space-y-5">
-                                {[
-                                    "You need rapid A/B test generation at scale.",
-                                    "You want to lower CPA with unified brand consistency.",
-                                    "You run fast-paced omnichannel marketing campaigns."
-                                ].map((item, i) => (
-                                    <li key={i} className="flex items-start gap-4 text-black font-archivo text-sm">
-                                        <Check className="w-4 h-4 mt-0.5 text-[#C68E17]" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">When manual production still makes sense</h2>
+                        <p className="font-archivo text-neutral-600 text-md mb-4 leading-relaxed">
+                            Manual ad production remains the right approach for highly bespoke, concept-led campaigns where the creative idea itself is the differentiating factor, a major brand awareness campaign with unconventional creative direction, or a single hero ad requiring intricate custom illustration.
+                        </p>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            For the volume work, retargeting ads, seasonal promotions, ongoing A/B tests, platform resizing, Ore removes the bottleneck entirely, letting your team stay focused on work that requires their expertise.
+                        </p>
                     </div>
 
-                    {/* FAQ Section */}
-                    <div className="mb-10 max-w-4xl mx-auto">
+                    <div className="mb-20">
+                        <h2 className="font-playfair text-2xl md:text-3xl text-black font-medium mb-6">Your team still controls the final output</h2>
+                        <p className="font-archivo text-neutral-600 text-md leading-relaxed">
+                            Ore generates a production-ready starting point, not a locked file. Every creative lands on an editable canvas, adjust copy, reposition elements, swap imagery, refine the layout before export. The automation accelerates the first 80% of production; your team's judgment shapes the final result. All creatives are commercially licensed and campaign-ready.
+                        </p>
+                    </div>
+
+                    <div className="mb-10 max-w-3xl mx-auto">
                         <div className="text-center mb-16">
                             <h2 className="font-playfair text-4xl text-black font-medium">Common questions</h2>
                         </div>
                         <div className="space-y-0">
                             {[
-                                { q: "Are these standard ad templates?", a: "No, they are generatively built based on your specific visual identity. We cross-reference high-converting structural layouts with your custom brand DNA." },
-                                { q: "Can I adjust the generated ad copy automatically?", a: "Yes. Ore's engine dynamically scales and auto-flows text based on length and container size, avoiding painful manual typesetting." },
-                                { q: "Do the ads include specific platform safe zones?", a: "Absolutely. Ore automatically factors in safe zones for Instagram Stories, TikTok, and other platforms so your text is never cut off." }
+                                { q: "Are these generic ad templates or custom to my brand?", a: "Generatively built from your specific brand identity profile, not pulled from a shared template library. Ore cross-references proven high-converting layout structures with your exact visual DNA, producing creatives that perform like tested formats but look uniquely like your brand." },
+                                { q: "How does Ore handle ad copy and text placement?", a: "Ore applies your brand fonts as native, editable text layers, not as baked-in image pixels. Text scales correctly, remains editable after generation, and auto-flows within container boundaries without manual typesetting." },
+                                { q: "Does Ore account for platform safe zones automatically?", a: "Yes. Ore's generation engine incorporates safe zone specifications for Meta, TikTok, Google Display, and LinkedIn, so your headlines and key visuals are never cut off by UI overlays or platform cropping. Automatic, not a manual step." }
                             ].map((f, i) => (
                                 <div key={i} className="p-6">
                                     <h4 className="font-archivo text-black font-medium mb-3">{f.q}</h4>
-                                    <p className="font-archivo text-black/50 text-sm leading-relaxed">{f.a}</p>
+                                    <p className="font-archivo text-black/50 text-md leading-relaxed">{f.a}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
+
                 </div>
             </main>
 

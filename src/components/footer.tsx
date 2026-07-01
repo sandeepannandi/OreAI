@@ -145,6 +145,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                             <Link href="/vs/canva" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Canva</Link>
                             <Link href="/vs/flair" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Flair.ai</Link>
                             <Link href="/vs/bloom" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Bloom AI</Link>
+                            <Link href="/vs/midjourney" className="text-black/40! hover:text-black! transition-colors text-[14px]">Ore vs Midjourney</Link>
                         </nav>
                     </div>
 
@@ -155,6 +156,7 @@ export default function Footer({ onTermsClick, onPrivacyClick }: FooterProps) {
                             <Link href="/usecases/social-media" className="text-black/40! hover:text-black! transition-colors text-[14px]">Social Media</Link>
                             <Link href="/usecases/ai-ads" className="text-black/40! hover:text-black! transition-colors text-[14px]">AI Ads</Link>
                             <Link href="/usecases/brand-videos" className="text-black/40! hover:text-black! transition-colors text-[14px]">Brand Videos</Link>
+                            <Link href="/usecases/web-design" className="text-black/40! hover:text-black! transition-colors text-[14px]">Web Design</Link>
                         </nav>
                     </div>
 
