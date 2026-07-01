@@ -77,7 +77,7 @@ Be as detailed as possible. The schema below is a MINIMUM requirement. You are e
                 Dimensions: ${dimensions || "Widescreen (16:9)"}.
                 Available Images count: ${selectedImages?.length || 0}.` },
             ],
-            model: "llama-3.3-70b-versatile",
+            model: "openai/gpt-oss-120b",
             temperature: 0.2, // Low temperature for high structure
             response_format: { type: "json_object" },
         });
