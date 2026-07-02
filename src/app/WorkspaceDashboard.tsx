@@ -85,6 +85,7 @@ import Library from "./library";
 import DeleteVideoModal from "./deletevideomodal";
 import { GridLoadingArea } from "@/components/GridLoadingArea";
 import UsageModal from "./usagemodal";
+import OutOfCreditsModal from "./outofcreditsmodal";
 import FeedbackModal from "./feedbackmodal";
 import AdLibraryModal from "./adlibrarymodal";
 import ResizeModal from "./resizemodal";
@@ -433,6 +434,8 @@ export default function WorkspaceDashboard() {
     };
 
     const [isPricingOpen, setIsPricingOpen] = useState(false);
+    const [isOutOfCreditsOpen, setIsOutOfCreditsOpen] = useState(false);
+    const [requiredCreditsForAction, setRequiredCreditsForAction] = useState<number | null>(null);
     const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isManageTeamOpen, setIsManageTeamOpen] = useState(false);
@@ -826,6 +829,7 @@ export default function WorkspaceDashboard() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const deleteModalId = useId();
     const pricingModalId = useId();
+    const outOfCreditsModalId = useId();
     const [showWalkthrough, setShowWalkthrough] = useState(false);
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
     const [isCreateTeamBrandOpen, setIsCreateTeamBrandOpen] = useState(false);
@@ -1293,6 +1297,11 @@ export default function WorkspaceDashboard() {
     };
 
     const handleRegenerateImage = async (img: { id: string; prompt: string; dimensions: string; quality: string; reference_assets?: string[] }) => {
+        if (credits < 1) {
+            setRequiredCreditsForAction(1);
+            setIsOutOfCreditsOpen(true);
+            return;
+        }
         const tempId = `regen-${Date.now()}`;
         const sourceId = img.id;
 
@@ -1326,7 +1335,13 @@ export default function WorkspaceDashboard() {
                 }),
             });
 
-            if (!response.ok) throw new Error("Failed to regenerate");
+            if (!response.ok) {
+                if (response.status === 402) {
+                    setRequiredCreditsForAction(1);
+                    setIsOutOfCreditsOpen(true);
+                }
+                throw new Error("Failed to regenerate");
+            }
 
             const data = await response.json();
 
@@ -1412,6 +1427,11 @@ export default function WorkspaceDashboard() {
     };
 
     const handleGenerativeResize = async (img: any, ratio: string) => {
+        if (credits < 1) {
+            setRequiredCreditsForAction(1);
+            setIsOutOfCreditsOpen(true);
+            return;
+        }
         const tempId = `resize-${Date.now()}`;
         const sourceId = img.id;
 
@@ -1498,7 +1518,12 @@ export default function WorkspaceDashboard() {
                             teamId: activeTeamId || null,
                             brandId: brandData?.id
                         })
-                    }).then(() => fetchCredits(userId));
+                    }).then(async (res) => {
+                        if (res.status === 402) {
+                            setIsOutOfCreditsOpen(true);
+                        }
+                        fetchCredits(userId);
+                    });
                 }
             }
 
@@ -1667,6 +1692,19 @@ export default function WorkspaceDashboard() {
     const sendMessage = async () => {
         if (!input.trim()) return;
 
+        const requiredCredits = isVideoMode 
+            ? 0.5 
+            : Math.max(
+                selectedResolution.toLowerCase() === '4k' ? 2 : 1,
+                ["4:5", "5:4", "21:9"].some(p => selectedDimension.includes(p)) ? 2 : 1
+            );
+
+        if (credits < requiredCredits) {
+            setRequiredCreditsForAction(requiredCredits);
+            setIsOutOfCreditsOpen(true);
+            return;
+        }
+
         const userMessage = { type: "user" as const, content: input };
         setMessages((prev) => [...prev, userMessage]);
         const userPrompt = input;
@@ -1717,6 +1755,12 @@ export default function WorkspaceDashboard() {
 
                 if (!response.ok) {
                     const errorData = await response.json();
+                    if (response.status === 402) {
+                        setRequiredCreditsForAction(0.5);
+                        setIsOutOfCreditsOpen(true);
+                        setInput(userPrompt);
+                        throw new Error("Insufficient credits");
+                    }
                     throw new Error(errorData.error || "Failed to generate video");
                 }
 
@@ -1834,12 +1878,12 @@ export default function WorkspaceDashboard() {
                         }
                     }
                 }
-            } catch (err) {
+            } catch (err: any) {
                 console.error("Video generation error:", err);
                 setIsThinking(false);
                 setThinkingStage(null);
                 setVideoCode(null);
-                setMessages(prev => [...prev, { type: "assistant", content: "Failed to generate video code. Please try again." }]);
+                setMessages(prev => [...prev, { type: "assistant", content: err.message === "Insufficient credits" ? "Failed to generate video: Insufficient credits" : "Failed to generate video code. Please try again." }]);
             }
             return;
         }
@@ -1886,6 +1930,11 @@ export default function WorkspaceDashboard() {
 
             if (!response.ok) {
                 const errorData = await response.json();
+                if (response.status === 402) {
+                    setRequiredCreditsForAction(requiredCredits);
+                    setIsOutOfCreditsOpen(true);
+                    setInput(userPrompt);
+                }
                 throw new Error(errorData.error || "Failed to generate image");
             }
 
@@ -2088,6 +2137,11 @@ export default function WorkspaceDashboard() {
     };
 
     const handleSaveTemplate = async () => {
+        if (credits < 0.5) {
+            setRequiredCreditsForAction(0.5);
+            setIsOutOfCreditsOpen(true);
+            return;
+        }
         if (!activeTemplate || !videoCode || !brandData?.id || !userId) {
             console.error("Missing data for save:", { activeTemplate, videoCode, brandDataId: brandData?.id, userId });
             return;
@@ -2150,6 +2204,9 @@ export default function WorkspaceDashboard() {
                     })
                 });
 
+                if (deductRes.status === 402) {
+                    setIsOutOfCreditsOpen(true);
+                }
                 if (deductRes.ok) {
                     fetchCredits(userId);
                 }
@@ -2767,6 +2824,11 @@ export default function WorkspaceDashboard() {
     }
 
     const handleDownloadMP4 = async (vid: any) => {
+        if (credits < 1) {
+            setRequiredCreditsForAction(1);
+            setIsOutOfCreditsOpen(true);
+            return;
+        }
         if (isRenderingVideoId) return;
 
         try {
@@ -2793,6 +2855,9 @@ export default function WorkspaceDashboard() {
 
             if (!response.ok) {
                 const err = await response.json();
+                if (response.status === 402) {
+                    setIsOutOfCreditsOpen(true);
+                }
                 throw new Error(err.details || "Failed to render video");
             }
 
@@ -5838,6 +5903,18 @@ export default function WorkspaceDashboard() {
                     open={isPricingOpen}
                     onClose={() => setIsPricingOpen(false)}
                     currentPlanId={currentPlanId}
+                />
+
+                <OutOfCreditsModal
+                    id={outOfCreditsModalId}
+                    open={isOutOfCreditsOpen}
+                    onClose={() => setIsOutOfCreditsOpen(false)}
+                    onUpgrade={() => {
+                        setIsOutOfCreditsOpen(false);
+                        setIsPricingOpen(true);
+                    }}
+                    currentBalance={credits}
+                    requiredCredits={requiredCreditsForAction}
                 />
 
                 <DeleteVideoModal
