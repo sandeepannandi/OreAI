@@ -191,7 +191,6 @@ export default function RootLayout({
               "foundingDate": "2025",
               "sameAs": [
                 "https://x.com/SandeepanNandi",
-                "https://www.instagram.com/itsore.ai",
                 "https://discord.gg/MdKNgxwMHg"
               ],
               "contactPoint": {
