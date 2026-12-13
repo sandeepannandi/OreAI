@@ -8,6 +8,7 @@ import net from "net";
 import os from "os";
 import { videoRenderSchema } from "@/lib/validations";
 import { handleZodError } from "@/utils/error-handler";
+import { chargeCredits, getCreditBalance, refundCredits, type CreditCharge } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -31,6 +32,7 @@ function getFreePort(): Promise<number> {
 export async function POST(req: Request) {
     let srcDir = "";
     let bundleOutDir = "";
+    let pendingRefund: { supabase: any; charge: CreditCharge } | null = null;
 
     try {
         const supabase = await createClient();
@@ -78,15 +80,7 @@ export async function POST(req: Request) {
         const requiredCredits = 1;
 
         // Upfront credit balance check
-        let balanceQuery = supabase.from("credit_balances").select("balance");
-        if (teamId) {
-            balanceQuery = balanceQuery.eq("team_id", teamId);
-        } else {
-            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
-        }
-
-        const { data: balanceData, error: balanceError } = await balanceQuery.single();
-        const currentBalance = balanceData?.balance ?? 0;
+        const { balance: currentBalance, error: balanceError } = await getCreditBalance(supabase, user.id, teamId);
 
         if (balanceError || currentBalance < requiredCredits) {
             return NextResponse.json({ 
@@ -94,6 +88,29 @@ export async function POST(req: Request) {
                 details: `Rendering this video costs ${requiredCredits} credits. Your balance is ${currentBalance}.` 
             }, { status: 402 });
         }
+
+        // Take the credits before rendering starts, so the MP4 can never be
+        // handed back without being paid for. A failed render refunds it.
+        const charge: CreditCharge = {
+            userId: user.id,
+            teamId: teamId || null,
+            brandId: brandId || null,
+            action: "video_render",
+            amount: requiredCredits,
+            metadata: { duration, width, height },
+        };
+
+        const charged = await chargeCredits(supabase, charge);
+        if (!charged.ok) {
+            return NextResponse.json(
+                charged.insufficient
+                    ? { error: "Insufficient credits", details: `Rendering this video costs ${requiredCredits} credits.` }
+                    : { error: "Failed to deduct credits" },
+                { status: charged.insufficient ? 402 : 500 }
+            );
+        }
+
+        pendingRefund = { supabase, charge };
         // --- END CREDIT CHECK ---
 
         if (!code) {
@@ -222,20 +239,7 @@ export default RemotionRoot;
         // ── 5. Stream MP4 back ────────────────────────────────────────────────
         const videoBuffer = await fs.readFile(outputLocation);
 
-        // --- PERFORM DEFERRED CREDIT DEDUCTION ---
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
-            p_user_id: user.id,
-            p_team_id: teamId || null,
-            p_brand_id: brandId || null,
-            p_action: 'video_render',
-            p_quality_credits: requiredCredits,
-            p_dimension_credits: 0,
-            p_request_meta: { duration, width, height }
-        });
-
-        if (creditError || !creditResult?.success) {
-            console.error("Deferred Video Credit Deduction failed:", creditError || creditResult?.error);
-        }
+        pendingRefund = null;
 
         return new Response(videoBuffer, {
             headers: {
@@ -246,6 +250,15 @@ export default RemotionRoot;
 
     } catch (error: any) {
         console.error("Render API Error:", error);
+
+        if (pendingRefund) {
+            await refundCredits(
+                pendingRefund.supabase,
+                pendingRefund.charge,
+                `Video render failed: ${error?.message || "unknown error"}`
+            );
+        }
+
         return NextResponse.json(
             { error: "Failed to render video", details: error.message },
             { status: 500 }

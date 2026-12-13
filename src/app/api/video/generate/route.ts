@@ -2,10 +2,13 @@ import { Groq } from "groq-sdk";
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { VIDEO_TEMPLATES } from "@/lib/video-templates";
+import { chargeCredits, getCreditBalance, refundCredits, type CreditCharge } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+    let pendingRefund: { supabase: any; charge: CreditCharge } | null = null;
+
     try {
         const supabase = await createClient();
         const { data: { user } } = await supabase.auth.getUser();
@@ -52,15 +55,7 @@ export async function POST(req: Request) {
         const requiredCredits = Math.max(timeCredits, 1); // Max logic: duration vs base dimension
 
         // Upfront credit balance check
-        let balanceQuery = supabase.from("credit_balances").select("balance");
-        if (teamId) {
-            balanceQuery = balanceQuery.eq("team_id", teamId);
-        } else {
-            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
-        }
-
-        const { data: balanceData, error: balanceError } = await balanceQuery.single();
-        const currentBalance = balanceData?.balance ?? 0;
+        const { balance: currentBalance, error: balanceError } = await getCreditBalance(supabase, user.id, teamId);
 
         if (balanceError || currentBalance < requiredCredits) {
             console.error("Upfront credit check failed:", balanceError || `Balance ${currentBalance} is less than required ${requiredCredits}`);
@@ -69,6 +64,31 @@ export async function POST(req: Request) {
                 details: "You do not have enough credits to generate this video." 
             }, { status: 402 });
         }
+
+        // Take the credits before the model call, so the generated code can
+        // never reach the user without being paid for. A failed or broken
+        // stream refunds the same amount.
+        const charge: CreditCharge = {
+            userId: user.id,
+            teamId: teamId || null,
+            brandId: brandData?.id,
+            action: referenceCode ? "video_refine" : "video_generate",
+            amount: requiredCredits,
+            metadata: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode },
+        };
+
+        const charged = await chargeCredits(supabase, charge);
+        if (!charged.ok) {
+            console.error("Credit deduction failed before video generation:", charged.reason);
+            return NextResponse.json(
+                charged.insufficient
+                    ? { error: "Insufficient credits", details: "You do not have enough credits to generate this video." }
+                    : { error: "Failed to deduct credits" },
+                { status: charged.insufficient ? 402 : 500 }
+            );
+        }
+
+        pendingRefund = { supabase, charge };
         // --- END CREDIT CHECK ---
 
         if (!process.env.GROQ_API_KEY) {
@@ -205,27 +225,23 @@ Generate the Remotion code for the blueprint provided in the user message.
                             }
                         }
 
-                        // Stream finished successfully! Deduct credits here.
-                        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
-                            p_user_id: user.id,
-                            p_team_id: teamId || null,
-                            p_brand_id: brandData?.id,
-                            p_action: referenceCode ? 'video_refine' : 'video_generate',
-                            p_quality_credits: requiredCredits,
-                            p_dimension_credits: 0, 
-                            p_request_meta: { prompt, dimensions, duration: finalDuration, isRefinement: !!referenceCode }
-                        });
-
-                        if (creditError || !creditResult?.success) {
-                            console.error("Deferred Video Credit Deduction failed:", creditError || creditResult?.error);
-                        } else {
-
-                        }
+                        // Stream finished, the credits taken up front stay taken.
+                        pendingRefund = null;
 
                         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
                         controller.close();
                     } catch (streamError: any) {
                         console.error("Streaming error:", streamError);
+
+                        if (pendingRefund) {
+                            await refundCredits(
+                                pendingRefund.supabase,
+                                pendingRefund.charge,
+                                `Video generation stream failed: ${streamError?.message || "unknown error"}`
+                            );
+                            pendingRefund = null;
+                        }
+
                         controller.error(streamError);
                     }
                 },
@@ -240,6 +256,16 @@ Generate the Remotion code for the blueprint provided in the user message.
             });
         } catch (groqError: any) {
             console.error("Groq API error:", groqError);
+
+            if (pendingRefund) {
+                await refundCredits(
+                    pendingRefund.supabase,
+                    pendingRefund.charge,
+                    `Video generation failed: ${groqError?.message || "unknown error"}`
+                );
+                pendingRefund = null;
+            }
+
             return NextResponse.json({ 
                 error: groqError.message || "Groq API error",
                 details: groqError.toString()
@@ -247,6 +273,16 @@ Generate the Remotion code for the blueprint provided in the user message.
         }
     } catch (error: any) {
         console.error("Video Generation Route Error:", error);
+
+        if (pendingRefund) {
+            await refundCredits(
+                pendingRefund.supabase,
+                pendingRefund.charge,
+                `Video generation failed: ${error?.message || "unknown error"}`
+            );
+            pendingRefund = null;
+        }
+
         return NextResponse.json({ error: error.message || "Failed to generate video code" }, { status: 500 });
     }
 }

@@ -904,7 +904,6 @@ export default function WorkspaceDashboard() {
         console.error(`Handling Video Error for ${videoId}:`, errorMsg);
 
         const isRefinement = !!editingVideo && editingVideo.id === videoId;
-        const targetVideo = videos.find(v => v.id === videoId);
 
         // 1. Show Notification
         setVideoErrorNotification({
@@ -928,37 +927,8 @@ export default function WorkspaceDashboard() {
             }
         }
 
-        // 3. Process Refund
-        try {
-            // Logic to calculate amount based on duration (matching generation logic)
-            let creditsToRefund = 1;
-            if (targetVideo) {
-                if (targetVideo.duration >= 1800) creditsToRefund = 3;
-                else if (targetVideo.duration >= 900) creditsToRefund = 2;
-            }
-
-            const response = await fetch("/api/video/refund", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    amount: creditsToRefund,
-                    teamId: activeTeamId,
-                    brandId: id as string,
-                    reason: `Rendering Error: ${errorMsg}`
-                })
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                setCredits(data.newBalance);
-                setVideoErrorNotification({
-                    message: `Success! ${creditsToRefund} credits were refunded to your account.`,
-                    type: 'success'
-                });
-            }
-        } catch (refundErr) {
-            console.error("Failed to process refund:", refundErr);
-        }
+        // 3. Credits for a failed render are put back by the render route itself,
+        //    so nothing is refunded from the browser.
 
         // Auto-dismiss notification
         setTimeout(() => setVideoErrorNotification(null), 6000);

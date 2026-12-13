@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/utils/supabase/admin";
 import sharp from "sharp";
 import { imageGenerationSchema } from "@/lib/validations";
 import { handleZodError } from "@/utils/error-handler";
+import { chargeCredits, getCreditBalance, refundCredits, type CreditCharge } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,8 @@ function mapDimensionsToSize(dim: string): string {
 }
 
 export async function POST(req: Request) {
+    let pendingRefund: { supabase: any; charge: CreditCharge } | null = null;
+
     try {
         const supabase = await createClient();
         const { data: { user } } = await supabase.auth.getUser();
@@ -111,15 +114,7 @@ export async function POST(req: Request) {
         if (isRegeneration) requiredCredits = 1;
 
         // Upfront credit balance check
-        let balanceQuery = supabase.from("credit_balances").select("balance");
-        if (teamId) {
-            balanceQuery = balanceQuery.eq("team_id", teamId);
-        } else {
-            balanceQuery = balanceQuery.eq("user_id", user.id).is("team_id", null);
-        }
-
-        const { data: balanceData, error: balanceError } = await balanceQuery.single();
-        const currentBalance = balanceData?.balance ?? 0;
+        const { balance: currentBalance, error: balanceError } = await getCreditBalance(supabase, user.id, teamId);
 
         if (balanceError || currentBalance < requiredCredits) {
             console.error("Upfront credit check failed:", balanceError || `Balance ${currentBalance} is less than required ${requiredCredits}`);
@@ -128,6 +123,31 @@ export async function POST(req: Request) {
                 details: "You do not have enough credits to generate this image." 
             }, { status: 402 });
         }
+
+        // Take the credits before calling the image API, so an image can never
+        // come back to the user without being paid for. Anything that fails
+        // after this point refunds the same amount.
+        const charge: CreditCharge = {
+            userId: user.id,
+            teamId: teamId || null,
+            brandId: brandData?.id,
+            action: isEditing ? "image_edit" : "image_generate",
+            amount: requiredCredits,
+            metadata: { prompt, dimensions, resolution, isEditing },
+        };
+
+        const charged = await chargeCredits(supabase, charge);
+        if (!charged.ok) {
+            console.error("Credit deduction failed before generation:", charged.reason);
+            return NextResponse.json(
+                charged.insufficient
+                    ? { error: "Insufficient credits", details: "You do not have enough credits to generate this image." }
+                    : { error: "Failed to deduct credits" },
+                { status: charged.insufficient ? 402 : 500 }
+            );
+        }
+
+        pendingRefund = { supabase, charge };
         // --- END CREDIT CHECK ---
 
         let apiUrl = "https://api.openai.com/v1/images/generations";
@@ -267,26 +287,21 @@ export async function POST(req: Request) {
 
         if (dbError) throw new Error(`Database save failed: ${dbError.message}`);
 
-        // --- PERFORM DEFERRED CREDIT DEDUCTION ---
-        const { data: creditResult, error: creditError } = await supabase.rpc('deduct_credits_v2', {
-            p_user_id: user.id,
-            p_team_id: teamId || null,
-            p_brand_id: brandData?.id,
-            p_action: isEditing ? 'image_edit' : 'image_generate',
-            p_quality_credits: qualityCredits,
-            p_dimension_credits: dimensionCredits,
-            p_request_meta: { prompt, dimensions, resolution, isEditing }
-        });
-
-        if (creditError || !creditResult?.success) {
-            console.error("Deferred Credit Deduction failed:", creditError || creditResult?.error);
-        }
-        // --- END DEFERRED CREDIT DEDUCTION ---
+        pendingRefund = null;
 
         return NextResponse.json(dbData);
 
     } catch (error: any) {
         console.error("Image Generation Error:", error);
+
+        if (pendingRefund) {
+            await refundCredits(
+                pendingRefund.supabase,
+                pendingRefund.charge,
+                `Image generation failed: ${error?.message || "unknown error"}`
+            );
+        }
+
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 }
